@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "places": [
+    {"id":"room","parent":null,"label":"Студия"},
+    {"id":"cab","parent":"room","label":"Шкаф 01"},
+    {"id":"s03","parent":"cab","label":"Полка 03"},
+    {"id":"bag","parent":"room","label":"Рюкзак"},
+    {"id":"front","parent":"bag","label":"Передний карман"}
+  ],
+  "items": [
+    {"id":"stand","label":"Стойка С01","home":"s03"},
+    {"id":"head","label":"Головка Г01","home":"s03","fits":"stand","critical":true}
+  ],
+  "events": [
+    {"id":"obs1","kind":"seen","item":"head","at":"s03"},
+    {"id":"obs2","kind":"seen","item":"head","at":"cab","utterance":"Головку убрал в шкаф"},
+    {"id":"obs3","kind":"packed","item":"stand","at":"bag","leg":"out"},
+    {"id":"obs4","kind":"packed","item":"head","at":"front","leg":"out"},
+    {"id":"obs5","kind":"packed","item":"stand","at":"bag","leg":"back"},
+    {"id":"obs6","kind":"packed","item":"head","at":"front","leg":"back"}
+  ],
+  "trip": {
+    "required":["stand","head"],
+    "outboundSnapshot":["stand","head"],
+    "checks":[
+      {"after":"obs2","focus":"cab","missing":["stand","head"]},
+      {"after":"obs3","focus":"cab","missing":["head"]},
+      {"after":"obs4","focus":"front","missing":[]},
+      {"after":"obs5","focus":"front","missing":["head"]},
+      {"after":"obs6","focus":"front","missing":[]}
+    ]
+  },
+  "capture": {
+    "aliases":{"головку":"head","шкаф":"cab"},
+    "ambiguous":{"utterance":"Убрал чёрный кабель","candidates":["c01","c02"],"outcome":"pending"}
+  },
+  "asset":{"item":"head","proxy":"box","sizeMm":[55,65,55],"visualOnly":true},
+  "packing":{"item":"head","envelopeMm":[80,90,80],"massG":230,"pocket":"front","innerMm":[150,140,100],"clearOpeningMm":[100,100],"narrowOpeningMm":[70,100],"rotation":"fixed","expected":["candidate","blocked"]},
+  "equipment":{
+    "links":[{"id":"c01","from":"camera.out","to":"capture.in"},{"id":"c02","from":"capture.out","to":"computer.in"}],
+    "remove":"c02","expectedImpact":"camera path interrupted","batteryReading":null,"expectedPower":"unknown"
+  },
+  "care":{"device":"treadmill","model":null,"manual":null,"expected":"identify model","lubricationTask":false}
+}
