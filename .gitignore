@@ -1,0 +1,22 @@
+# Keep real household data outside the checkout. This is a fallback.
+.env
+.env.*
+*.db
+*.sqlite*
+*.db-*
+/private/
+/data/
+/media/
+/scans/
+/backups/
+/exports/
+/secrets/
+*.pem
+*.key
+*.glb
+*.blend*
+__pycache__/
+study/cache/
+study/model.json
+study/hero.png
+study/Sortit.html
