@@ -20,3 +20,11 @@ Keep two parallel outcomes. Reduce the work of leaving and returning with all ne
 ## Resume without a transcript
 
 Inspect the latest README, research files and study sources. If work stops before the report is complete, finish the study before assuming authorization to develop the full application. The first field test can use one cabinet, one trip bag, two similar cables and a removable mount. Record errors, tracking effort, return completeness and recovery effort. Do not claim field results without observations. Preserve evidence and owner decisions separately in future handoffs.
+
+## Checkpoint 02 · completed study, 26 Dec 2026
+
+The owner requested preservation across context compression. Requirements R01–R17 are the durable scope. Read [research](RESEARCH.md) and [pilot](FIELDWORK.md) before the next design pass. The desktop report is delivered as a standalone Russian HTML file generated from study/. The initial study documents and code are committed. Use the root README to rebuild.
+
+Verified on Linux with a fresh Blender 4.3.2 cover render from the scene, cached upstream assets, Node packing checks and offline headless Chromium. Twelve finite slot combinations passed, including alternative enumeration of complete placements, non-overlap, mass and pocket bounds. Six valid main placements exist for the basic four-module example, none with the second light in that bag, 240 for the larger five-module example. The narrow opening blocks the protected camera. The stand can travel without the head, but the warning remains. The phone input path is simulated with presets. No owner's room, safety test, physical packing trial, production persistence, automatic reminders, connected devices, mobile UI or Windows performance was verified.
+
+Next evidence that can change the design: compare an actual recurring pile with a proposed return path, then one real bag and protected kit. Record the owner's own terms for the cabinet and cable IDs. Use the pilot only with suitable examples. Real dimensions and the treadmill manual are still unknown. Continue the existing research rather than starting a new product by assumption.
