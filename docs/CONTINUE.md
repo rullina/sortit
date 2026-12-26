@@ -1,0 +1,22 @@
+# Continue Sortit
+
+Start with [the owner requirements](REQUIREMENTS.md). Treat the repository as project memory. Review current changes before editing. Keep docs in concise English and respond to the owner in Russian. Retain Russian interface copy and utterances.
+
+## Checkpoint 01 · scope
+
+The owner asked for a research program and an illustrated interactive desktop report. Work covers personal inventory, handling disorder, trip reconciliation, filming, connected cables, garment sets, protected 3D packing, room layouts, cleaning and equipment maintenance. This is pre-product research. No live inventory or scheduled tasks exist. The room and trip examples are synthetic. Do not treat them as owner records.
+
+Keep two parallel outcomes. Reduce the work of leaving and returning with all necessary items. Make the room fun to explore and remodel. Never let speculative furniture edits overwrite actual item locations.
+
+## Critical scenarios
+
+1. Known item moves from shelf 03 to an unspecified spot in the same cabinet. Show cabinet, unknown shelf, previous shelf in history only. No follow-up required. A later refinement must address the right event.
+2. The owner resumes after a gap. Start with one bag or zone. Never infer disposal, loss, continued attachment or freshness from silence.
+3. The stand travels but the detachable head stays behind. The departure check must flag the head. A clear observation of attachment or a separate pocket check resolves it. Repeat before leaving the venue.
+4. Two USB-C cables look alike. An ambiguous voice report must not silently select or duplicate a cable. Removing the live one should warn about its downstream camera.
+5. A kit fits by volume but the protected module cannot pass the opening. Reject that plan. A timeout or missing dimension does not prove a larger bag is needed.
+6. No treadmill model is known. Ask for the model or manual before assigning any lubricant. Do not apply a generic maintenance interval.
+
+## Resume without a transcript
+
+Inspect the latest README, research files and study sources. If work stops before the report is complete, finish the study before assuming authorization to develop the full application. The first field test can use one cabinet, one trip bag, two similar cables and a removable mount. Record errors, tracking effort, return completeness and recovery effort. Do not claim field results without observations. Preserve evidence and owner decisions separately in future handoffs.
