@@ -1,0 +1,14 @@
+{
+ "three.js": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js",
+ "license": "https://cdn.jsdelivr.net/npm/three@0.160.1/LICENSE",
+ "jorbi.png": "https://www.jorbi.us/images/2.png",
+ "gear.jpg": "https://getgearcheck.com/screens/pack-down.jpg",
+ "mhb0.jpg": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/cd/d7/7b/cdd77b2e-fc73-6a92-75c3-fcc3e21db371/appstore-promo-en-02-3d-space.png/600x0w.jpg",
+ "bel0.jpg": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/fc/36/fb/fc36fbf7-4ded-7dee-7bd1-ae39d70f6e30/01-home.jpg/600x0w.jpg",
+ "sn1.jpg": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d0/1f/86/d01f861e-14ed-9c1d-fbac-3f029199d92b/default-en-US-APP_IPHONE_67-02.png/600x0w.jpg",
+ "loa1.jpg": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/52/20/f5/5220f58b-4a3a-4d4b-5c77-61e40e6a9389/2-missing.png/600x0w.jpg",
+ "itemmap.png": "https://itemmap.app/assets/images/inventory-page-screenshot.png",
+ "face.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+ "OFL.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt",
+ "wire.png": "https://raw.githubusercontent.com/wireviz/WireViz/master/examples/demo01.png"
+}
