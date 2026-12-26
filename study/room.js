@@ -99,5 +99,5 @@ line([[-.819,.72,.918],[-.79,.856,.917],[-.647,.856,.917],[-.597,.72,.918]],ink,
 B(-.71,.302,1.19,.114,.066,.013,cream)
 return scene
 }
-if(typeof module!=='undefined'){const t=require('./three.js'),s=studio(t);s.updateMatrixWorld();const array=[];s.traverse(m=>{if(!m.isMesh)return
+if(typeof module!=='undefined'){const t=require('./cache/three.js'),s=studio(t);s.updateMatrixWorld();const array=[];s.traverse(m=>{if(!m.isMesh)return
 const g=m.geometry;array.push({verts:g.attributes.position.array.reduce((a,x,i)=>{if(i%3==0)a.push([]);a.at(-1).push(x);return a},[]),faces:Array.from(g.index.array),matrix:m.matrixWorld.elements,color:m.material.color.toArray(),box:g.type==='BoxGeometry'})});require('fs').writeFileSync('model.json',JSON.stringify(array))}
