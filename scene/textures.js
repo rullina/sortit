@@ -67,10 +67,10 @@ const parquet = (g, S, r) => {
 const ornament = (g, S, r) => { // terracotta tiles with an octagon pattern
   const n = 2, s = S / n
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const x = i * s + s / 2, y = j * s + s / 2, base = mix('#be683e', '#a65432', r())
+    const x = i * s + s / 2, y = j * s + s / 2, base = mix('#c07554', '#a8573b', r())
     g.fillStyle = base; g.fillRect(i * s, j * s, s, s)
     const oct = (k, fill, line, w) => { g.beginPath(); for (let a = 0; a < 8; a++) { const t = Math.PI / 8 + a * Math.PI / 4; g.lineTo(x + k * s * Math.cos(t), y + k * s * Math.sin(t)) } g.closePath(); if (fill) { g.fillStyle = fill; g.fill() } if (line) { g.strokeStyle = line; g.lineWidth = w; g.stroke() } }
-    oct(0.46, null, '#d69664', 9); oct(0.37, mix(base, '#783822', 0.4)); oct(0.29, null, '#deaa78', 5); oct(0.19, '#c47042')
+    oct(0.46, null, '#d69664', 4); oct(0.37, mix(base, '#783822', 0.2)); oct(0.25, null, '#deaa78', 2); oct(0.18, '#ba7054')
     g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.strokeStyle = '#e8b886'; g.lineWidth = 5; g.strokeRect(-s * 0.11, -s * 0.11, s * 0.22, s * 0.22); g.restore()
     for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { g.save(); g.translate(i * s + a * s, j * s + b * s); g.rotate(Math.PI / 4); g.fillStyle = '#7e3a24'; g.fillRect(-s * 0.085, -s * 0.085, s * 0.17, s * 0.17); g.restore() }
     g.strokeStyle = 'rgba(70,30,18,.6)'; g.lineWidth = 3; g.strokeRect(i * s, j * s, s, s)
@@ -87,25 +87,84 @@ const weave = (base, k = 26) => (g, S, r) => {
   for (let y = 0; y < S; y += 4) for (let x = (y / 4 % 2) * 4; x < S; x += 8) { g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},${r() * k / 255})`; g.fillRect(x, y, 5, 3) }
 }
 const carpet = (a, b, c) => (g, S, r) => { // stripes and diamonds, for the middle of a room
-  g.fillStyle = a; g.fillRect(0, 0, S, S); g.strokeStyle = b; g.lineWidth = S * 0.02; g.strokeRect(S * 0.05, S * 0.05, S * 0.9, S * 0.9)
-  g.strokeStyle = c; g.lineWidth = S * 0.012
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { g.save(); g.translate(S * (0.18 + i * 0.16), S * (0.18 + j * 0.16)); g.rotate(Math.PI / 4); g.strokeRect(-S * 0.045, -S * 0.045, S * 0.09, S * 0.09); g.restore() }
+  g.fillStyle = a
+  g.fillRect(0, 0, S, S)
+  for (const [x, y, color] of [[0, 0.8, c], [1, 0.2, b]]) {
+    for (let i = 0; i < 6; i++) {
+      g.beginPath()
+      g.strokeStyle = color
+      g.lineWidth = S * 0.032
+      g.arc(x * S, y * S, S * (0.16 + i * 0.072), 0, 2 * Math.PI)
+      g.stroke()
+    }
+  }
+  g.fillStyle = b
+  g.beginPath()
+  g.arc(S * 0.38, S * 0.22, S * 0.12, 0, 2 * Math.PI)
+  g.fill()
   weaveOver(g, S, r)
 }
 function weaveOver(g, S, r) { for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '40,30,20'},.09)`; g.fillRect(r() * S, r() * S, 3, 2) } }
 
 // name: [painter, metres covered by one repeat]
+// Fitted to each opening. Original imaginary skyline, no photographs or location data.
+function skyline(g, S, r) {
+  const sky = g.createLinearGradient(0, 0, 0, S)
+  sky.addColorStop(0, '#244472')
+  sky.addColorStop(0.42, '#5894bf')
+  sky.addColorStop(0.72, '#f6bc8e')
+  sky.addColorStop(1, '#271f4f')
+  g.fillStyle = sky
+  g.fillRect(0, 0, S, S)
+  for (let i = 0; i < 48; i++) {
+    g.fillStyle = 'rgba(224,240,255,.7)'
+    g.fillRect(r() * S, r() * S * 0.5, 1, 2)
+  }
+  for (const [layer, color] of ['#547599', '#302f57', '#171c37'].entries()) {
+    const step = 5 + layer * 2
+    for (let x = -3; x < S;) {
+      const y = Math.round((0.38 + 0.15 * layer + 0.28 * r()) * S)
+      const w = (2 + Math.floor(r() * 5)) * step
+      g.fillStyle = color
+      g.fillRect(x, y, w, S - y)
+      if (r() > 0.6) g.fillRect(x + 4, y - 12, step, 12)
+      for (let u = x + 3; u < x + w - 1; u += step) for (let v = y + 6; v < S; v += 2 * step) {
+        if (r() < 0.66) continue
+        g.fillStyle = r() < 0.36 ? '#839cd6' : r() < 0.65 ? '#c58169' : '#ffd899'
+        g.fillRect(u, v, step * 0.45, step * 0.75)
+      }
+      x += w
+    }
+  }
+}
+function screenArt(g, S) {
+  g.fillStyle = '#223466'
+  g.fillRect(0, 0, S, S)
+  g.fillStyle = '#ffc07b'
+  g.beginPath()
+  g.ellipse(S * 0.7, S * 0.46, S * 0.11, S * 0.19, 0, 0, 7)
+  g.fill()
+  for (const [i, color] of ['#626dc9', '#46539d', '#273a77'].entries()) {
+    g.fillStyle = color
+    g.beginPath()
+    g.moveTo(0, S)
+    for (let x = 0; x <= S; x += 2) g.lineTo(x, S * (0.48 + i * 0.14 + 0.08 * Math.sin(6 * x / S + i * 1.2)))
+    g.lineTo(S, S)
+    g.fill()
+  }
+}
 const RECIPES = {
-  planks_oak: [planks('#d3a56f', '#bd8c58'), 1.5], planks_walnut: [planks('#ab7a55', '#8f613f'), 1.5], planks_pale: [planks('#dcc09a', '#cbab82'), 1.5],
-  parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#d8e0e4', '#aebac4', 6, 4), 1.0], tile_teal: [tiles('#6fa8a4', '#4c7f7e', 8, 4, 0.12), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
+  skyline: [skyline, 1], display: [screenArt, 1],
+  planks_oak: [planks('#d3a56f', '#bd8c58'), 1.5], planks_walnut: [planks('#be855b', '#96664a'), 1.5], planks_pale: [planks('#dcc09a', '#cbab82'), 1.5],
+  parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#bdcbd4', '#8192a1', 4, 5), 1.0], tile_teal: [tiles('#6ca9aa', '#d0e3d4', 5, 6, 0.11), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
   cherry: [wood('#93603c', '#5c361e'), 0.9], oak: [wood('#cca06c', '#8f683f'), 0.9], pine: [wood('#dcb17a', '#b1824c'), 0.9], walnut: [wood('#6e4630', '#3e2416'), 0.9],
-  plaster: [paper('#ece5d6', '#f6f1e6', '#d8cdb9', 2600, 3), 1.4], pink: [paper('#e29d8a', '#f3c0b2', '#c97d6c', 4200, 3), 1.1], blue: [paper('#d3dff0', '#f4f8ff', '#b2c4e2', 1200, 4), 1.2], sagewall: [paper('#b9c6ac', '#d2dcc8', '#9aab8c', 2600, 3), 1.2],
-  rug: [carpet('#e6d9c4', '#c98a62', '#6f7fa8'), 1], rug_blue: [carpet('#38508c', '#e3b56b', '#9fb4e8'), 1], cloth: [weave('#ffffff'), 0.35]
+  plaster: [paper('#ece5d6', '#f6f1e6', '#d8cdb9', 2600, 3), 1.4], pink: [paper('#e29d8a', '#f3c0b2', '#c97d6c', 4200, 3), 1.1], blue: [paper('#d3dff0', '#f4f8ff', '#b2c4e2', 1200, 4), 1.2], sagewall: [paper('#92bbb3', '#b4cfba', '#779098', 2600, 3), 1.2],
+  rug: [carpet('#ebdab5', '#b85438', '#315866'), 1], rug_blue: [carpet('#315866', '#d3ac6c', '#bb745b'), 1], cloth: [weave('#ffffff'), 0.35]
 }
 const cache = new Map()
 export function texture(name, size = 1024) {
   if (cache.has(name)) return cache.get(name)
-  const [draw, metres] = RECIPES[name], t = new THREE.CanvasTexture(canvas(name === 'cloth' ? 256 : size, draw))
+  const [draw, metres] = RECIPES[name], t = new THREE.CanvasTexture(canvas(['cloth', 'display'].includes(name) ? 256 : Math.min(size, 512), draw))
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { metres }
   cache.set(name, t); return t
 }
