@@ -1,4 +1,5 @@
 // Cards on the right: one thing, one place, one room.
+import { PairPass } from '../transit-interaction.js'
 import { html, useApp, useEffect, useRef, useState, Icon, Btn, Section, Empty } from '../ui.js'
 import { locate, history, contents, childrenOf, partsOf, attachedTo, atHome, chain } from '../../inventory/index.js'
 import { when, things, num, count, lower } from '../format.js'
@@ -15,6 +16,7 @@ export function ItemCard({ id }) {
   const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
     <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
+    <${PairPass} id=${id} />
     <${Photo} id=${id} label=${i.label} />
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}

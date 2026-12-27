@@ -247,7 +247,7 @@ input:not([type=range]):not([type=checkbox]),select,textarea {border-radius:5px;
 .leg-stub span+span {border-left:1px dashed #12384163}
 .leg-stub strong {font-weight:800}
 .top:has(.storage-fault)>.logo {display:none}
-.storage-fault {display:grid;font-size:12px;line-height:1.4;background:#652418;color:#fff8ef;padding:5px 8px;border-left:4px solid var(--amber);border-radius:3px;flex:none}
+.storage-fault {display:grid;font-size:12px;line-height:1.4;background:#652418;color:#fff8ef;padding:2px 8px;border-left:4px solid var(--amber);border-radius:3px;flex:none}
 .top:has(.storage-fault)>.iconbtn {background:var(--amber);color:var(--on-amber)}
 @media (max-width:1450px) {
   .top:has(.leg-stub) {gap:8px;padding:0 12px}
@@ -261,17 +261,51 @@ input:not([type=range]):not([type=checkbox]),select,textarea {border-radius:5px;
   .top:has(.leg-stub) .answers {min-width:310px}
   .top:has(.leg-stub):has(.storage-fault) .tabs .icon {display:none}
 }
-.item-stub {display:grid;gap:2px;padding:0 10px 9px;border-radius:5px;background:var(--paper);color:var(--petrol);font-size:13px;font-weight:650;animation:punch .24s ease-out}
-.item-stub header {display:flex;gap:8px;align-items:center;font-size:12px;background:var(--amber);color:var(--on-amber);margin:0 -10px 4px;padding:5px 10px;border-bottom:1px dashed #a34122;border-radius:5px 5px 0 0}
-.item-stub strong {flex:none;font-weight:800}
-.item-stub header span,.item-stub>b,.item-stub p,.ticket .priority span,.ticket .route h2,.ticket .exception {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item-stub>b {font-weight:800;font-size:15px}
-.item-stub p {font-size:12.5px}
-.item-stub .pending,.item-stub .exception,.item-stub .prior {padding:0;font-weight:800;color:#8d3116}
-.item-stub .confirmed {font-weight:800;color:#105e49}
-.item-stub+.sec {gap:3px}
-.item-stub+.sec .row {min-height:34px}
-.priority small {display:block;font-size:12px;font-weight:650;color:#41595c;overflow:hidden;text-overflow:ellipsis}
+.ticket .route h2,.ticket .exception {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.priority small {display:block;font-size:12px;font-weight:650;color:#41595c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .first-stop {display:grid;gap:11px;padding:14px 0;border-block:2px dashed var(--line)}
-.first-stop p {color:var(--mute)}
+.first-stop>p {color:var(--mute)}
 @keyframes punch {0% {box-shadow:inset 7px 0 var(--red)} 100% {box-shadow:inset 0 0 transparent}}
+
+/* Tabbed ticket. Only the stock checklist records proof. */
+.boarding-queue,.boarding-review,.pair-pass {
+  background:var(--paper);color:var(--petrol);border-radius:5px;font-size:13px;font-weight:650;
+  --perforation:1px dashed #12384163
+}
+.boarding-queue {margin:9px 14px 0;border-top:var(--perforation)}
+:is(.boarding-queue,.boarding-review,.pair-pass) summary {
+  display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:9px 10px;
+  border-radius:4px;font-weight:800;line-height:1.4
+}
+:is(.boarding-queue,.boarding-review,.pair-pass) summary::-webkit-details-marker {display:none}
+.boarding-queue summary {padding:8px 0 0}
+.pair-pass summary {background:var(--amber);color:var(--on-amber)}
+.boarding-review summary,.boarding-queue .priority {color:#8d3116}
+.boarding-review summary:hover,.pair-pass summary:hover {background:#ffdfab}
+:is(.boarding-queue,.boarding-review)[open] .priority small {display:none}
+:is(.boarding-queue,.boarding-review,.pair-pass) summary span,.pass-record span {flex:1}
+:is(.boarding-queue,.boarding-review,.pair-pass)[open] summary .icon:last-child {transform:rotate(180deg)}
+.pass-lanes,.pass-run {display:grid;gap:3px}
+.pass-lanes,.pair-pass>.pass-run,.boarding-review>.pass-run {padding:8px 10px 10px;border-top:var(--perforation)}
+.boarding-queue .pass-lanes {padding:7px 0 0;margin-top:8px}
+.pass-switch {display:flex;gap:5px;flex-wrap:wrap;padding:2px 0 7px}
+.pass-switch button,.pass-run .link {padding:5px 7px;border-radius:3px;background:#0b354014;font-size:12px;color:var(--petrol)}
+.pass-switch button[aria-pressed=true],.open-checks {background:var(--petrol);color:var(--paper)}
+.pass-switch button:hover,.pass-run .link:hover {text-decoration:underline}
+.pass-record,.open-checks {display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px;border-radius:3px;font-weight:800;overflow-wrap:anywhere}
+.pass-record {border-left:3px solid var(--red)}
+.pass-record:hover {background:#ffdfab}
+.pass-record small {display:block;font-size:12px;font-weight:650;color:#39545b}
+.pass-run p {padding:3px 0 6px}
+.open-checks {margin-top:4px;padding:8px}
+.open-checks:hover {background:#154957}
+:is(.boarding-queue,.boarding-review,.pair-pass) :is(button,summary):focus-visible {outline:3px solid #09536a;outline-offset:1px;box-shadow:0 0 0 4px var(--paper)}
+.storage-fault button {min-height:25px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.storage-fault button:hover {color:#ffdfab}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.boarding-queue,.boarding-review,.pair-pass) summary .icon:last-child {transition:transform .16s}
+  :is(.boarding-queue,.boarding-review,.pair-pass)[open] .pass-record {animation:issue-pass .2s ease-out backwards}
+  details[open] .pass-record:nth-child(2) {animation-delay:.03s}
+  details[open] .pass-record:nth-child(3) {animation-delay:.06s}
+}
+@keyframes issue-pass {from {box-shadow:inset 9px 0 #cc693e;background-color:#ffd699} to {box-shadow:inset 0 0 transparent}}

@@ -1,9 +1,9 @@
 // Only unresolved outbound checks with reported rooms light the map.
 import { html, useApp, useEffect, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
-import { contents, childrenOf, locate, partsOf, within } from '../../inventory/index.js'
-import { departure, obligations, itemPass } from '../transit.js'
-import { SETTLE } from '../../trips/index.js'
+import { contents, childrenOf, locate, within } from '../../inventory/index.js'
+import { departure, obligations } from '../transit.js'
+import { BoardingQueue, FirstBag } from '../transit-interaction.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
 import { Loans } from './loans.js'
@@ -24,36 +24,11 @@ export function HomeView() {
   return html`<${Rooms} room=${room} board=${board} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} board=${board} />`}`
 }
 const Signal = ({ n }) => n ? html`<b class="signal" aria-label=${'Проверить по записям: ' + n}>! ${n}</b>` : null
-function stationText(inv, room) {
-  const name = room && inv.places.get(room)?.label
-  return name ? 'По записям · ' + name : 'Без отметки на плане'
-}
-function ItemStub({ board, id }) {
-  const { inv, trip } = useApp(), pass = itemPass(inv, trip, board, id)
-  if (!pass) return null
-  const reason = as => SETTLE[as]?.label || 'Причина не указана'
-  const status = {
-    exception: 'Исключение · ' + reason(pass.as),
-    pending: pass.separate ? 'Проверить отдельно' : 'Ещё проверить',
-    confirmed: 'Проверка подтверждена',
-    outside: 'Вне списка этапа',
-    prior: 'Открытый вопрос · ' + reason(pass.as)
-  }
-  const heading = board.result && pass.state !== 'prior' ? 'Этап ' + (board.index + 1) + '/' + trip.legs.length : 'Поездка'
-  return html`<section class="item-stub" aria-label="Выбранная вещь в поездке" key=${id}>
-    <header><strong>${heading}</strong><span title=${trip.title}>${trip.title}</span></header>
-    <b title=${inv.items.get(id).label}>${inv.items.get(id).label}</b>
-    <p class=${pass.state}>${status[pass.state]}</p>
-    ${pass.open && html`<p>Вопрос открыт</p>`}
-    ${pass.prior && html`<p>Открытый вопрос · ${reason(pass.prior)}</p>`}
-    ${pass.state === 'pending' && html`<p>${board.phase === 'pack' ? stationText(inv, pass.station) : 'Сверьте заново перед выездом'}</p>`}
-  </section>`
-}
 function Rooms({ room, board }) {
   const { rooms } = board
   const app = useApp(), { inv, layout, sel } = app, at = sel.place || (sel.item && locate(inv, sel.item)?.place)
   const Place = (p, depth) => { const n = contents(inv, p.id, true).length, kids = childrenOf(inv, p.id), open = at && within(inv, at, p.id) && kids.length; return html`<button key=${p.id} class=${`row ${sel.place === p.id ? 'on' : ''}`} style=${`min-height:36px;padding-left:${14 + depth * 16}px`} onClick=${() => app.select({ place: p.id }, true)}><${Icon} n=${p.type === 'bag' ? 'bag' : p.type === 'box' ? 'box' : 'pin'} s=${15} /><span>${p.label}</span><span class="n">${n || ''}</span></button>${open ? kids.map(k => Place(k, depth + 1)) : ''}` }
-  return html`<${Panel} side="l" label="Комнаты">${sel.item && html`<${ItemStub} board=${board} id=${sel.item} />`}<${Section} title="Комнаты" aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
+  return html`<${Panel} side="l" label="Комнаты"><${Section} title="Комнаты" aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
     ${layout.rooms.map(r => { const n = contents(inv, r.id, true).length, open = room === r.id; return html`<div key=${r.id}><button class=${`row ${sel.room === r.id ? 'on' : ''}`} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}><${Signal} n=${rooms.get(r.id)} /><span><b>${inv.places.get(r.id)?.label || r.label}</b></span><span class="n" title=${things(n)}>${n || ''}</span></button>${open && childrenOf(inv, r.id).map(p => Place(p, 0))}</div>` })}</${Section}></${Panel}>`
 }
 const HIDE = 'sortit.start.hidden', hidden = () => { try { return !!localStorage.getItem(HIDE) } catch { return false } }
@@ -71,7 +46,6 @@ function Ticket({ board }) {
   const leg = trip.legs[index], time = out && trip.leaveAt && Number.isFinite(Date.parse(trip.leaveAt))
   const open = obligations(inv, trip, result)
   const issues = [...open.keys()].map(id => inv.items.get(id)?.label || id)
-  const first = result?.missing[0], task = first && inv.items.get(first.item)
   const label = leg ? leg.from ? 'Из: ' + leg.from : leg.label : phase === 'road' ? 'Дорога домой' : 'Разобрать вещи'
   const mapped = [...rooms.values()].reduce((a, n) => a + n, 0)
   return html`<section class="ticket" aria-label="Поездка">
@@ -81,9 +55,9 @@ function Ticket({ board }) {
       ${total ? html`<div><b>Подтверждено</b><strong>${result.packed.length} / ${total}</strong></div>
       <div class="meter"><i style=${'width:' + (100 * result.packed.length / total) + '%'}></i></div>
       <div><span>Проверить: ${result.missing.length}</span><span>Исключения: ${result.settled.length}</span></div>` : 'Список поездки пока пуст'}
-      ${first && task && !task.retired && html`<button class="priority" title=${task.label} onClick=${() => app.select({ item: task.id }, true)}><${Icon} n="search" s=${17} /><span>${first.hostPacked ? 'Проверить отдельно' : first.critical ? 'Не забыть' : 'Проверить'}: ${task.label}${out && html`<small>${stationText(inv, board.stations.get(first.item))}</small>`}</span><${Icon} n="right" s=${15} /></button>`}
     </div>`}
     ${!!open.size && html`<p class="exception" title=${issues.join(', ')}>Открытые вопросы (${open.size}): ${issues.join(', ')}</p>`}
+    <${BoardingQueue} board=${board} />
     <button class="gate" onClick=${() => app.go('trips')}>${out ? 'Открыть сборы' : leg ? 'Проверить перед выездом' : 'Открыть поездку'}<${Icon} n="arrow" s=${22} /></button>
   </section>${out && !!result?.missing.length && html`<${NextStep} trip=${trip} />`}
   ${!!mapped && html`<div class="legend"><${Signal} n=${mapped} />Проверить по комнатам · по записям</div>`}`
@@ -97,6 +71,7 @@ function Overview({ board }) {
     <${Back} /><${Ticket} board=${board} /><${Start} /><div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
     ${!live.length && html`<section class="first-stop"><h2>Список пуст.</h2>
       <p>Начните с одной вещи. Напишите сверху «ключи лежат на столе» или вставьте список по одной вещи на строку.</p>
+      <${FirstBag} />
       <${Btn} kind="main" icon="list" onClick=${() => app.setDialog({ type: 'list' })}>Вставить целый список</${Btn}>
       <div class="pair"><button class="link" onClick=${() => app.editItem(null)}>Добавить вещь</button><button class="link" onClick=${app.startRound}>Обойти квартиру</button></div>
     </section>`}

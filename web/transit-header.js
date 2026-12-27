@@ -1,4 +1,4 @@
-// Read-only additions to the header. The existing menu and trip button retain their actions.
+// Current-leg tally and an entry to the stock backup menu.
 import { html, useApp } from './ui.js'
 import { tally } from './transit.js'
 
@@ -15,12 +15,13 @@ export function LegStub() {
 }
 
 export function StorageFault() {
-  const { store } = useApp()
+  const { store, setDialog } = useApp()
   if (!store.trouble) return null
   const read = store.trouble === 'read'
-  const advice = 'Не закрывайте вкладку. В меню выберите «Копия и данные» → «Скачать копию».'
+  const advice = 'Не закрывайте вкладку. Откройте «Копия и данные» и выберите «Скачать копию».'
   return html`<span class="storage-fault" role="alert" title=${advice}>
     <strong>${read ? 'Сбой чтения' : 'Не сохранено'}</strong>
-    <span>Копия через меню →</span>
+    <button type="button" data-trial="recover" aria-haspopup="dialog" aria-label=${'Копия и данные. ' + advice}
+      onClick=${() => !document.querySelector('[role="dialog"]') && setDialog({ type: 'menu', first: 'data' })}>Копия и данные →</button>
   </span>`
 }

@@ -81,3 +81,30 @@ export function itemPass(inv, trip, board, id) {
   if (!missing) return open ? { state: 'prior', as: open } : { state: 'outside' }
   return { state: 'pending', prior: open, separate: missing.hostPacked, station: stations.get(id) || null }
 }
+
+// Keep the check's stable order within each priority. An open obligation
+// from an earlier leg can remain after it drops out of the current list.
+export function priorityGroups(inv, trip, result) {
+  if (!trip || trip.closed) return []
+  const groups = { separate: [], critical: [], other: [], exception: [], prior: [] }
+  const current = new Set(result?.packed)
+  const add = (key, id, as) => {
+    const item = inv.items.get(id)
+    if (!item || item.retired || current.has(id)) return
+    groups[key].push({ id, label: item.label, as })
+    current.add(id)
+  }
+  for (const m of result?.missing || []) add(m.hostPacked ? 'separate' : m.critical ? 'critical' : 'other', m.item)
+  for (const s of result?.settled || []) add('exception', s.item, s.as)
+  for (const { item, as } of openEnds(inv, trip)) add('prior', item, as)
+  return Object.entries(groups).filter(([, rows]) => rows.length)
+}
+
+// A compatible pair is not evidence of attachment or of either check.
+export function relatedChecks(inv, id) {
+  const selected = inv.items.get(id)
+  if (!selected || selected.retired) return []
+  const host = inv.items.get(selected.fits)
+  const parts = [...inv.items.values()].filter(i => i.fits === id && !i.retired && i.id !== id)
+  return host && !host.retired && host.id !== id ? [host, ...parts.filter(i => i !== host)] : parts
+}
