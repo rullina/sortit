@@ -34,9 +34,35 @@ test('ordinary bag sizes and protected dimensions never round down a 201 mm item
   const fixed = { ...box, rotation: 'fixed', envelopeMm: [201, 100, 100] }
   assert.equal(run({ sizeMm: measured.innerMm }, [{ ...box, sizeMm: fixed.envelopeMm }]).fit, 'unknown')
   assert.equal(run({ sizeMm: [200, null, 250] }, [box]).fit, 'unknown')
-  assert.equal(run(measured, [fixed]).fit, 'blocked')
+  // Both old declarations contradict the bare 201 mm height. Neither proves clearance.
+  assert.equal(run(measured, [fixed]).fit, 'unknown')
   assert.equal(run(measured, [box]).fit, 'unknown')
-  assert.equal(run(measured, [{ ...fixed, envelopeMm: [200, 100, 100] }]).fit, 'candidate')
+  assert.equal(run(measured, [{ ...fixed, envelopeMm: [200, 100, 100] }]).fit, 'unknown')
+  // Keep the 1 mm exclusion and exact-edge control with a consistent bare measurement.
+  const valid = { ...fixed, sizeMm: [200, 50, 100] }
+  assert.equal(run(measured, [valid]).fit, 'blocked')
+  assert.equal(run(measured, [{ ...valid, envelopeMm: [200, 100, 100] }]).fit, 'candidate')
+})
+
+test('bare dimensions must fit the case on corresponding axes before any xy turn', () => {
+  for (const front of [true, false]) {
+    const measured = { innerMm: [110, 104, 84], clearOpeningMm: [54, 100] }
+    const place = front ? bag(measured) : measured
+    const unit = { id: 'optic', label: 'Optic', massG: 217, fragile: true,
+      envelopeMm: [93, 47, 57], rotation: 'xy', ...(front && { pocket: p.pocket }) }
+    for (const sizeMm of [[94, 45, 56], [101, 45, 56], [90, 45, 85], [90, 45], [90, null, 56], [45, 90, 56]]) {
+      const { plan, input, fit } = run(place, [{ ...unit, sizeMm }])
+      assert.equal(fit, 'unknown')
+      assert.deepEqual(plan.steps, [])
+      assert.deepEqual(input.unknown, [unit.label])
+      assert.deepEqual(input.protection, [unit.label])
+      assert.equal(input.mass.known, 217)
+    }
+    for (const sizeMm of [null, [90, 45, 56], unit.envelopeMm]) {
+      assert.equal(run(place, [{ ...unit, sizeMm }]).fit, 'candidate')
+      assert.equal(run(place, [{ ...unit, sizeMm, rotation: 'fixed' }]).fit, 'blocked')
+    }
+  }
 })
 test.beforeEach(t => {
   let ticks = 0

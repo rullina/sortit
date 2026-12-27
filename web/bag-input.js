@@ -18,6 +18,8 @@ function geometry(item, catalog) {
   if ('envelopeMm' in item || 'rotation' in item || 'pocket' in item) {
     if (!dimensions(item.envelopeMm) || !['fixed', 'xy'].includes(item.rotation) ||
         ('pocket' in item && (typeof item.pocket !== 'string' || !item.pocket))) return null
+    // Match the one-case check. A turn applies to the closed case, never to its contents alone.
+    if (item.sizeMm != null && (!dimensions(item.sizeMm) || item.sizeMm.some((v, i) => v > item.envelopeMm[i]))) return null
     const sample = THINGS.find(t => t.id === item.pack)
     const box = custom({ id: item.id, name: item.label, size: item.envelopeMm.map(v => v / 10),
       kg: (item.massG || 200) / 1000, color: COLORS[item.color] || '#8d93a0', fragile: item.fragile || sample?.fragile })
