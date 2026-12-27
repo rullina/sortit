@@ -5,7 +5,7 @@ import { BagView, Compare } from '../bag.js'
 import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
 import { guess } from '../guess.js'
-import { locate, partsOf, within } from '../../inventory/index.js'
+import { chain, locate, partsOf, within } from '../../inventory/index.js'
 import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
 import { homePlacement } from '../../trips/after.js'
 import { Quiet, Sweep } from './after.js'
@@ -50,6 +50,7 @@ function resolve(app, trip, item, end) {
   }
   const choose = () => app.setDialog({ type: 'place', item, title: `Куда положили: ${name}?`, onChoose: place => {
     if (!currentReview(app, trip)) return
+    if (end.as === 'lent' && chain(app.inv, place).some(p => p.type === 'person' && p.id !== ON_ME)) return app.say(`${name}: ${SETTLE.lent.label.toLowerCase()}`, 'bad')
     if (within(app.inv, place, trip.bag)) return app.say('Выберите место, куда выложили вещь из сумки.', 'bad')
     app.send([{ kind: 'seen', item, place, trip: trip.id, origin: end.origin, source: 'tap' }], `${name}: ${app.path(place)}`)
   } })
@@ -111,8 +112,18 @@ function Trip({ trip }) {
   useEffect(() => { app.setTags(way.order.map((id, i) => ({ key: 's-' + id, at: v => v.at.room(id), body: html`<button class="stop" aria-label=${`Остановка ${i + 1}`} onClick=${() => viewer.focus({ room: id })}>${i + 1}</button>` }))) }, [key, way])
 
   const label = id => (inv.items.get(id)?.label || id) + (trip.qty[id] > 1 ? ` × ${trip.qty[id]}` : ''), here = trip.legs.find(l => l.id === leg), next = trip.legs[trip.legs.indexOf(here) + 1], steps = stepsOf(trip)
-  const put = m => { const fits = inv.items.get(m.item)?.fits; if (fits && m.hostPacked) return setAsk({ ...m, review: trip, fits }); const me = trip.wear.has(m.item); app.send([...(me && !inv.places.has(ON_ME) ? [{ kind: 'place.add', place: ON_ME, parent: null, label: 'На себе', type: 'person' }] : []), { kind: 'packed', item: m.item, place: me ? ON_ME : trip.bag, leg, trip: trip.id, source: 'tap' }], `${label(m.item)}: ${me ? 'на вас' : 'в рюкзаке'}`) }
-  const take = id => { const l = locate(inv, id); app.send([{ kind: 'void', of: l.event }], `${label(id)}: снова не проверено`) }
+  const put = m => {
+    if (!currentReview(app, trip)) return
+    const fits = inv.items.get(m.item)?.fits
+    if (fits && m.hostPacked) return setAsk({ ...m, review: trip, fits })
+    const me = trip.wear.has(m.item)
+    app.send([...(me && !inv.places.has(ON_ME) ? [{ kind: 'place.add', place: ON_ME, parent: null, label: 'На себе', type: 'person' }] : []), { kind: 'packed', item: m.item, place: me ? ON_ME : trip.bag, leg, trip: trip.id, source: 'tap' }], `${label(m.item)}: ${me ? 'на вас' : 'в рюкзаке'}`)
+  }
+  const take = id => {
+    if (!currentReview(app, trip)) return
+    const l = locate(inv, id)
+    app.send([{ kind: 'void', of: l.event }], `${label(id)}: снова не проверено`)
+  }
   const others = [...app.trips.values()], instead = m => { const t = st === 'pack' && (trouble(inv, trip, m.item, others) || wet.has(m.item) && { what: 'wet' }), list = t ? substitutes(inv, trip, m.item, others, 9).filter(id => cleanCount(app.clothes, inv.items.get(id)) > 0).slice(0, 2) : []; return t && html`<div class="instead"><span>${t.what === 'lent' ? `Отдано: ${t.who}.` : t.what === 'away' ? `Уехало: ${t.trip}.` : t.what === 'wet' ? 'Не успеет стать чистой и сухой.' : 'Там не нашли.'}${list.length ? ' Вместо этого:' : ' Замены в списке нет.'}</span>${list.map(id => html`<${Btn} class="small" key=${id} onClick=${() => app.send([{ kind: 'trip.need', trip: trip.id, item: m.item, on: false }, { kind: 'trip.need', trip: trip.id, item: id }], `${inv.items.get(id).label}: едет вместо «${label(m.item)}»`)}>${inv.items.get(id).label}</${Btn}>`)}</div>` }
   const row = (m, sub) => html`<div class="row act" style="padding:0" key=${m.item}><button class="row" onClick=${() => put(m)} aria-label=${`Уложить: ${label(m.item)}`}><span class=${`pip ${m.critical ? 'must' : ''}`} title=${m.critical ? 'Нельзя забыть' : ''}>${m.critical ? '!' : ''}</span><span><b>${label(m.item)}</b><small>${sub}</small></span></button>${st === 'pack' ? html`<button class="mini" title="Показать, где лежит" aria-label=${`Показать, где лежит ${label(m.item)}`} onClick=${() => { app.select({ item: m.item }); viewer?.focus({ item: m.item }) }}><${Icon} n="pin" s=${16} /></button>` : html`<button class="mini" title="Не едет обратно" aria-label=${`Не едет обратно: ${label(m.item)}`} onClick=${() => settle(m.item)}><${Icon} n="dots" s=${16} /></button>`}</div>${instead(m)}`
   const where = m => { const i = inv.items.get(m.item), l = m.last, r = app.gear.readings.get(m.item), parts = [l?.place ? app.path(l.place, 2) || app.path(l.place) : 'место неизвестно', l?.doubt && 'там не нашли', { worn: 'ждёт стирки', wash: 'в стирке' }[notClean(app, trip, m.item)?.state], app.gear.links.some(k => [dev(k.from), dev(k.to)].includes(m.item) && !apartEnds(inv, k).length) && 'подключено, сначала отсоедините', i?.power && r && powerState(r) !== 'full' && `заряд ${Math.round(r.level * 100)}%`]; return parts.filter(Boolean).join(' · ') }
