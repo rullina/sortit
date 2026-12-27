@@ -1,9 +1,9 @@
 // Dialogs: choosing a place, adding a thing or a place, attaching a part, and everything about the file with data.
 import { KIND, kindOf, wrongSize } from '../bags.js'
-import { html, useApp, useState, useRef, Modal, Picker, Btn, Icon } from '../ui.js'
+import { html, useApp, useState, useRef, useMemo, Modal, Picker, Btn, Icon } from '../ui.js'
 import { childrenOf, within, contents, chain } from '../../inventory/index.js'
 import { newId, readBackup } from '../store.js'
-import { parseList } from '../../capture/index.js'
+import { editPaste, pasteRows, reviewPaste, pasteEvents } from '../paste.js'
 import { keepHome, forgetHome } from '../home.js'
 import { seedEvents } from '../seed.js'
 import { saveFile } from '../files.js'
@@ -53,19 +53,48 @@ export function ItemDialog({ id, draft = {}, onClose }) {
     <div class="bar"><button class="btn main" type="submit">${id ? 'Сохранить' : 'Добавить'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${id && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'item.retire', item: id }], `${was.label}: больше нет в списке`)) { onClose(); app.select({}) } }}>Больше нет</${Btn}>`}</div></form></${Modal}>`
 }
 const KINDS = [['shelf', 'Полка'], ['box', 'Коробка'], ['bag', 'Сумка, рюкзак, чемодан'], ['cabinet', 'Шкаф, стеллаж'], ['surface', 'Поверхность'], ['pocket', 'Карман']]
-export function ListDialog({ onClose }) { // many things at once: the text on the left, what the site understood on the right
-  const app = useApp(), { inv } = app, [text, setText] = useState(''), [pick, setPick] = useState({}), [cat, setCat] = useState(''), cats = [...new Set([...inv.items.values()].map(i => i.category).filter(Boolean))].sort()
-  const rows = parseList(text, { items: [...inv.items.values()].filter(i => !i.retired), places: [...inv.places.values()].filter(p => p.parent) }).map(r => ({ ...r, place: pick[r.label] ?? r.place })), fresh = rows.filter(r => !r.known), moved = rows.filter(r => r.known && r.place), all = placeOptions(app)
+export function ListDialog({ onClose }) {
+  const app = useApp(), { inv } = app, [cat, setCat] = useState('')
+  const [draft, setDraft] = useState({ inv, text: '', picks: {} }), { text, picks } = draft
+  const read = text => setDraft(editPaste(draft, text, inv))
+  const set = (line, patch) => setDraft({ ...draft, reset: false, picks: { ...picks, [line]: { ...picks[line], ...patch } } })
+  const rows = useMemo(() => pasteRows(text, inv), [text, inv])
+  const review = reviewPaste(rows, picks), { preview, ready, fresh, moved, skipped } = review
+  const all = useMemo(() => placeOptions(app, p => p.type !== 'person'), [inv])
+  const cats = [...new Set([...inv.items.values()].map(i => i.category).filter(Boolean))].sort()
+  const stale = draft.inv !== inv
   const add = () => {
-    const events = [...fresh.flatMap(r => { const item = newId('i'), home = r.place || null; return [{ kind: 'item.add', item, label: r.label, ...guess(r.label), ...(cat.trim() ? { category: cat.trim() } : {}), home, count: r.count }, ...(home ? [{ kind: 'seen', item, place: home, source: 'tap' }] : [])] }), ...moved.map(r => ({ kind: 'seen', item: r.known, place: r.place, source: 'tap' }))]
-    if (app.send(events, [fresh.length && `Добавлено: ${things(fresh.length)}`, moved.length && `место записано: ${things(moved.length)}`].filter(Boolean).join(', '))) onClose()
+    if (!ready || stale || app.store.view.inv !== inv) return
+    const note = [fresh && `Добавлено: ${things(fresh)}`, moved && `место записано: ${things(moved)}`].filter(Boolean).join(', ')
+    if (app.send(pasteEvents(review, cat), note)) onClose()
+  }
+  const line = r => {
+    const name = `${r.line}. ${r.label}${r.count > 1 ? ' × ' + r.count : ''}`
+    if (r.blocked) return html`<div class="line" key=${r.line}><b style="overflow-wrap:anywhere">${name}</b><small class="warn">Пропустить · Проверьте</small></div>`
+    const options = r.options.length ? [...all].sort((a, b) => r.options.includes(b.id) - r.options.includes(a.id)) : all
+    return html`<div class="line" key=${r.line}>
+      <div style="overflow-wrap:anywhere">
+        ${r.matches.length ? html`<b>${name}</b> <small>уже есть</small>
+          <select aria-label=${`Вещь: ${name}`} value=${r.target} onChange=${e => set(r.line, { target: e.target.value })}>
+            <option value="">Пропустить</option><option value="new">Новая вещь</option>
+            ${r.matches.map(i => html`<option value=${'id:' + i.id} disabled=${i.disabled || (i.id !== r.item && review.used.has(i.id))}>${i.id} · ${app.path(i.last) || 'Не указано'}${i.count > 1 ? ' × ' + i.count : ''}</option>`)}
+          </select>` : html`<label class="tick"><input type="checkbox" checked=${!!r.target} onChange=${e => set(r.line, { target: e.target.checked ? 'new' : '' })} /><b>${name}</b></label>`}
+        ${!r.place && r.said && picks[r.line]?.place == null ? html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>` : ''}
+        ${r.item && !r.place && html`<small class="warn">выберите место</small>`}
+      </div>
+      <select aria-label=${`Место: ${name}`} disabled=${!r.target} value=${r.place} onChange=${e => set(r.line, { place: e.target.value })}>
+        <option value="">${r.item ? 'Где?' : 'Место потом'}</option>
+        ${options.map(o => html`<option value=${o.id}>${o.hint ? o.hint + ' · ' : ''}${o.label}</option>`)}
+      </select></div>`
   }
   return html`<${Modal} title="Вещи списком" wide onClose=${onClose}><div class="form"><p class="muted">Одна вещь на строку, место через запятую или словами. Строка с двоеточием задаёт место для всех вещей под ней.</p>
-    <textarea rows="7" aria-label="Список вещей" value=${text} onInput=${e => setText(e.target.value)} placeholder=${'Зонт, прихожая\nКабель USB-C 3 шт на рабочем столе\n\nКладовка:\nДрель\nИзолента'}></textarea>
-    ${!!rows.length && html`<div class="list">${rows.map(r => html`<div class="line" key=${r.label}><span><b>${r.label}</b>${r.count > 1 ? html` <small>${r.count} шт.</small>` : ''}${r.known ? html`<br /><small>уже есть, запишу только место</small>` : ''}${!r.place && r.said ? html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>` : ''}</span>
-      <select aria-label=${`Место: ${r.label}`} value=${r.place || ''} onChange=${e => setPick({ ...pick, [r.label]: e.target.value })}><option value="">Место потом</option>${[...all].sort((a, b) => r.options.includes(b.id) - r.options.includes(a.id)).map(o => html`<option value=${o.id}>${o.hint ? o.hint + ' · ' : ''}${o.label}</option>`)}</select></div>`)}</div>
+    <textarea rows="4" aria-label="Список вещей" value=${text} onInput=${e => read(e.target.value)} placeholder=${'Зонт, прихожая\nКабель USB-C 3 шт на рабочем столе\n\nКладовка:\nДрель\nИзолента'}></textarea>
+    ${!!rows.length && html`<div class="list">${preview.map(line)}</div>
       <label>Раздел для новых вещей<input list="lcats" value=${cat} onInput=${e => setCat(e.target.value)} placeholder="Подберу по названию" /><datalist id="lcats">${cats.map(c => html`<option value=${c} />`)}</datalist></label>`}
-    <div class="bar"><${Btn} kind="main" disabled=${!fresh.length && !moved.length} onClick=${add}>${fresh.length ? `Добавить: ${things(fresh.length)}` : moved.length ? 'Записать места' : 'Добавить'}</${Btn}><${Btn} onClick=${onClose}>Отмена</${Btn}></div></div></${Modal}>`
+    ${stale && html`<div class="note warm" role="alert">Проверьте · <${Btn} onClick=${() => read(text)}>Обновить</${Btn}></div>`}
+    <div class="bar"><${Btn} kind="main" disabled=${!ready || stale} onClick=${add}>${[fresh && `Добавить: ${things(fresh)}`, moved && `Записать места: ${moved}`].filter(Boolean).join(' · ') || 'Добавить'}</${Btn}><${Btn} onClick=${onClose}>Отмена</${Btn}>
+      ${draft.reset && !stale && html`<small role="status">Проверьте · Список вещей</small>`}
+      ${!!skipped && html`<small role="status">Пропустить: ${skipped}</small>`}</div></div></${Modal}>`
 }
 export function PlaceEditor({ id, parent, onClose }) {
   const app = useApp(), { inv } = app, was = id ? inv.places.get(id) : {}, [f, setF] = useState({ label: was.label || '', type: was.type || 'box', parent: was.parent || parent || '', look: kindOf(was), ...Object.fromEntries(['a', 'b', 'c'].map((k, i) => [k, was.sizeMm ? was.sizeMm[i] / 10 : ''])), mass: was.massG ? was.massG / 1000 : '', limit: was.limitG ? was.limitG / 1000 : '' }), [error, setError] = useState(''), room = id && app.layout.rooms.some(r => r.id === id), set = k => e => setF({ ...f, [k]: e.target.value })
