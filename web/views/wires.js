@@ -2,7 +2,8 @@
 import { html, useApp, useEffect, useState, Icon, Btn, Section, Empty, Modal } from '../ui.js'
 import { Panel } from './cards.js'
 import { locate } from '../../inventory/index.js'
-import { impact, levelNow, plan, portName, powerState, spares } from '../../equipment/index.js'
+import { diagram } from '../../equipment/diagram.js'
+import { levelNow, plan, portName, powerState, spares } from '../../equipment/index.js'
 import { currentLeg, due } from '../../trips/index.js'
 import { Assemble, Lay, Setups, apartEnds, dev, endName, lay, placeOf } from './setups.js'
 import { hours, when, clock, left, lower } from '../format.js'
@@ -10,7 +11,7 @@ import { hours, when, clock, left, lower } from '../format.js'
 const PAINT = { ink: '#8fa0ff', yellow: '#ffc533', steel: '#c4c9cd', red: '#ff6a57', teal: '#3fc7b0', orange: '#ff8a4b' }
 export function WiresView() {
   const app = useApp(), { inv, gear, viewer, sel, trip, now } = app, name = id => inv.items.get(id)?.label || id, color = (id, i) => { const c = inv.items.get(id)?.color; return c && c !== 'ink' && PAINT[c] || ['#6fc8ff', '#ff9f6b', '#b58cff', '#7ee08a', '#ffd35c'][i % 5] }
-  const links = gear.links.map((l, i) => ({ ...l, paint: color(l.id, i) })), picked = links.find(l => l.id === sel.item) || null, fx = picked && impact(gear.links, picked.id)
+  const links = gear.links.map((l, i) => ({ ...l, paint: color(l.id, i) })), picked = links.find(l => l.id === sel.item) || null
   const near = picked || links[0], room = near && app.roomOf(locate(inv, dev(near.to))?.place)
   const place = id => placeOf(inv, id), apart = near ? apartEnds(inv, near) : [], setup = gear.setups.find(s => s.id === sel.setup) || null
   useEffect(() => { if (!viewer || setup) return; viewer.setLights(id => !room ? 0.7 : id === room ? 1 : 0.12); viewer.setCables(links.map(l => ({ id: l.id, from: dev(l.from), to: dev(l.to), color: l.paint, hot: picked?.id === l.id, dim: picked && picked.id !== l.id, path: l.route === 'wall' ? lay(app, l)?.wall?.path : null }))); if (room) { const at = locate(inv, dev(near.to))?.place; viewer.focus(at && !apart.length && place(dev(near.from)) === at ? { place: at } : picked && !apart.length && app.roomOf(place(dev(near.from))) !== room ? { all: true } : { room }) } return () => viewer.setCables(null) }, [viewer, inv, gear.links, picked?.id, room, !!setup])
@@ -18,14 +19,26 @@ export function WiresView() {
   if (setup) return html`<${Assemble} key=${setup.id} setup=${setup} paint=${color} /><${Charging} />`
   return html`<${Panel} side="l" label="Подключения" foot=${html`<${Btn} icon="plus" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${LinkForm} onClose=${close} />` })}>Записать подключение</${Btn}>`}>
       <h2>Что с чем соединено</h2>${links.length ? html`<div class="group">${links.map(l => html`<button key=${l.id} class=${`row ${picked?.id === l.id ? 'on' : ''}`} onClick=${() => app.select(picked?.id === l.id ? {} : { item: l.id })}><i class="swatch" style=${`background:${l.paint}`}></i><span><b>${name(l.id)}</b><small>${endName(inv, l.from)} → ${endName(inv, l.to)}${l.carries ? ` · ${l.carries}` : ''}</small></span></button>`)}</div>` : html`<${Empty}>Пока ни одного подключения. Запишите первый провод: откуда, куда и что по нему идёт.</${Empty}>`}
-      ${picked && html`<${Section} title=${`Если вынуть: ${name(picked.id)}`}>${fx.safe ? html`<div class="note good"><b>Ничего не прервётся.</b> По записанным подключениям есть другой путь или дальше ничего нет.</div>` : html`<div class="note hot">${fx.lost.map(x => html`<div><b>${name(x.to)}</b> потеряет сигнал от: ${lower(name(x.from))}.</div>`)}</div>`}<${Chain} links=${links} cut=${picked.id} name=${name} />${!!apart.length && html`<div class="note warm">Концы сейчас в разных местах: ${apart.map(id => `${name(id)}, ${app.path(place(id), 2) || 'неизвестно'}`).join('; ')}. Возможно, провод уже отключён.</div>`}${!apart.length && html`<${Lay} link=${picked} />`}<${Spare} link=${picked} /><div class="bar"><${Btn} class="small" onClick=${() => { app.select({}); app.send([{ kind: 'link.cut', link: picked.id }], `${name(picked.id)}: отключён`) }}>Записать, что отключили</${Btn}><${Btn} class="small" kind="ghost" icon="edit" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${LinkForm} link=${picked} onClose=${close} />` })}>Изменить</${Btn}></div><small>Сайт знает только записанные провода. Питание и сеть, которых тут нет, он не проверит.</small></${Section}>`}
+      ${picked && html`<${Section} title=${`Если вынуть: ${name(picked.id)}`}><${Chain} links=${links} cut=${picked.id} name=${name} />${!!apart.length && html`<div class="note warm">Концы сейчас в разных местах: ${apart.map(id => `${name(id)}, ${app.path(place(id), 2) || 'неизвестно'}`).join('; ')}. Возможно, провод уже отключён.</div>`}${!apart.length && html`<${Lay} link=${picked} />`}<${Spare} link=${picked} /><div class="bar"><${Btn} class="small" onClick=${() => { app.select({}); app.send([{ kind: 'link.cut', link: picked.id }], `${name(picked.id)}: отключён`) }}>Записать, что отключили</${Btn}><${Btn} class="small" kind="ghost" icon="edit" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${LinkForm} link=${picked} onClose=${close} />` })}>Изменить</${Btn}></div><small>Сайт знает только записанные провода. Питание и сеть, которых тут нет, он не проверит.</small></${Section}>`}
       <${Setups} />
     </${Panel}><${Charging} />`
 }
-function Chain({ links, cut, name }) { // the path through the chosen cable, everything after it goes dark
-  const l = links.find(x => x.id === cut), before = [], after = []; let at = dev(l.from), n = 0; for (let k; (k = links.find(x => dev(x.to) === at)) && n++ < 9;) { before.unshift(k); at = dev(k.from) } at = dev(l.to); for (let k; (k = links.find(x => dev(x.from) === at)) && n++ < 9;) { after.push(k); at = dev(k.to) }
-  const all = [...before, l, ...after], pos = all.indexOf(l)
-  return html`<div class="chain"><div class="dev">${name(dev(all[0].from))}</div>${all.map((k, i) => html`<div class=${`lk ${i === pos ? 'cut' : ''}`} style=${`--c:${k.paint}`}>${name(k.id)}${i === pos ? ', вынут' : ''}</div><div class=${`dev ${i >= pos ? 'off' : ''}`}>${name(dev(k.to))}${i >= pos ? html`<small style="color:inherit">нет сигнала</small>` : ''}</div>`)}</div>`
+function Chain({ links, cut, name }) {
+  const { path, lost, alternate } = diagram(links, cut)
+  const from = dev(path[0].from), to = dev(path.at(-1).to)
+  const label = l => name(l.id) + ' · ' + (String(l.carries || '').trim() || 'неизвестно')
+  // Keep the existing signal warning only for a fully labelled video chain.
+  const video = path.every(l => /^(?:video|video and data|видео|видео и данные)$/iu.test(String(l.carries || '').trim()))
+  return html`<div class=${lost.length ? 'note hot' : 'note warm'}>
+    ${lost.length ? html`<b>По записанным подключениям</b>
+      ${lost.map(x => html`<div>${video && x.from === from && x.to === to ? html`<b>${name(x.to)}</b> потеряет сигнал от: ${lower(name(x.from))}.` : html`${name(x.from)} ↛ ${name(x.to)}`}</div>`)}`
+      : html`${alternate && html`<div>По записанным подключениям есть другой путь · ${alternate.map(label).join(' → ')}</div>`}
+        <b>Неизвестно. Проверьте.</b>`}
+  </div>
+  <div class="chain"><div class="dev">${name(from)}</div>
+    ${path.map(k => html`<div class=${`lk ${k.id === cut ? 'cut' : ''}`} style=${`--c:${k.paint}`}>${label(k)}${k.id === cut ? ', вынут' : ''}</div>
+      <div class="dev">${name(dev(k.to))}</div>`)}
+  </div>`
 }
 function Spare({ link }) { // what could take the place of this cable, with everything that is not known about it
   const app = useApp(), { inv, gear } = app, list = spares(gear.links, [...inv.items.values()], link.id), name = id => inv.items.get(id).label
