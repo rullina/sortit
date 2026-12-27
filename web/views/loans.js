@@ -2,7 +2,6 @@
 import { html, useApp, useState, useMemo, Modal, Btn, Section, More, Picker } from '../ui.js'
 import { locate } from '../../inventory/index.js'
 import { placeOptions } from './dialogs.js'
-import { ItemRow } from './cards.js'
 import { when } from '../format.js'
 import { peopleOf, loans, loanNames, nameKey, lendEvents, borrowEvents, loanContext, currentLoanContext, checkLoanContext, returnEvents, loanHistory } from '../loan-history.js'
 export { peopleOf, loans, lendEvents }
@@ -11,15 +10,16 @@ const dayOf = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', mon
 const input = t => t ? new Date(t).toLocaleDateString('sv') : ''
 const deadline = l => l.due ? ', ' + (l.late ? 'срок был' : 'до') + ' ' + dayOf(l.due) : ''
 const destinations = app => placeOptions(app, p => p.type !== 'person')
+const changed = 'Записи изменились. Проверьте их и повторите действие.'
 
 const staleDialog = onClose => html`<${Modal} title="Отдано и чужое" onClose=${onClose}>
   <form class="form" onSubmit=${e => e.preventDefault()}>
-    <p class="note hot" role="alert">Эту запись нельзя добавить</p>
+    <p class="note hot" role="alert">${changed}</p>
     <${Btn} onClick=${onClose}>Закрыть</${Btn}>
   </form>
 </${Modal}>`
 
-export function LoanDialog({ draft = {}, opening, onClose }) {
+export function LoanDialog({ draft = {}, opening, onClose, onRecorded }) {
   const app = useApp()
   const [start] = useState(opening || loanContext(app))
   const [f, setF] = useState({
@@ -54,7 +54,10 @@ export function LoanDialog({ draft = {}, opening, onClose }) {
     if (due && !Number.isFinite(due.getTime())) return setError('Вернуть до?')
     const data = { name: label, who, due: due?.toISOString() || null }
     const events = out ? lendEvents(inv, { ...data, item: f.fresh ? null : f.item, utterance: draft.utterance }) : borrowEvents({ ...data, place: f.place })
-    if (app.send(events, label + (out ? ': отдано (' : ': записано, вернуть (') + who + ')')) onClose()
+    if (app.send(events, label + (out ? ': отдано (' : ': записано, вернуть (') + who + ')')) {
+      onClose()
+      onRecorded?.(events.find(event => event.item).item)
+    }
   }
   return html`<${Modal} title=${out ? 'Отдать на время' : 'Взято у кого-то'} onClose=${onClose}>
     <form class="form" onSubmit=${save}>
@@ -76,14 +79,14 @@ export function LoanDialog({ draft = {}, opening, onClose }) {
     </form>
   </${Modal}>`
 }
-export function askLoan(app, draft) {
+export function askLoan(app, draft, onRecorded) {
   const opening = loanContext(app)
-  app.setDialog({ type: 'custom', body: close => html`<${LoanDialog} draft=${draft} opening=${opening} onClose=${close} />` })
+  app.setDialog({ type: 'custom', body: close => html`<${LoanDialog} draft=${draft} opening=${opening} onClose=${close} onRecorded=${onRecorded} />` })
 }
 
 function recordReturn(app, id, place, expected) {
   if (!checkLoanContext(app.store, expected)) {
-    app.say('Эту запись нельзя добавить', 'bad')
+    app.say(app.store.trouble === 'read' ? 'Эту запись нельзя добавить' : changed, 'bad')
     return false
   }
   const { inv } = expected, events = returnEvents(inv, id, place)
@@ -116,9 +119,51 @@ function History({ display }) {
     ${r.place && ' · ' + (path(r.place) || 'место убрано')}<br /><small>${when(r.at, now)}</small>
   </span></li>`} /></ul>` : html`<p class="muted">Ничего не нашлось</p>`
 }
+// Keep the full decision visible. Only move the containing panel, never the page.
+function revealLoan(row, focus) {
+  const panel = row?.closest('.scroll')
+  if (!panel) return
+  const bounds = panel.getBoundingClientRect(), box = row.getBoundingClientRect(), pad = 10
+  const target = box.height + 2 * pad > panel.clientHeight ? focus.getBoundingClientRect() : box
+  const above = target.top - bounds.top - pad, below = target.bottom - bounds.bottom + pad
+  if (above < 0) panel.scrollTop += Math.floor(above)
+  else if (below > 0) panel.scrollTop += Math.ceil(below)
+}
+
+function LoanRow({ id, label, sub, on, act, select }) {
+  // A pointer press must not move its own click target.
+  const focus = e => { if (e.target.matches(':focus-visible')) revealLoan(e.currentTarget, e.target) }
+  return html`<div class=${'row act' + (on ? ' on' : '')} data-loan=${id}
+    style="display:grid;gap:4px;padding:6px" onFocusCapture=${focus}>
+    <button type="button" class="row" onClick=${select}>
+      <span class="dot"></span><span><b>${label}</b><small>${sub}</small></span>
+    </button>
+    ${act}
+  </div>`
+}
+
 export function Loans({ always }) {
   const app = useApp(), { inv, now } = app, list = loans(inv, now), [history, setHistory] = useState(false)
+  const [limit, setLimit] = useState(6)
   if (!list.length && !always) return ''
+  const add = e => {
+    const opener = e.currentTarget
+    askLoan(app, {}, id => {
+      // A new loan may sort below the first page. Wait for modal focus restoration.
+      const saved = app.store.view.inv
+      const position = loans(saved, now).findIndex(l => l.item === id)
+      if (position >= limit) setLimit(position + 1)
+      requestAnimationFrame(() => {
+        if (saved !== app.store.view.inv || !opener.isConnected || opener.ownerDocument.activeElement !== opener) return
+        const rows = opener.closest('section').querySelectorAll('[data-loan]')
+        const row = [...rows].find(node => node.dataset.loan === id)
+        if (!row) return
+        const identity = row.querySelector('button.row')
+        identity.focus({ preventScroll: true })
+        revealLoan(row, identity)
+      })
+    })
+  }
   const display = loanNames(inv)
   const row = l => {
     const i = inv.items.get(l.item), out = l.dir === 'out', kind = l.late ? 'main' : 'soft'
@@ -128,14 +173,16 @@ export function Loans({ always }) {
     const sub = identity + (out ? 'Отдано: ' : 'владелец: ') + l.who + deadline(l) + via
     const home = inv.places.get(i.home)
     const expected = loanContext(app)
-    const act = out ? html`<span style="display:grid;gap:4px;flex:0 0 46%;padding:4px">
-      ${home && home.type !== 'person' && html`<${Btn} class="small" kind=${kind} style="white-space:normal;height:auto;padding:6px;overflow-wrap:anywhere" onClick=${() => recordReturn(app, i.id, home.id, expected)}>Дома · ${app.path(home.id)}</${Btn}>`}
-      <button class="link" onClick=${() => backHome(app, i.id, expected)}>Где теперь лежит</button>
-    </span>` : html`<${Btn} class="small" kind=${kind} onClick=${() => giveBack(app, i.id, expected)}>Вернули</${Btn}>`
-    return html`<${ItemRow} key=${i.id} id=${i.id} on=${l.late} sub=${sub} act=${act} />`
+    const info = i.label + ' · ' + sub
+    const destination = home && home.type !== 'person' && 'Дома · ' + app.path(home.id)
+    const act = out ? html`<span style="display:grid;gap:5px">
+      ${destination && html`<${Btn} class="small" kind=${kind} aria-label=${destination + ' · ' + info} style="white-space:normal;height:auto;min-height:32px;padding:6px;overflow-wrap:anywhere" onClick=${() => recordReturn(app, i.id, home.id, expected)}>${destination}</${Btn}>`}
+      <button type="button" class="link" style="min-height:28px;text-align:center" aria-label=${'Где теперь лежит · ' + info} onClick=${() => backHome(app, i.id, expected)}>Где теперь лежит</button>
+    </span>` : html`<${Btn} class="small" kind=${kind} aria-label=${'Вернули · ' + info} onClick=${() => giveBack(app, i.id, expected)}>Вернули</${Btn}>`
+    return html`<${LoanRow} key=${i.id} id=${i.id} label=${i.label} on=${l.late} sub=${sub} act=${act} select=${() => app.select({ item: i.id }, true)} />`
   }
-  return html`<${Section} title="Отдано и чужое" aside=${html`<button class="link" onClick=${() => askLoan(app, {})}>Записать</button>`}>
-    <div style="overflow-wrap:anywhere"><${More} list=${list} row=${row} /></div>
+  return html`<${Section} title="Отдано и чужое" aside=${html`<button class="link" onClick=${add}>Записать</button>`}>
+    <div style="overflow-wrap:anywhere"><${More} key=${limit} n=${limit} list=${list} row=${row} /></div>
     ${!list.length && html`<p class="muted">Отдано: 0, чужих нет.</p>`}
     <button class="link" aria-expanded=${history} onClick=${() => setHistory(!history)}>История</button>
     ${history && html`<${History} display=${display} />`}
