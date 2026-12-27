@@ -117,12 +117,16 @@ const known = s => s && Object.hasOwn(SETTLE, s.as)
 const coverage = new WeakMap()
 function doubtful(inv, trip, id, l) {
   const { absences, inventory, lastMove } = trip.evidence
-  return (absences.get(id) || []).some(search => {
+  return (absences.get(id) || []).some((search, index, searches) => {
     if (!after(trip, search.id, l.event)) return false
     if (!l.attached && !after(trip, lastMove, search.id)) return within(inv, l.place, search.place)
     if (!coverage.has(search)) {
       const before = project(inventory.slice(0, search.end))
-      coverage.set(search, within(before, locate(before, id)?.place, search.place))
+      const focus = locate(before, id)?.place
+      // This item's consecutive searches share one inventory prefix. Keep only their answers.
+      for (let i = index; i < searches.length && searches[i].end === search.end; i++) {
+        coverage.set(searches[i], within(before, focus, searches[i].place))
+      }
     }
     return coverage.get(search)
   })
