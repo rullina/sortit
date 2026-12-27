@@ -112,11 +112,13 @@ function Site({ home, store, suffix, was }) {
   const follow = !draft && !shoot && !round && !dress && !journal && !old && (tab === 'home' || tab === 'things')
   useEffect(() => {
     const jump = jumpTo.current === sel, last = previous.current
-    if (jump) jumpTo.current = null
-    previous.current = follow && viewer ? mark : null
+    // Preserve only an explicit request for the current selection. Resolve its location after recovery.
+    const requested = follow && (jump || last?.selected === sel)
+    jumpTo.current = !viewer && requested ? sel : null
+    previous.current = follow && viewer ? { mark, selected: requested ? sel : null } : null
     if (!viewer) return
     viewer.highlight(viewerMark(viewer, mark))
-    const aim = follow && focusTarget(viewer, sel, last, mark, jump)
+    const aim = follow && focusTarget(viewer, sel, last?.mark, mark, jump)
     if (aim) viewer.focus(aim)
   }, [viewer, drawn, sel, tab, follow, variant, layout])
   const homeView = tab === 'home' && !draft && !shoot && !round && !journal && !dress
