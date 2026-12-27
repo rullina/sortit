@@ -109,3 +109,50 @@ test('a stale finding cannot be reassigned after a departure is replaced or its 
   assert.deepEqual(read([...start(), found('s'), mark('back'), partial('new'), ...finish, withdraw()]).open, [['head', 'pending', 'new']])
   assert.deepEqual(read([...start(), mark('back'), partial('new'), ...finish, found('s', 'stand'), withdraw()]).open, [['head', 'pending', 'new']])
 })
+
+test('an older return snapshot resolves a prior exception only with surviving proof from that leg', () => {
+  const stop = event('depart', 'stop', { leg: 's1', took: ['stand'], without: [] })
+  const before = [...start(true), packed('s1', 'stand'), mark('s1'), stop, packed('back', 'stand')]
+  const gained = event('gain', 'new', { item: 'head', leg: 'back' })
+  const proof = { ...packed('back', 'head'), place: 'front' }
+  const attached = { id: 'a', kind: 'attached', trip: 'A', item: 'head', leg: 'back', to: 'stand' }
+  const returned = event('depart', 'return', { leg: 'back', took: need, without: [] })
+  const miss = { kind: 'absent', item: 'head', place: 'bag', id: 'miss' }
+  const pending = [['head', 'pending', 'stop']]
+  const replay = (middle = [], later = [], departure = returned) => {
+    const result = read([...before, ...middle, departure, ...finish, ...later, withdraw()])
+    assert.deepEqual(result.trip.departed.get('s1').took, ['stand'])
+    assert.deepEqual(result.trip.departed.get('back').took, departure.took)
+    assert.deepEqual(result.trip.departed.get('back').without, departure.without)
+    return result.open
+  }
+  assert.deepEqual(replay([gained, proof]), [])
+  assert.deepEqual(replay([proof]), [])
+  assert.deepEqual(replay([attached]), [])
+  assert.deepEqual(replay([proof], [{ kind: 'seen', id: 'move', item: 'head', place: 'cab' }]), [])
+  assert.deepEqual(replay([proof, { ...miss, place: 'cab' }]), [])
+  assert.deepEqual(replay([proof, miss], [withdraw('miss')]), [])
+  for (const m of [[], [gained], [proof, miss], [{ ...proof, place: 'cab' }], [{ ...proof, leg: 's1' }],
+    [{ ...proof, trip: 'B' }], [{ ...proof, item: 'stand' }], [{ id: 'old', kind: 'packed', item: 'head', leg: 'back', place: 'front' }],
+    [{ ...attached, trip: 'B' }], [attached, { ...miss, item: 'stand' }]]) assert.deepEqual(replay(m), pending)
+  assert.deepEqual(replay([], [proof]), pending)
+  assert.deepEqual(replay([proof], [withdraw('backhead')]), pending)
+  assert.deepEqual(replay([attached], [withdraw('a')]), pending)
+  assert.deepEqual(replay([proof], [], { ...returned, took: ['stand'] }), pending)
+  assert.deepEqual(replay([proof], [], { ...returned, pendingVersion: 8 }), pending)
+  assert.deepEqual(replay([proof], [], { ...returned, without: ['head'] }), pending)
+})
+
+test('older return checks cannot be inferred from a host, a stale check, or a later bag change', () => {
+  const stop = event('depart', 'stop', { leg: 's1', took: ['stand'], without: ['head'] })
+  const proof = packed('back', 'head'), base = [...start(true), packed('s1', 'stand')]
+  const end = [event('depart', 'return', { leg: 'back', took: need }), ...finish]
+  const later = [stop, packed('back', 'stand')]
+  const pending = [['head', 'pending', 'stop']]
+  assert.deepEqual(read([...base, proof, ...later, ...end]).open, pending)
+  assert.deepEqual(read([...base, ...later, ...end]).open, pending)
+  assert.deepEqual(read([...base, ...later, proof, ...end, event('edit', 'edit', { bag: 'cab' })]).open, [])
+  const duo = [...start(true), { ...stop, took: [], without: need }, packed('back', 'stand'), proof]
+  assert.deepEqual(read([...duo, ...end]).open, [])
+  assert.deepEqual(read([...duo, ...end, withdraw('backhead')]).open, pending)
+})

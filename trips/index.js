@@ -69,7 +69,17 @@ export function fold(events) {
             if (!carried.has(item) && !settles(trip, s, e.leg)) unresolved.add(item)
           }
         }
-        for (const item of took) if (e.pendingVersion === 1) {
+        // A legacy snapshot may list a previously unchecked unit. Require a scoped
+        // check at departure, before later moves. One projection serves all such units.
+        let atDeparture
+        for (const item of took) {
+          if (!trip.unchecked.has(item) && !trip.settled.has(item)) continue
+          if (e.pendingVersion === undefined) {
+            if (unresolved.has(item)) continue
+            atDeparture ??= project(events.filter(row => evidence.order.has(row.id)))
+            const s = trip.settled.get(item)
+            if (!proven(atDeparture, trip, e.leg, item, 0, true) || (s && !after(trip, locate(atDeparture, item).event, s.id))) continue
+          } else if (e.pendingVersion !== 1) continue
           trip.unchecked.delete(item)
           trip.settled.delete(item)
         }
@@ -163,18 +173,18 @@ function doubtful(inv, trip, id, l) {
 }
 
 // A detachable part needs its own evidence on the same leg, even on a confirmed host.
-function proven(inv, trip, leg, id, depth = 0) {
+function proven(inv, trip, leg, id, depth = 0, requireTrip = false) {
   const l = locate(inv, id), k = legIndex(trip, leg)
   if (!l || depth > 9 || k < 0 || doubtful(inv, trip, id, l) || inv.items.get(id)?.retired) return false
   const mark = l.attached ? inv.hosts.get(id) : l
   if (mark.leg !== leg) return false
   if (mark.trip === undefined) {
-    if (trip.evidence.tripCount !== 1) return false // only unambiguous v1 marks
+    if (requireTrip || trip.evidence.tripCount !== 1) return false // only unambiguous v1 marks
   } else {
     const start = k ? trip.departed.get(trip.legs[k - 1].id)?.id : trip.planId
     if (mark.trip !== trip.id || !after(trip, l.event, start)) return false
   }
-  if (l.attached) return proven(inv, trip, leg, mark.to, depth + 1)
+  if (l.attached) return proven(inv, trip, leg, mark.to, depth + 1, requireTrip)
   return l.kind === 'packed' && (within(inv, l.place, trip.bag) || (l.place === 'me' && inv.places.get('me')?.type === 'person'))
 }
 
