@@ -18,7 +18,9 @@ function Notes({ start, onClose }) {
   const read = useMemo(() => readNotes(text, { items: live, places: [...inv.places.values()].filter(p => p.parent), people: peopleOf(inv).map(p => p.label), wearable, now: stamp }), [text, inv])
   const rows = read.map(r => { // what the person changed wins over what was understood
     const k = r.id + r.text, f = fix[k] || {}, item = f.item ?? (r.items?.length === 1 ? r.items[0] : ''), place = f.place ?? (r.event ? r.event.place : r.places?.length === 1 ? r.places[0] : ''), move = r.event && r.event.kind !== 'seen', label = f.label ?? r.name
-    const full = r.kind === 'move' ? move || !!(item && place) : r.kind === 'new' ? !!label?.trim() : !!r.ready; return { ...r, name: label, k, item, place, move, full, on: full && (f.on ?? (r.kind !== 'new' || !!place)) }
+    // Match Command's uncertainty cues on the original sentence. A checkbox or edit still confirms the row.
+    const tentative = r.kind === 'move' && (r.text.includes('?') || /(?:^|[^\p{L}\p{N}])(?:вроде|кажется|наверное?|возможно|может|похоже|вероятно|сомневаюсь|бы|ли|не)(?![\p{L}\p{N}])/iu.test(r.text))
+    const full = r.kind === 'move' ? move || !!(item && place) : r.kind === 'new' ? !!label?.trim() : !!r.ready; return { ...r, name: label, k, item, place, move, full, on: full && (f.on ?? (!tentative && (r.kind !== 'new' || !!place))) }
   })
   const set = (k, o) => setFix({ ...fix, [k]: { ...fix[k], ...o } }), chosen = rows.filter(r => r.on), trip = chosen.find(r => r.kind === 'trip'), writes = chosen.filter(r => r.kind !== 'trip')
   const save = () => {
