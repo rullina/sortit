@@ -3,6 +3,12 @@
 //   head/current                { gen }            which log is the current one
 //   gens/<gen>/parts/<part>     { events: [...] }  the start of the log in pieces, then one growing piece per browser
 const PIECE = 200, FULL = 120000 // events in a base piece; characters in a growing one, documents of the store are capped
+// Reject malformed list fields before the provider can feed them to a projection.
+function invalidEvent(e) {
+  if (!e?.id || !e.kind) return true
+  const lists = e.kind === 'trip.plan' ? ['need', 'legs', 'wear'] : e.kind === 'trip.edit' ? ['legs'] : e.kind === 'kit.save' ? ['items', 'words'] : []
+  return lists.some(key => e[key] != null && !Array.isArray(e[key]))
+}
 const nothing = { read: () => null, write: () => {} }
 // started keeps the name of a log that was begun on purpose and has not reached the store yet, so a closed page does not bring the old one back
 export async function connect(store, db, { device, aside, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
@@ -28,12 +34,22 @@ export async function connect(store, db, { device, aside, started = nothing, aga
   }
   function follow(gen) { // listen to all pieces of one log
     if (following === gen) return; stop && stop(); following = gen; docs = new Map(); sure = false
+    let expected = store.gen
     stop = parts(gen).onSnapshot(s => {
       if (gen !== following || dead) return
       const entries = s.docs.map(d => [d.id, d.data()?.events])
-      if (entries.some(([, events]) => !Array.isArray(events) || events.some(e => !e?.id || !e.kind))) {
+      if (entries.some(([, events]) => !Array.isArray(events) || events.some(invalidEvent))) {
         sure = false
         onState('error', new Error('Invalid event batch'))
+        return
+      }
+      // A storage event may still be queued when this callback arrives.
+      // Refresh before merging, without echoing another tab's replacement.
+      applying = true
+      try { store.sync() } finally { applying = false }
+      if (store.gen !== expected || store.trouble) {
+        sure = false
+        onState('error', new Error('Local log changed or unavailable'))
         return
       }
       docs = new Map(entries)
@@ -41,6 +57,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
       if (gen !== store.gen) {
         if (s.metadata.fromCache || !all.length) return
         if (!acceptForeign(all, gen)) { sure = false; onState('error', new Error('Replacement was not saved')); return }
+        expected = gen
       } else {
         store.merge(all)
         if (store.trouble) { sure = false; onState('error', new Error('Local merge was not saved')); return }
