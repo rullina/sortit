@@ -15,7 +15,7 @@ export function keys(k) {
     const at = (x, z) => [x * Math.cos(angle) + z * Math.sin(angle), y,
       side * 0.004 - x * Math.sin(angle) + z * Math.cos(angle)]
     k.cyl(0.011, 0.005, at(-0.002, 0), 'brass', { seg: 10 })
-    if (side > 0) k.cyl(0.009, 0.006, [-0.002, 0.01, 0.0034], '#cd813b', { seg: 10, top: 0.007 })
+    if (side > 0) k.cyl(0.014, 0.011, [0, 0.009, 0], '#cd813b', { seg: 10, top: 0.012 })
     k.box(0.039, 0.003, 0.006, at(0.023, 0), 'brass', { r: 0, ry: angle })
     for (const x of [0.026, 0.033, 0.04]) {
       k.box(0.004, 0.003, 0.004, at(x, side * 0.005), 'brass', { r: 0, ry: angle })

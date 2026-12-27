@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { placement, sharedPiece, linkPoint, focusElevation } from './props/siting.js'
+import { placement, sharedPiece, linkPoint, focusElevation, laptopOpen } from './props/siting.js'
 import { BUILD, sizeOf } from './furniture.js'
 
 test('a shared cabinet, missing slot or room cannot confer a shelf', () => {
@@ -37,4 +37,20 @@ test('the cabinet keeps the given shelf order, including single and shared shelv
     assert.deepEqual(slots.map(s => s[0]), shelves || Array(4).fill('cab'))
     assert.ok(slots.every((s, i) => s[4] > 0 && (!i || s[1][1] > slots[i - 1][1][1])))
   }
+})
+
+test('the bottom wardrobe shelf clears the bed without changing upper shelves', () => {
+  const t = { exact: true, F: { f: { type: 'wardrobe', shelves: ['low', 'high'] } }, foot: { y: 0.12 } }
+  assert.equal(focusElevation(t), 0.45)
+  assert.equal(focusElevation({ ...t, foot: { y: 0.65 } }), 0.29)
+  assert.equal(focusElevation({ ...t, p: { y: 1.2 } }), 0.88)
+})
+
+test('close the display lid only when the open model exceeds free height', () => {
+  const item = Object.freeze({ look: 'laptop' })
+  assert.equal(laptopOpen(item, 0.202, 1), true)
+  assert.equal(laptopOpen(item, 0.2, 1), false)
+  assert.equal(laptopOpen(item, 0.15, 0.6), true)
+  assert.equal(laptopOpen({ ...item, sizeMm: [300, 220, 30] }, 0.25, 1), false)
+  assert.equal(laptopOpen({ look: 'head' }, 0.05, 1), undefined)
 })

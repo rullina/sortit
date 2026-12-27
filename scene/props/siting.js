@@ -16,9 +16,19 @@ export function linkPoint(spot) {
 }
 
 export function focusElevation(t) {
+  if (t.foot && t.p?.y - t.foot.y > 0.8) return 0.88
+  // Clear the bed and the cut wall in front of a low wardrobe shelf.
+  if (t.F?.f.type === 'wardrobe' && t.foot?.y < 0.3) return 0.45
   if (t.F?.f.shelves) return t.exact ? 0.29 : 0.36
   if (!t.exact) return 0.5
-  if (t.foot && t.p?.y - t.foot.y > 0.8) return 0.88
+  if (t.foot && t.F?.f.type === 'keyrail') return 0.96
   if (t.foot && t.F?.f.type === 'desk' && t.size < 0.17) return 1.45
   return 0.62
+}
+
+// Display only. A low shelf can show the closed laptop without changing its recorded dimensions.
+export function laptopOpen(item, clearance, scale) {
+  if (item.look !== 'laptop') return undefined
+  const heightScale = Math.max(0.45, Math.min(2.2, (item.sizeMm?.[2] ?? 20) / 20))
+  return clearance >= 0.202 * scale * heightScale
 }

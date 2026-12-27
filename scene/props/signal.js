@@ -42,7 +42,7 @@ export function hub(k, c) {
     k.box(0.017, 0.005, 0.002, [x, 0.009, 0.0315], 'ink', flat)
   }
   for (let i = 0; i < 6; i++) inset(k, -0.041 + i * 0.008, 0.0234, 0, 0.003, 0.031, 'ink')
-  inset(k, 0.04, 0.0234, 0, 0.009, 0.031, 'brass')
+  inset(k, 0.04, 0.0234, 0, 0.009, 0.031, 'ink')
 }
 
 export function charger(k, c) {
@@ -58,17 +58,16 @@ export function cable(k, c) {
   const wire = c || 'ink', points = []
   for (let i = 0; i <= 32; i++) {
     const angle = i * Math.PI / 8
-    points.push([0.055 * Math.sin(angle), 0.005 + 0.022 * i / 32, 0.055 * Math.cos(angle)])
+    const r = 0.055 - Math.max(0, i - 27) * 0.0046
+    points.push([r * Math.sin(angle), 0.005 + 0.022 * i / 32, r * Math.cos(angle)])
   }
   k.tube(points, 0.004, wire, { seg: 56 })
-  // A folded keeper bridges the coil. Its visible face is also a solid selection target.
-  k.box(0.124, 0.003, 0.032, [0, 0.032, 0], 'brass', flat)
-  for (const side of [-1, 1]) k.box(0.003, 0.032, 0.032, [side * 0.0605, 0, 0], 'brass', flat)
-  k.box(0.032, 0.003, 0.033, [0, 0.035, 0], wire, flat)
-  inset(k, 0, 0.0382, 0, 0.018, 0.006, 'grey')
-  for (const [i, side] of [-1, 1].entries()) {
-    const y = i ? 0.027 : 0.005
-    k.box(0.024, 0.01, 0.018, [side * 0.011, y - 0.005, 0.055], wire, { r: 0.003 })
-    k.box(0.009, 0.005, 0.014, [side * 0.027, y - 0.0025, 0.055], 'grey', flat)
+  // Narrow woven keeper. The solid face remains selectable between the loops.
+  k.box(0.124, 0.003, 0.024, [0, 0.032, 0], 'grey', flat)
+  for (const side of [-1, 1]) k.box(0.003, 0.032, 0.024, [side * 0.0605, 0, 0], 'grey', flat)
+  for (const x of [-0.049, -0.044]) inset(k, x, 0.0353, 0, 0.0025, 0.023, wire)
+  for (const [side, y, z] of [[-1, 0.005, 0.055], [1, 0.027, 0.032]]) {
+    k.box(0.024, 0.01, 0.018, [side * 0.011, y - 0.005, z], wire, { r: 0.003 })
+    k.box(0.009, 0.005, 0.014, [side * 0.027, y - 0.0025, z], 'grey', flat)
   }
 }

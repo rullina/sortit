@@ -2,7 +2,7 @@
 // It never decides where anything is: places come from the inventory, the scene only shows them.
 import * as THREE from 'three'
 import { MapControls } from './vendor/MapControls.js'
-import { placement, sharedPiece, linkPoint, focusElevation } from './props/siting.js'
+import { placement, sharedPiece, linkPoint, focusElevation, laptopOpen } from './props/siting.js'
 import { Kit, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
@@ -144,8 +144,10 @@ export function createViewer(host, options = {}) {
     let changed = false; const drop = T => { stopFlight(T.group); thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
     for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
     for (const [key, a] of wanted) {
-      const sign = [a.o.look, a.o.color, a.o.sizeMm, a.o.look === 'stand' && a.s.h].join(); let T = things.get(key)
-      if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h: a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
+      const h = a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined
+      const open = laptopOpen(a.o, a.s.h, a.k)
+      const sign = [a.o.look, a.o.color, a.o.sizeMm, h, open].join(); let T = things.get(key)
+      if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h, open })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
       T.to = a; const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
       if (T.scale !== a.k || T.group.position.distanceTo(goal) > 0.001 || Math.abs(T.group.rotation.y - ry - (a.o.turn || 0)) > 0.001) changed = true
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
@@ -307,7 +309,7 @@ export function createViewer(host, options = {}) {
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) {
-      const s = t.size ? Math.min(0.72, Math.max(0.33, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
+      const s = t.size ? Math.min(0.72, Math.max(0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
       const p = t.p, face = t.F ? t.ry : az
       const delta = Math.atan2(Math.sin(az - face), Math.cos(az - face))
       const a = top ? 0 : face + (Math.abs(delta) < 0.9 ? delta * 0.6 : 0.42 * Math.sign(delta || 1))
