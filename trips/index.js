@@ -11,11 +11,21 @@ export const SETTLE = {
 
 export function fold(events) {
   const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
+  // Shared event order also works for untimed v1 records and equal timestamps.
+  const evidence = { order: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
   for (const { e, t } of ordered(events)) {
-    if (voided.has(e.id) || done.has(e.id) || !String(e.kind).startsWith('trip.')) continue
+    if (voided.has(e.id) || done.has(e.id)) continue
     done.add(e.id)
+    evidence.order.set(e.id, done.size)
+    if (e.kind === 'absent') {
+      const list = evidence.absences.get(e.item) || []
+      list.push({ id: e.id, place: e.place })
+      evidence.absences.set(e.item, list)
+    }
+    if (e.kind === 'seen' && e.origin) evidence.origins.set(e.id, e.origin)
+    if (!String(e.kind).startsWith('trip.')) continue
     if (e.kind === 'trip.plan') {
-      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), looked: new Map(), home: null, closed: null, planned: t, example: e.source === 'example' })
+      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, evidence, planId: e.id, unchecked: new Map(), title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), looked: new Map(), home: null, closed: null, planned: t, example: e.source === 'example' })
       continue
     }
     const trip = trips.get(e.trip); if (!trip) continue
@@ -24,14 +34,32 @@ export function fold(events) {
       case 'trip.qty': if (e.n > 1) trip.qty[e.item] = Math.round(e.n); else delete trip.qty[e.item]; break
       case 'trip.wear': e.on === false ? trip.wear.delete(e.item) : trip.wear.add(e.item); break
       case 'trip.need': trip.need = e.on === false ? trip.need.filter(i => i !== e.item) : [...new Set([...trip.need, e.item])]; break
-      case 'trip.depart': trip.departed.set(e.leg, { took: [...(e.took || [])], without: [...(e.without || [])], at: t, id: e.id }); break
+      case 'trip.depart': {
+        if (trip.departed.has(e.leg)) break
+        const took = [...(e.took || [])], without = [...(e.without || [])]
+        trip.departed.set(e.leg, { took, without, at: t, id: e.id, pendingVersion: e.pendingVersion })
+        if (legIndex(trip, e.leg) <= 0) break // outbound omissions did not leave home
+        for (const item of took) if (e.pendingVersion === 1) trip.unchecked.delete(item)
+        for (const item of without) {
+          if (!trip.unchecked.has(item)) trip.unchecked.set(item, { item, origin: e.id, leg: e.leg, at: t, pending: true })
+          const s = trip.settled.get(item)
+          if (e.pendingVersion === undefined && s?.as === 'lost' && s.leg === e.leg) s.legacy = true
+        }
+        break
+      }
       case 'trip.gain': trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought' }); break
-      case 'trip.settle': if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id }); else trip.settled.delete(e.item); break
+      case 'trip.settle': {
+        if (e.origin && e.origin !== (trip.unchecked.get(e.item)?.origin ?? trip.home?.id)) break
+        if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id })
+        else trip.settled.delete(e.item)
+        break
+      }
       case 'trip.look': { const s = trip.looked.get(e.leg) || new Set(); e.on === false ? s.delete(e.spot) : s.add(e.spot); trip.looked.set(e.leg, s); break }
       case 'trip.home': trip.home = { at: t, id: e.id }; break
       case 'trip.close': trip.closed = { at: t, id: e.id }; break
     }
   }
+  evidence.tripCount = trips.size
   return trips
 }
 
@@ -61,36 +89,49 @@ export function due(trip, leg) {
   const k = legIndex(trip, leg)
   if (k <= 0) return [...trip.need]
   const before = trip.departed.get(trip.legs[k - 1].id), list = before ? [...before.took] : [...trip.need]
+  for (const [item, p] of trip.unchecked) if (legIndex(trip, p.leg) < k && !list.includes(item)) list.push(item)
   for (const [item, g] of trip.gained) if (legIndex(trip, g.leg) <= k && !list.includes(item)) list.push(item)
   return list
 }
 
-// was this very thing seen going into the bag on this leg?
-function proven(inv, trip, leg, id, depth = 0) {
-  const l = locate(inv, id)
-  if (!l || depth > 9) return false
-  const mine = x => x.leg === leg && (x.trip === undefined || x.trip === trip.id)
-  if (l.attached) { // riding on another thing counts only if somebody saw it attached during this leg
-    const host = inv.hosts.get(id)
-    return mine(host) && proven(inv, trip, leg, host.to, depth + 1)
-  }
-  return l.kind === 'packed' && mine(l)
+const after = (trip, id, since) => trip.evidence.order.get(id) > trip.evidence.order.get(since)
+const known = s => s && Object.hasOwn(SETTLE, s.as)
+function doubtful(inv, trip, id, l) {
+  // Inventory v1 retains only the latest search. An unrelated search cannot clear an earlier contradiction.
+  return (trip.evidence.absences.get(id) || []).some(e => after(trip, e.id, l.event) && within(inv, l.place, e.place))
 }
 
-// One check for one leg. ready is true only when every due thing is proven or knowingly settled.
+// A detachable part needs its own evidence on the same leg, even on a confirmed host.
+function proven(inv, trip, leg, id, depth = 0) {
+  const l = locate(inv, id), k = legIndex(trip, leg)
+  if (!l || depth > 9 || k < 0 || doubtful(inv, trip, id, l) || inv.items.get(id)?.retired) return false
+  const mark = l.attached ? inv.hosts.get(id) : l
+  if (mark.leg !== leg) return false
+  if (mark.trip === undefined) {
+    if (trip.evidence.tripCount !== 1) return false // only unambiguous v1 marks
+  } else {
+    const start = k ? trip.departed.get(trip.legs[k - 1].id)?.id : trip.planId
+    if (mark.trip !== trip.id || !after(trip, l.event, start)) return false
+  }
+  if (l.attached) return proven(inv, trip, leg, mark.to, depth + 1)
+  return l.kind === 'packed' && (within(inv, l.place, trip.bag) || (l.place === 'me' && inv.places.get('me')?.type === 'person'))
+}
+
+// An exception can authorize leaving without claiming that every item is present.
 export function check(inv, trip, leg = currentLeg(trip)) {
   const packed = [], missing = [], settled = []
+  if (leg == null) return { leg, packed, missing, settled, ready: false }
   for (const id of due(trip, leg)) {
     const s = trip.settled.get(id)
-    if (proven(inv, trip, leg, id)) packed.push(id)
-    else if (s && legIndex(trip, s.leg) <= legIndex(trip, leg)) settled.push({ item: id, ...s, open: SETTLE[s.as]?.open ?? true })
+    if (proven(inv, trip, leg, id) && (!s || after(trip, locate(inv, id).event, s.id))) packed.push(id)
+    else if (known(s) && legIndex(trip, s.leg) >= 0 && legIndex(trip, s.leg) <= legIndex(trip, leg)) settled.push({ item: id, ...s, open: SETTLE[s.as].open })
     else {
       const thing = inv.items.get(id), host = thing && thing.fits
-      missing.push({ item: id, critical: !!(thing && thing.critical), hostPacked: !!(host && proven(inv, trip, leg, host)), last: locate(inv, id) })
+      missing.push({ item: id, critical: !!thing?.critical, hostPacked: !!(host && proven(inv, trip, leg, host)), last: locate(inv, id) })
     }
   }
   missing.sort((a, b) => b.hostPacked - a.hostPacked || b.critical - a.critical)
-  return { leg, packed, missing, settled, ready: !missing.length && packed.length + settled.length > 0 }
+  return { leg, packed, missing, settled, ready: !missing.length && !settled.some(s => s.open) && packed.length + settled.length > 0 }
 }
 
 // Removable parts of listed things that nobody put on the list. A question for the person, not an addition.
@@ -111,27 +152,51 @@ export function route(inv, trip, leg, roomOf) {
 
 // what the bag held when it was last checked. The way back may have gone unchecked, then it is the list of the way there
 export const lastTaken = trip => [...trip.departed.values()].at(-1)?.took || []
-// After coming home: what is still in the bag and where each thing lives.
+// Arriving without a return check leaves the previous list and purchases to verify.
+function outstanding(trip) {
+  const items = new Map(trip.unchecked), leg = currentLeg(trip)
+  if (trip.home && leg && trip.departed.size) {
+    for (const item of due(trip, leg)) if (!items.has(item)) items.set(item, { item, pending: true, origin: trip.home.id, leg, at: trip.home.at })
+  }
+  return items
+}
+
+function found(inv, trip, item, origin) {
+  const l = locate(inv, item)
+  if (!l || !after(trip, l.event, origin) || doubtful(inv, trip, item, l)) return false
+  if (l.kind === 'seen' && !l.attached) return l.trip === trip.id && trip.evidence.origins.get(l.event) === origin
+  return !trip.home && proven(inv, trip, currentLeg(trip), item)
+}
+
+// Only a fresh, direct placement outside the bag proves a thing was put away.
 export function unpacking(inv, trip) {
-  const took = lastTaken(trip)
-  return took.map(id => {
-    const l = locate(inv, id), inBag = !!(l && l.place && trip.bag && (l.kind === 'packed' || within(inv, l.place, trip.bag)))
-    return { item: id, home: inv.items.get(id)?.home ?? null, put: !inBag, at: l && l.place }
+  const early = trip.home && currentLeg(trip), unresolved = outstanding(trip)
+  const list = early ? due(trip, currentLeg(trip)) : lastTaken(trip)
+  return list.map(item => {
+    const l = locate(inv, item), p = unresolved.get(item)
+    const put = !!(l?.place && l.kind === 'seen' && !l.attached && !within(inv, l.place, trip.bag) &&
+      after(trip, l.event, trip.home?.id) && !doubtful(inv, trip, item, l) && (!p || found(inv, trip, item, p.origin)))
+    return { item, home: inv.items.get(item)?.home ?? null, put, at: l?.place, pending: !!p && !put, origin: p?.origin }
   })
 }
 
-// obligations that outlive the trip: lent, left behind, never found, or left without a word
+// A skipped check is distinct from every disposition, including an explicit unsuccessful search.
 export function openEnds(inv, trip) {
-  const out = []
-  for (const [item, s] of trip.settled) if (SETTLE[s.as]?.open) {
-    const l = locate(inv, item)
-    if (!l || !l.at || l.at <= s.at) out.push({ item, as: s.as, at: s.at })
+  const out = [], pending = outstanding(trip)
+  for (const [item, p] of pending) {
+    if (!known(trip.settled.get(item)) && !found(inv, trip, item, p.origin)) out.push(p)
+  }
+  for (const [item, s] of trip.settled) if (known(s) && SETTLE[s.as].open) {
+    if (!found(inv, trip, item, s.id)) out.push({ item, as: s.as, at: s.at, legacy: s.legacy, origin: s.id })
   }
   return out
 }
 
-// events the interface sends. took is frozen at the moment of leaving
-export const depart = (inv, trip, leg) => { const c = check(inv, trip, leg); return { kind: 'trip.depart', trip: trip.id, leg, took: c.packed, without: c.missing.map(m => m.item) } }
+export function depart(inv, trip, leg) {
+  const c = check(inv, trip, leg)
+  return { kind: 'trip.depart', trip: trip.id, leg, took: c.packed, without: c.missing.map(m => m.item),
+    ...(legIndex(trip, leg) > 0 ? { pendingVersion: 1 } : {}) }
+}
 
 // why a listed thing cannot be taken now: lent, away with another trip, or not found where it should be
 export function trouble(inv, trip, id, others = []) {
