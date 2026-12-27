@@ -4,7 +4,7 @@ import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import seed from './demo.js'
 import { depart } from '../trips/index.js'
-import { orbitWork, showItemPin } from './orbit.js'
+import { orbitWork, showItemPin, known, followSelection } from './orbit.js'
 
 function setup(sample = seed) {
   const store = createStore({ read: () => null, write: () => {} })
@@ -51,4 +51,39 @@ test('disputed locations and unconfirmed bag contents stay pending without room 
 test('no trip has no room work or unresolved checks', () => {
   const { work } = setup({ ...seed, trip: null })
   assert.deepEqual(work(), { pending: null, rooms: new Map(), unmapped: 0 })
+})
+
+test('a disputed host removes both attached item cues without clearing the check', () => {
+  const { work, state, send } = setup(pair)
+  send({ kind: 'seen', item: 'stand', place: 's03' })
+  send({ kind: 'attached', item: 'head', to: 'stand' })
+  assert.equal(showItemPin(state().inv, 'head'), true)
+  send({ kind: 'absent', item: 'stand', place: 's03' })
+  assert.equal(showItemPin(state().inv, 'head'), false)
+  assert.equal(work().rooms.size, 0)
+  assert.equal(work().pending.missing.length, 2)
+})
+
+test('cyclic, missing, retired or personal locations have no precise anchor', () => {
+  const { inv } = setup(pair).state()
+  const hosts = new Map([['head', { to: 'stand' }], ['stand', { to: 'head' }]])
+  assert.equal(known({ ...inv, hosts }, 'head'), null)
+  assert.equal(known({ ...inv, hosts: new Map([['head', { to: 'missing' }]]) }, 'head'), null)
+  assert.equal(known({ ...inv, items: new Map(inv.items).set('head', { retired: true }) }, 'head'), null)
+  assert.equal(known({ ...inv, places: new Map(inv.places).set('cab', { type: 'person' }) }, 'head'), null)
+})
+
+test('frame the cabinet once only for the same selected item', () => {
+  const { state, send } = setup(pair)
+  const calls = [], viewer = { highlight: x => calls.push(['highlight', x.item]), focus: x => calls.push(['focus', x.item]) }
+  let prev = followSelection(viewer, null, 'head', known(state().inv, 'head'))
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  const current = known(state().inv, 'head')
+  followSelection(null, prev, 'head', current)
+  followSelection(viewer, 'stand', 'head', current)
+  followSelection(viewer, prev, 'head', null)
+  assert.deepEqual(calls, [])
+  prev = followSelection(viewer, prev, 'head', current)
+  followSelection(viewer, prev, 'head', current)
+  assert.deepEqual(calls, [['highlight', 'head'], ['focus', 'head']])
 })

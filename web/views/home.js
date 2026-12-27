@@ -21,16 +21,16 @@ export function HomeView() {
   const work = useMemo(() => orbitWork(app), [inv, trip, layout])
   const { rooms } = work
   useEffect(() => { viewer?.setLights(id => rooms.has(id) ? 1.07 : 0.19) }, [viewer, rooms])
-  useEffect(() => {
-    app.setTags(layout.rooms.filter(r => r.id !== room || sel.room).map(r => {
+  const tags = useMemo(() => layout.rooms.filter(r => r.id !== room || sel.room).map(r => {
       const ids = rooms.get(r.id), label = inv.places.get(r.id)?.label || r.label
       const hint = ids ? `По списку: ${ids.map(id => inv.items.get(id)?.label || id).join(', ')}` : label
       return { key: 'r-' + r.id, at: v => v.at.room(r.id), body: html`<button class="orbit-tag" title=${hint}
         aria-current=${sel.room === r.id ? 'location' : undefined} onClick=${() => app.select({ room: r.id }, true)}>
         <${Icon} n=${glyph(r.id)} s=${17} /><span>${label}</span><${Cue} ids=${ids} />
       </button>` }
-    }))
-  }, [room, sel.room, inv, rooms, layout])
+    }), [room, sel.room, inv, rooms, layout, viewer])
+  // Reopening Home clears tags even when the room and inventory stay unchanged.
+  useEffect(() => { if (app.tags !== tags) app.setTags(tags) }, [tags, app.tags])
   return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} work=${work} />`}`
 }
 function Rooms({ room, work }) {

@@ -90,7 +90,7 @@ function Site({ home, store, suffix, was }) {
     makeReal: () => { const now = app.draftNow(); if (!send([...draftEvents(app, now.moves), ...Object.entries(now.looks).map(([room, v]) => ({ kind: 'finish.set', room, ...v })), ...(shown ? [{ kind: 'variant.drop', variant: shown.id }] : [])], 'Так и записано: дома теперь так')) return; showVariant(null); leaveDraft(null) },
     stopDraft: () => leaveDraft(variant), resetDraft: () => { setTryLook({ ...look }); viewer.startDraft(variant) }, picture: () => savePicture(app, shoot ? shoot.title || 'Кадр' : 'Квартира'),
     filter, showThings: f => { setFilter(f); go('things') }, quick: () => quick(app), ask, askLine: text => setAsk({ text }), startRound: () => { go('order'); setRound(true) }, setPast, startJournal: () => { go('home'); setSel({}); setJournal(true) }, startDress: () => { go('home'); setSel({}); setDress(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
-    onPick: f => { pickers.current = f }
+    tags, onPick: f => { pickers.current = f }
   }
   // a moment in the past is only drawn, everything else goes on with today
   const old = useMemo(() => { if (!past) return null; const log = until(store.log, past), inv = project(log), l = arrange(home.layout, facts(log)); return { inv, layout: JSON.stringify(l.furniture) === JSON.stringify(layout.furniture) ? layout : l, finish: finished(home.layout, finishOf(log)) } }, [past, store.log, layout])
@@ -109,7 +109,8 @@ function Site({ home, store, suffix, was }) {
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
   const pins = [...tags, ...(showItemPin(inv, mark?.item) ? [{ key: 'pin', at: v => v.at.isExact(mark.item) ? v.at.item(mark.item) : null, body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
-    <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
+    <${Stage} selectedItem=${!draft && !shoot && !round && !dress && !journal && !old && (tab === 'home' || tab === 'things') ? mark?.item : null}
+      layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top"><div class="logo"><${Icon} n="orbit" s=${29} />sortit</div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
