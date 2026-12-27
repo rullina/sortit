@@ -6,6 +6,8 @@ Keep existing capture. Test a review prompt for a few risky constructions before
 
 Use Node 24, Python 3.10+ and a modern browser supporting JSON module imports. Serve the repository root on an available loopback port. A static server delivers local modules, fixture, fonts and styles. Parsing runs inside the page. No server logic or WebGL required.
 
+Chrome 160 checks JSON module loads against the connection policy. `connect-src 'self'` permits requests to the same loopback origin. The trial uses this for [room-trip.json](../../../contracts/v1/room-trip.json) and [lexicon.json](lexicon.json) only. The policy limits origins, not file types. External requests and form submissions remain blocked. Verify that the network log shows only local resources and that editing the input sends no requests.
+
 ```sh
 node --check research/02r/08-intent/ui.mjs
 node --test --test-concurrency=1 research/02r/08-intent/intent.test.mjs

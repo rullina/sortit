@@ -111,3 +111,17 @@ test('local trial source contains no storage, network or product writes', () => 
     assert.doesNotMatch(text, /localStorage|indexedDB|sessionStorage|fetch\(|sendBeacon|WebSocket|XMLHttpRequest|app\.report|innerHTML|https?:\/\//)
   }
 })
+
+test('CSP permits local JSON modules without allowing external connections', () => {
+  const html = readFileSync(new URL('index.html', import.meta.url), 'utf8')
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1]
+  assert.ok(policy)
+  const rules = policy.split(';').map(rule => rule.trim())
+  for (const rule of ["default-src 'none'", "connect-src 'self'", "form-action 'none'", "base-uri 'none'"]) {
+    assert.ok(rules.includes(rule), rule)
+  }
+  assert.ok(rules.every(rule => /^[a-z-]+ '(self|none)'$/.test(rule)))
+  const source = readFileSync(new URL('intent.mjs', import.meta.url), 'utf8')
+  assert.deepEqual([...source.matchAll(/from '([^']+\.json)'/g)].map(m => m[1]),
+    ['../../../contracts/v1/room-trip.json', './lexicon.json'])
+})
