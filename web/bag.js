@@ -1,96 +1,209 @@
 // Adapter to packing/ (W07). Turns the list of a trip into things its solver understands and shows the result in its own viewer.
 import * as THREE from 'three'
-import { similar } from './guess.js'
-import { balance, kindOf, litres, specOf } from './bags.js'
-import { html, useEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
+import { grams, toPack } from './bag-input.js'
+export { toPack }
+import { kindOf, litres, plannerSpecOf as specOf } from './bags.js'
+import { html, useEffect, useLayoutEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
+import { searchLane } from './bag-search.js'
+import { fit, loadOf, preview, request, status, visibility } from './bag-plan.js'
+import { scripts, viewer } from './bag-view.js'
+import { MeasureDialog } from './bag-measure-dialog.js'
+import { foldOf } from './bag-measure-fold.js'
 
-const COLORS = { ink: '#22252e', royal: '#4c6fe0', linen: '#efe9dc', peach: '#f4a98d', teal: '#3f9c90', orange: '#ff5b2e', yellow: '#ffc533', navy: '#31416f', grey: '#8d93a0', lilac: '#a995d6', red: '#b8433c', steel: '#c4c9cd' }
 const src = f => window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href
-let ready = null
-const load = () => ready ||= (async () => {
-  window.THREE = THREE
-  for (const f of ['things.js', 'solver.js', 'view.js']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src(f); s.onload = ok; s.onerror = () => no(new Error(f)); document.head.append(s) })
-  canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками'); window.View.init(canvas, {})
-})()
-let canvas = null
-const likely = i => !i.pack && !i.sizeMm ? similar(i.label) : null // no size yet: a similar sample thing, and the page says so
-export function toPack(item) { // sizes come from the item when it has them, otherwise from the sample catalogue
-  const { THINGS, resolve, custom } = window.Catalog, like = item.pack || likely(item), t = like && THINGS.find(x => x.id === like), cm = item.sizeMm && item.sizeMm.map(v => v / 10)
-  if (t) return { ...resolve(t, { ...(cm ? { size: cm } : {}), ...(item.massG ? { kg: item.massG / 1000 } : {}) }), ...(item.soon ? { soon: true } : {}), id: item.id, name: item.label }
-  if (!cm) return null
-  const c = custom({ id: item.id, name: item.label, size: cm.map(v => Math.max(0.5, v)), kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
-  const v = c.size[0] * c.size[1] * c.size[2]; return { ...c, ...(item.soon ? { soon: true } : {}), volume: v, min: v * (c.minShare || 1) }
-}
-const base = id => id.split('#')[0], copies = i => { const t = toPack(i), n = i.n > 1 ? i.n : 1; return Array.from({ length: t ? n : 1 }, (_, k) => [i, t && n > 1 ? { ...t, id: i.id + '#' + (k + 1), name: `${i.label}, ${k + 1} из ${n}` } : t]) }
-const cache = new Map(); let slowLane = false; const main = { w: null }, side = { w: null } // the bag on screen and the comparison search on their own
-// where a page may not start workers, the same search runs here in short slices
-async function here(bag, things, ms, key) {
-  const run = window.Solver.search(bag, things, { ms, seed: 7 }); let s = run.next()
-  while (!s.done) { const t = performance.now(); while (!s.done && performance.now() - t < 14) s = run.next(); await new Promise(r => setTimeout(r)) }
-  const r = window.Solver.finish(s.value); cache.set(key, r); return r
-}
-function solve(bag, things, ms, lane = main) {
-  const key = JSON.stringify([bag.id, bag.w, bag.d, bag.h, things.map(t => [t.id, t.size, t.kg, t.soon])]); if (cache.has(key)) return Promise.resolve(cache.get(key))
-  if (lane.w) lane.w.terminate()
-  if (slowLane) return here(bag, things, ms, key)
-  return new Promise((ok, no) => { try { lane.w = new Worker(src('solver.js')) } catch { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } const mine = lane.w; let heard = false; mine.onerror = e => { e.preventDefault(); if (lane.w !== mine) return; mine.terminate(); lane.w = null; if (!heard) { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } ms < 9000 ? solve(bag, things, ms * 3, lane).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
-    mine.onmessage = e => { heard = true; if (lane.w === mine && e.data.result) { cache.set(key, e.data.result); mine.terminate(); lane.w = null; ok(e.data.result) } }; mine.postMessage({ job: 1, bag, things: JSON.parse(JSON.stringify(things)), options: { ms, seed: 7 } }) })
+const load = scripts(src, document), getViewer = viewer(load, window, THREE)
+async function engine() {
+  await load('things.js')
+  await load('solver.js')
+  return searchLane(() => new Worker(src('solver.js')), window.Solver)
 }
 const time = spec => 2600 * Math.min(3, Math.max(1, litres(spec) / 40)) // a large bag takes longer to try
-const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
+const messages = {
+  candidate: 'По замерам есть вариант для прямой загрузки в защитном чехле. Проверьте вживую.',
+  estimate: 'Пример по неполным замерам. Проём и защиту нужно проверить.',
+  blocked: 'В заданной ориентации чехол не проходит через проём или не помещается внутри.',
+  unknown: 'Уточните габариты с защитой, ориентацию, размеры отсека и проёма.',
+  partial: 'Раскладка неполная. Проверьте оставшиеся вещи отдельно.'
+}
 
-export function BagView({ items, inside, bag: place }) {
-  const box = useRef(), [plan, setPlan] = useState(null), [busy, setBusy] = useState('Загружаю рюкзак'), [step, setStep] = useState(null), playing = useRef(0), [play, setPlay] = useState(false), sign = items.map(i => i.id + (i.sizeMm || '') + (i.massG || '') + (i.soon || '') + (i.n || '')).join(), kind = [kindOf(place), place?.sizeMm].join()
-  useEffect(() => {
-    let dead = false; setPlan(null); setStep(null); setPlay(false)
-    load().then(async () => {
-      if (dead) return; box.current.prepend(canvas); const { Catalog, Solver, View } = window, spec = specOf(place, Catalog.BAGS), known = items.flatMap(i => copies(i)), things = known.map(k => k[1]).filter(Boolean), unknown = known.filter(k => !k[1]).map(k => k[0])
-      View.drawBag(spec); if (!things.length) { View.setLayout({ placed: [], items: [], things: new Map(), pockets: [], nested: [] }); setBusy('Список пока пуст'); return }
-      setBusy('Примеряю вещи'); const r = await solve(spec, things, time(spec)); if (dead) return
-      const by = new Map(things.map(t => [t.id, t])), bag = Solver.makeBag(spec), list = Solver.prepare(r.parts.main.map(id => by.get(id))), full = Solver.replay(bag, list, r.plan, r.p)
-      View.setLayout({ placed: full.placed, items: list, things: by, pockets: r.parts.pockets, nested: r.parts.nested }); View.update(full.placed, list, 0)
-      const pk = p => ({ id: p.id, how: POCKET[p.pocket] }), first = r.parts.pockets.filter(p => p.pocket === 'sleeve').map(pk), rest = r.parts.pockets.filter(p => p.pocket !== 'sleeve').map(pk)
-      const steps = [...first, ...full.placed.map(q => { const t = list[q.i], f = t.soft && t.forms[t.shapes[q.si].form], z = (q.z + q.zTop) / 2 / bag.H; return { id: t.id, how: [f && f.name, q.z < 1.5 ? 'на дно' : z > 0.7 ? 'наверх' : 'в середину', (q.y + q.d / 2) / bag.D > 0.6 ? 'к спине' : (q.y + q.d / 2) / bag.D < 0.4 ? 'к передней стенке' : ''].filter(Boolean).join(', '), fold: f && f.text } }), ...rest]
-      const m = Solver.measure(bag, list, { ...full, left: [] }, r.p), out = { sleeve: [spec.w / 2, spec.d, 0.4 * spec.h], front: [spec.w / 2, 0, 0.2 * spec.h], side: [spec.w, spec.d / 2, 0.3 * spec.h], straps: [0, spec.d / 2, 0.5 * spec.h] }
-      const sits = balance(spec, [...(m.kg ? [{ kg: m.kg, x: m.centre[0], y: m.centre[1], z: m.centre[2] }] : []), ...r.parts.pockets.map(p => ({ kg: by.get(p.id).kg, x: out[p.pocket][0], y: out[p.pocket][1], z: out[p.pocket][2] }))]), deep = full.placed.filter(q => q.above).map(q => ({ id: list[q.i].id, above: q.above }))
-      setPlan({ sits, deep, left: r.left, unknown, likely: items.filter(i => likely(i) && toPack(i)), by, steps, kg: things.reduce((a, t) => a + (r.left.includes(t.id) ? 0 : t.kg), 0) }); setBusy('')
-    }).catch(e => { console.warn(e); if (!dead) setBusy('Объёмный рюкзак сейчас недоступен. Список работает.') })
-    return () => { dead = true; clearInterval(playing.current); canvas && canvas.remove() }
-  }, [sign, kind])
-  const insideKey = [...inside].sort().join(), was = useRef(null)
-  useEffect(() => { // what is really in the bag, or the steps up to the chosen one
-    if (!plan) return; const V = window.View, hide = step == null ? plan.steps.map(s => s.id).filter(id => !inside.has(base(id))) : plan.steps.slice(step + 1).map(s => s.id); V.setHidden(hide); V.setFocus(step == null ? null : [plan.steps[step].id])
-    if (step == null && was.current && was.current.plan === plan) for (const s of plan.steps) if (inside.has(base(s.id)) && !was.current.set.has(base(s.id))) V.dropIn(s.id, 1.5); if (step != null) V.dropIn(plan.steps[step].id, 1.5)
-    was.current = { plan, set: new Set(inside) }
-  }, [plan, step, insideKey])
-  useEffect(() => { clearInterval(playing.current); if (play && plan) playing.current = setInterval(() => setStep(s => { const n = s == null ? 0 : s + 1; if (n >= plan.steps.length) { setPlay(false); return null } return n }), 1700); return () => clearInterval(playing.current) }, [play, plan])
-  const n = plan ? plan.steps.length : 0, cur = plan && step != null ? plan.steps[step] : null, go = d => { setPlay(false); setStep(s => { const k = (s == null ? (d > 0 ? -1 : n) : s) + d; return k < 0 || k >= n ? null : k }) }
-  return html`<div class="bagbox" ref=${box}><div class="cams"><button aria-label="Приблизить" onClick=${() => window.View?.zoom(1.18)}><${Icon} n="plus" s=${15} /></button><button aria-label="Отдалить" onClick=${() => window.View?.zoom(0.85)}><${Icon} n="minus" s=${15} /></button></div>${busy && html`<div class="busy" role="status">${busy}</div>`}</div>
-    ${plan && html`<div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>`}
-    ${cur && html`<div class="note" role="status"><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}</div>`}
-    ${plan && !cur && !!plan.steps.length && html`<${Weight} plan=${plan} place=${place} />`}
-    ${plan && !cur && !!plan.left.length && html`<div class="note hot"><b>Не помещается:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}. Это лучшая из найденных раскладок, а не доказательство: попробуйте чемодан или уберите что-то.</div>`}
-    ${plan && !cur && !!plan.likely.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.likely.map(i => i.label).join(', ')}. Измерьте и впишите в карточку вещи, тогда раскладка станет точнее.</div>`}
-    ${plan && !cur && !!plan.unknown.length && html`<div class="note"><b>Без размеров:</b> ${plan.unknown.map(i => i.label).join(', ')}. В раскладке их нет.</div>`}`
+export function BagView(props) {
+  return html`<${BagPanel} key=${JSON.stringify([props.items, props.bag])} ...${props} />`
 }
-function Weight({ plan, place }) { // how heavy it gets and how it sits on the back; an empty bag weighs nothing until somebody weighs it
-  const own = (place?.massG || 0) / 1000, all = plan.kg + own, most = (place?.limitG || 0) / 1000, over = most && all > most, kg = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' кг', bad = plan.sits?.bad || []
-  return html`<div class=${`note ${over ? 'hot' : bad.length ? 'warm' : ''}`}><b>${over ? `Тяжелее предела на ${kg(all - most)}` : `Около ${kg(all)}`}</b>${over ? `: ${kg(all)} при пределе ${kg(most)}` : most ? `, предел ${kg(most)}` : ''}${own ? '' : ', без самой сумки'}.${bad.length ? ` ${bad.join('; ').replace(/^./, c => c.toUpperCase())}.` : ' Вес распределён ровно.'}${plan.deep.length ? html`<br />Придётся доставать из глубины: ${plan.deep.map(d => plan.by.get(d.id).name).join(', ')}.` : ''}</div>`
-}
-// the same list tried in every bag, the smallest one first: the measured bags of the person and a typical one of every kind they do not have
-export function Compare({ items, bag: mine, bags, onPick, onClose }) {
-  const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки')
+
+function BagPanel({ items, inside, bag: place }) {
+  const [attempt, retry] = useState(0), [state, setState] = useState('busy'), [plan, setPlan] = useState(null)
+  const [step, setStep] = useState(null), [play, setPlay] = useState(false)
+  const [measure, setMeasure] = useState(false), [available, setAvailable] = useState(false)
   useEffect(() => {
-    let dead = false
-    load().then(async () => {
-      const B = window.Catalog.BAGS, all = [...bags.map(b => ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })), ...Object.values(B).filter(t => !bags.some(b => kindOf(b) === t.id)).map(t => ({ id: t.id, name: t.name, spec: t }))].sort((a, b) => litres(a.spec) - litres(b.spec)), things = items.flatMap(copies).map(k => k[1]).filter(Boolean)
-      for (const one of all) { if (dead) return; setNow(one.name); try { const r = await solve(one.spec, things, time(one.spec), side), by = new Map(things.map(t => [t.id, t.name])); if (!dead) setRows(x => [...x, { ...one, left: r.left.map(id => by.get(id)) }]) } catch { if (!dead) setRows(x => [...x, { ...one, error: true }]) } }
+    let dead = false, lane
+    setPlan(null); setState('busy'); setStep(null); setPlay(false)
+    engine().then(async search => {
+      if (dead) return
+      lane = search
+      setAvailable(true)
+      const spec = specOf(place, window.Catalog.BAGS), input = request(items, toPack)
+      const r = input.things.length ? await lane.solve(spec, input.things, time(spec), attempt > 0) : null
+      if (dead) return
+      setPlan({ spec, ...input, fit: fit(input, r), steps: [], left: [], ...(r && preview(input, spec, r, window.Solver)) })
+      setState(status(input, r))
+    }).catch(() => { if (!dead) setState('error') })
+    return () => { dead = true; lane?.cancel() }
+  }, [attempt])
+  useEffect(() => {
+    if (!play) return
+    const timer = setInterval(() => setStep(s => {
+      if (s + 1 >= plan.steps.length) { setPlay(false); return null }
+      return s + 1
+    }), 1700)
+    return () => clearInterval(timer)
+  }, [play, plan])
+  const n = plan?.steps.length || 0, cur = plan?.steps[step]
+  const go = d => {
+    setPlay(false)
+    const k = (step ?? (d > 0 ? -1 : n)) + d
+    setStep(k < 0 || k >= n ? null : k)
+  }
+  return html`${place && !!items.length && html`<button type="button" class="link" data-bag-measure="open" disabled=${!available}
+      onClick=${() => { setPlay(false); setMeasure(true) }}>Примерить чехол по замерам</button>`}
+    ${measure && html`<${MeasureDialog} items=${items} bag=${place} onClose=${() => setMeasure(false)} />`}
+    <div data-bag-status=${state} data-bag-fit=${plan?.fit} role="status">
+    ${state === 'busy' && 'Примеряю вещи…'}
+    ${state === 'empty' && 'Список пока пуст'}
+    ${state === 'error' && 'Не удалось рассчитать раскладку. Список работает. '}
+    ${state === 'timeout' && 'Расчёт не завершён. Основной отсек не проверен. '}
+    ${(state === 'timeout' || state === 'error') && html`<button class="link" data-bag-retry="plan" onClick=${() => retry(attempt + 1)}>Повторить расчёт</button>`}
+    ${plan && messages[plan.fit] && html`<small>${messages[plan.fit]}</small>`}
+    ${plan && !!plan.protection.length && html`<small>Проверьте защиту: ${plan.protection.join(', ')}. Хрупкие вещи в мягкой упаковке не сжимаем.</small>`}
+    ${plan && !!plan.inferred.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.inferred.join(', ')}.</div>`}
+    ${plan && !!plan.unknown.length && html`<div class="note warm"><b>Без размеров:</b> ${plan.unknown.join(', ')}. В раскладке их нет.</div>`}
+    ${plan && !!plan.left.length && html`<div class="note warm"><b>${state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}.</div>`}
+    ${plan && !cur && state !== 'empty' && html`<${Weight} plan=${plan} place=${place} />`}
+    </div>
+    ${!!n && html`<${Model} plan=${plan} step=${step} inside=${inside} />
+    <small>Проверьте застёжку вручную. Шаги не отмечают вещи собранными.</small>
+    <div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>
+    ${cur && html`<div class="note" role="status" data-bag-step=${step + 1}><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}
+      <${Fold} model=${foldOf(plan, cur)} /><br /><button class="link" onClick=${() => { setPlay(false); setStep(null) }}>К проверенным вещам</button></div>`}
+    `}
+    ${plan && !!plan.estimates.length && html`<small>Примерные размеры: ${plan.estimates.join(', ')}.</small>`}`
+}
+
+function Fold({ model }) {
+  if (!model) return null
+  const { mode, width, depth, reduction } = model
+  return html`<br /><small data-bag-fold=${mode}>${mode === 'nested'
+    ? 'Вложение рассчитано по минимальному объёму модели. Складки и сжатие не проверены.'
+    : `В модели после складывания основание ${width} × ${depth} см, объём ${reduction ? 'меньше примерно на ' + reduction + ' %' : 'почти не меняется'}. Проверьте на своей вещи.`}</small>`
+}
+
+function Model({ plan, step, inside }) {
+  const box = useRef(), was = useRef(), [mode, setMode] = useState('loading'), [attempt, retry] = useState(0)
+  const [view, setView] = useState(null)
+  useLayoutEffect(() => {
+    let dead = false, canvas
+    const flat = e => { e?.preventDefault(); setMode('flat'); setView(null); canvas?.remove() }
+    const restore = () => retry(a => a + 1)
+    setMode('loading')
+    getViewer().then(v => {
+      if (dead) return
+      if (!v) return flat()
+      canvas = v.canvas
+      canvas.addEventListener('webglcontextlost', flat)
+      canvas.addEventListener('webglcontextrestored', restore)
+      if (v.gl.isContextLost()) return flat()
+      v.view.drawBag(plan.spec)
+      v.view.setLayout(plan.layout)
+      v.view.update(plan.layout.placed, plan.layout.items, 0)
+      box.current.prepend(canvas)
+      setView(v.view); setMode('3d')
+    }).catch(() => { if (!dead) flat() })
+    return () => {
+      dead = true
+      canvas?.removeEventListener('webglcontextlost', flat)
+      canvas?.removeEventListener('webglcontextrestored', restore)
+      canvas?.remove()
+    }
+  }, [plan, attempt])
+  useLayoutEffect(() => {
+    if (!view) return
+    const { hidden, focus } = visibility(plan, step, inside)
+    view.setHidden(hidden); view.setFocus(focus)
+    if (focus) view.dropIn(focus[0], 1.5)
+    else if (was.current) for (const { id } of plan.steps) {
+      const owner = plan.owner.get(id)
+      if (inside.has(owner) && !was.current.has(owner)) view.dropIn(id, 1.5)
+    }
+    was.current = new Set(inside)
+  }, [view, plan, step, JSON.stringify([...inside].sort())])
+  return html`<div ref=${box} class=${mode === '3d' ? 'bagbox' : ''} data-bag-view=${mode}>
+    ${mode === 'flat' && html`<small>Без 3D. Доступны список и шаги. ${!new URLSearchParams(location.search).has('flat') && html`<button class="link" onClick=${() => retry(attempt + 1)}>Повторить 3D</button>`}</small>`}
+    ${view && html`<div class="cams"><button aria-label="Приблизить" onClick=${() => view.zoom(1.18)}><${Icon} n="plus" s=${15} /></button><button aria-label="Отдалить" onClick=${() => view.zoom(0.85)}><${Icon} n="minus" s=${15} /></button></div>`}</div>`
+}
+const overLimit = load => ['over', 'estimated-over'].includes(load?.state)
+function Load({ load }) {
+  const { total, limit, shell, missing } = load
+  const kg = g => String(g / 1000).replace('.', ',') + ' кг'
+  return html`<small data-bag-load=${load.state}>${overLimit(load) && html`<b>Тяжелее предела${missing ? ' по оценке' : ' на ' + kg(total - limit)}. </b>`}
+    ${total ? (missing ? 'Около ' : '') + kg(total) + ' за весь список' : 'Вес неизвестен'}${shell ? '' : ', без самой сумки'}${limit ? ', предел ' + kg(limit) : ', предел неизвестен'}.${missing ? ' Уточните вес.' : ''}</small>`
+}
+function Weight({ plan, place }) {
+  const load = loadOf(plan, place), bad = plan.sits?.bad || []
+  return html`<div class=${`note ${overLimit(load) ? 'hot' : bad.length ? 'warm' : ''}`}>
+    <${Load} load=${load} />
+    ${!!bad.length && html`<small>Примерный баланс показанных вещей: ${bad.join(', ')}.</small>`}
+    ${!!plan.deep?.length && html`<br />Придётся доставать из глубины: ${plan.deep.map(d => plan.by.get(d.id).name).join(', ')}.`}
+  </div>`
+}
+
+export function Compare(props) {
+  return html`<${Comparison} key=${JSON.stringify([props.items, props.bags, props.bag])} ...${props} />`
+}
+function Comparison({ items, bag: mine, bags, onPick, onClose }) {
+  const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки'), [input, setInput] = useState(null)
+  const [attempt, retry] = useState(0), [error, setError] = useState(false)
+  useEffect(() => {
+    let dead = false, lane
+    setError(false); setRows([]); setNow('Загружаю сумки')
+    engine().then(async search => {
+      if (dead) return
+      lane = search
+      const B = window.Catalog.BAGS, data = request(items, toPack)
+      setInput(data)
+      const all = [...bags.map(b => ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })),
+        ...Object.values(B).filter(t => !bags.some(b => kindOf(b) === t.id)).map(t => ({ id: t.id, name: t.name, spec: t }))]
+        .sort((a, b) => litres(a.spec) - litres(b.spec))
+      for (const one of all) {
+        if (dead) return
+        setNow(one.name)
+        try {
+          const r = data.things.length ? await lane.solve(one.spec, data.things, time(one.spec)) : null
+          if (dead) return
+          const placed = r ? data.things.length - r.left.length : 0
+          setRows(x => [...x, { ...one, placed, state: status(data, r), fit: fit(data, r), load: loadOf(data, one.own), left: r?.left.map(id => data.by.get(id).name) || [] }])
+        } catch { if (!dead) setRows(x => [...x, { ...one, state: 'error' }]) }
+      }
       if (!dead) setNow('')
-    }).catch(() => setNow('Сравнить сейчас не получилось'))
-    return () => { dead = true }
-  }, [])
-  const best = !now && rows.find(r => !r.error && !r.left.length)
-  return html`<${Modal} title="Во что это влезет" wide onClose=${onClose}><div class="form">${rows.map(r => html`<div class=${`note ${r === best ? 'good' : r.left?.length ? 'hot' : ''}`} key=${r.id}><b>${r.name}, ${litres(r.spec)} л</b>${r.own && !r.own.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />${r.error ? 'Не удалось примерить.' : r.left.length ? `Не нашлось места: ${r.left.join(', ')}.` : r === best ? 'Влезает всё, и это самая маленькая из подходящих.' : 'Влезает всё.'}${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && !r.error ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
-    ${now && html`<p class="muted" role="status">Примеряю: ${now}…</p>`}<p class="muted">Если места не нашлось, это лучшая из найденных раскладок, а не доказательство.</p></div></${Modal}>`
+    }).catch(() => { if (!dead) { setError(true); setNow('') } })
+    return () => { dead = true; lane?.cancel() }
+  }, [attempt])
+  const retryable = error || rows.some(r => r.state === 'error' || r.state === 'timeout')
+  return html`<${Modal} title="Во что это влезет" wide onClose=${onClose}><div class="form">
+    ${input && !!input.unknown.length && html`<p>Размеры неизвестны: ${input.unknown.join(', ')}. Эти вещи не проверены.</p>`}
+    ${input && !!input.estimates.length && html`<small>Примерные размеры: ${input.estimates.join(', ')}.</small>`}
+    ${input && !!input.protection.length && html`<small>Проверьте защиту: ${input.protection.join(', ')}. Хрупкие вещи в мягкой упаковке не сжимаем.</small>`}
+    ${rows.map(r => html`<div data-bag-row=${r.state} data-bag-fit=${r.fit} class=${`note ${overLimit(r.load) ? 'hot' : r.state !== 'ready' ? 'warm' : ''}`} key=${r.id}>
+      <b>${r.name}${r.spec.invalidSize ? ' · уточните размер' : ', ' + litres(r.spec) + ' л'}</b>${!r.own?.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />
+      ${r.state === 'error' ? 'Не удалось примерить.' : r.state === 'timeout' ? 'Расчёт не завершён. Основной отсек не проверен.' :
+        r.state === 'empty' ? 'Список пуст.' : messages[r.fit]}
+      ${!!r.left?.length && html`<br />${r.state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}: ${r.left.join(', ')}.`}
+      ${r.load && r.state !== 'empty' && html`<br /><${Load} load=${r.load} />`}
+      ${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && r.placed > 0 && !overLimit(r.load) && ['candidate', 'estimate', 'partial'].includes(r.fit) ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
+    ${now && html`<p class="muted" role="status">Примеряю: ${now}…</p>`}
+    ${error && html`<p role="status">Сравнить сейчас не получилось.</p>`}
+    ${retryable && html`<button class="link" data-bag-retry="compare" onClick=${() => retry(attempt + 1)}>Повторить сравнение</button>`}
+    <p class="muted">Расчёт приблизительный. Проверьте проём, защиту вещей и застёжку вручную.</p></div></${Modal}>`
 }
-export const weigh = items => items.reduce((a, i) => { const t = window.Catalog && toPack(i); return a + (i.massG ? i.massG / 1000 : t ? t.kg : 0) }, 0)
+export const weigh = items => items.reduce((a, i) => {
+  const kg = grams(i.massG) ? i.massG / 1000 : window.Catalog && toPack(i)?.kg
+  return a + (kg || 0) * (grams(i.n) ? i.n : 1)
+}, 0)
