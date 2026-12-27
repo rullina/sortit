@@ -169,26 +169,37 @@ export function Menu({ first = null, onClose: close }) {
   }
   const storageWarning = 'Браузер не даёт сохранять данные. Скачайте копию в меню.'
   const warning = failure && html`<div class="note hot" role="alert">${failure}</div>`
+  // A replacement cancels copies still being read. Report that once, with the new result.
+  let cancelled = false
+  const result = (text, kind) => {
+    if (cancelled) return app.say(text + ' ' + downloadFailed, 'bad')
+    app.say(text, kind)
+  }
   const replace = events => {
     if (!ready()) return false
+    const pending = transfer(store)
     if (!store.replaceSafely(events, app.aside)) { setFailure(storageWarning); app.say(storageWarning, 'bad'); return false }
+    cancelled = pending.reading > 0
+    transfers.delete(store)
     onClose(); app.select({}); return true
   }
-  const clean = () => { const only = (function walk(list) { return list.map(p => ({ ...p, in: p.in && walk(p.in) })) })(home.seed.places); if (!replace(seedEvents({ places: only, items: [], chargers: home.seed.chargers, devices: home.seed.devices }))) return; app.startRound(); app.say('Чистый список, места остались. Начнём с первого.') }
+  const clean = () => { const only = (function walk(list) { return list.map(p => ({ ...p, in: p.in && walk(p.in) })) })(home.seed.places); if (!replace(seedEvents({ places: only, items: [], chargers: home.seed.chargers, devices: home.seed.devices }))) return; app.startRound(); result('Чистый список, места остались. Начнём с первого.') }
   const pics = Object.keys(step?.restore?.photos || {}).length
   if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form">${warning}<p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" onClick=${async () => {
     const { events, photos } = step.restore
     if (!replace(events)) return
-    if (!pics) return app.say('Копия загружена')
+    if (!pics) return result('Копия загружена')
     const restored = store.gen, n = await unpackPhotos(photos).catch(() => 0)
     // The replacement may have been superseded before its storage notice arrived.
     if (store.readOnly || restored !== store.gen) return
     store.sync()
     if (store.readOnly || restored !== store.gen) return
     if (store.trouble === 'read') return app.say(storageWarning, 'bad')
-    app.say(n === pics ? `Копия загружена, фото: ${n}` : `Копия загружена. Фото вернулось ${n} из ${pics}.`, n === pics ? 'ok' : 'bad')
+    const text = n === pics ? `Копия загружена, фото: ${n}` : `Копия загружена. Фото вернулось ${n} из ${pics}.`
+    if (n !== pics) transfer(store).warning = text
+    result(text, n === pics ? 'ok' : 'bad')
   }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
-  if (step === 'clean' || step === 'example') return html`<${Modal} title=${step === 'clean' ? 'Начать со своими вещами?' : 'Вернуть пример?'} onClose=${onClose}><div class="form">${warning}<p>${step === 'clean' ? `${things(n)} и поездки будут убраны, комнаты и шкафы останутся.` : 'Все нынешние записи заменит пример с выдуманными вещами.'}</p><p class="muted">Нынешние записи останутся в этом меню до следующей замены. Надёжнее ещё и сохранить копию.</p><div class="bar"><${Btn} icon="down" onClick=${() => ready(false) && backup(app)}>Сначала сохранить копию</${Btn}></div><div class="bar"><${Btn} kind="main" onClick=${step === 'clean' ? clean : () => { if (replace(seedEvents(home.seed))) app.say('Пример на месте') }}>${step === 'clean' ? 'Начать чисто' : 'Вернуть пример'}</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
+  if (step === 'clean' || step === 'example') return html`<${Modal} title=${step === 'clean' ? 'Начать со своими вещами?' : 'Вернуть пример?'} onClose=${onClose}><div class="form">${warning}<p>${step === 'clean' ? `${things(n)} и поездки будут убраны, комнаты и шкафы останутся.` : 'Все нынешние записи заменит пример с выдуманными вещами.'}</p><p class="muted">Нынешние записи останутся в этом меню до следующей замены. Надёжнее ещё и сохранить копию.</p><div class="bar"><${Btn} icon="down" onClick=${() => ready(false) && backup(app)}>Сначала сохранить копию</${Btn}></div><div class="bar"><${Btn} kind="main" onClick=${step === 'clean' ? clean : () => { if (replace(seedEvents(home.seed))) result('Пример на месте') }}>${step === 'clean' ? 'Начать чисто' : 'Вернуть пример'}</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
   if (step === 'copy') return html`<${Modal} title="Копия текстом" wide onClose=${onClose}><div class="form"><p class="muted">Скопируйте и сохраните в файл. Чтобы вернуть, вставьте сюда такой же текст.</p><textarea rows="10" aria-label="Копия данных" value=${text} onInput=${e => setText(e.target.value)} onFocus=${e => e.target.select()}></textarea><div class="bar"><${Btn} kind="main" onClick=${async () => { try { await navigator.clipboard.writeText(text); app.say('Скопировано') } catch { app.say('Скопируйте вручную: Ctrl+A, Ctrl+C в этом поле') } }}>Скопировать</${Btn}><${Btn} onClick=${() => check(text)}>Вернуть из этого текста</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
   const old = step === 'data' && app.aside.read(), at = old && /"exported": ?"([^"]+)/.exec(old), before = at && new Date(at[1]).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), light = app.viewer?.stats().lite, Item = ({ icon, name, sub, ...p }) => html`<button class="row" ...${p}><${Icon} n=${icon} /><span><b>${name}</b><small>${sub}</small></span></button>`
   if (step === 'data' || step?.error) return html`<${Modal} title="Копия и данные" onClose=${onClose}>${step?.error && html`<div class="note hot" role="alert" style="margin-bottom:10px">${step.error}</div>`}<p class=${store.trouble ? "note hot" : "muted"} style="margin-bottom:8px">${store.trouble ? storageWarning : app.cloud && app.cloud !== 'error' ? (app.cloud === 'empty' ? 'Первая ваша запись сохранится и в этом браузере, и в вашем Claude' : 'Записи хранятся в этом браузере и в вашем Claude') : 'Записи хранятся только в этом браузере'}${store.trouble ? ' ' : ': '}${count(store.log.length, 'событие', 'события', 'событий')}, ${things(n)}.</p>
@@ -206,14 +217,32 @@ export function Menu({ first = null, onClose: close }) {
     <${Item} icon="save" name="Копия и данные" sub="Сохранить, вернуть, начать со своими вещами, свой план" onClick=${() => setStep('data')} /></${Modal}>`
 }
 const backup = async app => {
+  const { store } = app, { gen, log } = store, state = transfer(store)
+  let incomplete = false
+  const active = () => !store.readOnly && store.gen === gen
+  const fail = message => {
+    if (!active()) return
+    app.say(incomplete && state.warning ? state.warning + ' ' + message : message, 'bad')
+  }
   try {
-    let incomplete = false
-    const { gen, log } = app.store, photos = await packPhotos(() => { incomplete = true })
-    if (gen !== app.store.gen || log !== app.store.log) throw new Error('Backup changed')
+    state.reading++
+    let photos
+    try { photos = await packPhotos(() => { incomplete = true }) }
+    finally { state.reading-- }
+    if (!active()) return
+    if (log !== store.log) return fail(downloadFailed)
     const available = canKeep(), name = `sortit-${new Date().toLocaleDateString('sv')}.json`
-    if (!await saveFile(name, app.store.export(Object.keys(photos).length ? { photos } : undefined), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad')
-    if (incomplete) return // Keep the restore count visible after saving the valid subset.
+    if (!await saveFile(name, store.export(Object.keys(photos).length ? { photos } : undefined), 'application/json')) return fail('Здесь файлы не скачиваются. Возьмите копию текстом.')
+    if (!active() || incomplete) return
     if (!available) return app.say('Без фото', 'bad')
     if (!self.claude?.use) app.say('Копия скачивается. Если файла нет, возьмите копию текстом.')
-  } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') }
+  } catch { fail(downloadFailed) }
+}
+const downloadFailed = 'Скачать не вышло. Возьмите копию текстом.'
+// One store can outlive several menu instances and home generations.
+const transfers = new WeakMap()
+function transfer(store) {
+  const state = transfers.get(store)
+  if (!state || state.gen !== store.gen) transfers.set(store, { gen: store.gen, reading: 0 })
+  return transfers.get(store)
 }
