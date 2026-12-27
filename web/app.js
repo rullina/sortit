@@ -39,13 +39,30 @@ const status = { cloud: null, tell: (...args) => { status.pending = args } }, me
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
-  Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; if (status.pending) { say(...status.pending); status.pending = null } const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
+  Object.assign(memo, { tab, sel })
+  useEffect(() => {
+    status.tell = say
+    if (status.pending) { say(...status.pending); status.pending = null }
+    let observed = store.gen
+    const off = store.subscribe(source => {
+      const replaced = observed !== store.gen
+      observed = store.gen
+      if (source === 'sync' && replaced) {
+        // Discard every stale form, including hidden commands and unfinished drafts.
+        status.pending = [REASONS['generation-changed'], 'bad']
+        start({ tab: memo.tab })
+      } else bump(n => n + 1)
+    })
+    const t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s)
+    return () => { off(); clearTimeout(timer.current); clearInterval(t); removeEventListener('storage', s) }
+  }, [])
   const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer.stopDraft(v); viewer.focus({ all: true }); setDraft(null) }
   const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
-  const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
+  const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo: undo && store.undoable?.ids, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
   const path = (id, from = 1) => id && inv.places.get(id)?.type === 'person' ? inv.places.get(id).label : id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
   const send = (list, note) => {
+    if (generation !== store.gen) return false
     let born; const since = id => { if (!born) { born = new Map(); for (const e of store.log) if (e.kind === 'item.add' || e.kind === 'place.add') born.set(e.item || e.place, Date.parse(e.at || e.received || 0)) } return (born.get(id) ?? -1) + 1 }
     // a report cannot be older than the thing or the place it speaks about
     const events = [list].flat().map(e => e.at ? { ...e, at: new Date(Math.max(Date.parse(e.at), since(e.item), since(e.place), since(e.to))).toISOString() } : e)
@@ -54,6 +71,8 @@ function Site({ home, store, suffix, was }) {
     if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
     return true
   }
+  // Old callbacks can outlive a form. Even the same item ID may now name a different item.
+  const generation = store.gen
   // A report about a place. Inside the bag of the trip being prepared it is also a check of this leg
   const report = (events, note) => {
     const leg = trip && !trip.home ? currentLeg(trip) : null, extra = [], out = events.map(e => {
@@ -66,7 +85,7 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { const u = store.undo(); if (!u && store.undoReason) return say(REASONS[store.undoReason] || 'Не удалось отменить запись. Проверьте историю.', 'bad'); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => { if (generation !== store.gen) return; const u = store.undo(); if (!u && store.undoReason) return say(REASONS[store.undoReason] || 'Не удалось отменить запись. Проверьте историю.', 'bad'); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
@@ -99,7 +118,8 @@ function Site({ home, store, suffix, was }) {
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
-    const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
+    const current = e => generation === store.gen && (e.detail?.generation === undefined || e.detail.generation === generation)
+    const q = e => current(e) && quick(app); addEventListener('keydown', k); const m = e => current(e) && askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
   })
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
@@ -115,7 +135,7 @@ function Site({ home, store, suffix, was }) {
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
-    ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
+    ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${() => toast.undo === store.undoable?.ids && undo()}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
     ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
 }
@@ -213,7 +233,7 @@ window.sortit = store; openPhotos(home.layout.id || 'home', store)
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
 fit(); addEventListener('resize', fit)
-const start = was => render(html`<${Site} home=${home} store=${store} suffix=${suffix} was=${was || {}} />`, root), hot = self.claude?.hot
+const start = was => render(html`<${Site} key=${store.gen} home=${home} store=${store} suffix=${suffix} was=${was || {}} />`, root), hot = self.claude?.hot
 if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
