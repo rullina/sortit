@@ -288,6 +288,8 @@
     }
     function pick(x, y) {
       const ray = scene.createPickingRay(x, y, identity, camera)
+      // Match Three's triangle bounds. Babylon's default .001 padding can select a nearby leaf.
+      ray.epsilon = 0
       const forward = camera.getForwardRay().direction
       ray.length = (camera.maxZ - camera.minZ) / B.Vector3.Dot(ray.direction, forward)
       const hits = []

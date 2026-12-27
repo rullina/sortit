@@ -125,6 +125,19 @@ async function run() {
     }
     console.log(f.pose, f.task, f.width, f.coarse ? 'cab' : 's03', xy.map(x => +x.toFixed(4)), hits[0], nearest.item || nearest.furniture)
   }
+  // Default Babylon barycentric padding extended a plant leaf over books and a curtain.
+  const cases = [
+    [frame('studio', 'zero', false, 640), 77, 209, 'cur1', [214, 203, 28]],
+    [frame('overview', 'one', false, 640), 72.10408948536895, 265.9600104536422, 'books', [164, 165, 30, 28]],
+    [frame('overview', 'zero', true, 640), 72.10408948536895, 265.9600104536422, 'books', [164, 165, 30, 28]]
+  ]
+  const actual = cases.map(([f, x, y]) => {
+    api.draw(f)
+    const hits = api.pick(x, y)
+    return [s.nodes[hits[0]]?.furniture, hits]
+  })
+  console.log('Leaf boundary, studio and overview at 640 px', JSON.stringify(actual))
+  assert.deepEqual(actual, cases.map(c => c.slice(3)))
   api.dispose()
   assert.ok(scene.isDisposed)
   assert.equal(JSON.stringify(s), before)
