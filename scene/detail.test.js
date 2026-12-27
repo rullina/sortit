@@ -52,3 +52,17 @@ test('Explicit profiles remain fixed and incompatible batches leave old geometry
   assert.throws(() => new Kit(true).ball(0.02, origin, 'steel').group(undefined, fixed), /material batches/)
   assert.equal(mesh.geometry, original)
 })
+
+test('Tilted cushions and ring depth retain their modeled extrema', options, () => {
+  const bounds = lite => {
+    const group = new Kit(lite)
+      .box(0.4, 0.36, 0.13, origin, 'ink', { r: 0.06, rx: -0.3, ry: 0.3 })
+      .ring(0.2, 0.022, origin, 'steel', { up: true })
+      .group()
+    return group.children.map(({ geometry }) => {
+      geometry.computeBoundingBox()
+      return geometry.boundingBox
+    })
+  }
+  assert.deepEqual(bounds(false), bounds(true))
+})

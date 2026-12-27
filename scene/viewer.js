@@ -169,14 +169,44 @@ export function createViewer(host, options = {}) {
   // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
   // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
   let bulk = null
+  const batchKey = o => o.material.uuid + o.castShadow, changedBatches = new Set()
   function bundle(changed) {
     const want = !draft && things.size > MANY; if (want === !!bulk && !(want && changed)) return
+    changedBatches.clear()
     if (bulk) { bulk.children.forEach(m => m.geometry.dispose()); world.remove(bulk); bulk = null }
     const flying = new Set(anims.map(a => a.obj)); for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
     const by = new Map(); bulk = new THREE.Group()
-    for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = o.material.uuid + o.castShadow; if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
+    for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = batchKey(o); if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
     for (const { o, list } of by.values()) { const m = new THREE.Mesh(mergeGeometries(list), o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; bulk.add(m); list.forEach(g => g.dispose()) }
     world.add(bulk)
+  }
+  // Keep the old batches visible during a quality switch. A placement change supersedes this work.
+  function* refreshBatches(group) {
+    const by = new Map()
+    for (const T of things.values()) if (!T.group.visible) {
+      T.group.traverse(o => {
+        if (!o.isMesh) return
+        const key = batchKey(o)
+        if (!changedBatches.has(key)) return
+        if (!by.has(key)) by.set(key, [])
+        by.get(key).push(o)
+      })
+      yield
+      if (group !== bulk) return
+    }
+    for (const [key, meshes] of by) {
+      const list = []
+      for (const o of meshes) {
+        list.push(o.geometry.clone().applyMatrix4(o.matrixWorld))
+        yield
+        if (group !== bulk) return
+      }
+      const m = group.children.find(o => batchKey(o) === key)
+      const geometry = mergeGeometries(list)
+      m.geometry.dispose()
+      m.geometry = geometry
+      changedBatches.delete(key)
+    }
   }
   function arrange(s, list) { // rows of things on one shelf; if they do not fit, everything gets a little smaller
     for (let k = 1; k > 0.3; k -= 0.07) {
@@ -401,9 +431,10 @@ export function createViewer(host, options = {}) {
       const model = T.group.children[0]
       if (!Kit.needsDetail(model, lite)) continue
       buildThing(T.to.o, appearance(T.to), model)
+      if (bulk && !T.group.visible) for (const mesh of model.children) changedBatches.add(batchKey(mesh))
       yield
     }
-    if (bulk) bundle(true)
+    if (bulk && changedBatches.size) yield* refreshBatches(bulk)
     shadows()
   }
   function setQuality(q) {

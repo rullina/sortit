@@ -80,8 +80,11 @@ export class Kit {
   }
   // pos is the middle of the bottom face
   box(w, h, d, pos, mat, o = {}) {
-    const r = Math.min(o.r ?? 0.008, 0.48 * Math.min(w, h, d)), seg = !this.lite && r > 0.02 ? 3 : 1
-    if (r > 0.02) this.variable = true
+    const r = Math.min(o.r ?? 0.008, 0.48 * Math.min(w, h, d))
+    // Keep tilted bevels and ring cross-sections at their original extrema.
+    const tilted = o.rx || o.ry || o.rz
+    const seg = r > 0.02 && (!this.lite || tilted) ? 3 : 1
+    if (r > 0.02 && !tilted) this.variable = true
     const g = r < 0.002 ? shape(`b${w},${h},${d},${o.without ?? ''}`, () => without(new THREE.BoxGeometry(w, h, d), o.without)) : shape(`r${seg}:${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
     g.translate(0, h / 2, 0); return this.add(g, mat, this.at(pos, o))
   }
@@ -100,7 +103,7 @@ export class Kit {
   }
   ring(r, t, pos, mat, o = {}) {
     this.variable = true
-    const [sides, steps] = !this.lite ? [10, 40] : r < 0.08 ? [6, 20] : [8, 32]
+    const sides = 10, steps = !this.lite ? 40 : r < 0.08 ? 20 : 32
     const g = shape(`t${r},${t},${sides},${steps}`, () => new THREE.TorusGeometry(r, t, sides, steps))
     if (!o.up) g.rotateX(Math.PI / 2)
     return this.add(g, mat, this.at(pos, o))
