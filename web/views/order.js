@@ -37,9 +37,31 @@ function How({ id }) { // the technique, opened only when wanted
   return html`<button class="link" aria-expanded=${open} onClick=${() => setOpen(!open)}>${open ? 'Свернуть' : 'Как делать'}</button>${open && html`<ol class="how">${h.steps.map(s => html`<li>${s}</li>`)}</ol><small>${h.why}${h.src && html` Источник: <a href=${h.src[1]} target="_blank" rel="noopener">${h.src[0]}</a>.`}</small>`}`
 }
 function Laundry() {
-  const app = useApp(), { inv, clothes, now } = app, l = laundry(inv, clothes), label = id => { const i = inv.items.get(id), n = clothes.get(id).n; return i.label + (n ? ` × ${n}` : '') }; if (!l.worn.length && !l.wash.length) return html`<div class="note good"><b>Всё чистое.</b> Надетое попадёт сюда вечером.</div>`
-  const clean = () => app.send(l.wash.flatMap(item => [{ kind: 'cloth.set', item, state: 'clean' }, ...(inv.items.get(item).home ? [{ kind: 'seen', item, place: inv.items.get(item).home, source: 'tap' }] : [])]), `Чистое на местах: ${things(l.wash.length)}`)
-  return html`<${Section} title="Стирка">${!!l.worn.length && html`<p>${l.worn.map(label).join(', ')}</p><${Btn} onClick=${() => app.send(l.worn.map(item => ({ kind: 'cloth.set', item, state: 'wash', ...(clothes.get(item).n ? { n: clothes.get(item).n } : {}) })), `Стирается: ${things(l.worn.length)}`)}>Запустил стирку</${Btn}>`}${!!l.wash.length && html`<div class="note"><b>Стирается и сохнет:</b> ${l.wash.map(label).join(', ')}. Высохнет примерно ${when(Math.max(...l.wash.map(id => dryAt(clothes.get(id)))), now)}.<div class="choice"><${Btn} class="small" icon="check" onClick=${clean}>Сухое, разложил</${Btn}></div></div>`}</${Section}>`
+  const app = useApp(), { inv, clothes, now } = app, { worn, wash } = laundry(inv, clothes)
+  if (!worn.length && !wash.length) return html`<div class="note good"><b>Всё чистое.</b> Надетое попадёт сюда вечером.</div>`
+  const total = id => inv.items.get(id).count || 1, units = id => clothes.get(id).n ?? total(id)
+  const label = id => inv.items.get(id).label + (total(id) > 1 || units(id) > 1 ? ` × ${units(id)}` : '')
+  // A sighting locates the entire group. Drying a subset cannot locate the other units.
+  const home = id => units(id) === total(id) && inv.places.has(inv.items.get(id).home) && inv.items.get(id).home
+  const finish = (ids, returned) => app.send(ids.flatMap(item => [
+    { kind: 'cloth.set', item, state: 'clean' },
+    ...(returned && home(item) ? [{ kind: 'seen', item, place: home(item), source: 'tap' }] : [])
+  ]), `${returned ? 'Чистое на местах' : 'Сухое'}: ${ids.map(label).join(', ')}`)
+  const row = item => {
+    const name = label(item), n = units(item), place = home(item), eta = dryAt(clothes.get(item))
+    return html`<div class="row" key=${item}><span><b>${name}</b>
+      <small>${eta > now ? `Высохнет примерно ${when(eta, now)}` : 'Проверьте, высохло ли'}${place ? ` · ${app.path(place) || inv.places.get(place).label}` : ''}</small>
+      <div class="choice">
+        ${n > 1 && html`<${Btn} class="small" aria-label=${`Сухое +1: ${name}`} onClick=${() => app.send([{ kind: 'cloth.set', item, state: 'wash', n: n - 1 }], `Сухое +1: ${name}`)}>Сухое +1</${Btn}>`}
+        <${Btn} class="small" aria-label=${`Сухое: ${name}`} onClick=${() => finish([item], false)}>Сухое${n > 1 ? ` × ${n}` : ''}</${Btn}>
+        ${place && html`<${Btn} class="small" kind="ghost" aria-label=${`Сухое, разложил: ${name}`} onClick=${() => finish([item], true)}>Сухое, разложил</${Btn}>`}
+      </div></span></div>`
+  }
+  return html`<${Section} title="Стирка">
+    ${!!worn.length && html`<p>${worn.map(label).join(', ')}</p><${Btn} onClick=${() => app.send(worn.map(item => ({ kind: 'cloth.set', item, state: 'wash', ...(clothes.get(item).n ? { n: clothes.get(item).n } : {}) })), `Стирается: ${things(worn.length)}`)}>Запустил стирку</${Btn}>`}
+    ${!!wash.length && html`<p>Стирается и сохнет:</p><div class="group">${wash.map(row)}</div>
+      ${wash.length > 1 && wash.every(home) && html`<${Btn} icon="check" onClick=${() => finish(wash, true)}>Всё сухое, разложил по местам</${Btn}>`}`}
+  </${Section}>`
 }
 function ZoneCheck({ id, onDone }) { // the person looks and answers, one thing at a time
   const app = useApp(), { inv, now } = app, [all] = useState(() => contents(inv, id, true).filter(i => !locate(inv, i.id).attached).map(i => i.id)), [ans, setAns] = useState({}), list = all.filter(i => inv.items.has(i) && locate(inv, i)), done = list.filter(i => i in ans).length
