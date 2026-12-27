@@ -4,7 +4,7 @@ import { useEffect, useState } from './ui.js'
 const SIDE = 720, heard = new Set(), tell = () => heard.forEach(f => f())
 const unavailable = 'Браузер не даёт хранить фото.', full = 'Не хватило места в браузере.'
 const ask = r => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error) })
-let scope, unsubscribe
+let scope, unsubscribe, revision = 0
 const current = s => s && s === scope && s.store.gen === s.gen
 const read = db => db.transaction('photos', 'readonly').objectStore('photos')
 
@@ -59,7 +59,7 @@ export function openPhotos(home, store = window.sortit) {
       scope.db?.close()
       for (const id of scope.urls.keys()) forget(scope, id)
     }
-    scope = { home, store, gen: store.gen, urls: new Map() }
+    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map() }
     scope.ready = load(scope)
     tell()
   }
@@ -71,6 +71,11 @@ export function openPhotos(home, store = window.sortit) {
   return scope.ready
 }
 export const canKeep = () => !!(current(scope) && scope.db)
+// Bind each rendered picker to one open home, generation and item creation.
+export function photoTarget(id) {
+  const event = owner(scope, id)
+  return event && !scope.store.readOnly ? JSON.stringify([scope.revision, id, event]) : null
+}
 export function photoOf(id) {
   const entry = scope?.urls.get(id)
   return entry && owner(scope, id) === entry.event ? entry.url : null
@@ -82,7 +87,9 @@ async function shrink(file) { // drawing it again also drops the place and time 
   return new Promise((yes, no) => c.toBlob(b => b ? yes(b) : no(new Error('empty')), 'image/jpeg', 0.82))
 }
 // A successful request can still be rolled back. Change the thumbnail only on commit.
-async function write(s, id, event, blob) {
+async function write(s, id, event, blob, active) {
+  // A storage event can arrive after a delayed picker or image decode.
+  if (active && (!active() || s.store.sync() || s.store.trouble === 'read' || !active())) return unavailable
   if (!event || owner(s, id) !== event || !s.db || s.store.readOnly) return unavailable
   try {
     await new Promise((yes, no) => {
@@ -96,18 +103,18 @@ async function write(s, id, event, blob) {
   if (owner(s, id) !== event) return unavailable
   show(s, id, event, blob); tell(); return null
 }
-export async function keepPhoto(id, file) {
+export async function keepPhoto(id, file, active) {
   const s = scope, event = owner(s, id)
   if (!event || s.store.readOnly) return unavailable
   await s.ready
   if (!current(s) || !s.db || s.store.readOnly) return unavailable
   let blob
   try { blob = await shrink(file) } catch { return 'Это не картинка, или браузер не умеет её открыть.' }
-  return write(s, id, event, blob)
+  return write(s, id, event, blob, active)
 }
-export async function dropPhoto(id) {
+export async function dropPhoto(id, active) {
   const s = scope
-  return write(s, id, owner(s, id))
+  return write(s, id, owner(s, id), null, active)
 }
 export async function packPhotos() {
   const s = scope

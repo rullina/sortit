@@ -40,11 +40,32 @@ function Wearing({ item }) { // clean, worn or in the wash; a counted thing says
 }
 function Photo({ id, label }) { // pick, drop or paste a picture
   const app = useApp(), file = useRef(), [over, setOver] = useState(false), url = photoOf(id); usePhotos()
-  const take = async f => { if (!f) return; const bad = await keepPhoto(id, f); app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok') }
-  useEffect(() => { const p = e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); take(f) } }; addEventListener('paste', p); return () => removeEventListener('paste', p) }, [id])
+  const target = photoTarget(id)
+  const active = () => file.current?.isConnected && !document.querySelector('[role="dialog"], dialog[open]') && target && target === photoTarget(id)
+  const pick = () => { if (active()) file.current.click() }
+  const take = async f => {
+    if (!f || !active()) return
+    const bad = await keepPhoto(id, f, active)
+    if (active()) app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok')
+  }
+  const remove = async () => {
+    if (!active()) return
+    const bad = await dropPhoto(id, active)
+    if (bad && active()) app.say(bad, 'bad')
+  }
+  useEffect(() => {
+    const paste = e => {
+      const focus = document.activeElement
+      if (e.defaultPrevented || focus?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(focus?.tagName) || !active()) return
+      const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'))
+      if (f) { e.preventDefault(); take(f) }
+    }
+    addEventListener('paste', paste)
+    return () => removeEventListener('paste', paste)
+  }, [target, label])
   if (!canKeep()) return ''
   const drop = { onDragOver: e => { e.preventDefault(); setOver(true) }, onDragLeave: () => setOver(false), onDrop: e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]) } }
-  return html`<div class=${`photo ${over ? 'over' : ''}`} ...${drop}>${url ? html`<img src=${url} alt=${`Фото: ${label}`} /><div class="acts"><button class="mini" aria-label="Заменить фото" title="Заменить фото" onClick=${() => file.current.click()}><${Icon} n="edit" s=${15} /></button><button class="mini" aria-label="Убрать фото" title="Убрать фото" onClick=${async () => { const bad = await dropPhoto(id); if (bad) app.say(bad, 'bad') }}><${Icon} n="trash" s=${15} /></button></div>` : html`<button class="add" onClick=${() => file.current.click()}><${Icon} n="camera" s=${16} /><span>Добавить фото<small>Или перетащите сюда. Останется в этом браузере.</small></span></button>`}<input type="file" accept="image/*" hidden ref=${file} onChange=${e => { take(e.target.files[0]); e.target.value = '' }} /></div>`
+  return html`<div class=${`photo ${over ? 'over' : ''}`} ...${drop}>${url ? html`<img src=${url} alt=${`Фото: ${label}`} /><div class="acts"><button class="mini" aria-label="Заменить фото" title="Заменить фото" onClick=${pick}><${Icon} n="edit" s=${15} /></button><button class="mini" aria-label="Убрать фото" title="Убрать фото" onClick=${remove}><${Icon} n="trash" s=${15} /></button></div>` : html`<button class="add" onClick=${pick}><${Icon} n="camera" s=${16} /><span>Добавить фото<small>Или перетащите сюда. Останется в этом браузере.</small></span></button>`}<input key=${target} type="file" accept="image/*" hidden ref=${file} onChange=${e => { take(e.target.files[0]); e.target.value = '' }} /></div>`
 }
 export function PlaceCard({ id }) {
   const app = useApp(), { inv, now } = app, p = inv.places.get(id); if (!p) return html`<${Panel} label="Место"><${Back} title="Этого места больше нет" /></${Panel}>`
@@ -59,7 +80,7 @@ export function PlaceCard({ id }) {
   </${Panel}>`
 }
 import { Modal, Picker } from '../ui.js'
-import { canKeep, dropPhoto, keepPhoto, photoOf, usePhotos } from '../photos.js'
+import { canKeep, dropPhoto, keepPhoto, photoOf, photoTarget, usePhotos } from '../photos.js'
 import { Stock } from './supplies.js'
 import { cleanCount, dryAt, wearable } from '../../care/clothes.js'
 import { askLoan, backHome, giveBack, loans } from './loans.js'
