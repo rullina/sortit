@@ -339,7 +339,7 @@ export function createViewer(host, options = {}) {
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) {
-      const s = t.size ? Math.min(0.72, Math.max(0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
+      const s = t.size ? Math.min(0.72, Math.max(t.F?.f.type === 'keyrail' ? 0.20 : 0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
       const p = t.p, face = t.F || t.inside ? t.ry : az
       const delta = Math.atan2(Math.sin(az - face), Math.cos(az - face))
       const a = top ? 0 : face + (Math.abs(delta) < 0.9 ? delta * 0.6 : 0.42 * Math.sign(delta || 1))
