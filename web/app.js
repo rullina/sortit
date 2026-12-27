@@ -92,7 +92,7 @@ function Site({ home, store, suffix, was }) {
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${layout} finish=${skin} variant=${draft ? undefined : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top"><div class="logo">sortit<i></i></div>
-      <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => go(id)}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
+      <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
       <claude-comment></claude-comment>

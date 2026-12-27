@@ -6,11 +6,11 @@ import { when, things } from '../format.js'
 import { photoOf, usePhotos } from '../photos.js'
 
 export function ThingsView() {
-  const app = useApp(), { inv, sel, viewer } = app, [q, setQ] = useState(''), [cat, setCat] = useState(app.filter), norm = s => s.toLowerCase().replaceAll('ё', 'е'), room = app.roomOf(sel.place || (sel.item && locate(inv, sel.item)?.place))
+  const app = useApp(), { inv, sel, viewer, clothes } = app, [q, setQ] = useState(''), [cat, setCat] = useState(app.filter), norm = s => s.toLowerCase().replaceAll('ё', 'е'), room = app.roomOf(sel.place || (sel.item && locate(inv, sel.item)?.place))
   usePhotos(); useEffect(() => { viewer && viewer.setLights(id => !room ? 0.8 : id === room ? 1.15 : 0.16) }, [viewer, room])
   const live = [...inv.items.values()].filter(i => !i.retired), cats = [...new Set(live.map(i => i.category || 'Разное'))].sort((a, b) => a.localeCompare(b, 'ru'))
-  const FILTERS = { away: ['Не на месте', i => i.home && locate(inv, i.id) && !atHome(inv, i.id)], old: ['Давно не видели', i => { const l = locate(inv, i.id); return !l || !l.at || app.now - new Date(l.at) > 14 * 864e5 }], critical: ['Нельзя забыть', i => i.critical] }
-  const list = live.filter(i => (!cat || (FILTERS[cat] ? FILTERS[cat][1](i) : (i.category || 'Разное') === cat)) && norm([i.label, i.category, i.note, app.path(locate(inv, i.id)?.place), ...(i.aliases || [])].join(' ')).includes(norm(q.trim()))).sort((a, b) => (a.category || 'Я').localeCompare(b.category || 'Я', 'ru') || a.label.localeCompare(b.label, 'ru'))
+  const FILTERS = { away: ['Не на месте', i => i.home && locate(inv, i.id) && !atHome(inv, i.id)], old: ['Давно не видели', i => { const l = locate(inv, i.id); return !l || !l.at || app.now - new Date(l.at) > 14 * 864e5 }], critical: ['Нельзя забыть', i => i.critical], ...(clothes.size ? { wash: ['Ждёт стирки', i => clothes.get(i.id)?.state === 'worn'] } : {}) }
+  const list = live.filter(i => (!cat || (FILTERS[cat] ? FILTERS[cat][1](i) : (i.category || 'Разное') === cat)) && norm([i.label, i.category, i.note, app.path(locate(inv, i.id)?.place), ...(i.aliases || [])].join(' ')).includes(norm(q.trim()))).sort((a, b) => (a.category || 'Я').localeCompare(b.category || 'Я', 'ru') || a.label.localeCompare(b.label, 'ru', { numeric: true }))
   const chip = (id, label) => html`<button aria-pressed=${cat === id} onClick=${() => setCat(cat === id ? null : id)}>${label}</button>`
   return html`<${Panel} side="l" wide label="Все вещи">
     <div class="bar"><input type="search" class="grow" style="width:auto" value=${q} placeholder="Название, место, заметка" aria-label="Отобрать вещи" onInput=${e => setQ(e.target.value)} /><${Btn} kind="main" icon="plus" style="height:42px" onClick=${() => app.editItem(null)}>Добавить</${Btn}><${Btn} style="height:42px" onClick=${() => app.setDialog({ type: 'list' })}>Списком</${Btn}></div>

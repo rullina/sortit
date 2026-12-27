@@ -27,7 +27,7 @@ export function prepare(inv, trip, { now, charge = null, on = new Set(), wash = 
 }
 
 // ---- two trips that want the same thing at the same time
-export const span = trip => { if (!trip.leaveAt) return null; const from = Date.parse(trip.leaveAt); return [from, from + (trip.nights ? trip.nights * 24 : 12) * H] }
+export const span = trip => { if (!trip.leaveAt) return null; const from = Date.parse(trip.leaveAt); return [from, from + (trip.nights ? trip.nights * 24 : 6) * H] }
 export function conflicts(trip, trips) {
   const mine = span(trip), out = []; if (!mine) return out
   for (const t of trips) {

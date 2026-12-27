@@ -51,8 +51,9 @@ export function spares(links, items, id) {
 }
 
 // ---- power
-// a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate
-export function levelNow(gear, item, now) { const r = gear.readings.get(item.id), c = gear.charging.get(item.id); if (!r) return null; const from = c && Math.max(Date.parse(c.at), Date.parse(r.at)); return c ? Math.min(1, r.level + (now - from) / 36e5 / item.power.hours) : r.level }
+// a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate.
+// Without a reading only a whole charging time on the charger says something
+export function levelNow(gear, item, now) { const r = gear.readings.get(item.id), c = gear.charging.get(item.id); if (!r) return c && now - Date.parse(c.at) >= item.power.hours * 36e5 ? 1 : null; const from = c && Math.max(Date.parse(c.at), Date.parse(r.at)); return c ? Math.min(1, r.level + (now - from) / 36e5 / item.power.hours) : r.level }
 // batteries: { id, hours (empty to full), level (0..1 or null when nobody looked) }
 // chargers: { id, channels, fits?: [battery ids] }. Longest job first onto the channel that frees up first.
 export function plan(batteries, chargers, hoursLeft) {

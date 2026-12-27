@@ -50,15 +50,16 @@ export function nextZone(inv, care, zones, now, stale = 14) {
 
 // ---- things away from home, and homes that do not match what happens
 export const strays = (inv, skip = () => false) => [...inv.items.values()].filter(i => { const l = locate(inv, i.id); return !i.retired && i.home && l && l.place && !l.attached && !skip(l.place) && !atHome(inv, i.id) }).map(i => i.id)
-// The same thing keeps ending up in one other place: offer it as a home. Three reports or silence. Never moves anything itself
-export function homeHints(inv, places, min = 3) {
+// The same thing keeps ending up in one other place lately: offer it as a home. Three of its last five reports, the newest among them,
+// or silence. Never moves anything itself
+export function homeHints(inv, places, min = 3, recent = 5) {
   const out = []
   for (const i of inv.items.values()) {
     if (i.retired || !i.home) continue
-    const n = new Map()
-    for (const s of inv.sightings.get(i.id) || []) if (s.kind === 'seen' && inv.places.has(s.place) && !within(inv, s.place, i.home) && places(s.place)) n.set(s.place, (n.get(s.place) || 0) + 1)
+    const n = new Map(), seen = (inv.sightings.get(i.id) || []).filter(s => s.kind === 'seen').slice(-recent), last = seen.at(-1)?.place
+    for (const s of seen) if (inv.places.has(s.place) && !within(inv, s.place, i.home) && places(s.place)) n.set(s.place, (n.get(s.place) || 0) + 1)
     const [place, count] = [...n].sort((a, b) => b[1] - a[1])[0] || []
-    if (count >= min) out.push({ item: i.id, place, count })
+    if (count >= min && place === last) out.push({ item: i.id, place, count })
   }
   return out
 }

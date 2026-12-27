@@ -29,4 +29,5 @@ test('a home is suggested after three equal reports, and nothing moves', () => {
   assert.deepEqual(homeHints(project([...base, at(1), at(2)]), () => true), [])
   const inv = project([...base, at(1), at(2), at(3)]); assert.deepEqual(homeHints(inv, () => true), [{ item: 'head', place: 'front', count: 3 }])
   assert.equal(inv.items.get('head').home, 's03'); assert.deepEqual(strays(inv), ['head'])
+  assert.deepEqual(homeHints(project([...base, at(1), at(2), at(3), { ...at(4), place: 's03' }]), () => true), [], 'it went home since')
 })

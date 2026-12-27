@@ -38,7 +38,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     replace(events, as = newId('g')) { log = events; gen = as; undoStack = []; save(); changed() },
     // events that reached another copy of the same log. Nothing is lost and nothing is written twice
     merge(events) { const have = new Set(log.map(e => e.id)), extra = events.filter(e => e && e.id && !have.has(e.id)); if (!extra.length) return 0; const t = e => e.at || e.received || ''; log = [...log, ...extra].map((e, i) => [e, i]).sort((a, b) => t(a[0]) < t(b[0]) ? -1 : t(a[0]) > t(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]); save(); changed(); return extra.length },
-    export: () => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log }, null, 1)
+    export: more => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log, ...more }, null, 1)
   }
   return store
 }
@@ -48,5 +48,5 @@ export function readBackup(text) {
   const list = Array.isArray(data) ? data : data && data.events; if (!Array.isArray(list)) return { error: 'В файле нет списка событий.' }
   let log = []; const bad = []
   for (const e of list) { const r = append(log, e); if (r.status === 'accepted') log = r.events; else if (r.status !== 'duplicate') bad.push({ id: e && e.id, reason: r.reason }) }
-  return log.length ? { events: log, bad } : { error: 'Ни одно событие из файла не подошло.' }
+  return log.length ? { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) } : { error: 'Ни одно событие из файла не подошло.' }
 }

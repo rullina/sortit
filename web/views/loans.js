@@ -1,5 +1,5 @@
 // Things that are with other people, and other people's things that are here.
-import { html, useApp, useState, Modal, Btn, Section } from '../ui.js'
+import { html, useApp, useState, Modal, Btn, Section, More } from '../ui.js'
 import { newId } from '../store.js'
 import { locate } from '../../inventory/index.js'
 import { lookOf, placeOptions } from './dialogs.js'
@@ -38,5 +38,5 @@ export function backHome(app, id) { // a lent thing returns to its shelf, or ask
 export const giveBack = (app, id) => { const i = app.inv.items.get(id); return app.send([{ kind: 'item.retire', item: id }], `${i.label}: вернули (${i.owner})`) }
 export function Loans({ always }) {
   const app = useApp(), { inv, now } = app, list = loans(inv, now); if (!list.length && !always) return ''
-  return html`<${Section} title="Отдано и чужое" aside=${html`<button class="link" onClick=${() => askLoan(app, {})}>Записать</button>`}>${list.map(l => html`<${ItemRow} key=${l.item} id=${l.item} on=${l.late} sub=${`${l.dir === 'out' ? 'сейчас: ' : 'владелец: '}${l.who}${l.due ? `, ${l.late ? 'срок был' : 'до'} ${dayOf(l.due)}` : ''}`} act=${html`<${Btn} class="small" kind=${l.late ? 'main' : 'ghost'} onClick=${() => l.dir === 'out' ? backHome(app, l.item) : giveBack(app, l.item)}>${l.dir === 'out' ? 'Дома' : 'Вернули'}</${Btn}>`} />`)}${!list.length && html`<p class="muted">Все вещи у вас, чужих нет.</p>`}</${Section}>`
+  return html`<${Section} title="Отдано и чужое" aside=${html`<button class="link" onClick=${() => askLoan(app, {})}>Записать</button>`}><${More} list=${list} row=${l => html`<${ItemRow} key=${l.item} id=${l.item} on=${l.late} sub=${`${l.dir === 'out' ? 'сейчас: ' : 'владелец: '}${l.who}${l.due ? `, ${l.late ? 'срок был' : 'до'} ${dayOf(l.due)}` : ''}`} act=${html`<${Btn} class="small" kind=${l.late ? 'main' : 'ghost'} onClick=${() => l.dir === 'out' ? backHome(app, l.item) : giveBack(app, l.item)}>${l.dir === 'out' ? 'Дома' : 'Вернули'}</${Btn}>`} />`} />${!list.length && html`<p class="muted">Все вещи у вас, чужих нет.</p>`}</${Section}>`
 }

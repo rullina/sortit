@@ -5,11 +5,13 @@ import { MapControls } from './vendor/MapControls.js'
 import { Kit, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
+import { mergeGeometries } from './vendor/BufferGeometryUtils.js'
 import { glowSprite } from './textures.js'
 import { roomAt, bounds, middle, collision, isObstacle } from './plan.js'
 import { frame, SENSOR } from './shoot.js'
 import { person, cameraRig, lightRig, TONES } from './rigs.js'
 
+const MANY = 120 // things on show, after which they are drawn together
 export const TALL = 2.5, LOW = 1.12
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 const HALTON = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }
@@ -138,15 +140,29 @@ export function createViewer(host, options = {}) {
       const all = slots.get(place), per = Math.ceil(list.length / all.length)
       all.forEach((s, si) => { const part = list.slice(si * per, (si + 1) * per); if (part.length) arrange(s, part).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a)) })
     }
-    for (const [key, T] of things) if (!wanted.has(key)) { thingsG.remove(T.group); things.delete(key) }
+    let changed = false; const drop = T => { thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
+    for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
     for (const [key, a] of wanted) {
       const sign = [a.o.look, a.o.color, a.o.sizeMm].join(); let T = things.get(key)
-      if (!T || T.sign !== sign) { if (T) thingsG.remove(T.group); const g = new THREE.Group(); g.add(buildThing(a.o, { h: a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
+      if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h: a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
       T.to = a; const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
+      if (T.scale !== a.k || T.group.position.distanceTo(goal) > 0.001 || Math.abs(T.group.rotation.y - ry - (a.o.turn || 0)) > 0.001) changed = true
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
       if (T.fresh || calm) { T.group.position.copy(goal); T.fresh = false } else if (T.group.position.distanceTo(goal) > 0.01) fly(T.group, goal)
     }
-    homeOf = new Map(next.items.map(i => [i.id, i.place])); shadows(); touch()
+    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed); shadows(); touch()
+  }
+  // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
+  // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
+  let bulk = null
+  function bundle(changed) {
+    const want = !draft && things.size > MANY; if (want === !!bulk && !(want && changed)) return
+    if (bulk) { bulk.children.forEach(m => m.geometry.dispose()); world.remove(bulk); bulk = null }
+    const flying = new Set(anims.map(a => a.obj)); for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
+    const by = new Map(); bulk = new THREE.Group()
+    for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = o.material.uuid + o.castShadow; if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
+    for (const { o, list } of by.values()) { const m = new THREE.Mesh(mergeGeometries(list), o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; bulk.add(m); list.forEach(g => g.dispose()) }
+    world.add(bulk)
   }
   function arrange(s, list) { // rows of things on one shelf; if they do not fit, everything gets a little smaller
     for (let k = 1; k > 0.3; k -= 0.07) {

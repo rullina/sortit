@@ -22,7 +22,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `views/trips.js` also has the quick way out: «Выхожу» opens a short trip from the set `daily`. When a needed thing is lent, away or lost, the trip offers what can go instead.
 - `views/prepare.js` shows the way to the door by the clock: charging, laundry, cables, collecting, the last round, and trips that want the same thing or bag. The rules are in `trips/prepare.js`, all times are estimates.
 - `care/clothes.js` keeps clean, worn and washing apart from where a thing lies. `care/howto.js` holds ready chores with a technique and its source.
-- `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded and are not part of the backup.
+- `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded. A backup file holds them, the copy as text does not.
 - `files.js` hands over the backup and the picture of the home.
 - `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
 - `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.
