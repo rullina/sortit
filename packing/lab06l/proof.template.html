@@ -26,6 +26,7 @@ button:disabled{opacity:.55;cursor:default}
 .strip button{flex:1;font-size:14px;font-weight:600}
 .strip svg{display:block;max-width:100%;height:62px;margin:auto}
 .strip small{font:12px/1.6 ui-monospace,monospace;display:block;white-space:nowrap}
+.source{display:block;font:500 12px/1.4 system-ui,sans-serif}
 p,.caption{font-size:14px}
 fieldset{margin:14px 0 12px;border:1px solid #b7b8aa;border-radius:14px;padding:11px 13px}
 legend{font-weight:700}
@@ -55,17 +56,17 @@ footer p{max-width:750px}
 <nav class="strip" aria-label="Use a recorded exterior">
 <button id="original">
 <svg viewBox="0 0 120 64" aria-hidden="true"><path fill="#dda15f" stroke="#93663f" stroke-width="2" d="M49 5Q60 16 71 5L87 10L109 42L97 51L84 35V60H36V35L23 51L11 42L33 10Z"/><path stroke="#704d38" stroke-dasharray="3 2" fill="none" d="M60 14V59M36 35V11M84 35V11"/></svg>
-Original<small id="originalSize"></small></button>
+Original<small id="originalSize"></small><span class="source" id="originalSource"></span></button>
 <button id="folded">
 <svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#946639" stroke-width="2" fill="#e7a858"><rect x="20" y="37" width="80" height="20" rx="9"/><rect x="20" y="23" width="80" height="18" rx="8"/><rect x="20" y="9" width="80" height="18" rx="8"/></g><path stroke="#8a5434" d="M30 11H89M34 29H86M40 44H92" stroke-dasharray="3 3"/></svg>
-Folded<small id="foldedSize"></small></button>
+Folded<small id="foldedSize"></small><span class="source" id="foldedSource"></span></button>
 <button id="compressed">
 <svg viewBox="0 0 120 64" aria-hidden="true"><rect x="14" y="27" width="92" height="30" rx="9" fill="#7ebdad" stroke="#29594d" stroke-width="2"/><path fill="#315b55" d="M31 26H40V58H31ZM80 26H89V58H80Z"/><path stroke="#254c44" stroke-width="2" d="M17 41H103" stroke-dasharray="4 3"/></svg>
-Compressed<small id="compressedSize"></small></button>
+Compressed<small id="compressedSize"></small><span class="source" id="compressedSource"></span></button>
 </nav>
-<p>Choose any recorded shape above. The numbers are separate exterior readings in mm. The sketches show the states and have no scale.</p>
+<p>Each shape has its own exterior reading in mm. Sketches have no scale. Entered values are unverified.</p>
 <fieldset>
-<legend>2 &nbsp; Replace a reading</legend>
+<legend>2 &nbsp; Replace a reading · <span id="fieldSource"></span></legend>
 <div class="row">
 <select id="mode" aria-label="Reading to replace"><option value="folded">Folded</option><option value="compressed">Compressed</option></select>
 <button id="sample">Load synthetic reading</button>
@@ -110,6 +111,7 @@ const el = id => document.getElementById(id)
 const forms = ['original','folded','compressed']
 const axes = ['w','d','h']
 const fmt = v => v ? v.join(' × ') : 'Unknown'
+const originLabel = origin => ({synthetic:'Synthetic',entered:'Entered · unverified',provided:'Supplied · unverified'})[origin] ?? 'No reading'
 const colors = {parka:'#edbc79',tee:'#83cab8',case:'#b8c0ef'}
 const item = () => el('item').value
 const mode = () => el('mode').value
@@ -126,9 +128,11 @@ function draw(result) {
 }
 function render(note) {
   const current = trial.read(item())
+  el('fieldSource').textContent = originLabel(current.origin[mode()])
   for (const form of forms) {
     el(form).setAttribute('aria-pressed',String(current.active === form))
     el(form+'Size').textContent = fmt(current[form]).replaceAll(' ','')
+    el(form+'Source').textContent = originLabel(current.origin[form])
   }
   el('note').textContent = note
   const {load,result} = trial.preview()
@@ -141,8 +145,10 @@ function render(note) {
     const label = index >= 0 ? 'Step '+(index+1) : host ? 'Inside '+host.inside :
       reason === 'size' ? 'Size unknown' : reason === 'aperture or height' ?
       (i.sizeMm[2] > load.innerMm[2] ? 'Over height' : 'Outside opening') : reason
-    const state = i.garment ? ' · '+trial.read(i.id).active : ''
-    return `<tr><td>${i.id}${state}</td><td>${fmt(i.sizeMm)}</td><td>${label}</td></tr>`
+    const reading = trial.read(i.id)
+    const state = i.garment ? ' · '+reading.active : ''
+    const source = originLabel(reading.origin[reading.active])
+    return `<tr><td>${i.id}${state}</td><td>${fmt(i.sizeMm)}<span class="source">${source}</span></td><td>${label}</td></tr>`
   }).join('')
   el('reason').textContent = 'Proposed load '+result.massG+' g / '+load.limitG+' g allowed. '+({
     candidate:'All four IDs accounted for. Exact bounds allow no slack. Check clearance by hand.',
@@ -165,14 +171,14 @@ function activate(form) {
     'Using the '+active+' exterior for '+item()+'. Editing any side clears that reading until you confirm all three.')
 }
 function sample() {
-  trial.record(item(),mode(),samples[item()][mode()],true)
+  trial.record(item(),mode(),samples[item()][mode()],true,'synthetic')
   fields()
   render('Using the synthetic '+mode()+' reading for '+item()+'. No compression ratio was used.')
 }
 function reset() {
-  trial = book(example())
+  trial = book(example(),{synthetic:true})
   for (const id of ['parka','tee']) {
-    for (const form of ['folded','compressed']) trial.record(id,form,samples[id][form],true)
+    for (const form of ['folded','compressed']) trial.record(id,form,samples[id][form],true,'synthetic')
     trial.select(id,'original')
   }
   el('item').value = 'parka'
@@ -197,10 +203,15 @@ for (const axis of axes) el(axis).oninput = () => {
 }
 el('apply').onclick = () => {
   const size = axes.map(axis => /^\d{1,4}$/.test(el(axis).value) ? Number(el(axis).value) : null)
-  const active = trial.record(item(),mode(),size,el('confirm').checked)
+  // Input events retire the old source. Reapplying untouched example fields
+  // must not turn them into a user-entered measurement.
+  const prior = trial.read(item())
+  const source = prior.origin[mode()] === 'synthetic' && size.every((v,i) => prior[mode()][i] === v)
+    ? 'synthetic' : 'entered'
+  const active = trial.record(item(),mode(),size,el('confirm').checked,source)
   el('confirm').checked = false
   render(active === 'unknown' ? 'Reading cleared. Confirm all three measured sides, each 1 to 2000 whole mm.' :
-    'Using the entered '+active+' exterior for '+item()+'. Switch to Original to restore the starting shape.')
+    originLabel(source)+' '+active+' exterior for '+item()+'. Switch to Original to restore the starting shape.')
 }
 el('clear').onclick = () => {
   trial.record(item(),mode(),null,false)

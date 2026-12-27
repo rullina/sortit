@@ -29,6 +29,12 @@ The fixed 440 × 320 × 110 mm bag has a centered 420 × 300 mm opening and 1800
 
 Repeat with the tee selector. Selecting a form chooses its recorded exterior. Editing a side retires that form's old reading immediately, even if the editor is then abandoned. Use three whole numbers from 1 to 2000 mm and confirm the actual exterior to apply a replacement. Entering missing, invalid or unconfirmed values clears that reading. Load synthetic reading restores only the selected example. Reset or reload restores the complete original demonstration. No physical measurement was taken.
 
+## Reading sources
+
+Each shape, the editor and each plan row show their own source. **Synthetic** means the bundled example. **Entered · unverified** means a manual replacement, even when identical to the sample. Applying an untouched synthetic example keeps its source. Editing immediately retires the prior value and source. **No reading** in a plan row means no active measurement. Choosing unknown keeps stored readings and their labels for explicit reuse. Clear removes the selected reading. Load synthetic reading and Reset restore example provenance.
+
+The optional `book(input,{synthetic:true})` marks bundled originals. Other originals are supplied and unverified. `record` defaults to an entered value. Its optional fifth argument `'synthetic'` identifies example data. `read(id).origin` is a per-form copy. These labels describe input history only and never enter the solver.
+
 ## Boundary
 
 - [PR7](https://github.com/rullina/sortit/tree/b02ad84e156ed08c2378ecfe03654754c925d2fa/packing) uses sample minimum shares in things.js:67–86,127 and searches pressure in solver.js:161. The separate 06 candidate 5a57061 reports replayed volume reduction in web/bag-measure-fold.js and checks one protected exterior in web/bag-measure.js. Neither supplies three independent readings. Keep 02R e7a3504 cloth simulation separate.

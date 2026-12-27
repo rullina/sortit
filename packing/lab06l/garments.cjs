@@ -22,7 +22,7 @@ const samples = {
   tee:{folded:[145,110,48],compressed:[150,110,30]}
 }
 
-function book(input) {
+function book(input,{synthetic=false}={}) {
   const source = structuredClone(input)
   const records = new Map()
   const hosts = new Set(source.items.map(i => i.inside))
@@ -33,7 +33,9 @@ function book(input) {
     // missing protection or invalid flags unresolved, including nested contents.
     const editable = item.garment === true && item.soft === true &&
       !item.fragile && !item.protected && !('inside' in item) && !hosts.has(item.id)
+    const original = editable ? measured(item.sizeMm) : Array.isArray(item.sizeMm)
     records.set(item.id,{editable,original:item.sizeMm ?? null,folded:null,compressed:null,
+      origin:{original:original ? (synthetic ? 'synthetic' : 'provided') : null,folded:null,compressed:null},
       active:editable && !measured(item.sizeMm) ? 'unknown' : 'original'})
   }
   function entry(id) {
@@ -52,12 +54,14 @@ function book(input) {
     r.active = measured(r[form]) ? form : 'unknown'
     return r.active
   }
-  function record(id,form,sizeMm,confirmed) {
+  function record(id,form,sizeMm,confirmed,origin='entered') {
     const r = edit(id)
     if (!forms.includes(form)) throw Error('Only folded or compressed readings can change')
+    if (origin !== 'entered' && origin !== 'synthetic') throw Error('Unknown reading source')
     // Clearing, incomplete edits and missing confirmation retire the previous
     // reading immediately. Never silently fall back to the original.
     r[form] = confirmed === true && measured(sizeMm) ? [...sizeMm] : null
+    r.origin[form] = r[form] ? origin : null
     return select(id,form)
   }
   function project() {
