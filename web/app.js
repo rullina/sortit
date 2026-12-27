@@ -18,6 +18,7 @@ import { finished, finishOf, mergeFinish } from '../scene/finish.js'
 import { freeName, variantsOf } from '../scene/variants.js'
 import { savePicture } from './files.js'
 import { left, things } from './format.js'
+import { selectionMark, viewerMark, focusTarget, pinPoint } from './evidence.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
 import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
@@ -73,8 +74,9 @@ function Site({ home, store, suffix, was }) {
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
-  const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
-  const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
+  const jumpTo = useRef(null), previous = useRef(null)
+  const select = (s, jump) => { jumpTo.current = jump ? s : null; setSel(s || {}); if (jump && tab !== 'home' && tab !== 'things') go('home') }
+  const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); if (t !== tab || round || dress || journal) setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
@@ -104,10 +106,28 @@ function Site({ home, store, suffix, was }) {
   }
   // a moment in the past is only drawn, everything else goes on with today
   const old = useMemo(() => { if (!past) return null; const log = until(store.log, past), inv = project(log), l = arrange(home.layout, facts(log)); return { inv, layout: JSON.stringify(l.furniture) === JSON.stringify(layout.furniture) ? layout : l, finish: finished(home.layout, finishOf(log)) } }, [past, store.log, layout])
-  // selection is always visible in the scene
-  const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
-  useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
-  useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
+  // Focus only the committed selection, after Stage updates the viewer's objects.
+  const drawn = old?.inv || inv, mark = tab === 'wires' ? null : selectionMark(drawn, sel)
+  const follow = !draft && !shoot && !round && !dress && !journal && !old && (tab === 'home' || tab === 'things')
+  useEffect(() => {
+    const jump = jumpTo.current === sel, last = previous.current
+    // Preserve only an explicit request for the current selection. Resolve its location after recovery.
+    const requested = follow && (jump || last?.selected === sel)
+    jumpTo.current = !viewer && requested ? sel : null
+    previous.current = follow && viewer ? { mark, selected: requested ? sel : null } : null
+    if (!viewer) return
+    viewer.highlight(viewerMark(viewer, mark))
+    // A new observation can resolve a disputed selection while the user stays on it.
+    const confirmed = last?.selected === sel && !last.mark && !!mark?.item
+    const aim = follow && focusTarget(viewer, sel, last?.mark, mark, jump || confirmed)
+    if (aim) viewer.focus(aim)
+  }, [viewer, drawn, sel, tab, follow, variant, layout])
+  const homeView = tab === 'home' && !draft && !shoot && !round && !journal && !dress
+  const overview = homeView && !sel.item && !sel.room && !sel.place
+  useEffect(() => {
+    const inset = draft || shoot ? [70, 360, 16, 16] : overview ? [68, 360, 56, 12] : [70, 360, 58, tab === 'things' ? 612 : homeView ? 264 : 328]
+    viewer?.setInset(inset)
+  }, [viewer, tab, !!draft, !!shoot, homeView, overview])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
     const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
@@ -115,11 +135,16 @@ function Site({ home, store, suffix, was }) {
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
-  const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
+  const pins = [...tags, ...(mark?.exact || mark?.place ? [{ key: 'pin', at: v => pinPoint(v, mark), body: html`<div class="pinned">${mark.item ? drawn.items.get(mark.item).label : drawn.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${ready} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top"><div class="logo">sortit<i></i></div>
-      <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
+    <header class="top" data-view=${overview ? 'overview' : homeView ? 'selection' : tab}>
+      <div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32">
+        <path d="M16 1 31 9 16 17 1 9Z" fill="#ffe2a1"/>
+        <path d="M1 12 14.5 19V31L1 24Z" fill="#ed9952"/>
+        <path d="m17.5 19 13.5-7v12l-5 2.6v-7.2l-4 2.2v7.1L17.5 31Z" fill="#ffc16e"/>
+      </svg>sortit</div>
+      <nav class="tabs glass" role="tablist" onKeyDown=${moveTab} aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
       <claude-comment></claude-comment>
@@ -129,6 +154,14 @@ function Site({ home, store, suffix, was }) {
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
     ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
+}
+// Move keyboard focus without switching away from an unfinished view. Enter activates the tab.
+function moveTab(e) {
+  const tabs = [...e.currentTarget.querySelectorAll('[role=tab]')], i = tabs.indexOf(e.target)
+  const target = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key]
+  if (target == null || i < 0 || e.altKey || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  tabs[(target + tabs.length) % tabs.length].focus()
 }
 const movePiece = (s, id, at) => { if (!at) return s.pick === id ? s : { ...s, pick: id }; const p = s.plan; return { ...s, pick: id, dirty: true, plan: id === 'subject' || id === 'cam' ? { ...p, [id]: { ...p[id], pos: at } } : { ...p, lights: p.lights.map(l => l.id === id ? { ...l, pos: at } : l) } } }
 const Custom = ({ body, onClose }) => body(onClose)
