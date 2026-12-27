@@ -235,3 +235,43 @@ input:not([type=range]):not([type=checkbox]),select,textarea {border-radius:5px;
   .signal,.ticket,.priority,.tabs [aria-selected=true],.station,.btn,.meter {border:1px solid ButtonText}
   .meter i {background:Highlight;forced-color-adjust:none}
 }
+
+/* Keep the trip tally inside the existing header button at every camera angle. */
+.top .next:has(.leg-stub) {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:23px 24px;gap:0;flex:0 0 382px;height:auto;min-width:0;padding:0!important}
+.top .next:has(.leg-stub)>.icon {display:none}
+.top .next:has(.leg-stub)>span:first-of-type {display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.top .next:has(.leg-stub) small {flex-shrink:0}
+.leg-stub {display:flex;align-items:center;background:var(--paper);border-radius:3px;color:var(--petrol);font-weight:650;font-size:12px;line-height:24px;white-space:nowrap;animation:punch .24s ease-out}
+.leg-stub span {padding:0 4px;flex:auto;text-align:center;letter-spacing:-.025em}
+.leg-stub span:first-child,.leg-stub span.stub-open {background:var(--amber);color:var(--on-amber)}
+.leg-stub span+span {border-left:1px dashed #12384163}
+.leg-stub strong {font-weight:800}
+.top:has(.storage-fault)>.logo {display:none}
+.storage-fault {display:grid;font-size:12px;line-height:1.4;background:#652418;color:#fff8ef;padding:5px 8px;border-left:4px solid var(--amber);border-radius:3px;flex:none}
+.top:has(.storage-fault)>.iconbtn {background:var(--amber);color:var(--on-amber)}
+@media (max-width:1450px) {
+  .top:has(.leg-stub) {gap:8px;padding:0 12px}
+  .top:has(.leg-stub) .tabs button {padding:0 8px;gap:5px}
+  .top:has(.leg-stub) .logo svg {display:none}
+}
+@media (max-width:1300px) {
+  .top:has(.leg-stub) .tabs button {padding:0 7px}
+  .top:has(.leg-stub) .logo {display:none}
+  .top:has(.leg-stub) .command {min-width:154px}
+  .top:has(.leg-stub) .answers {min-width:310px}
+  .top:has(.leg-stub):has(.storage-fault) .tabs .icon {display:none}
+}
+.item-stub {display:grid;gap:2px;padding:0 10px 9px;border-radius:5px;background:var(--paper);color:var(--petrol);font-size:13px;font-weight:650;animation:punch .24s ease-out}
+.item-stub header {display:flex;gap:8px;align-items:center;font-size:12px;background:var(--amber);color:var(--on-amber);margin:0 -10px 4px;padding:5px 10px;border-bottom:1px dashed #a34122;border-radius:5px 5px 0 0}
+.item-stub strong {flex:none;font-weight:800}
+.item-stub header span,.item-stub>b,.item-stub p,.ticket .priority span,.ticket .route h2,.ticket .exception {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-stub>b {font-weight:800;font-size:15px}
+.item-stub p {font-size:12.5px}
+.item-stub .pending,.item-stub .exception,.item-stub .prior {padding:0;font-weight:800;color:#8d3116}
+.item-stub .confirmed {font-weight:800;color:#105e49}
+.item-stub+.sec {gap:3px}
+.item-stub+.sec .row {min-height:34px}
+.priority small {display:block;font-size:12px;font-weight:650;color:#41595c;overflow:hidden;text-overflow:ellipsis}
+.first-stop {display:grid;gap:11px;padding:14px 0;border-block:2px dashed var(--line)}
+.first-stop p {color:var(--mute)}
+@keyframes punch {0% {box-shadow:inset 7px 0 var(--red)} 100% {box-shadow:inset 0 0 transparent}}

@@ -19,6 +19,7 @@ import { freeName, variantsOf } from '../scene/variants.js'
 import { savePicture } from './files.js'
 import { left, things } from './format.js'
 import { known } from './transit.js'
+import { LegStub, StorageFault } from './transit-header.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
 import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
@@ -113,8 +114,8 @@ function Site({ home, store, suffix, was }) {
     <header class="top" data-platform=${platform ? boarding ? 'overview' : 'detail' : ''}><div class="logo"><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 5H33L29 12H13L10 17H25L19 27H2L6 20H15L17 17H1L8 5" fill="currentColor"/><path d="M25 25L30 16H35L30 25Z" fill="#ff7048"/></svg>sortit</div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
-      ${trip ? html`<button class="next glass" title=${trip.title} onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
-      <claude-comment></claude-comment>
+      ${trip ? html`<button class="next glass" title=${trip.title} onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span>${tab === 'trips' && !draft && !shoot && !round && !journal && !dress && html`<${LegStub} />`}</button>` : html`<span style="margin-left:auto"></span>`}
+      <claude-comment></claude-comment><${StorageFault} />
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}

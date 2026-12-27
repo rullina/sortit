@@ -4,7 +4,7 @@ import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import demo from './demo.js'
 import { depart } from '../trips/index.js'
-import { departure, known, reframe } from './transit.js'
+import { departure, known, reframe, itemPass, tally } from './transit.js'
 
 function setup(need = ['stand', 'head']) {
   let disk
@@ -104,4 +104,52 @@ test('Widen the same selection once after precision drops', () => {
   last = reframe(viewer, last, 'head', coarse)
   reframe(viewer, last, 'head', coarse)
   assert.deepEqual(calls, ['head', 'head'])
+})
+
+const passFor = (board, id = 'head') => itemPass(board.inv, board.trip, board, id)
+const stripFor = board => tally(board.inv, board.trip)
+
+test('The item stub links only a pending outbound check to a mapped room', () => {
+  const { read, pack, send } = setup()
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  pack('stand')
+  assert.equal(passFor(read()).station, 'studio')
+  assert.equal(passFor(read()).separate, true)
+  assert.equal(passFor(read(), 'stand').state, 'confirmed')
+  assert.equal(passFor(read(), 'cam').state, 'outside')
+  send({ kind: 'absent', item: 'head', place: 'cab' })
+  assert.equal(passFor(read()).station, null)
+  assert.equal(passFor(read()).state, 'pending')
+  pack('head')
+  const { inv, trip } = read()
+  send(depart(inv, trip, 'out'))
+  pack('stand', 'back')
+  assert.equal(passFor(read()).station, null)
+  assert.equal(passFor(read()).state, 'pending')
+  assert.deepEqual(stripFor(read()), { leg: 'back', number: 2, confirmed: 1, total: 2, exceptions: 0, open: 0 })
+})
+
+test('Trip-wide open obligations survive departure without crediting the next leg', () => {
+  const { read, send, pack, store } = setup()
+  pack('stand')
+  send({ kind: 'trip.settle', trip: demo.trip.trip, leg: 'out', item: 'head', as: 'left' })
+  assert.deepEqual(passFor(read()), { state: 'exception', as: 'left', open: true })
+  assert.deepEqual(stripFor(read()), { leg: 'out', number: 1, confirmed: 1, total: 2, exceptions: 1, open: 1 })
+  const { inv, trip } = read()
+  send(depart(inv, trip, 'out'))
+  const before = JSON.stringify(store.log)
+  assert.deepEqual(stripFor(read()), { leg: 'back', number: 2, confirmed: 0, total: 1, exceptions: 0, open: 1 })
+  assert.deepEqual(passFor(read()), { state: 'prior', as: 'left' })
+  assert.equal(JSON.stringify(store.log), before)
+})
+
+test('Used items and absent plans never imply confirmation', () => {
+  const { read, send } = setup(['head'])
+  send({ kind: 'trip.settle', trip: demo.trip.trip, leg: 'out', item: 'head', as: 'used' })
+  assert.deepEqual(stripFor(read()), { leg: 'out', number: 1, confirmed: 0, total: 1, exceptions: 1, open: 0 })
+  assert.deepEqual(passFor(read()), { state: 'exception', as: 'used', open: false })
+  const { inv } = read()
+  assert.equal(tally(inv, null), null)
+  assert.equal(itemPass(inv, null, departure(inv, null), 'head'), null)
+  assert.equal(stripFor(setup([]).read()).total, 0)
 })
