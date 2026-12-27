@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evening studio · Sortit</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.mjs"></script></head>
+<body><main>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 32 11 18 19 4 11ZM4 16 18 24 32 16M4 22 18 30 32 22" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/></svg>Sortit</div>
+  <span class="divider"></span><span>Engine study</span>
+  <nav aria-label="Rendering engine">
+    <a data-id="three" href="?engine=three">Three.js <small>r160</small></a>
+    <a data-id="current" href="?engine=current">Three.js <small>r188</small></a>
+    <a data-id="babylon" href="?engine=babylon">Babylon.js <small>9.40</small></a>
+    <a data-id="playcanvas" href="?engine=playcanvas">PlayCanvas <small>2.25</small></a>
+  </nav>
+</header>
+<div class="intro"><div><span class="kicker">ROOM 01 &nbsp; / &nbsp; FIELD KIT</span><h1>Evening studio</h1></div>
+  <div class="introcopy">Follow the detachable ball head through six recorded moments.<br>Switch engines to compare the same view.</div>
+</div>
+<div class="grid">
+<section aria-label="Workbench">
+<div class="stage">
+  <div id="viewport"></div>
+  <div id="flat" hidden><div class="kicker" id="reason"></div><h2 id="flat-title"></h2><p id="flat-copy"></p><button id="retry">Retry 3D</button></div>
+  <div class="status"><span class="dot"></span><span id="backend">Preparing scene</span></div>
+  <button id="lamp" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16v-2a6 6 0 1 1 8 0v2zM9 19h6m-5 3h4"/></svg><span>Task light</span></button>
+  <div id="selection" aria-live="polite"></div>
+</div>
+<div class="tools">
+<div id="views" role="group" aria-label="Camera">
+<button data-view="room">Room</button><button data-view="desk">Desk</button>
+<button data-view="front">Pocket</button><button data-view="rear">Rear</button>
+</div>
+<button id="edit" aria-pressed="false">Preview move +20 cm</button>
+</div>
+</section>
+<aside>
+<div class="kicker" id="step"></div>
+<h2 id="headline"></h2>
+<div class="rail" aria-label="Replay observations"></div>
+<p id="explain"></p>
+<div id="record" aria-live="polite">
+  <span class="kicker">LAST SEEN &nbsp;·&nbsp; G01</span>
+  <strong id="place"></strong>
+  <span id="detail"></span>
+</div>
+<button id="focus">Find ball head <span aria-hidden="true">↗</span></button>
+<div class="line"><span id="leg"></span><span id="counts"></span></div>
+<ul><li id="stand">Stand S01 <b></b></li><li id="head">Ball head G01 <b></b></li></ul>
+<div class="pager"><button id="back" aria-label="Previous observation">←</button><button id="next"></button></div>
+</aside>
+</div>
+<footer><div>Read-only replay &nbsp;·&nbsp; Synthetic room &nbsp;·&nbsp; No inventory changes</div>
+<details><summary>Trial notes &amp; licenses</summary>
+<p id="notes"></p>
+<p>Pick the orange joint through the clear front panel. From behind, the bag should block it. Preview moves the cabinet only. Escape cancels the draft. Selecting an object never checks it off.</p>
+<div id="licenses"></div>
+</details></footer>
+<noscript>JavaScript is required for this local replay.</noscript>
+</main></body></html>
