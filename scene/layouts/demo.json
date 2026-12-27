@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "name": "Вымышленная квартира",
+  "view": { "az": -0.5, "el": 0.82 },
+  "door": [5.1, 7.45],
+  "rooms": [
+    { "id": "studio", "label": "Студия", "floor": "planks_walnut", "rects": [[0, 0, 5.2, 4.4]], "lamp": [2.7, 2.2, 2.1], "power": 19, "tag": [2.5, 2.9] },
+    { "id": "kitchen", "label": "Кухня", "floor": "terracotta", "rects": [[5.32, 0, 8.3, 3.2]], "lamp": [6.7, 1.7, 1.75], "power": 14, "tag": [6.9, 2.5] },
+    { "id": "store", "label": "Кладовка", "floor": "planks_oak", "rects": [[8.42, 0, 10.2, 3.2]], "lamp": [9.3, 1.8, 2.1], "power": 10, "tag": [9.3, 2.2] },
+    { "id": "bedroom", "label": "Спальня", "floor": "planks_oak", "rects": [[0, 4.52, 3.6, 7.6]], "lamp": [2.2, 6.1, 1.9], "power": 12, "tag": [1.9, 6.6] },
+    { "id": "hall", "label": "Прихожая", "floor": "planks_oak", "rects": [[3.72, 4.52, 6.6, 7.6], [5.32, 3.32, 10.2, 4.52]], "lamp": [5.3, 5.5, 2.1], "power": 13, "tag": [5.0, 5.9] },
+    { "id": "bath", "label": "Ванная", "floor": "tile_white", "rects": [[6.72, 4.64, 10.2, 7.6]], "lamp": [8.3, 6.0, 2.0], "power": 12, "tag": [8.2, 6.2] }
+  ],
+  "walls": [
+    { "id": "n1", "r": [-0.14, -0.14, 5.26, 0], "h": 2.5, "mat": ["plaster", "sagewall"], "windows": [{ "from": 0.74, "to": 3.24, "sill": 0.85, "head": 2.2, "panes": 3 }] },
+    { "id": "n2", "r": [5.26, -0.14, 8.36, 0], "h": 2.5, "mat": "plaster", "windows": [{ "from": 0.24, "to": 1.24, "sill": 1.0, "head": 2.2, "panes": 1 }] },
+    { "id": "n3", "r": [8.36, -0.14, 10.34, 0], "h": 2.5, "mat": "plaster" },
+    { "id": "e1", "r": [10.2, 0, 10.34, 4.52], "h": 2.5, "mat": "plaster" },
+    { "id": "e2", "r": [10.2, 4.52, 10.34, 7.74], "h": 2.5, "mat": ["tealwall", "plaster"] },
+    { "id": "w1", "r": [-0.14, 0, 0, 4.46], "h": 2.5, "mat": ["plaster", "sagewall"] },
+    { "id": "w2", "r": [-0.14, 4.46, 0, 7.74], "h": 2.5, "mat": ["plaster", "blue"], "windows": [{ "from": 0.7, "to": 2.3, "sill": 0.85, "head": 2.2 }] },
+    { "id": "s1", "r": [0, 7.6, 3.66, 7.74], "h": 2.5, "mat": ["blue", "plaster"] },
+    { "id": "s2", "r": [3.66, 7.6, 4.64, 7.74], "h": 2.5, "mat": "plaster" },
+    { "id": "s3", "r": [5.56, 7.6, 6.66, 7.74], "h": 2.5, "mat": "plaster" },
+    { "id": "s4", "r": [6.66, 7.6, 10.2, 7.74], "h": 2.5, "mat": ["tealwall", "plaster"] },
+    { "r": [5.2, 0, 5.32, 3.32], "mat": ["sagewall", "plaster"] },
+    { "r": [8.3, 0, 8.42, 3.32], "mat": "plaster" },
+    { "r": [5.32, 3.2, 6.1, 3.32], "mat": "plaster" }, { "r": [7.0, 3.2, 8.3, 3.32], "mat": "plaster" },
+    { "r": [8.42, 3.2, 8.7, 3.32], "mat": "plaster" }, { "r": [9.55, 3.2, 10.2, 3.32], "mat": "plaster" },
+    { "r": [0, 4.4, 3.72, 4.52], "mat": ["sagewall", "blue"] }, { "r": [4.7, 4.4, 5.32, 4.52], "mat": ["sagewall", "plaster"] },
+    { "r": [3.6, 4.52, 3.72, 5.0], "mat": ["blue", "plaster"] }, { "r": [3.6, 5.85, 3.72, 7.6], "mat": ["blue", "plaster"] },
+    { "r": [6.6, 4.52, 7.0, 4.64], "mat": ["plaster", "tealwall"] }, { "r": [7.85, 4.52, 10.2, 4.64], "mat": ["plaster", "tealwall"] },
+    { "r": [6.6, 4.64, 6.72, 7.6], "mat": ["plaster", "tealwall"] }
+  ],
+  "gaps": [
+    { "r": [6.1, 3.2, 7.0, 3.32], "mat": "door" }, { "r": [8.7, 3.2, 9.55, 3.32], "mat": "door" }, { "r": [3.72, 4.4, 4.7, 4.52], "mat": "door" },
+    { "r": [3.6, 5.0, 3.72, 5.85], "mat": "door" }, { "r": [7.0, 4.52, 7.85, 4.64], "mat": "door" }, { "r": [4.64, 7.6, 5.56, 7.74], "mat": "door" }
+  ],
+  "doors": [
+    { "at": [6.12, 3.26], "dir": "e", "w": 0.86, "open": 62 }, { "at": [8.72, 3.26], "dir": "e", "w": 0.81, "open": -70 }, { "at": [3.74, 4.46], "dir": "e", "w": 0.94, "open": -78 },
+    { "at": [3.66, 5.02], "dir": "s", "w": 0.81, "open": 66 }, { "at": [7.83, 4.58], "dir": "w", "w": 0.81, "open": -64 }, { "at": [4.66, 7.67], "dir": "e", "w": 0.88, "open": 0, "glass": false }
+  ],
+  "furniture": [
+    { "id": "cabinet", "type": "cabinet", "label": "Шкаф 01", "at": [4.5, 0.24], "rot": 0, "size": [1.3, 0.42, 1.95], "shelves": ["s05", "s04", "s03", "s02", "s01"], "wood": "oak", "place": "cab" },
+    { "id": "desk", "type": "desk", "label": "Рабочий стол", "at": [2.0, 0.44], "rot": 0, "size": [1.8, 0.78, 0.74], "mount": true, "place": "desk" },
+    { "id": "office", "type": "office", "at": [1.8, 1.28], "rot": 160 },
+    { "id": "books", "type": "books", "at": [0.95, 0.14], "size": [0.6, 0.24, 0.25], "y": 0.86 },
+    { "id": "sofa", "type": "sofa", "label": "Диван", "at": [2.5, 3.86], "rot": 180, "size": [2.2, 0.92, 0.78], "place": "sofa" },
+    { "id": "coffee", "type": "coffee", "label": "Журнальный столик", "at": [2.5, 2.78], "rot": 180, "place": "coffee" },
+    { "id": "rug", "type": "rug", "at": [2.5, 2.85], "size": [2.9, 1.9, 0.012] },
+    { "id": "tvunit", "type": "chest", "label": "Комод", "at": [4.92, 2.7], "rot": 270, "size": [1.25, 0.46, 0.8], "place": "chest" },
+    { "id": "dock", "type": "dock", "label": "Зарядная станция", "at": [4.82, 1.5], "rot": 270, "size": [0.9, 0.5, 0.02], "place": "dock" },
+    { "id": "treadmill", "type": "treadmill", "label": "Дорожка", "at": [0.62, 3.3], "rot": 0, "size": [0.75, 1.6, 1.25] },
+    { "id": "plant1", "type": "plant", "at": [0.42, 0.46], "size": [0.6, 0.6, 1.55] },
+    { "id": "floorlamp", "type": "floorlamp", "at": [1.12, 4.1] },
+    { "id": "string", "type": "string", "at": [1.99, 0.05], "size": [2.6, 0.02, 0.2], "y": 2.24, "on": "n1" },
+    { "id": "cur1", "type": "curtain", "at": [0.6, 0.1], "size": [0.4, 0.1, 2.25], "color": "beige", "on": "n1" },
+    { "id": "cur2", "type": "curtain", "at": [3.44, 0.1], "size": [0.4, 0.1, 2.25], "color": "beige", "on": "n1" },
+    { "id": "pic1", "type": "picture", "at": [0.02, 2.55], "rot": 90, "size": [0.7, 0.03, 0.9], "y": 1.2, "on": "w1" },
+
+    { "id": "counter", "type": "counter", "label": "Столешница", "at": [7.05, 0.31], "size": [2.4, 0.62, 0.9], "wood": "pine", "wood2": "oak", "handle": "brass", "hob": -0.18, "sink": 0.2, "clutterAt": -0.46, "free": 0.42, "place": "counter" },
+    { "id": "fridge", "type": "fridge", "label": "Холодильник", "at": [5.68, 2.82], "rot": 90 },
+    { "id": "upper", "type": "upper", "at": [7.4, 0.18], "size": [1.7, 0.36, 0.75], "wood": "pine", "wood2": "oak", "handle": "brass", "glass": 1, "on": "n2" },
+    { "id": "ktable", "type": "round", "label": "Кухонный стол", "at": [7.55, 2.2], "size": [0.95, 0.95, 0.75], "vase": true, "set": [0.6, 3.7], "place": "ktable" },
+    { "id": "kch1", "type": "chair", "at": [7.55, 1.5], "rot": 0, "color": "sage" }, { "id": "kch2", "type": "chair", "at": [6.84, 2.3], "rot": 90, "color": "sage" }, { "id": "kch3", "type": "chair", "at": [7.62, 2.84], "rot": 185, "color": "sage" },
+    { "id": "pend", "type": "pendant", "at": [7.55, 2.2], "size": [0.46, 0.46, 0.3], "y": 1.72, "color": "orange2" },
+
+    { "id": "rack", "type": "rack", "label": "Стеллаж 02", "at": [9.94, 1.35], "rot": 270, "size": [1.7, 0.48, 1.8], "levels": [0.1, 0.55, 1.0, 1.45], "shelves": ["r04", "r03", "r02", "r01"], "led": true },
+    { "id": "boxes", "type": "boxes", "label": "Коробки", "at": [8.98, 0.3], "size": [0.9, 0.46, 0.6], "place": "boxes" },
+
+    { "id": "bed", "type": "bed", "label": "Кровать", "at": [1.1, 6.2], "rot": 90, "size": [1.6, 2.1, 0.95], "place": "bed", "color": "navy" },
+    { "id": "ns1", "type": "nightstand", "label": "Тумбочка", "at": [0.26, 5.1], "rot": 90, "place": "nightstand" },
+    { "id": "wardrobe", "type": "wardrobe", "label": "Гардероб", "at": [3.3, 6.72], "rot": 270, "size": [1.7, 0.56, 1.42], "shelves": ["w04", "w03", "w02", "w01"], "rail": "rail" },
+    { "id": "rug2", "type": "rug", "at": [1.9, 6.1], "size": [2.2, 1.7, 0.012], "pattern": "rug_blue" },
+    { "id": "cur3", "type": "curtain", "at": [0.1, 5.0], "rot": 90, "size": [0.4, 0.1, 2.25], "color": "sheer", "on": "w2" }, { "id": "cur4", "type": "curtain", "at": [0.1, 6.92], "rot": 90, "size": [0.4, 0.1, 2.25], "color": "sheer", "on": "w2" },
+
+    { "id": "bench", "type": "bench", "label": "Скамья", "at": [6.4, 6.35], "rot": 270, "size": [1.2, 0.36, 0.45], "place": "bench" },
+    { "id": "hooks", "type": "hooks", "label": "Вешалка", "at": [3.76, 6.75], "rot": 90, "size": [1.2, 0.08, 0.1], "place": "hooks", "y": 1.0 },
+    { "id": "shoes", "type": "shoes", "label": "Обувница", "at": [3.9, 6.75], "rot": 90, "size": [0.9, 0.32, 0.42], "place": "shoes" },
+    { "id": "keyrail", "type": "keyrail", "label": "Полка для ключей", "at": [6.57, 5.3], "rot": 270, "size": [0.5, 0.05, 0.22], "place": "keyrail", "y": 0.86 },
+    { "id": "mat", "type": "mat", "at": [5.1, 7.25], "size": [0.85, 0.5, 0.015] },
+    { "id": "plant2", "type": "plant", "at": [9.86, 3.92], "size": [0.5, 0.5, 1.3] },
+
+    { "id": "bathtub", "type": "bath", "at": [8.3, 7.2], "rot": 0, "size": [1.7, 0.74, 0.56] },
+    { "id": "basin", "type": "basin", "label": "Раковина", "at": [9.95, 5.55], "rot": 270, "size": [0.8, 0.46, 0.86], "wood": "oak", "place": "basin" },
+    { "id": "mirror", "type": "mirror", "at": [10.18, 5.55], "rot": 270, "size": [0.7, 0.03, 0.9], "y": 1.15, "lamp": true, "on": "e2" },
+    { "id": "toilet", "type": "toilet", "at": [9.84, 6.4], "rot": 270 },
+    { "id": "washer", "type": "washer", "label": "Стиральная машина", "at": [7.05, 5.4], "rot": 90, "place": "washer" },
+    { "id": "bmat", "type": "mat", "at": [8.3, 6.5], "size": [0.9, 0.5, 0.015], "color": "teal" }
+  ],
+  "spots": [{ "place": "corner", "at": [8.72, 1.1], "w": 0.4, "d": 0.4, "h": 1.6 }]
+}

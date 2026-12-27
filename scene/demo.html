@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Сцена отдельно</title>
+<style>html,body{margin:0;height:100%;background:#0a0f24}#h{position:fixed;inset:0}canvas{display:block;outline:0}</style><div id="h"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import { createViewer } from './viewer.js'
+const q = new URLSearchParams(location.search), layout = await (await fetch(q.get('layout') || './layouts/demo.json')).json()
+const v = window.v = createViewer(document.getElementById('h'), { layout, samples: q.has('n') ? +q.get('n') : undefined, onPick: p => console.log(JSON.stringify(p)) })
+v.setThings({ places: [...['s01','s02','s03','s04','s05'].map(id => ({ id, parent: 'cab' })), { id: 'bag', parent: 'bench', look: 'backpack' }, { id: 'k07', parent: 'r02', look: 'crate' }], items: [{ id: 'cam', look: 'camera', place: 's02' }, { id: 'lens', look: 'lens', place: 's02' }, { id: 'mic', look: 'case', place: 's02' }, { id: 'head', look: 'head', place: 's03' }, { id: 'light', look: 'light', place: 's04' }, { id: 'l2', look: 'light', place: 'dock' }, { id: 'bat', look: 'battery', place: 'dock' }, { id: 'stand', look: 'stand', place: 'corner' }, { id: 'case', look: 'suitcase', place: 'r04' }, { id: 'lap', look: 'laptop', place: 'desk' }, { id: 'keys', look: 'keys', place: 'keyrail' }, { id: 'tee', look: 'clothes', place: 'w02' }, { id: 'shoes', look: 'shoes', place: 'shoes' }, { id: 'br', look: 'brush', place: 'basin' }, { id: 'c1', look: 'cable', color: 'yellow', place: 's03' }, { id: 'ph', look: 'phones', place: 'chest' }] })
+window.ready = true
+</script></html>
