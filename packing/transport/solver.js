@@ -288,7 +288,7 @@ function checkPlan(p,c){
  if(g>c.limit*1000+.01||p.list.length+p.miss.length!==c.active.length)throw Error('Mass or count mismatch');
  return true
 }
-function solveBag(c,width){
+function collectPlacements(c,width){
  const full=c;
  c={...c,W:Math.min(c.W,c.opening),D:Math.min(c.D,c.mouth)};
  const main=c.active.includes('tee')?'tee':c.active.includes('stripe')?'stripe':null;
@@ -330,20 +330,37 @@ function solveBag(c,width){
    checkPlan(ready,full);
    return ready;
  };
- const finalists=[],seen=new Set();
+ const candidates=[],seen=new Set();
  for(const candidate of pool){
     if(candidate.p.miss.length!==plans[index].miss.length||
        candidate.p.miss.some(id=>!plans[index].miss.includes(id)))continue;
     const p=prepare(candidate.p),key=signature(p.list);
     if(seen.has(key))continue;
     seen.add(key);
-    const transport=assessTransport(p.list,full);
-    finalists.push({p,index:candidate.index,...transport});
+    candidates.push({p,index:candidate.index,mechanics:{}});
  }
+ return {main,plans,candidates,index,fallback:candidates.length?null:prepare(plans[index])}
+}
+// Keep one handoff and one personal-carry sized working set. The pressure and
+// drop controls change only the mechanics, never geometry or packing constraints.
+const placementCache=new Map();
+function solveBag(c,width){
+ const {loadKg,dropCm,...shape}=c;
+ const key=JSON.stringify([width,shape,catalog,protection,wrapThickness]);
+ let cached=placementCache.get(key);
+ if(!cached){
+   cached=collectPlacements(c,width);
+   if(placementCache.size>=2)placementCache.delete(placementCache.keys().next().value)
+ }else placementCache.delete(key);
+ placementCache.set(key,cached);
+ const {main,candidates,fallback}=cached,plans=cached.plans.slice();
+ const finalists=candidates.map(({p,index,mechanics})=>({
+   p,index,...assessTransport(p.list,c,mechanics)
+ }));
  finalists.sort((a,b)=>a.score-b.score||b.p.protectionRank-a.p.protectionRank||a.p.rank-b.p.rank);
  const winner=finalists[0];
- if(winner)index=winner.index;
- const result=winner?.p??prepare(plans[index]);
+ const index=winner?.index??cached.index;
+ const result={...(winner?.p??fallback)};
  // Compare distinct stress levels before offering equivalent mirror layouts.
  const representatives=[],ties=[],mirrors=[],profiles=new Set();
  for(const f of finalists){
@@ -373,6 +390,7 @@ function plan(c,width=21){
  }
  if(!result)result={...solveBag({...c,bundle:false},width),wrapped:false};
  checkPlan(result,c);
- return result
+ // Scene and UI code can update their records without changing cached inputs.
+ return structuredClone(result)
 }
 if(typeof module!=='undefined')module.exports={catalog,kit,initial,plan,checkPlan,search,cross,optionsFor,rollPath};

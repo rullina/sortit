@@ -12,7 +12,7 @@ const ride=(()=>{
  const which=(face,type)=>option().tests.find(t=>t.type===type&&t.face===face);
  function tabs(on){
    $('#testTab').setAttribute('aria-pressed',String(on));$('#packTab').setAttribute('aria-pressed',String(!on));
-   section.classList.toggle('testing',on);player.hidden=hint.hidden=!on;
+   section.classList.toggle('testing',on);player.hidden=hint.hidden=$('#shiftStats').hidden=!on;
    rail.classList.toggle('diagnostic',on)
  }
  function pause(){active=false;cancelAnimationFrame(raf);updatePlayer()}
@@ -20,7 +20,8 @@ const ride=(()=>{
   const btn=$('#tripPlay');if(!btn||!test)return;
   btn.innerHTML=ico(active?'pause':progress===1?'reset':'play')+(active?'Пауза':progress===1?'Повторить':progress>0?'Продолжить':'Запустить');
   $('#tripTime').value=Math.round(progress*1000);
-  $('#tripStep').textContent=test.type==='drop'?(progress===0?'До падения':progress<.62?'В полёте':progress<.8?'Удар':'После удара'):(progress<.32?'До касания':progress<1?'Сжатие':'Под нагрузкой')
+  $('#tripStep').textContent=progress===0?'Старт':progress<.20?'Поворот':progress<.54?'Перестройка':progress<.76?(test.type==='drop'?'В полёте':'До касания'):test.type==='drop'?(progress<.86?'Удар':'После удара'):'Сжатие';
+  for(const b of $$('.snapTrip'))b.setAttribute('aria-pressed',String(Math.abs(progress-Number(b.dataset.p))<.01))
  }
  function paint(){
   studio.stress(test,progress);updatePlayer()
@@ -31,7 +32,7 @@ const ride=(()=>{
   active=true;let last;
   const tick=now=>{
     if(!active)return;
-    if(last)progress=Math.min(1,progress+Math.min(95,now-last)/2600);
+    if(last)progress=Math.min(1,progress+Math.min(95,now-last)/4200);
     last=now;paint();
     if(progress===1)pause();else raf=requestAnimationFrame(tick)
   };
@@ -44,7 +45,10 @@ const ride=(()=>{
    $('#size').innerHTML=ico('back')+'К укладке';$('#size').dataset.do='tripBack';
    $('#tripSummary').innerHTML='<div class="between"><b>'+obj+'</b><span>'+(a?num(t.energyJ,2)+' Дж':num(t.forceN)+' Н')+'</span></div><p>'+(t.target==='cam'?'Снаружи кейса':t.target?'На поверхности вещи':'Оценка')+' ≈ '+num(t.pressureKPa)+' кПа · мягкий слой '+num(t.padCm)+' см.'+(t.hardId?' Рядом — '+nameOf(t.hardId).toLowerCase()+'.':'')+'</p>';
    $$('.tripCell').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.face===t.face&&b.dataset.trip===t.type)));
-   $('#tripWorst').innerHTML='Худший случай · '+acts[max.type].toLowerCase()+', '+label[max.face]+' '+ico('arrow');
+   $('#tripWorst').innerHTML='Макс. · '+acts[max.type].toLowerCase()+', '+label[max.face]+' '+ico('arrow');
+   const m=t.motion,flipped=[...new Set(m.moves.filter(r=>r.angle).map(r=>nameOf(r.id)))],movers=[...new Set(m.moves.map(r=>nameOf(r.id)))];
+   const summary=flipped.length?'Поворот на 90° · '+flipped.join(', '):movers.length?'Сдвиг · '+movers.slice(0,2).join(', ')+(movers.length>2?' и ещё '+(movers.length-2):''):'Положение сохраняется';
+   $('#shiftStats').innerHTML='<div class="shiftText"><b>'+summary+'</b><small>'+(m.moved?'Сместилось '+m.moved+' из '+o.list.length+' · наибольший путь '+num(m.maxTravelCm)+' см':'Нет свободного хода в этом направлении')+'</small></div><div class="shiftBtns">'+[['До',0],['После поворота',.54],[a?'Удар':'Сжатие',a?.84:1]].map(([n,v])=>'<button data-trip="seek" class="snapTrip" data-p="'+v+'">'+n+'</button>').join('')+'</div>';
    progress=1;paint();
    if(play&&!matchMedia('(prefers-reduced-motion: reduce)').matches)run()
  }
@@ -57,17 +61,18 @@ const ride=(()=>{
    const tag=(t)=>'<button class="tripCell" data-trip="'+t.type+'" data-face="'+t.face+'" title="'+acts[t.type]+' · '+faces[t.face]+'" aria-label="'+acts[t.type]+' · '+faces[t.face]+' · '+num(t.score)+'"><i style="width:'+Math.round(100*t.score/Math.max(.001,o.score))+'%"></i><span>'+num(t.score)+'</span></button>';
    const y=rail.scrollTop;
    rail.innerHTML='<div class="between"><h2>Сравнение</h2><button class="text" data-trip="about">'+ico('info')+' Как считаем</button></div>'+
-    '<p class="tripLead">'+tr.count+' '+pluralPlan(tr.count)+' · по 12 проверок. Ниже индекс — меньше расчётная нагрузка.</p>'+
+    '<p class="tripLead">'+tr.count+' '+pluralPlan(tr.count)+' · по 12 проверок. Чем меньше индекс, тем ниже расчётная нагрузка.</p>'+
     '<div id="pickTrip">'+tr.options.map((v,i)=>'<button data-trip="choice" data-index="'+i+'" aria-pressed="'+(i===choice)+'">'+outline(v)+'<span>'+(i?'Вариант '+(i+1):'Выбран')+'</span><b>'+num(v.score)+'</b></button>').join('')+'</div>'+
     '<div class="tripMessage">'+(choice?'Предпросмотр · '+(o.score>best.score+.05?'индекс выше на '+num(o.score-best.score):'тот же индекс')+'. ':'')+(anyCam?'Камера в кейсе со свитшотом. Только личная переноска.':config.active.includes('cam')?'Камера вне сумки. '+(config.handling==='personal'?'Проверьте условия защиты.':'<button data-trip="personal">Пример с камерой '+ico('arrow')+'</button>'):'В расчёте только вещи в сумке.')+'</div>'+
     '<div id="tripInput"><label>Груз, кг<input id="tripKg" type="number" min="1" max="35" step="1" value="'+mass()+'"></label><label>Падение, см<input id="tripCm" type="number" min="5" max="150" step="1" value="'+fall()+'"></label><button class="primary" data-trip="calc">Пересчитать</button></div>'+
     '<div class="tripMatrix"><b>Грань</b><b>Сжатие</b><b>Падение</b>'+Object.entries(faces).map(([k,name])=>'<span>'+name+'</span>'+tag(which(k,'press'))+tag(which(k,'drop'))).join('')+'</div>'+
-    '<button data-trip="worst" id="tripWorst"></button><div id="tripSummary"></div>'+
-    '<p class="tripFine">Числа относятся ко всему опыту. Деформация в 3D условная. Индекс не предсказывает поломку.</p>'+
+    '<div class="tripLinks"><button data-trip="worst" id="tripWorst"></button><button data-trip="roll" id="tripRoll">Переворот</button></div><div id="tripSummary"></div>'+
+    '<p class="tripFine">Штриховка показывает нагрузку. Деформация условная. Индекс не предсказывает поломку.</p>'+
     '<button data-trip="close" class="outline wide">'+ico('back')+'К выбранной укладке</button>';
    rail.scrollTop=y;
    player.innerHTML='<button class="primary" id="tripPlay" data-trip="play"></button><input type="range" min="0" max="1000" id="tripTime" aria-label="Перемотка опыта"><output id="tripStep"></output>';
    $('#tripTime').oninput=e=>{const v=Number(e.target.value);pause();progress=v/1000;paint()};
+   $('#tripRoll').hidden=!o.tests.some(t=>t.motion.moved);
    studio.stress(null);studio.setBag(config,o);
    select(keep&&test?which(test.face,test.type):worst(o),!keep)
  }
@@ -103,8 +108,8 @@ const ride=(()=>{
    showDialog('Индекс нагрузки','<p>Для текущего набора вещей программа отбирает разные допустимые укладки. Для каждой проверяет сдавливание и падение на шесть граней. План с наименьшим худшим индексом среди равных по комплектности получает приоритет. При равенстве учитываются дополнительные критерии.</p>'+
    '<h3>Что означают числа</h3><p>В таблице — относительные индексы. За основу взято оценочное давление с поправкой на соседние твёрдые предметы. Чем оно выше, тем хуже. Это не процент поломки. Среди лучших вариантов показаны до трёх примеров с разной нагрузкой или расположением.</p>'+
    '<p>Для камеры оцениваем наружную поверхность защитного блока. Если камеры нет в сумке, сравниваем другие предметы. Не сравнивайте между собой разные наборы вещей.</p>'+
-   '<h3>Как работает модель</h3><p>Сжатие рассчитывается для параллельных опор с учётом пустот и податливости ткани. При падении потенциальная энергия предмета расходуется на условном пути торможения. Учитываются соседние вещи и толщина мягких слоёв.</p>'+
-   '<p>Штриховка отличает выбранную зону от цвета вещей. Изображение показывает направление и ход опыта. Внутренние силы в камере, удары о ребро и угол, сдвиги, боковое трение и поломки не измерены. Точность требует испытаний с макетом. Для точечной нагрузки колесом есть отдельный стенд.</p>',
+   '<h3>Как работает модель</h3><p>Сначала поворачиваем сумку и даём незакреплённым вещам сместиться под действием тяжести. Если хватает места, высокий предмет может опрокинуться на бок. Кейс камеры считается закреплённым. Для каждой грани начинаем с исходной укладки и пересчитываем соседей после поворота. Сжатие рассчитывается для параллельных опор с учётом пустот и податливости ткани. При падении потенциальная энергия предмета расходуется на условном пути торможения. Учитываются соседние вещи и толщина мягких слоёв.</p>'+
+   '<p>Штриховка отличает выбранную зону от цвета вещей. Изображение показывает направление и ход опыта. Внутренние силы в камере, удары о ребро и угол, трение и поломки не измерены. Точность требует испытаний с макетом. Для точечной нагрузки колесом есть отдельный стенд.</p>',
    '<button class="primary" type="button" data-do="close">Понятно</button>')
  }
  document.addEventListener('click',e=>{
@@ -115,12 +120,14 @@ const ride=(()=>{
     case 'choice':pause();choice=+b.dataset.index;draw(true);break;
     case 'drop':case 'press':select(which(b.dataset.face,b.dataset.trip));break;
     case 'worst':select(worst(option()));break;
+    case 'seek':pause();progress=Number(b.dataset.p);paint();break;
+    case 'roll':select(option().tests.find(t=>t.type==='drop'&&t.face==='top'));break;
     case 'play':run();break;case 'about':about();break
    }
  });
  $('#packTab').onclick=()=>{if(busy)return;if(details==='stress')close();else if(details!=='list')back()};
  $('#testTab').onclick=open;
  $('#size').addEventListener('click',e=>{if(details==='stress'){e.stopPropagation();close()}});
- if(location.hash==='#tests')requestAnimationFrame(open);
+ if(['#tests','#roll'].includes(location.hash))requestAnimationFrame(()=>{open();if(location.hash==='#roll')$('#tripRoll')?.click()});
  return {close,pause,open}
 })();

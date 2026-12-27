@@ -201,7 +201,7 @@ function createStudio(canvas,events){
  function stress(test,progress=1){
    if(!test){endStress();return}
    if(!bag||!config)return;
-   if(diagnostic&&(diagnostic.face!==test.face||diagnostic.type!==test.type))endStress();
+   if(diagnostic&&diagnostic.test!==test)endStress();
    if(!diagnostic){
      mark(null);anim=tween=null;
      const visibility=[bag,kitGroup,shade,narrow,soloGroup].map(o=>[o,o.visible]);
@@ -219,11 +219,12 @@ function createStudio(canvas,events){
    if(!diagnostic&&!alt&&layered){Y=Math.max(Y,...Array.from(registry.values()).map(v=>v.u.y+v.u.h+config.H*.78*v.level));mid=Y*.5}
    let A=Math.abs(Math.sin(yaw)),B=Math.abs(Math.cos(yaw));
    let horizontal=X*B+Z*A,vertical=Y*Math.cos(pitch)+(X*A+Z*B)*Math.sin(pitch);
-   const maxHeight=diagnostic?h*.76:alt?Math.max(h*.58,h-239):Math.max(h*.55,h-(small?157:214))*(1-.14*Math.max(0,(pitch-1.11)/.46));
-   let scale=Math.min(w*(diagnostic?.92:alt?.76:small?.89:.865)/horizontal,maxHeight/vertical)*zoom;
+   // Leave the legend above the simulation, its summary and timeline below.
+   const maxHeight=diagnostic?Math.max(h*.43,h-(small?222:248)):alt?Math.max(h*.58,h-239):Math.max(h*.55,h-(small?157:214))*(1-.14*Math.max(0,(pitch-1.11)/.46));
+   let scale=Math.min(w*(diagnostic?(small?.86:.92):alt?.76:small?.89:.865)/horizontal,maxHeight/vertical)*zoom;
    if(!diagnostic&&!alt)scale=Math.min(scale,zoom*w/(Math.max(config.W,config.D)*1.13));
-   const center=diagnostic?h*.5:alt?h*.485:h*.46;
-   const leftCenter=w*(diagnostic||small?.5:.483);
+   const center=diagnostic?h*.5-(small?51:45):alt?h*.485:h*.46;
+   const leftCenter=w*(diagnostic?(small?.47:.5):small?.5:.483);
    Object.assign(cam,{left:-leftCenter/scale,right:(w-leftCenter)/scale,top:center/scale,bottom:-(h-center)/scale});
    cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(260);
    cam.position.y+=mid;cam.lookAt(0,mid,0);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)

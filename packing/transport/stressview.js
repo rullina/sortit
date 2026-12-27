@@ -8,11 +8,25 @@ function createStressView(config,registry,bag,test){
  const owned=new Set(),keep=o=>{owned.add(o);return o};
  const vectors={top:[0,1,0],bottom:[0,-1,0],left:[-1,0,0],right:[1,0,0],front:[0,0,1],back:[0,0,-1]};
  const q=new T.Quaternion().setFromUnitVectors(new V(...vectors[face]),new V(0,drop?-1:1,0));
+ const flip=drop?face==='top':face==='bottom';
+ // The simulation rolls the bag onto its right side first, then onto its lid.
+ if(flip)q.set(0,0,-1,0);
  const dims=v=>{v.applyQuaternion(q);return v.set(abs(v.x),abs(v.y),abs(v.z))};
  const {x:width,y:height,z:depth}=dims(new V(W,H,D));
  const unit=max(2.4,min(5.5,(width+depth+height)/25)),lift=unit*(drop?2.8:1.4);
  const unif=value=>({value}),amount=unif(0),rise=unif(0),sense=unif(drop?-1:1);
- const levels=[];
+ const levels=[],rest=new T.Quaternion();
+ const motion=test.motion,finals=new Map((motion?.final||[]).map(v=>[v.id,v]));
+ const tracks=new Map();
+ for(const m of motion?.moves||[]){
+   if(!tracks.has(m.id))tracks.set(m.id,[]);
+   const event={...m};
+   event.from=new V(...m.from);
+   event.to=new V(...m.to);
+   event.axis=new V(...m.axis);
+   event.pivot=m.pivot?new V(...m.pivot):null;
+   tracks.get(m.id).push(event)
+ }
  group.add(frameRoot);frameRoot.add(oriented);oriented.position.y=-H/2;
  frameRoot.quaternion.copy(q);frameRoot.position.y=height/2;
  // The diagnostic mesh shares the original buffers. Only its shader receives
@@ -22,7 +36,15 @@ function createStressView(config,registry,bag,test){
  uniform float amount,rise,offset,squeeze,softness,sense,closing;
  varying vec3 N;
  varying float value;
+ varying vec2 tex;
+ varying vec3 tint;
  void main(){
+   tex=uv;
+   #ifdef USE_COLOR
+    tint=color.rgb;
+   #else
+    tint=vec3(1.);
+   #endif
    vec3 p=(modelMatrix*vec4(position,1.)).xyz;
    vec3 v=2.*(p-center)/span;
    float d=length(v.xz);
@@ -35,40 +57,53 @@ function createStressView(config,registry,bag,test){
    p.y+=rise+amount*(offset-squeeze*sinking)-closing*sinking;
    p.y-=sense*fold*(.09*span.y*local*side+.11*creases)*(1.-edge);
    p.xz+=fold*v.xz*(1.-edge)*(.21+.21*creases);
-   value=clamp(.16+.46*side+.43*local+.035*creases,0.,1.);
+   value=clamp(.74*side+.22*local+.016*creases,0.,1.);
    N=normalize(normalMatrix*normal);
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`;
  const fragmentShader=`
- uniform float amount,intensity,alpha,tone,kind;
- varying vec3 N;
+ uniform float amount,intensity,alpha,kind;
+ uniform vec3 baseColor;
+ uniform sampler2D fabric;
+ uniform vec2 repeatUV;
+ varying vec3 N,tint;
+ varying vec2 tex;
  varying float value;
  void main(){
    vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
-   float lambert=.26+.52*max(0.,dot(n,normalize(vec3(-.56,.76,.76))))+.14*n.y;
-   float edge=pow(1.-abs(n.z),2.3);
-   float light=clamp(tone*lambert+.17*edge,.04,.94);
-   vec3 base=mix(vec3(.009,.021,.057),vec3(.42,.58,.74),light);
+   float sun=max(0.,dot(n,normalize(vec3(-.55,.79,.53))));
+   float rim=max(0.,dot(n,normalize(vec3(.86,.51,-.52))));
+   float edge=pow(clamp(1.-abs(n.z),0.,1.),3.);
+   float light=.48+.72*sun+.22*rim+.18*n.y;
+   vec3 dye=baseColor*tint;
+   #ifdef TEXTURED
+    dye*=texture2D(fabric,tex*repeatUV).rgb;
+   #endif
+   vec3 base=dye*light+.04*edge*vec3(.58,.77,1.);
    float a=alpha;
    if(kind>.5&&kind<1.5){
-     base=mix(vec3(.12,.22,.31),vec3(.76,.9,1.),light+.3*edge);
-     a*=.55+edge*.82;
+     base=mix(vec3(.12,.22,.31),vec3(.76,.9,1.),light*.63+.28*edge);
+     a*=.51+edge*.79;
    }
-   float k=intensity*amount*(kind>1.5?.31:1.);
-   float strength=k*value;
-   float hatch=1.-smoothstep(.13,.215,abs(fract((gl_FragCoord.x-gl_FragCoord.y)*.073)-.5));
-   float field=1.-smoothstep(.022,.065,abs(fract(value*4.)-.5));
-   float amber=smoothstep(.11,.76,strength);
-   vec3 heat=mix(vec3(.39,.156,.009),vec3(1.,.57,.028),amber);
-   heat+=vec3(1.,.91,.59)*max(.87*field,hatch*(.44+.37*amber));
-   base=mix(base,heat,smoothstep(.09,.53,strength)*.93);
+   // Separate diagonal bars and a dark keyline leave most dye and weave visible.
+   float strength=intensity*amount*(kind>1.5?.25:1.);
+   float pattern=abs(fract((gl_FragCoord.x-gl_FragCoord.y)*.064)-.5);
+   float band=smoothstep(.59,.72,value)*smoothstep(.13,.76,strength);
+   float hatch=1.-smoothstep(.09,.15,pattern);
+   float shadow=1.-smoothstep(.14,.21,pattern);
+   float stroke=(1.-smoothstep(.003,.016,abs(value-.65)))*smoothstep(.51,.92,strength);
+   vec3 ink=mix(vec3(1.,.45,.014),vec3(1.,.97,.72),hatch);
+   base=mix(base,vec3(.023,.033,.051),.68*band*shadow);
+   base=mix(base,ink,max(band*hatch,stroke));
    gl_FragColor=vec4(base,a);
    #include <colorspace_fragment>
  }`;
- function surface(record,kind,tone,alpha){
-   const transparent=alpha<1;
-   return keep(new T.ShaderMaterial({vertexShader,fragmentShader,
-     uniforms:{...record.uniforms,amount,rise,sense,tone:unif(tone),alpha:unif(alpha),kind:unif(kind)},
+ function surface(record,kind,orig,alpha){
+   const transparent=alpha<1,map=orig.map;
+   return keep(new T.ShaderMaterial({vertexShader,fragmentShader,vertexColors:!!orig.vertexColors,
+     defines:map?{TEXTURED:1}:{},
+     uniforms:{...record.uniforms,amount,rise,sense,baseColor:unif(orig.color||new T.Color(0xffffff)),
+       fabric:unif(map||null),repeatUV:unif(map?.repeat||new T.Vector2(1,1)),alpha:unif(alpha),kind:unif(kind)},
      transparent,depthWrite:!transparent,side:transparent?T.FrontSide:T.DoubleSide,forceSinglePass:true}))
  }
  function block(center,span,softness){
@@ -82,7 +117,7 @@ function createStressView(config,registry,bag,test){
    clone.traverse(o=>{
      if(!o.isMesh)return;
      const orig=o.material;
-     let kind=0,alpha=1,tone=.26+.76*Math.sqrt(orig.color?.getHSL({}).l||.23);
+     let kind=0,alpha=1;
      let state=record;
      if(isBag){
        kind=1;const layer=orig.userData.layer;
@@ -93,10 +128,10 @@ function createStressView(config,registry,bag,test){
        while(parent.parent&&parent.parent!==clone)parent=parent.parent;
        if(parent.name!=='wrap')state=record.rigid;
        if(parent.name==='camera')kind=2;
-       else{kind=1;alpha=parent.name==='wrap'?.17:parent.name==='lid'?.084:.132;o.renderOrder=15}
+       else{alpha=parent.name==='wrap'?.42:parent.name==='lid'?.17:.21;o.renderOrder=15}
      }
-     const key=kind+':'+alpha+':'+tone.toFixed(1);
-     if(!materials.has(key))materials.set(key,surface(state,kind,tone,alpha));
+     const key=kind+':'+alpha+':'+orig.id;
+     if(!materials.has(key))materials.set(key,surface(state,kind,orig,alpha));
      o.material=materials.get(key);o.castShadow=o.receiveShadow=false;o.frustumCulled=false
    });
    return clone
@@ -104,15 +139,20 @@ function createStressView(config,registry,bag,test){
  const shell=block(new V(0,height/2,0),new V(width,height,depth),.14);
  copy(bag,shell,true);
  for(const [id,{m,u,pos}] of registry){
-   const c=pos.clone();c.y-=H/2;c.applyQuaternion(q);c.y+=height/2;
+   const last=finals.get(id)||u;
+   const c=new V(last.x+last.w*.5-W*.5,last.y+last.h*.5-H*.5,last.z+last.d*.5-D*.5);
+   c.applyQuaternion(q);c.y+=height/2;
    const cloth=catalog[id].kind==='cloth';
-   const item=block(c,dims(new V(u.w,u.h,u.d)),cloth?1:0);
+   const item=block(c,dims(new V(last.w,last.h,last.d)),cloth?1:0);
    item.id=id;item.cloth=cloth;
    if(id==='cam'){
      item.rigid=block(c,item.span,0);
      item.rigid.uniforms.intensity=item.uniforms.intensity
    }
-   copy(m,item).position.copy(pos);levels.push(item)
+   item.model=copy(m,item);
+   item.initial=pos;item.orientation=m.quaternion.clone();
+   item.model.position.copy(pos);item.track=tracks.get(id)||[];
+   levels.push(item)
  }
  levels.sort((a,b)=>a.lo-b.lo);
  const intersect=(a,b)=>['x','z'].every(k=>2*abs(a.center[k]-b.center[k])<a.span[k]+b.span[k]-.001);
@@ -133,11 +173,12 @@ function createStressView(config,registry,bag,test){
      r.uniforms.intensity.value=r.weight;
      let floor=0;
      for(let i=0;i<j;i++)if(intersect(r,levels[i]))floor=max(floor,levels[i].end);
+     if(r.rigid||config.settle===false)floor=r.lo;
      r.uniforms.offset.value=floor-r.lo;
      const pressure=item(r).pressureKPa||0;
      const strain=drop?.38*pressure/(pressure+6):.78*pressure/(pressure+3.6);
-     r.uniforms.squeeze.value=strain*(r.cloth?r.span.y:r.rigid?4:0);
-     if(r.rigid)r.rigid.uniforms.offset.value=r.uniforms.offset.value-r.uniforms.squeeze.value*.5;
+     r.uniforms.squeeze.value=strain*(r.cloth?r.span.y:r.rigid?2:0);
+     if(r.rigid)r.rigid.uniforms.offset.value=0;
      r.end=floor+r.span.y-r.uniforms.squeeze.value;
      top=max(top,r.end)
    }
@@ -182,6 +223,7 @@ function createStressView(config,registry,bag,test){
  for(const dx of (drop?[-.5,.5]:[-.29,0,.29])){
    const arrow=new T.Group();pointers.add(arrow);
    arrow.position.x=width*dx+(drop?Math.sign(dx)*3.2:0);
+   if(drop)arrow.position.z=-depth*dx;
    rod(arrow,new T.CylinderGeometry(unit*.036,unit*.036,unit,12),gold,unit*.86);
    rod(arrow,new T.ConeGeometry(unit*.163,unit*.43,16).rotateX(PI),amber,unit*.215);
    rod(arrow,new T.CylinderGeometry(unit*.036,unit*.036,unit*.14,12),gold,unit*1.55)
@@ -202,37 +244,94 @@ function createStressView(config,registry,bag,test){
    pin.renderOrder=110-i;group.add(pin);markers.push(pin)
  }
  const ease=v=>{v=min(1,max(0,v));return v*v*(3-2*v)};
+ // Replay ordered event segments in bag axes before rotating into the impact frame.
+ const delta=new T.Quaternion(),half=new V(W*.5,0,D*.5);
+ function pose(r,time){
+   const obj=r.model;
+   obj.position.copy(r.initial);obj.quaternion.copy(r.orientation);
+   for(const m of r.track){
+     if(time<=m.t0)break;
+     const s=ease((time-m.t0)/max(.000001,m.t1-m.t0));
+     if(m.angle&&m.pivot){
+       delta.setFromAxisAngle(m.axis,m.angle*s);
+       obj.quaternion.premultiply(delta);
+       obj.position.copy(m.from).sub(m.pivot).applyQuaternion(delta).add(m.pivot)
+     }else obj.position.lerpVectors(m.from,m.to,s);
+     if(s===1)obj.position.copy(m.to);
+     obj.position.sub(half);
+     if(time<m.t1)break
+   }
+ }
+ // A visible path follows the centre of a shifting part, including its pivot arc.
+ const paths=new T.Group(),segments=20;
+ oriented.add(paths);
+ for(const events of tracks.values())for(const e of events){
+   const points=[];
+   for(let j=0;j<=segments;j++){
+     const v=e.from.clone(),t=j/segments;
+     if(e.pivot)v.sub(e.pivot).applyAxisAngle(e.axis,e.angle*t).add(e.pivot);
+     else v.lerp(e.to,t);
+     points.push(v.sub(half))
+   }
+   const geo=keep(new T.TubeGeometry(new T.CatmullRomCurve3(points),segments,unit*.031,6,false));
+   const ink=keep(new T.MeshBasicMaterial({transparent:true,color:0x75fff0,depthTest:false,depthWrite:false}));
+   const line=new T.Mesh(geo,ink);line.renderOrder=90;
+   paths.add(line);e.line=line
+ }
+ const ext=new V(),box=new T.Matrix4(),bounds=[width+7,height+lift,depth+7,height*.5];
+ const top=settle(test);
  function frame(t,p){
-   const top=settle(t);
+   const mid=motion?.midpoint??.5;
+   const ramp=(start,duration)=>min(1,max(0,(p-start)/duration));
+   const turning=flip?.5*(ease(p/.14)+ease((p-.30)/.10)):ease(p/.20);
+   const relax=flip?mid*ramp(.14,.16)+(1-mid)*ramp(.40,.14):ramp(.20,.34);
+   frameRoot.quaternion.slerpQuaternions(rest,q,turning);
+   // Keep the lowest corner above the contact plane throughout the turn.
+   const a=box.makeRotationFromQuaternion(frameRoot.quaternion).elements;
+   ext.set(...[0,1,2].map(i=>abs(a[i])*W+abs(a[i+4])*H+abs(a[i+8])*D));
+   frameRoot.position.y=ext.y/2;
+   for(const r of levels)pose(r,relax);
+   rise.value=drop?lift*(1-ramp(.54,.22)**2):0;
+   paths.position.set(0,rise.value,0).applyQuaternion(delta.copy(frameRoot.quaternion).invert());
+   for(const events of tracks.values())for(const e of events){
+     const line=e.line,alpha=(1-ease((relax-e.t1)/.27))*(1-ease((p-.54)/.05));
+     line.visible=relax>e.t0&&alpha>.008;
+     if(!line.visible)continue;
+     const count=Math.round(segments*ease((relax-e.t0)/(e.t1-e.t0)));
+     line.geometry.setDrawRange(0,count*36);
+     line.material.opacity=.92*alpha
+   }
+   const free=ease((p-.54)/.22);
    if(drop){
-     rise.value=lift*(1-min(1,p/.62)**2);
-     amount.value=ease((p-.62)/.11)-.29*ease((p-.73)/.14)+.13*ease((p-.87)/.13);
-     pointers.position.y=rise.value+height*.48;
+     amount.value=ease((p-.76)/.08)-.27*ease((p-.84)/.1)+.12*ease((p-.94)/.06);
+     pointers.position.y=rise.value+height*.50;
      shell.uniforms.squeeze.value=min(height-top,height*.105)
    }else{
-     rise.value=0;
-     const arrival=ease(p/.32),free=ease((p-.32)/.25);
-     amount.value=ease((p-.57)/.43);
+     amount.value=ease((p-.76)/.24);
      const headroom=(height-sceneTop)*free;
      shell.uniforms.squeeze.value=sceneTop-top;
      shell.uniforms.closing.value=headroom;
-     press.position.y=height+lift*(1-arrival)-headroom-(sceneTop-top)*amount.value+.51;
+     press.visible=p>.48;
+     press.position.y=height+lift*(1-free)-headroom-(sceneTop-top)*amount.value+.51;
      pointers.position.y=press.position.y+.3;
    }
-   const selected=levels.find(r=>r.id===t.target)||levels.slice().sort((a,b)=>b.weight-a.weight)[0];
+   pointers.visible=p>.48;
+   const selected=levels.find(r=>r.id===t.target)||levels[0];
    const secondary=levels.find(r=>r.id===t.hardId&&r!==selected);
    for(const [i,r] of [selected,secondary].entries()){
-     const pin=markers[i];pin.visible=!!r;
+     const pin=markers[i];pin.visible=!!r&&(i===0||p>=.76);
      if(!r)continue;
-     pin.position.copy(r.center);
-     pin.position.y+=rise.value+amount.value*(r.uniforms.offset.value-r.uniforms.squeeze.value*.5);
-     pin.scale.setScalar(unit*(i?.68:1.05)*(1+amount.value*.16));
+     pin.position.copy(r.model.position);
+     pin.position.y-=H*.5;pin.position.applyQuaternion(frameRoot.quaternion);
+     pin.position.y+=ext.y*.5+rise.value+amount.value*(r.uniforms.offset.value-r.uniforms.squeeze.value*.5);
+     pin.scale.setScalar(unit*(i?.66:1.03)*(1+amount.value*.14));
      pin.material.opacity=i?.72:.98
    }
+   const stageH=ext.y+lift+(drop?0:unit*1.7);
+   bounds[0]=max(ext.x+5,width+5);bounds[1]=stageH-2;
+   bounds[2]=max(ext.z+5,depth+5);bounds[3]=stageH*.5-1;
  }
- const maxY=height+lift+(drop?0:unit*1.7);
- return {face,type:test.type,group,frame,yaw:width<depth?1.04:.49,pitch:drop?.44:.52,
-   bounds:[width+7,maxY-2,depth+7,maxY*.5-2.5],
+ return {test,group,frame,yaw:width<depth?1.04:.49,pitch:drop?.44:.52,bounds,
    dispose(){for(const obj of owned)obj.dispose();owned.clear()}
  }
 }
