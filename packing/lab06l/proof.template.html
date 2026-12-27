@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Fold by measure · Sortit 06L</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#283a42,#11202a 75%);color:#f9efde;font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:24px 28px}
+header,.row,nav,footer,.strip{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{color:#c6d9dd}
+h1,h2,p{margin:0}
+h1{font:500 40px/1.15 Georgia,serif;color:#ffe8bf;letter-spacing:-.6px}
+h2{font-size:19px}
+.kicker{letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:750;color:#f5c68b}
+.grid{display:grid;grid-template-columns:1fr 1.04fr;gap:18px;margin:18px 0 12px}
+section{background:#1b3039;border:1px solid #48606b;border-radius:22px;padding:21px}
+section:first-child{background:#f6eedf;color:#223540;border:1px solid #ffeed4}
+button,input,select{font:inherit;color:inherit;border:1px solid #83979b;border-radius:9px;padding:9px;background:transparent;cursor:pointer}
+select{background:#fffaf1}
+button:hover,button[aria-pressed=true]{background:#274955;color:white}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #df7337;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.strip{align-items:stretch;margin:16px 0 10px}
+.strip button{flex:1;font-size:14px;font-weight:600}
+.strip svg{display:block;max-width:100%;height:62px;margin:auto}
+.strip small{font:12px/1.6 ui-monospace,monospace;display:block;white-space:nowrap}
+p,.caption{font-size:14px}
+fieldset{margin:14px 0 12px;border:1px solid #b7b8aa;border-radius:14px;padding:11px 13px}
+legend{font-weight:700}
+label{display:block;font-size:14px}
+input[type=text]{margin-top:5px;width:100%;background:#fffaf1;cursor:text;font-size:16px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#274955}
+.primary{background:#205449;color:white;border-color:#205449}
+.actions button{flex:1;font-size:14px}
+#note{min-height:41px}
+#status{font:500 24px Georgia,serif;color:#ffcc88}
+#map{width:100%;height:257px;display:block}
+#manifest{width:100%;border-collapse:collapse;margin-bottom:13px;font-size:14px}
+th,td{text-align:left;padding:6px 3px;border-bottom:1px solid #48606b}
+th{color:#b6d5dc;font-weight:500}
+td:last-child,th:last-child{text-align:right}
+footer{font-size:13px}
+footer p{max-width:750px}
+@media(max-width:1010px){.grid{grid-template-columns:1fr}header,footer{flex-wrap:wrap}}
+</style>
+<main>
+<header><div><div class="kicker">Sortit · Packing study 06L</div><h1>Fold by measure</h1></div>
+<p>Compare the same four items in one bag.<br>Offline synthetic trial · Nothing is saved or marked packed.</p>
+<button id="reset">Reset example</button></header>
+<div class="grid">
+<section>
+<div class="row"><h2>1 &nbsp; Choose a garment</h2><select id="item" aria-label="Garment"><option value="parka">parka · 420 g</option><option value="tee">tee · 175 g</option></select></div>
+<nav class="strip" aria-label="Use a recorded exterior">
+<button id="original">
+<svg viewBox="0 0 120 64" aria-hidden="true"><path fill="#dda15f" stroke="#93663f" stroke-width="2" d="M49 5Q60 16 71 5L87 10L109 42L97 51L84 35V60H36V35L23 51L11 42L33 10Z"/><path stroke="#704d38" stroke-dasharray="3 2" fill="none" d="M60 14V59M36 35V11M84 35V11"/></svg>
+Original<small id="originalSize"></small></button>
+<button id="folded">
+<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#946639" stroke-width="2" fill="#e7a858"><rect x="20" y="37" width="80" height="20" rx="9"/><rect x="20" y="23" width="80" height="18" rx="8"/><rect x="20" y="9" width="80" height="18" rx="8"/></g><path stroke="#8a5434" d="M30 11H89M34 29H86M40 44H92" stroke-dasharray="3 3"/></svg>
+Folded<small id="foldedSize"></small></button>
+<button id="compressed">
+<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="14" y="27" width="92" height="30" rx="9" fill="#7ebdad" stroke="#29594d" stroke-width="2"/><path fill="#315b55" d="M31 26H40V58H31ZM80 26H89V58H80Z"/><path stroke="#254c44" stroke-width="2" d="M17 41H103" stroke-dasharray="4 3"/></svg>
+Compressed<small id="compressedSize"></small></button>
+</nav>
+<p>Choose any recorded shape above. The numbers are separate exterior readings in mm. The sketches show the states and have no scale.</p>
+<fieldset>
+<legend>2 &nbsp; Replace a reading</legend>
+<div class="row">
+<select id="mode" aria-label="Reading to replace"><option value="folded">Folded</option><option value="compressed">Compressed</option></select>
+<button id="sample">Load synthetic reading</button>
+</div>
+<div class="row">
+<label>Width<input id="w" type="text" inputmode="numeric"></label>
+<label>Depth<input id="d" type="text" inputmode="numeric"></label>
+<label>Height<input id="h" type="text" inputmode="numeric"></label>
+</div>
+<label style="margin:10px 0"><input id="confirm" type="checkbox"> I measured this exterior, including any wrap, in this state.</label>
+<div class="row actions">
+<button id="apply" class="primary">Use reading</button>
+<button id="clear">Clear reading</button>
+<button id="unknown">Plan as unknown</button>
+</div>
+</fieldset>
+<p id="note" role="status"></p>
+</section>
+<section>
+<div class="row"><h2>3 &nbsp; Check the plan</h2><span role="status" id="status"></span></div>
+<p style="margin-top:9px">Inside 440 × 320 × 110 mm · Opening 420 × 300 mm</p>
+<svg id="map" viewBox="0 0 500 368" role="img" aria-label="Top view of the proposed placements. Dashed outline shows the centered opening. See table for all items."></svg>
+<table id="manifest"><thead><tr><th>Item</th><th>Exterior · mm</th><th>Suggestion</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="reason"></p>
+</section>
+</div>
+<footer><p>Only geometry is checked. No estimate of pressure, rebound, closure or protection. The lens is already inside its measured case. The case and contents cannot be reshaped.</p>
+<div>Shelf 5000992 · Core 254fa3a<br>50 ms limit · Seed 7 · Trial 09</div></footer>
+<noscript>This offline experiment needs local JavaScript enabled.</noscript>
+</main>
+<script>
+'use strict'
+const modules = new Map([['node:perf_hooks',{performance}]])
+function load(name,init) {
+  const module = {}
+  init(module,key => modules.get(key))
+  modules.set(name,module.exports)
+}
+/* TRIAL */
+const {book,example,samples} = modules.get('./garments.cjs')
+const el = id => document.getElementById(id)
+const forms = ['original','folded','compressed']
+const axes = ['w','d','h']
+const fmt = v => v ? v.join(' × ') : 'Unknown'
+const colors = {parka:'#edbc79',tee:'#83cab8',case:'#b8c0ef'}
+const item = () => el('item').value
+const mode = () => el('mode').value
+let trial
+function draw(result) {
+  let map = '<rect x="30" y="18" width="440" height="320" rx="11" stroke="#c2dad9" stroke-width="2" fill="#13262e"/>'
+  map += '<g transform="translate(30 18)">'
+  for (const [i,p] of result.plan.entries()) {
+    map += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.d}" fill="${colors[p.id]}" stroke="#13262e" stroke-width="2"/>`
+    if (p.w >= 89 && p.d >= 35)
+      map += `<text x="${p.x+p.w/2}" y="${p.y+p.d/2+6}" text-anchor="middle" fill="#14262d" font-size="18" font-weight="700">${i+1} · ${p.id}</text>`
+  }
+  el('map').innerHTML = map + '</g><rect x="40" y="28" width="420" height="300" fill="none" stroke="#fff6db" stroke-width="2" stroke-dasharray="6 7"/><text x="250" y="361" font-size="17" text-anchor="middle" fill="#c6d9dd">Top view · dashed opening · fixed orientation</text>'
+}
+function render(note) {
+  const current = trial.read(item())
+  for (const form of forms) {
+    el(form).setAttribute('aria-pressed',String(current.active === form))
+    el(form+'Size').textContent = fmt(current[form]).replaceAll(' ','')
+  }
+  el('note').textContent = note
+  const {load,result} = trial.preview()
+  el('status').textContent = ({candidate:'Candidate only',partial:'Partial plan',unresolved:'Unresolved',timeout:'Time limit',invalid:'Invalid'})[result.status]
+  draw(result)
+  el('rows').innerHTML = load.items.map(i => {
+    const index = result.plan.findIndex(p => p.id === i.id)
+    const host = result.nested.find(p => p.id === i.id)
+    const reason = result.left.find(p => p.id === i.id)?.reason
+    const label = index >= 0 ? 'Step '+(index+1) : host ? 'Inside '+host.inside :
+      reason === 'size' ? 'Size unknown' : reason === 'aperture or height' ?
+      (i.sizeMm[2] > load.innerMm[2] ? 'Over height' : 'Outside opening') : reason
+    const state = i.garment ? ' · '+trial.read(i.id).active : ''
+    return `<tr><td>${i.id}${state}</td><td>${fmt(i.sizeMm)}</td><td>${label}</td></tr>`
+  }).join('')
+  el('reason').textContent = 'Proposed load '+result.massG+' g / '+load.limitG+' g allowed. '+({
+    candidate:'All four IDs accounted for. Exact bounds allow no slack. Check clearance by hand.',
+    partial:'The shelf search left items out. This does not rule out other arrangements.',
+    unresolved:'Check the missing reading. No size was inferred.',
+    timeout:'Search expired. Treat this plan as incomplete.',
+    invalid:'Do not use the plan.'
+  })[result.status]
+}
+function fields() {
+  const reading = trial.read(item())[mode()]
+  axes.forEach((axis,i) => {el(axis).value = reading?.[i] ?? ''})
+  el('confirm').checked = false
+}
+function activate(form) {
+  if (form !== 'original') el('mode').value = form
+  const active = trial.select(item(),form)
+  fields()
+  render(active === 'unknown' ? 'No reading for this state. Load the example or measure all three sides.' :
+    'Using the '+active+' exterior for '+item()+'. Editing any side clears that reading until you confirm all three.')
+}
+function sample() {
+  trial.record(item(),mode(),samples[item()][mode()],true)
+  fields()
+  render('Using the synthetic '+mode()+' reading for '+item()+'. No compression ratio was used.')
+}
+function reset() {
+  trial = book(example())
+  for (const id of ['parka','tee']) {
+    for (const form of ['folded','compressed']) trial.record(id,form,samples[id][form],true)
+    trial.select(id,'original')
+  }
+  el('item').value = 'parka'
+  el('mode').value = 'folded'
+  trial.select('parka','folded')
+  fields()
+  render('The folded parka exceeds the bag height by 1 mm. Try Compressed to use a separate synthetic exterior reading.')
+}
+for (const form of forms) el(form).onclick = () => activate(form)
+el('item').onchange = () => {
+  const active = trial.read(item()).active
+  el('mode').value = active === 'compressed' ? active : 'folded'
+  fields()
+  render('Review '+item()+'. Other items keep their selected states.')
+}
+el('mode').onchange = () => activate(mode())
+el('sample').onclick = sample
+for (const axis of axes) el(axis).oninput = () => {
+  trial.record(item(),mode(),null,false)
+  el('confirm').checked = false
+  render('Reading cleared. Enter three whole numbers from 1 to 2000 mm and confirm the measured exterior.')
+}
+el('apply').onclick = () => {
+  const size = axes.map(axis => /^\d{1,4}$/.test(el(axis).value) ? Number(el(axis).value) : null)
+  const active = trial.record(item(),mode(),size,el('confirm').checked)
+  el('confirm').checked = false
+  render(active === 'unknown' ? 'Reading cleared. Confirm all three measured sides, each 1 to 2000 whole mm.' :
+    'Using the entered '+active+' exterior for '+item()+'. Switch to Original to restore the starting shape.')
+}
+el('clear').onclick = () => {
+  trial.record(item(),mode(),null,false)
+  fields()
+  render('Cleared the '+mode()+' reading for '+item()+'. The active size is unknown.')
+}
+el('unknown').onclick = () => {
+  trial.select(item(),'unknown')
+  fields()
+  render('No size used for '+item()+'. Choose a recorded exterior above to restore it.')
+}
+el('reset').onclick = reset
+reset()
+</script>
+</html>
