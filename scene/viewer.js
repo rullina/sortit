@@ -2,6 +2,7 @@
 // It never decides where anything is: places come from the inventory, the scene only shows them.
 import * as THREE from 'three'
 import { MapControls } from './vendor/MapControls.js'
+import { placement, sharedPiece, linkPoint, focusElevation } from './props/siting.js'
 import { Kit, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
@@ -132,13 +133,13 @@ export function createViewer(host, options = {}) {
   const placeOf = id => state.places.find(p => p.id === id)
   function slotWorld(s) { const p = V(...s.pos), m = s.F ? s.F.group.matrixWorld : new THREE.Matrix4(); return { p: p.applyMatrix4(m), ry: s.F ? s.F.group.rotation.y : 0 } }
   function setThings(next) {
+    const hadPoint = last.item && things.has('item:' + last.item)
     state = next; const groups = new Map(), wanted = new Map()
-    const add = (o, place, kind) => { if (!slots.has(place)) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
+    const add = (o, place, kind) => { if (!placement(place, slots, rooms)) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
     for (const p of next.places) if (p.look) add(p, p.parent, 'place')
     for (const i of next.items) add(i, i.place, 'item')
     for (const [place, list] of groups) {
-      const all = slots.get(place), per = Math.ceil(list.length / all.length)
-      all.forEach((s, si) => { const part = list.slice(si * per, (si + 1) * per); if (part.length) arrange(s, part).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a)) })
+      arrange(slots.get(place)[0], list).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a))
     }
     let changed = false; const drop = T => { thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
     for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
@@ -150,7 +151,11 @@ export function createViewer(host, options = {}) {
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
       if (T.fresh || calm) { T.group.position.copy(goal); T.fresh = false } else if (T.group.position.distanceTo(goal) > 0.01) fly(T.group, goal)
     }
-    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed); shadows(); touch()
+    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed)
+    if (lastMark) highlight(lastMark)
+    if (hadPoint && !things.has('item:' + last.item)) focus(last)
+    if (cables.length) setCables(cables)
+    shadows(); touch()
   }
   // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
   // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
@@ -179,12 +184,22 @@ export function createViewer(host, options = {}) {
   }
   // where to look for a place: exact spot, or the piece of furniture or room when only that much is known
   function spotOf(place) {
-    if (slots.has(place)) { const s = slots.get(place)[0]; return { ...slotWorld(s), exact: true, F: s.F } }
-    const p = placeOf(place), body = things.get('place:' + place); if (body) return { p: body.group.position.clone().add(V(0, 0.2, 0)), ry: body.group.rotation.y, exact: true, inside: true, F: body.to.s.F }
-    const inner = state.places.filter(q => q.parent === place).map(q => slots.get(q.id)).filter(Boolean).flat(), F = inner.find(s => s.F)
-    if (F) { const c = F.F.group.position.clone(); c.y = sizeOf(F.F.f)[2] / 2; return { p: c, ry: F.F.group.rotation.y, exact: false, F: F.F } }
-    const r = rooms.get(place); if (r) { const m = middle(r.room); return { p: V(m[0], 0.1, m[1]), ry: 0, exact: false, room: place } }
-    return p && p.parent ? spotOf(p.parent) : null
+    for (let id = place, depth = 0; id && depth <= state.places.length; depth++) {
+      const room = rooms.get(id)
+      if (room) { const m = middle(room.room); return { p: V(m[0], 0.1, m[1]), ry: 0, exact: false, room: id } }
+      const s = placement(id, slots, rooms)
+      if (s && !depth) return { ...slotWorld(s), exact: true, F: s.F }
+      const body = things.get('place:' + id)
+      if (body) {
+        const h = footprint(body.to.o)[2] * body.scale
+        return { p: body.group.position.clone().add(V(0, h / 2, 0)), ry: body.group.rotation.y, exact: false, inside: true }
+      }
+      const children = state.places.filter(q => q.parent === id).flatMap(q => slots.get(q.id) || [])
+      const F = sharedPiece(slots.get(id)) || sharedPiece(children)
+      if (F) return { p: F.group.position.clone().add(V(0, sizeOf(F.f)[2] / 2, 0)), ry: F.group.rotation.y, exact: false, F }
+      id = placeOf(id)?.parent
+    }
+    return null
   }
   function whereIs(id) { const T = things.get('item:' + id); if (T) return { foot: T.group.position.clone(), size: Math.max(...footprint(state.items.find(i => i.id === id)).slice(0, 2)) * T.scale * 0.62 + 0.03, p: V(T.to ? T.group.position.x : 0, T.group.position.y + footprint(state.items.find(i => i.id === id))[2] * T.scale, T.group.position.z), ry: T.group.rotation.y, exact: true, F: T.to.s.F }; const pl = homeOf.get(id); return pl ? spotOf(pl) : null }
   function roomOf(place) { for (let p = place, n = 0; p && n < 20; n++) { if (rooms.has(p)) return p; const s = slots.get(p); if (s && s[0].F && s[0].F.room) return s[0].F.room; if (s) { const r = roomAt(layout, s[0].pos[0], s[0].pos[2]); if (r) return r } p = (placeOf(p) || {}).parent } return null }
@@ -195,7 +210,7 @@ export function createViewer(host, options = {}) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), new THREE.MeshBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 5; marks.add(ring)
   let frame3 = null, target = null, routeG = null, cablesG = null, cables = []
   function highlight(what) { // { item } or { place } or null
-    if (frame3) { marks.remove(frame3); frame3 = null } target = what && (what.item ? whereIs(what.item) : spotOf(what.place)); beam.visible = ring.visible = !!(target && target.exact)
+    if (frame3) { marks.remove(frame3); frame3.traverse(o => { o.geometry.dispose(); o.material.dispose() }); frame3 = null } target = what && (what.item ? whereIs(what.item) : spotOf(what.place)); beam.visible = ring.visible = !!(target && target.exact)
    spot.position.copy(target ? target.p : V(0, -9, 0)).add(target ? V(Math.sin(target.ry) * 0.75, 0.35, Math.cos(target.ry) * 0.75) : V(0, 0, 0)); spot.intensity = target && !target.room ? 1.5 : 0;
     if (target && target.exact) { const s = target.size || 0.14; beam.position.copy(target.p).add(V(0, 1.7, 0)); ring.position.copy(target.foot || target.p).add(V(0, 0.004, 0)); ring.scale.setScalar(s) }
     else if (target && target.F) { const [w, d, h] = sizeOf(target.F.f), e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.06, h + 0.06, d + 0.06)), new THREE.LineBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false })); e.position.copy(target.F.group.position).add(V(0, h / 2, 0)); e.rotation.copy(target.F.group.rotation); e.renderOrder = 5; const f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, d + 0.05), new THREE.MeshBasicMaterial({ color: '#ffb454', transparent: true, opacity: 0.1, depthWrite: false })); e.add(f); marks.add(e); frame3 = e }
@@ -209,10 +224,11 @@ export function createViewer(host, options = {}) {
     touch()
   }
   function setCables(list) { // [{ id, from: item, to: item, color, dim, hot, path: plan points along the floor }]
-    if (cablesG) { cablesG.traverse(o => o.geometry && o.geometry.dispose()); marks.remove(cablesG); cablesG = null } cables = list || []
+    if (cablesG) { cablesG.traverse(o => { if (o.isMesh) { if (o.material.isMeshStandardMaterial) o.geometry.dispose(); o.material.dispose() } }); marks.remove(cablesG); cablesG = null } cables = list || []
     if (cables.length) { cablesG = new THREE.Group(); cables.forEach((c, i) => {
-      const a = whereIs(c.from), b = whereIs(c.to); if (!a || !b) return
-      const p = a.p.clone(), q = b.p.clone(); p.y = Math.max(0.03, p.y - 0.06); q.y = Math.max(0.03, q.y - 0.06); const s = (i - (cables.length - 1) / 2) * 0.05, d = q.clone().sub(p).setY(0), L = d.length(); d.normalize(); const n = V(-d.z, 0, d.x).multiplyScalar(s + 0.04)
+      const p = linkPoint(whereIs(c.from)), q = linkPoint(whereIs(c.to))
+      if (!p || !q) return
+      const s = (i - (cables.length - 1) / 2) * 0.05, d = q.clone().sub(p).setY(0), L = d.length(); d.normalize(); const n = V(-d.z, 0, d.x).multiplyScalar(s + 0.04)
       const near = L < 0.9 && Math.abs(p.y - q.y) < 0.25, along = c.path && c.path.filter((r, j, all) => j && j < all.length - 1).map(([x, y]) => V(x, 0.02, y)), pts = along ? [p, V(p.x, 0.04, p.z), ...along, V(q.x, 0.04, q.z), q] : near ? [p, p.clone().lerp(q, 0.3).add(n).setY(Math.min(p.y, q.y) + 0.01), p.clone().lerp(q, 0.7).add(n).setY(Math.min(p.y, q.y) + 0.01), q] : [p, p.clone().addScaledVector(d, 0.16).add(n).setY(p.y * 0.55), p.clone().addScaledVector(d, Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -0.16).add(n).setY(q.y * 0.55), q]
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), along ? Math.min(600, pts.length * 8) : 60, c.hot ? 0.017 : 0.011, 8), new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.5, emissive: c.color, emissiveIntensity: c.hot ? 0.9 : 0.35, transparent: !!c.dim, opacity: c.dim ? 0.25 : 1 })); m.userData.cable = c.id; m.castShadow = !c.dim; cablesG.add(m)
       if (!c.dim) { const g = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: c.hot ? 0.5 : 0.22, depthTest: false, depthWrite: false })); g.renderOrder = 4; g.userData.cable = c.id; cablesG.add(g) } }) // seen through furniture, or half of every cable would be lost behind it
@@ -275,7 +291,7 @@ export function createViewer(host, options = {}) {
     last = what; const top = mode === 'top', az = top ? 0 : isoAz, el = top ? 1.5 : layout.view?.el ?? 0.8
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
-    if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
+    if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : focusElevation(t)), fast) }
     if (t && t.room) return focus({ room: t.room }, fast)
     const far = top ? [] : tall.filter(T => T.out.dot(dirOf(az, el)) < 0).flatMap(T => cloud([layout.walls[T.i].r], T.h)) // the walls behind stand higher than the cut ones
     last = { all: true }; go(pose([...cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), ...far], az, el, top ? 1.08 : 1.06), fast)
@@ -396,7 +412,7 @@ export function createViewer(host, options = {}) {
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
-    for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
+    for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark); if (!anims.length && cables.length) setCables(cables) }
     if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(busy); if (busy && was) keepUp(dt); was = busy; hooks.onFrame && hooks.onFrame() }
     else if (coarse) { was = false; idle += dt; if (idle > 0.09) { idle = 0; plain(); hooks.onFrame && hooks.onFrame() } }
     else if (samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
@@ -412,7 +428,7 @@ export function createViewer(host, options = {}) {
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
     spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && (!id || furniture.has(id))) { draft.pick = id || null; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
-    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
+    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => things.has('item:' + id) ? whereIs(id).p : undefined, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
       const end = performance.now() + 8000; while (n < samples && performance.now() < end) await new Promise(r => setTimeout(r, 60))
       return new Promise((yes, no) => requestAnimationFrame(() => {
