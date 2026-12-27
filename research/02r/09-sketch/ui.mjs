@@ -28,7 +28,7 @@ function render() {
   el('kind').value = kind
   el('width').value = w/10
   el('depth').value = h/10
-  el('area').textContent = square(w*h/100)
+  el('area').textContent = 'Applied ' + square(w*h/100)
   el('next').textContent = kinds[n] ? `Add ${kinds[n]} beside ${number(selected)} · ${kind}` : 'Plan full. Undo an addition to continue.'
   for (const button of el('sides').children) {
     const side = button.dataset.side, issue = blocked(app.state, side)

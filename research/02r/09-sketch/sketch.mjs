@@ -19,7 +19,7 @@ export function edit(state, kind, width, depth) {
   const dimension = raw => {
     const value = Number(raw)
     if (!Number.isInteger(value * 10) || value < 2 || value > 6)
-      throw Error('Enter 2–6 m in 0.1 m steps. The plan is unchanged.')
+      throw Error('Enter 2–6 m in 0.1 m steps. The applied draft is unchanged.')
     return value * 10
   }
   const next = { ...state.specs[state.selected], kind, w: dimension(width), h: dimension(depth) }
@@ -46,7 +46,7 @@ function place({ parent, side, w, h, kind }, i, floors, gaps) {
   gaps.push(vertical ? [u,v,u+WALL,v+OPENING] : [u,v,u+OPENING,v+WALL])
   for (const [l,t,r,s] of floors)
     if (x < r + WALL && x+w + WALL > l && y < s + WALL && y+h + WALL > t)
-      throw Error('Rooms would overlap or crowd a wall. Try another side or a smaller room.')
+      throw Error('Rooms would overlap or crowd a wall. The applied draft is unchanged. Try another side or size.')
   return [x, y, x+w, y+h]
 }
 
@@ -56,7 +56,7 @@ function buildWalls(floors, gaps) {
   const min = k => Math.min(...floors.map(r => r[k])) - WALL
   const max = k => Math.max(...floors.map(r => r[k])) + WALL
   const left = min(0), top = min(1), width = max(2) - left, height = max(3) - top
-  if (width > SPAN || height > SPAN) throw Error('The plan exceeds 18 m including walls. Try a shorter wing.')
+  if (width > SPAN || height > SPAN) throw Error('That would exceed 18 m including walls. The applied draft is unchanged.')
   const grid = new Uint8Array(width * height)
   function fill([a,b,c,d], value) {
     for (let y=b; y<d; y++) {
@@ -86,6 +86,8 @@ function buildWalls(floors, gaps) {
 
 export function routes(layout) {
   if (problems(layout).length) throw Error('The scene rejected this layout.')
+  const ids = new Set(layout.rooms.map(room => room.id))
+  if (ids.size !== layout.rooms.length) throw Error('Duplicate room ID.')
   const walk = walker(layout), origin = middle(layout.rooms[0])
   return layout.rooms.map(room => {
     const centre = middle(room)

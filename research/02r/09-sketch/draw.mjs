@@ -15,8 +15,13 @@ export function draw({ layout, paths }, state, width, height, showPaths) {
   const floors = [], labels = [], openings = []
   for (const [i, room] of layout.rooms.entries()) {
     const spec = state.specs[i], [a,b,c,d] = room.rects[0]
-    const [cx,cy] = middle(room), active = i === state.selected
-    const font = Math.min(21, scale * (c-a) / 5.3, scale * (d-b) / 4)
+    // Reserve the first metre beside the child's 0.9 m door swing.
+    const offsetX = spec.side === 'east' ? .5 : spec.side === 'west' ? -.5 : 0
+    const offsetY = spec.side === 'south' ? .5 : spec.side === 'north' ? -.5 : 0
+    const [mx,my] = middle(room), active = i === state.selected
+    const cx = mx + offsetX, cy = my + offsetY
+    const labelWidth = c-a - 2*Math.abs(offsetX), labelHeight = d-b - 2*Math.abs(offsetY)
+    const font = Math.min(21, scale * labelWidth / 5.3, scale * labelHeight / 4)
     const small = font < 13
     floors.push(rect(room.rects[0], `fill="url(#${active ? 'lit' : 'shade'})"`),
       rect(room.rects[0], `data-index="${i}" fill="url(#planks)" stroke="${active ? '#ffdfa2' : '#2e2b31'}" stroke-width="${active ? 3 : 1}" vector-effect="non-scaling-stroke"`))

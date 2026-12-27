@@ -48,6 +48,13 @@ test('PR7 structural checks miss isolated, overlapping and sealed rooms', () => 
   }
 })
 
+test('routes rejects duplicate IDs even for disjoint, reachable rooms', () => {
+  const layout = structuredClone(build(sample()).layout)
+  layout.rooms[1].id = layout.rooms[0].id
+  assert.deepEqual(problems(layout), [])
+  assert.throws(() => routes(layout), /Duplicate room ID/)
+})
+
 test('one shared opening per connection, cut through all walls in all four orientations', () => {
   for (const side of directions) {
     for (const [w,h] of [[2,6],[6,2],[3.1,4.9]]) {
@@ -69,7 +76,8 @@ test('reflow preserves earlier IDs and cannot fold a branch onto its neighbour',
   app.add('west')
   app.select(1)
   const before = app.view
-  assert.throws(() => app.apply('Bath',3,2), /overlap/)
+  assert.throws(() => app.apply('Bath',3,6.1), /applied draft is unchanged/)
+  assert.throws(() => app.apply('Bath',3,2), /overlap.*applied draft is unchanged/)
   assert.equal(app.view, before)
   app.apply('Bath',3.1,4.3)
   const after = app.view.layout
