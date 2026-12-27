@@ -32,14 +32,14 @@ import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
 const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
-const REASONS = { cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
+const REASONS = { 'generation-changed': 'Записи изменились в другой вкладке. Проверьте их и повторите действие.', cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
 const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
 
-const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
+const status = { cloud: null, tell: (...args) => { status.pending = args } }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
-  Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
+  Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; if (status.pending) { say(...status.pending); status.pending = null } const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
   const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer.stopDraft(v); viewer.focus({ all: true }); setDraft(null) }
   const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
@@ -129,16 +129,65 @@ function Dock({ app }) {
 }
 
 const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
-const store = createStore({ read: () => localStorage.getItem(KEY + suffix), write: v => localStorage.setItem(KEY + suffix, v) })
-if (store.fresh) { try { const raw = localStorage.getItem(KEY + suffix); if (raw) localStorage.setItem(KEY + suffix + '.broken', raw) } catch { /* nothing to rescue */ } }
-if (store.fresh) store.replace(seedEvents(home.seed))
-{ // the one unnamed variant of an earlier version becomes the first named one
-  const moves = local.read('sortit.variant.v1' + suffix), looks = local.read('sortit.finish.v1' + suffix)
-  if (moves || looks) { const id = newId('v'); if (store.send({ kind: 'variant.save', variant: id, label: freeName(variantsOf(store.log)), moves, looks }).saved) { local.write('sortit.showing' + suffix, id); for (const k of ['variant', 'finish']) local.write(`sortit.${k}.v1${suffix}`, null) } }
+const key = KEY + suffix
+function openLog() {
+  let raw
+  const store = createStore({
+    read: () => (raw = localStorage.getItem(key)),
+    write(text) {
+      if (raw === null && localStorage.getItem(key) !== null) throw new Error('Log appeared during startup')
+      localStorage.setItem(key, text)
+      raw = text
+    }
+  })
+  if (raw === null) return store
+  if (!store.fresh && store.log.every(e => e?.id && e.kind)) {
+    try { if (store.view) return store } catch { /* legacy stores project on first use */ }
+  }
+  // Failed reads and unrecognized logs must survive the fallback, including later edits.
+  try {
+    if (raw != null && localStorage.getItem(key + '.broken') === null) localStorage.setItem(key + '.broken', raw)
+  } catch { /* the original remains untouched */ }
+  const blocked = () => { throw new Error('Unreadable log') }
+  return createStore({ read: blocked, write: blocked })
 }
-// the records that were just replaced: a clean start, a copy and the second copy can all be taken back once
-const aside = { read: () => local.read(KEY + suffix + '.here'), put(text) { try { localStorage.setItem(KEY + suffix + '.here', JSON.stringify(text)); return true } catch { return false } }, keep: () => store.log.some(e => !String(e.id).startsWith('seed-')) && aside.put(store.export()) }
-window.sortit = store; openPhotos(home.layout.id || 'home')
+const store = openLog()
+if (store.fresh) store.replace(seedEvents(home.seed))
+if (!store.trouble) { // migrate both halves together, only after a durable receipt
+  const variant = 'sortit.variant.v1' + suffix, finish = 'sortit.finish.v1' + suffix
+  try {
+    const moves = JSON.parse(localStorage.getItem(variant)), looks = JSON.parse(localStorage.getItem(finish))
+    if (moves || looks) {
+      const id = newId('v'), result = store.send({ kind: 'variant.save', variant: id, label: freeName(variantsOf(store.log)), moves, looks })
+      if (result.ok && result.saved) {
+        local.write('sortit.showing' + suffix, id)
+        local.write(variant, null)
+        local.write(finish, null)
+      }
+    }
+  } catch { /* keep both original keys for recovery */ }
+}
+if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
+// One recovery copy. Never overwrite it if the previous value cannot be read for rollback.
+const here = key + '.here'
+const aside = {
+  read: () => local.read(here),
+  put(text) {
+    try {
+      if (text == null) localStorage.removeItem(here)
+      else localStorage.setItem(here, JSON.stringify(text))
+      return true
+    } catch { return false }
+  },
+  keep() {
+    if (!store.log.some(e => !String(e.id).startsWith('seed-'))) return true
+    try {
+      const previous = JSON.parse(localStorage.getItem(here))
+      return (previous == null || typeof previous === 'string') && aside.put(store.export())
+    } catch { return false }
+  }
+}
+window.sortit = store; openPhotos(home.layout.id || 'home', store)
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
 fit(); addEventListener('resize', fit)
@@ -146,7 +195,7 @@ const start = was => render(html`<${Site} home=${home} store=${store} suffix=${s
 if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
-if (self.claude?.use) (async () => {
+if (!store.trouble && self.claude?.use) (async () => {
   const db = await self.claude.use('db').catch(() => null); if (!db) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
-  await connect(store, db, { device, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: text => { if (aside.put(text)) status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. В этом браузере всё записано.', 'bad') } } })
+  await connect(store, db, { device, aside, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: () => { status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. Скачайте копию в меню.', 'bad') } } })
 })()
