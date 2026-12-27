@@ -1,0 +1,91 @@
+/* Evening studio */
+body{--night:#0a1024;--panel:#141d36;--raised:#212c49;--gold:#ffb958;--frost:#f0f4ff;--mist:#acb9d3;--edge:#ffffff1c;background:var(--night)}
+body>header,body>main{--ink:var(--frost);--muted:var(--mist);--line:var(--edge);--orange:var(--gold);--paper:var(--raised);--soft:#343247;color:var(--frost)}
+body>header{background:#0e152c;gap:18px}
+body>header .brand svg path{fill:var(--gold)}
+body>main{background:var(--night)}
+#scene{background:radial-gradient(ellipse 74% 64% at 50% 43%,#27395a,#182643 49%,#0d162e 80%,#0a1126);isolation:isolate}
+#scene.testing{background:radial-gradient(ellipse at 50% 48%,#223455,#101c36 62%,#0a1024)}
+#routes,.seg.pop,#scene .pop,#testPlayer{border:1px solid var(--edge);background:#151f3ceb;box-shadow:0 5px 18px #02072021}
+#routes{padding:4px;display:flex;gap:3px;border-radius:13px}
+#routes button{padding:9px 19px;border-radius:9px}
+body>header button:hover,main button:hover,main .text:hover,main .seg button:hover{color:var(--gold)}
+#routes button[aria-pressed=true],main .seg button[aria-pressed=true],main .primary,main .accent,main .caseBtn[aria-pressed=true],main .guidecontrols .sq[aria-pressed=true],#tripInput .primary{color:#261b0d;background:var(--gold);font-weight:820}
+#labLaunch,body>header .base-btn,main .outline{background:var(--raised);border:1px solid var(--edge);color:var(--frost)}
+#labLaunch:hover,body>header .base-btn:hover,main .outline:hover{background:#334261;color:var(--frost)}
+main .seg button,#gesture,main .opacity output,main .weight,main .itemname small,main .detail p,main .picker,main .picker .ico,main .stat small,main .instruction small{color:var(--mist)}
+main .text,.rail-head button.text,main .link,main .nudge .ico{color:var(--gold)}
+main .steps button:before{background:#344469}
+main .steps button.filled:before{background:var(--gold)}
+main .steps button:last-child:after{background:none}
+#rail{background:linear-gradient(158deg,#151f3a,#101932);scrollbar-color:#475676 transparent}
+#rail .scrolling{scrollbar-color:#394865 transparent}
+main .picker,main .detail .seg,main .how,main .num,main .instruction,main .dir,main .dir.up,main .dir.down,main .nudge{background:var(--raised);color:var(--frost)}
+main select{color:#172123}
+main .option[aria-pressed=true],main .instruction[aria-pressed=true]{background:#443441;border-color:var(--gold)}
+main .row:after{background:var(--edge)}
+main .row:hover,main .row.hovered,main .row.curr{background:#2b3956}
+main .row .ico{color:#8b9abb}
+main .cameraStatus,main .personal,main .cameraStatus:hover{background:#183f42;color:#9df5d2}
+main .cameraStatus.risk,main .stress,main .warning{background:#3e3040;color:#ffd08e}
+main .stress:hover{background:#534050}
+main .detail .dir p,main .detail .how p,main .detail .dir b,main .detail .guard p,main .detail .option small{color:#cbd6ed}
+main .detail .guard .personal{color:#bff5df}
+main .detail .option b,main .detail .instruction b{color:var(--frost)}
+main .detail .option{color:var(--frost)}
+main .detail .how button{color:var(--gold)}
+main .detail .guard .stress{color:#ffc781}
+main .detail .caseSwitch{color:var(--frost)}
+#veil,.fatal{background:#111c37e8}#veil .spinner{border-color:#435075;border-top-color:var(--gold)}
+.checkRide{background:linear-gradient(110deg,#274857,#1c344c);border:1px solid #7fd8c844;display:flex;align-items:center;text-align:left;font-size:14px;padding:13px 14px;border-radius:14px;color:#b8fbdf;gap:13px;width:100%}
+.checkRide span{flex:1}.checkRide small{display:block;margin-top:2px;font-weight:560;color:#c2dbdf}
+.checkRide .ico{width:22px;height:22px}
+#testPlayer{display:flex;align-items:center;gap:14px;padding:10px 15px 10px 10px;border-radius:16px;position:absolute;bottom:var(--pad);left:50%;transform:translateX(-50%);width:min(80%,574px)}
+#testPlayer .primary{min-width:140px}
+#tripTime{width:100%;min-width:36px;accent-color:var(--gold);cursor:pointer}
+#tripStep{font-size:12px;white-space:nowrap;min-width:93px;text-align:center}
+#testLegend{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:730;color:#ffcf83;background:#111a31da;border:1px solid var(--edge);border-radius:12px;padding:11px 14px;position:absolute;right:var(--pad);top:var(--pad)}
+#testLegend i{width:24px;height:15px;background:repeating-linear-gradient(-50deg,#ffbf57 0 3px,transparent 3px 6px);border:1px solid #ffcf83;border-radius:3px}
+#rail.diagnostic{display:block;overflow:auto;padding:var(--pad) var(--g);scrollbar-width:thin}
+#rail.diagnostic .text{font-size:12px}
+.tripLead,.tripFine{font-size:12px;color:var(--mist);margin:8px 0 14px}
+#pickTrip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pickTrip button{padding:8px 5px;display:flex;flex-direction:column;gap:3px;border-radius:12px;border:1px solid var(--edge);background:#1f2a45}
+#pickTrip button[aria-pressed=true]{background:#3f3240;border-color:#ffb958;color:var(--gold)}
+#pickTrip svg{width:70px;max-width:96%;height:40px;margin:2px 0}
+#pickTrip b{font-size:17px}#pickTrip span{font-size:11px}
+.tripMessage{font-size:12px;line-height:1.55;margin:12px 0;color:#d8e1f4}
+.tripMessage button,#tripWorst{font-size:12px;color:var(--gold);gap:5px;vertical-align:middle}
+#tripInput{display:grid;grid-template-columns:1fr 1fr 1.28fr;align-items:end;gap:9px;margin:14px 0 20px}
+#tripInput label{min-width:0;font-size:11px;color:var(--mist)}
+#tripInput input{display:block;margin-top:5px;font-size:14px;line-height:1.2;color:var(--frost);border:1px solid var(--edge);padding:8px 10px;width:100%;height:37px;background:#202d4a;border-radius:10px}
+#tripInput button{font-size:12px;padding:0 8px;min-height:37px}
+.tripMatrix{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:5px 7px;align-items:center}
+.tripMatrix>b{font-size:11px;color:var(--mist);font-weight:630;padding-bottom:4px}
+.tripMatrix>b:not(:first-child){text-align:center}
+.tripMatrix>span{font-size:12px}
+.tripCell{height:clamp(26px,3.6vh,36px);font-weight:720;position:relative;isolation:isolate;border-radius:7px;border:1px solid var(--edge);overflow:hidden;font-size:12px;line-height:1;font-variant-numeric:tabular-nums;background:#1d2945}
+.tripCell i{position:absolute;left:0;top:0;height:100%;background:#47699980;z-index:-1}
+.tripCell[aria-pressed=true]{border-color:var(--gold);color:#ffda99}
+.tripCell[aria-pressed=true] i{background:repeating-linear-gradient(-50deg,#a86a2875 0 4px,#63492f80 4px 8px)}
+#tripWorst{margin:13px 0}
+#tripSummary{border-radius:12px;padding:11px 14px;background:#202e4b;font-size:14px}
+#tripSummary p{margin-top:4px;font-size:12px;color:#c6d5ed}
+#tripSummary span{font-size:13px;color:#ffcd82}
+#lab .labHead h1{color:#162526}
+dialog .choices{display:grid;background:transparent}
+@media(min-width:821px) and (max-height:790px){#rail.diagnostic{padding:14px 18px}#pickTrip svg{height:29px}.tripMessage,.tripLead,.tripFine{margin:6px 0 9px}#tripInput{margin:8px 0 11px}#tripWorst{margin:8px 0}.tripCell{height:24px}#pickTrip button{padding:5px}#tripSummary{padding:8px 12px}.checkRide{padding:8px 12px}}
+@media(max-width:1040px){#routes button{padding:9px 12px}body>header{gap:11px}.testing #title{font-size:21px}#testLegend{font-size:10px;padding:8px}}
+@media(max-width:820px){#rail.diagnostic{overflow:visible}#testPlayer{width:92%;bottom:14px;padding:7px 10px;gap:10px}#testPlayer .primary{min-width:109px;font-size:11px;padding:0 9px;min-height:34px}#tripStep{font-size:10px;min-width:70px}body>header{gap:6px}#routes button{padding:6px 10px;font-size:12px}#routes{padding:3px}#testLegend i{height:12px;width:16px}.testing .dock{bottom:76px}#rail.diagnostic{padding:17px 20px}}
+@media(max-width:620px){body>header .base-btn{width:32px;font-size:0;gap:0;padding:0}body>header .base-btn .ico{display:block}body>header .link{display:none}body>header .brand svg{display:none}#routes button{font-size:11px;padding:6px 8px}#labLaunch{font-size:10px}#testLegend{top:11px;font-size:0;gap:0}#testLegend:after{content:'Нагрузка';font-size:10px;margin-left:6px}.testing #title{font-size:16px}}
+@media(max-width:359px){body>header .brand{font-size:18px}body>header{padding:0 7px}#routes button{padding:6px}}
+
+main .base-btn{color:var(--frost);background:var(--raised);border-color:var(--edge)}
+main .base-btn:hover{background:#314368}
+#rail.diagnostic{padding-block:18px}
+#rail.diagnostic .tripFine{margin:7px 0 9px}
+#rail.diagnostic .tripLead{margin:6px 0 10px}
+#rail.diagnostic .outline{min-height:36px}
+#rail.diagnostic #tripInput{margin:10px 0 14px}
+#rail.diagnostic #tripWorst{margin:9px 0}
+@media(max-width:580px){.testing .dock{right:9px;bottom:76px;display:grid;gap:0}.testing .dock .line{display:none}.testing .dock button{width:25px;height:27px}}
