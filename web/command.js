@@ -19,8 +19,32 @@ const norm = s => s.toLowerCase().replaceAll('ё', 'е')
 export function Command() {
   const app = useApp(), { inv } = app, [text, setText] = useState(''), [open, setOpen] = useState(false), input = useRef(), box = useRef()
   const items = [...inv.items.values()].filter(i => !i.retired), places = [...inv.places.values()].filter(p => p.parent)
-  useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.current.focus() } }; const out = e => { if (!box.current.contains(e.target)) setOpen(false) }; addEventListener('keydown', k); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out) } }, [])
-  useEffect(() => { if (app.ask) { setText(app.ask.text); setOpen(true); input.current.focus() } }, [app.ask])
+  const covered = () => document.querySelector('[aria-modal="true"]')
+  useEffect(() => {
+    const root = box.current
+    const shortcut = e => {
+      if (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || covered()) return
+      e.preventDefault()
+      input.current.focus()
+    }
+    const outside = e => { if (!root.contains(e.target)) setOpen(false) }
+    // A draft or a focused answer can predate the dialog. Guard the whole command, including Enter.
+    const block = e => {
+      if (!covered()) return
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    const events = ['submit', 'click', 'paste', 'beforeinput', 'input', 'focus']
+    for (const type of events) root.addEventListener(type, block, true)
+    addEventListener('keydown', shortcut)
+    addEventListener('pointerdown', outside)
+    return () => {
+      for (const type of events) root.removeEventListener(type, block, true)
+      removeEventListener('keydown', shortcut)
+      removeEventListener('pointerdown', outside)
+    }
+  }, [])
+  useEffect(() => { if (app.ask && !covered()) { setText(app.ask.text); setOpen(true); input.current.focus() } }, [app.ask])
   const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }, read = text.trim() ? parse(said.at == null ? text : said.rest, { items, places }) : [], bare = read.length === 1 && !read[0].verb && !read[0].places?.length && !['find', 'future', 'negated'].includes(read[0].status) || read.length === 0
   const q = norm(text.trim()), named = bare && q.length > 1 ? { items: items.filter(i => norm([i.label, i.category, ...(i.aliases || [])].join(' ')).includes(q)).slice(0, 7), places: places.filter(p => norm(p.label).includes(q)).slice(0, 5) } : null
   const listing = named && (named.items.length || named.places.length) ? named : bare && read[0]?.items?.length ? { items: read[0].items, places: [] } : null
