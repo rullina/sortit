@@ -25,16 +25,35 @@ export const usualBuy = s => { for (let i = s.points.length - 1; i > 0; i--) if 
 const NUM = { один: 1, одна: 1, одно: 1, два: 2, две: 2, пара: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10 }, UNIT = '(?:шт\\S*|пач\\S*|рулон\\S*|упаков\\S*|бутыл\\S*|флакон\\S*|короб\\S*)?'
 function amount(text) { const m = new RegExp(`(?:^|\\s)(\\d{1,4}|${Object.keys(NUM).join('|')})\\s*${UNIT}(?=\\s|$)`).exec(text); return m ? { n: NUM[m[1]] ?? +m[1], rest: (text.slice(0, m.index) + ' ' + text.slice(m.index + m[0].length)).trim() } : { n: null, rest: text.trim() } }
 const near = (a, b) => { if (a === b) return true; const n = Math.min(a.length, b.length); let k = 0; while (k < n && a[k] === b[k]) k++; return k >= 5 && k >= n - 2 } // батареек, батарейки
-export function findOne(name, items) { // all the words of the name are in one thing only
-  const want = stems(name).filter(s => s.length > 1); if (!want.length) return null; const hit = items.filter(i => { const own = stems([i.label, ...(i.aliases || [])].join(' ')); return want.every(w => own.some(o => near(w, o))) }); return hit.length === 1 ? hit[0] : hit.find(i => i.supply) || null
+function matchesFor(name, items) {
+  const want = stems(name).filter(s => s.length > 1)
+  if (!want.length) return []
+  return items.filter(i => {
+    const own = stems([i.label, ...(i.aliases || [])].join(' '))
+    return want.every(w => own.some(o => near(w, o)))
+  })
+}
+export function findOne(name, items) {
+  const matches = matchesFor(name, items)
+  return matches.length === 1 ? matches[0] : null
 }
 // "купить лампочку" is a lamp in the list. Only the clear endings are changed
 const plain = s => s.split(/\s+/).map(w => w.replace(/ую$/, 'ая').replace(/юю$/, 'яя').replace(/([бвгджзйклмнпрстфхцчшщ])у$/, '$1а').replace(/([влмнрьч])ю$/, '$1я')).join(' ')
-export function hearSupply(text, items) {
+export function hearSupply(text, items, { wants = [], includeAmbiguous = false } = {}) {
+  // Never send an ambiguous purchase to the unknown-item or shopping-list fallback.
+  function resolve(kind, name, n) {
+    if (!name) return null
+    const hits = matchesFor(name, items)
+    const matches = kind === 'bought' && !hits.length ? matchesFor(name, wants) : hits
+    if (matches.length > 1) return includeAmbiguous ? { kind: 'ambiguous', name, matches } : null
+    const item = hits[0] ?? null
+    if (kind === 'left') return item && { kind, item, n }
+    return { kind, item, n, name }
+  }
   const t = text.toLowerCase().replaceAll('ё', 'е').replace(/[.!]+\s*$/, '').trim(); if (/\?/.test(t) || /(^|\s)не\s/.test(t)) return null
-  let m = /^(?:у меня\s+)?(?:все\s+)?(?:за)?кончил[а-я]*\s+(.+)$/.exec(t) || /^(.+?)\s+(?:за)?кончил[а-я]*$/.exec(t); if (m) { const item = findOne(m[1], items); return item && { kind: 'left', item, n: 0 } }
-  m = /^остал[а-я]*\s+(?:всего\s+)?(.+)$/.exec(t) || /^(.+?)\s+остал[а-я]*\s+(.+)$/.exec(t); if (m) { const { n, rest } = amount(m.slice(1).join(' ')), item = n != null && findOne(rest, items); return item ? { kind: 'left', item, n } : null }
-  m = /^(?:я\s+)?(?:до)?купил[аи]?\s+(.+)$/.exec(t); if (m) { const { n, rest } = amount(m[1]), item = findOne(rest, items); return { kind: 'bought', item, n, name: rest } }
+  let m = /^(?:у меня\s+)?(?:все\s+)?(?:за)?кончил[а-я]*\s+(.+)$/.exec(t) || /^(.+?)\s+(?:за)?кончил[а-я]*$/.exec(t); if (m) return resolve('left', m[1], 0)
+  m = /^остал[а-я]*\s+(?:всего\s+)?(.+)$/.exec(t) || /^(.+?)\s+остал[а-я]*\s+(.+)$/.exec(t); if (m) { const { n, rest } = amount(m.slice(1).join(' ')); return n == null ? null : resolve('left', rest, n) }
+  m = /^(?:я\s+)?(?:до)?купил[аи]?\s+(.+)$/.exec(t); if (m) { const { n, rest } = amount(m[1]); return resolve('bought', rest, n) }
   m = /^(?:надо|нужно)?\s*(?:бы\s+)?(?:до)?купить\s*:?\s+(.+)$/.exec(t); if (m) { const raw = text.trim().slice(-m[1].length).replace(/[.!]+\s*$/, ''); return { kind: 'want', names: raw.split(/\s*,\s*|\s+и\s+/).map(s => plain(s.trim())).filter(Boolean) } }
   return null
 }

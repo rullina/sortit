@@ -1,7 +1,6 @@
 // What runs out and what to buy. A supply is an ordinary thing whose amount matters.
 import { html, useApp, useState, Btn, Icon, Modal, Section } from '../ui.js'
 import { newId } from '../store.js'
-import { locate } from '../../inventory/index.js'
 import { usualBuy } from '../../care/supplies.js'
 import { lower } from '../format.js'
 
@@ -12,9 +11,9 @@ export const setLeft = (app, id, n, more = {}) => { const s = app.supplies.list.
 export const askBuy = (app, id) => app.setDialog({ type: 'custom', body: close => html`<${Bought} id=${id} onClose=${close} />` })
 function Step({ s }) { const app = useApp(); return html`<span class="step2"><button aria-label=${`Меньше: ${s.label}`} disabled=${!s.n} onClick=${() => setLeft(app, s.id, s.n - 1)}><${Icon} n="minus" s=${14} /></button><b>${s.n}</b><button aria-label=${`Больше: ${s.label}`} onClick=${() => setLeft(app, s.id, s.n + 1)}><${Icon} n="plus" s=${14} /></button></span>` }
 export function Bought({ id, onClose }) {
-  const app = useApp(), s = app.supplies.list.find(x => x.id === id) || { ...app.inv.items.get(id), n: app.inv.items.get(id).count ?? 1, points: [], min: 0 }, home = app.inv.items.get(id).home, [n, setN] = useState(usualBuy(s))
-  const save = e => { e.preventDefault(); const k = Math.max(1, Math.round(+n) || 1); onClose(); app.send([{ kind: 'item.edit', item: id, count: s.n + k }, ...(home ? [{ kind: 'seen', item: id, place: home, source: 'tap' }] : [])], `${s.label}: теперь ${s.n + k}`) }
-  return html`<${Modal} title=${`Куплено: ${lower(s.label)}`} onClose=${onClose}><form class="form" onSubmit=${save}><label>Сколько купили<input type="number" min="1" max="9999" value=${n} onInput=${e => setN(e.target.value)} /></label><p class="muted">Было ${s.n}, станет ${s.n + Math.max(1, Math.round(+n) || 1)}.${home ? ` Место: ${app.path(home, 2) || app.path(home)}.` : ''}</p><div class="bar"><button class="btn main" type="submit">Записать</button><${Btn} onClick=${onClose}>Отмена</${Btn}></div></form></${Modal}>`
+  const app = useApp(), s = app.supplies.list.find(x => x.id === id) || { ...app.inv.items.get(id), n: app.inv.items.get(id).count ?? 1, points: [], min: 0 }, [n, setN] = useState(usualBuy(s))
+  const save = e => { e.preventDefault(); const k = Math.max(1, Math.round(+n) || 1); onClose(); app.send([{ kind: 'item.edit', item: id, count: s.n + k }], `${s.label}: теперь ${s.n + k}`) }
+  return html`<${Modal} title=${`Куплено: ${lower(s.label)}`} onClose=${onClose}><form class="form" onSubmit=${save}><label>Сколько купили<input type="number" min="1" max="9999" value=${n} onInput=${e => setN(e.target.value)} /></label><p class="muted">Было ${s.n}, станет ${s.n + Math.max(1, Math.round(+n) || 1)}. Место не меняю.</p><div class="bar"><button class="btn main" type="submit">Записать</button><${Btn} onClick=${onClose}>Отмена</${Btn}></div></form></${Modal}>`
 }
 export const wantEvents = (app, names) => { const have = new Set([...app.supplies.wants, ...app.supplies.list.filter(s => s.low)].map(w => w.label.toLowerCase())); return [...new Set(names)].filter(n => !have.has(n.toLowerCase())).map(n => ({ kind: 'buy.add', buy: newId('b'), label: n[0].toUpperCase() + n.slice(1) })) }
 export function Shopping() {
