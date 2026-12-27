@@ -93,10 +93,11 @@ function recordedPlaces(log, list, gone) {
 
 // Require reciprocal membership. A partial sync or stray pointer cannot authorize a correction.
 const marked = e => Object.hasOwn(e, 'journalAction')
+const example = e => !marked(e) && e.source === 'example' && String(e.id).startsWith('seed-')
 function actionGroups(list) {
   const byId = new Map(), groups = new Map()
   for (const { e } of list) {
-    if (marked(e)) groups.set(e.id, null) // isolated until every link checks out
+    if (marked(e) || byId.has(e.id)) groups.set(e.id, null) // ambiguous IDs cannot be corrected
     byId.set(e.id, byId.has(e.id) ? null : e)
   }
   for (const [id, e] of byId) {
@@ -111,21 +112,46 @@ function actionGroups(list) {
 
 // newest first. t is when it happened, wrote is when it was written down
 export function entries(log) {
-  const gone = new Set(log.filter(e => e.kind === 'void').map(e => e.of)), name = names(log), out = [], list = ordered(log).filter(x => x.e.kind !== 'void'), first = list.find(x => !marked(x.e) && x.e.source === 'example')?.t
+  const gone = new Set(log.filter(e => e.kind === 'void').map(e => e.of)), name = names(log), out = [], list = ordered(log).filter(x => x.e.kind !== 'void'), first = list.find(x => example(x.e))?.t
   const paths = recordedPlaces(log, list, gone), groups = actionGroups(list)
-  const last = new Map() // entry by the moment of writing: events of one action may lie apart when they speak about different times
+  const last = new Map() // action members can report different moments
   for (const { e, t } of list) {
-    const w = e.received ? Date.parse(e.received) : null, seeded = !marked(e) && e.source === 'example' && t === first
+    const w = e.received ? Date.parse(e.received) : null, seeded = example(e) && t === first
     const leader = groups.get(e.id)
-    // Separate corrected members while keeping the rest of the action together.
-    const key = groups.has(e.id) ? (gone.has(e.id) ? leader?.journalAction : leader)
-      : seeded ? 'start' : e.source === 'example' ? `${t}|${e.kind}|${e.trip || e.task || e.outfit || e.kit || e.link || ''}` : w
-    let g = key == null ? null : last.get(key) || (typeof key === 'number' ? last.get(key - 1) || last.get(key - 2) : null)
-    if (g && !seeded && !!g.gone !== gone.has(e.id)) g = null
+    // Only the read-only starting example may share a row without action metadata.
+    // Receipt times never confer permission to correct another event.
+    const key = seeded ? 'start' : gone.has(e.id) ? leader?.journalAction : leader
+    let g = last.get(key)
     if (!g) { g = { id: e.id, t, wrote: w, events: [], gone: gone.has(e.id), start: seeded }; out.push(g) }
+    if (leader?.journalAction.length) {
+      g.members ||= []
+      g.members.push({ id: e.id, t, text: describe([e], name, (_, event) => paths.get(event.id)) })
+    }
     if (key != null) last.set(key, g); g.events.push(e); if (t > g.t && !seeded) g.t = t
   }
   for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, (_, e) => paths.get(e.id)); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind) && groups.get(e.id) !== null) }
   return out.sort((a, b) => a.t < b.t ? 1 : a.t > b.t ? -1 : 0)
+}
+
+// Any change to the log can alter what withdrawing a record will reveal.
+// Bind the review to its original home, ordered members and complete replay input.
+export function reviewCorrection(store, entry) {
+  if (!entry?.loose) return null
+  const { log, gen } = store, snapshot = JSON.stringify(log), members = JSON.stringify(entry.events)
+  const selected = entries(log).find(row => row.id === entry.id)
+  if (!selected?.loose || JSON.stringify(selected.events) !== members) return null
+  const targets = entry.events.map(e => e.id)
+  let active = true
+  const matches = (current, row) => active && store === current && gen === store.gen && log === store.log &&
+    row?.loose && row.id === entry.id && JSON.stringify(row.events) === members && JSON.stringify(log) === snapshot
+  return {
+    matches,
+    cancel() { active = false },
+    take(current, row) {
+      const valid = matches(current, row)
+      active = false
+      return valid ? targets.map(of => ({ kind: 'void', of })) : null
+    }
+  }
 }
 export const until = (log, t) => { const ok = new Set(ordered(log).filter(x => x.t <= t).map(x => x.e.id)); return log.filter(e => e.kind === 'void' || ok.has(e.id)) } // a later correction holds for the past too
