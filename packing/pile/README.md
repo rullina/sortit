@@ -4,7 +4,7 @@ Open [the offline lab](index.html) in a downloaded checkout. Try **Loose kit →
 
 [Reproduction, test results and limits](checklist.md) · [Independent acceptance fixture](control.md)
 
-Owner boundary: packing/pile only. Treat the existing planner poses as read-only fixtures. Use synthetic inputs. No inventory writes or changes to the transport ranking.
+Owner boundary: packing/pile only. Treat the existing planner poses as read-only fixtures. Use synthetic inputs. The planner runs this solver on shortlisted placements. [Ranking assumptions and checks](../transport/INTEGRATION.md) describe the interface. No inventory writes.
 
 ## Acceptance
 

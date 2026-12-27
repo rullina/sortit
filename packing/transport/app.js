@@ -21,9 +21,9 @@ const svgPaths={
 function ico(name){return '<svg class="ico" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(name==='pause'?4:1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+svgPaths[name]+'"/></svg>'}
 $$('i[data-i]').forEach(i=>i.outerHTML=ico(i.dataset.i));
 let config=structuredClone(initial),layout,studio,step=0,mode='xray',playing=false,timer,selected=null,hot=null,details='list',foldStep=0;
-function boot(){
+async function boot(){
  studio=createStudio($('#three'),{hover,select:openItem});
- layout=plan(config);step=layout.list.length;
+ layout=await rankedPlan(config);step=layout.list.length;
  studio.setBag(config,layout);$('#veil').hidden=true
 }
 
@@ -64,6 +64,7 @@ function itemRow(id){
 }
 function renderList(){
  const p=layout,err=p.miss.length;
+ showPileLink(p.transport.options[0]);
  let top='<div class="rail-head"><div class="between"><h2>Что в сумке</h2><button class="text" data-do="items">'+ico('plus')+' Изменить</button></div><div class="stats">'+stat(p.list.length+Number(p.wrapped),'/ '+config.active.length,'В сумке')+stat((p.mass/1000).toFixed(2).replace('.',','),'кг','Вес вещей')+stat(config.H-p.peak,'см','До молнии')+'</div>';
  top+=picker('goal',config.goal,'При равной нагрузке',goalNames);
  if(config.active.includes('cam'))top+=handlingPicker()+'<button class="cameraStatus '+(getPlacement('cam')?'':'risk')+'" data-do="item" data-v="cam">'+shieldIcon+'<b>'+(getPlacement('cam')?'Защита камеры · 3 слоя':'Камера отдельно · почему?')+'</b>'+ico('next')+'</button>';
@@ -77,6 +78,7 @@ function renderList(){
    bot='<div class="rail-footer"><button class="nudge" data-do="item" data-v="'+p.main+'">'+ico('shirt')+'<span><b>'+callout+'</b><small>'+(gain>0&&!err?'До '+gain+' см экономии · ':'Сравнить сгибы · ')+'Инструкция в 3D</small></span>'+ico('arrow')+'</button></div>'
  }
  if(p.transport&&p.list.length)bot='<div class="rail-footer"><button class="checkRide" data-trip="open">'+shieldIcon+'<span><b>Проверить укладку</b><small>'+p.transport.count+' '+pluralPlan(p.transport.count)+' · по 12 испытаний</small></span>'+ico('arrow')+'</button></div>';
+ if(p.transport.pileUnavailable)top+=pileLine(p.transport);
  rail.innerHTML=top+'</div><div class="scrolling items">'+list.map(itemRow).join('')+'</div>'+bot;
  if($('#handling'))$('#handling').onchange=e=>{config.handling=e.target.value;repack()}; rail.querySelector('#goal').onchange=e=>{config.goal=e.target.value;repack()};
  if($('#first'))$('#first').onchange=e=>{config.first=e.target.value;repack()};
@@ -212,9 +214,9 @@ function repack(item=false){
  if(busy)return;busy=true;stop();hover(null);
  $('#veil').hidden=false;rail.inert=true;
  if(!config.active.includes(config.first))config.first=config.active[0]||'cam';
- requestAnimationFrame(()=>setTimeout(()=>{
+ requestAnimationFrame(()=>setTimeout(async()=>{
    try{
-    layout=plan(config);step=layout.list.length;
+    layout=await rankedPlan(config);step=layout.list.length;
     studio.setBag(config,layout);
     if(item&&selected&&config.active.includes(selected))openItem(selected,viewSolo);else back();
    }catch(e){fail(e)}finally{busy=false;rail.inert=false;$('#veil').hidden=true}
@@ -340,8 +342,10 @@ function fail(e){
  $('#fatal').textContent='Не удалось открыть 3D. Попробуйте Chrome или Edge с аппаратным ускорением.';
  console.error(e)
 }
-function run(){
- try{boot();renderList();fabric(20)}catch(e){fail(e)}
+async function run(){
+ busy=true;
+ try{await boot();renderList();fabric(20)}catch(e){fail(e)}finally{busy=false}
+ if(layout)ride.deepLink();
 }
 requestAnimationFrame(run);
 

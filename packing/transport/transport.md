@@ -6,7 +6,7 @@ Use the result to compare packing layouts. This screen has no measured material 
 
 The packing search keeps up to 24 distinct finalists per primary shirt fold in legacy priority order, up to 72 total. Manual fold locks restrict eligibility. Recheck each finalist at its actual position under the centered opening. Require the same packed count and camera inclusion. For a partial bag, compare only layouts with the same omitted items as the preferred feasible set.
 
-Evaluate six faces in two scenarios, pressing and dropping. Track the camera when packed. Otherwise track the most stressed rigid item for each test, or the most stressed textile for a soft-only load. Select the minimum worst test score. Keep the previous protection margin and packing objective as tiebreakers. Compare up to three distinct worst scores, then use different test profiles and finally geometric variants to fill ties. The first option is the selected layout. The search is bounded and does not prove global optimality.
+Evaluate six faces in two scenarios, pressing and dropping. Track the camera when packed. Otherwise track the most stressed rigid item for each test, or the most stressed textile for a soft-only load. Select the minimum worst test score. Keep the previous protection margin and packing objective as tiebreakers. Compare up to three distinct worst scores, then use different test profiles and finally geometric variants to fill ties. This is the first pass. [Pile ranking](INTEGRATION.md) reorders the shortlist before recommending a layout. The search is bounded and does not prove global optimality.
 
 ## Mechanics and units
 

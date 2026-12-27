@@ -1,16 +1,20 @@
 'use strict';
 // Position-based dynamics. Integrate in world space, solve in the rotating bag.
-function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
+function pileRun(spec){
+ const {list,degrees=90,seconds=1.2,grip=.55,dims:D=[54,24,34],finalOnly=false}=spec;
+ const garment=typeof pileFolds==='function'?pileFolds:typeof require==='function'?require('./fold.js'):null;
  const {sin,cos,abs,min,max,sqrt,floor}=Math;
- const D=[54,24,34],dt=.01,ticks=330,rad=1.65,diam=4;
+ const cx=D[0]/2,cy=D[1]/2,dt=.01,ticks=330,rad=1.65;
  const bodies=[],nodes=[],edges=[],tets=[],hard=[],boxes=[];
  for(const item of list){
   const {id,x,y,z,w,h,d,g,tilt=0}=item;
   const size=[w,h,d],p=[x+w/2,y+h/2,z+d/2],fixed=id==='cam'||item.restrained;
   const rigid=['bottle','pouch','book'].includes(id);
-  const sheet=!rigid&&h===4,r=sheet?2:rad;
+  const sheet=!rigid&&h===4,r=sheet?2:min(rad,.30*min(w,h,d));
   const n=sheet?[9,1,7]:size.map(a=>max(2,Math.round(a/3.3))),stride=[1,n[0],n[0]*n[1]];
   const start=nodes.length,body={...item,start,p,size,n,r,sheet,fixed:!!fixed,rigid};
+  const folded=!fixed&&garment&&garment(item,start,nodes,edges,tets,list,spec);
+  if(folded){bodies.push(folded);continue}
   bodies.push(body);
   if(fixed){boxes.push(body);body.count=0;continue}
   if(rigid)hard.push(body);
@@ -48,11 +52,14 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
  }
  const N=nodes.length,P=new Float64Array(nodes.flatMap(o=>o.point)),last=P.slice(),old=P.slice();
  const data=new Float64Array(edges),inv=nodes.map(o=>o.m);
- const stride=24,plane=stride*stride,head=new Int32Array(plane*16),next=new Int32Array(N),offsets=[];
+ const skin=1,diam=2*max(rad,...nodes.map(n=>n.r))+skin;
+ const cells=D.map(side=>Math.ceil(side/diam)+2);
+ const stride=cells[0],plane=stride*cells[1],head=new Int32Array(plane*cells[2]),next=new Int32Array(N),offsets=[];
  for(let k=-1;k<2;k++)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)offsets.push(i+stride*j+plane*k);
  const near=(a,b)=>a.owner===b.owner&&(a.rigid||abs(a.grid[0]-b.grid[0])<=1&&abs(a.grid[1]-b.grid[1])<=1&&abs(a.grid[2]-b.grid[2])<=1);
- const bucket=i=>1+floor(P[i]/diam)+stride*(1+floor(P[i+1]/diam))+plane*(1+floor(P[i+2]/diam));
  const clamp=(a,l,h)=>min(h,max(l,a));
+ const cell=(x,k)=>clamp(1+floor(x/diam),1,cells[k]-2);
+ const bucket=i=>cell(P[i],0)+stride*cell(P[i+1],1)+plane*cell(P[i+2],2);
  // Match a rigid cloud to the least-squares rotation by polar iteration.
  function rigidFit(b){
   const s=b.start,end=s+b.count;
@@ -65,7 +72,7 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
    for(let a=0;a<3;a++){M[a]+=(P[i*3]-x)*r[a];M[3+a]+=(P[i*3+1]-y)*r[a];M[6+a]+=(P[i*3+2]-z)*r[a]}
   }
   const norm=Math.hypot(...M);M=M.map(v=>v/norm);
-  for(let n=0;n<8;n++){
+  for(let n=0;n<(b.id==='book'?14:8);n++){
    const [a,c,d,e,f,g,h,j,k]=M;
    const q=[f*k-g*j,g*h-e*k,e*j-f*h,d*j-c*k,a*k-d*h,c*h-a*j,c*g-d*f,d*e-a*g,a*f-c*e];
    const det=a*q[0]+c*q[1]+d*q[2];
@@ -95,7 +102,9 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
    const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x;
    const h=sqrt(nx*nx+ny*ny+nz*nz+1e-9);
    const dist=(nx*(2*P[i]-P[l]-P[r])+ny*(2*P[i+1]-P[l+1]-P[r+1])+nz*(2*P[i+2]-P[l+2]-P[r+2]))/h;
-   const a=(.16*cos((j-4)*1.4)-dist)*.028/h;
+   // Illustrative bend relaxation, tuned to the independent shirt fixture
+   // with nonpenetration enabled. Stiffer folds can instead settle flat.
+   const a=(.16*cos((j-4)*1.4)-dist)*.01/h;
    for(let k=0;k<3;k++){
     const m=a*(k===0?nx:k===1?ny:nz);
     P[i+k]+=2*m;P[l+k]-=m;P[r+k]-=m
@@ -122,7 +131,20 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
    P[d]+=f*dx;P[d+1]+=f*dy;P[d+2]+=f*dz
   }
  }
- function contacts(){
+ // Verlet neighbor list with a 1 cm skin. Rebuild before a pair that was
+ // outside this list can become active. Cells have one layer of halo padding.
+ const anchor=new Float64Array(P.length),pairs=[];
+ let pairCount=-1;
+ function neighbors(){
+  if(pairCount>=0){
+   let stale=false;
+   for(let i=0;i<P.length;i+=3){
+    const x=P[i]-anchor[i],y=P[i+1]-anchor[i+1],z=P[i+2]-anchor[i+2];
+    if(x*x+y*y+z*z>.49*.49*skin*skin){stale=true;break}
+   }
+   if(!stale)return;
+  }
+  pairCount=0;anchor.set(P);
   head.fill(-1);
   for(let a=0;a<N;a++){
    const i=a*3,k=bucket(i);
@@ -130,18 +152,40 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
     const j=b*3;
     const x=P[i]-P[j],y=P[i+1]-P[j+1],z=P[i+2]-P[j+2],ds=x*x+y*y+z*z;
     const sep=nodes[a].r+nodes[b].r;
-    if(ds>=sep*sep||near(nodes[a],nodes[b]))continue;
-    const len=sqrt(ds+1e-14),depth=sep-len;
-    let dx=P[i]-old[i]-P[j]+old[j],dy=P[i+1]-old[i+1]-P[j+1]+old[j+1],dz=P[i+2]-old[i+2]-P[j+2]+old[j+2];
-    const dot=(dx*x+dy*y+dz*z)/(ds+1e-14);
-    dx-=dot*x;dy-=dot*y;dz-=dot*z;
-    const fr=min(.55,grip*depth/sqrt(dx*dx+dy*dy+dz*dz+1e-12)),share=inv[a]/(inv[a]+inv[b]);
-    dx=x*depth/len-fr*dx;dy=y*depth/len-fr*dy;dz=z*depth/len-fr*dz;
-    P[i]+=share*dx;P[i+1]+=share*dy;P[i+2]+=share*dz;
-    P[j]-=(1-share)*dx;P[j+1]-=(1-share)*dy;P[j+2]-=(1-share)*dz;
+    if(ds>=(sep+skin)**2||near(nodes[a],nodes[b]))continue;
+    pairs[pairCount++]=i;pairs[pairCount++]=j;
+    pairs[pairCount++]=sep;pairs[pairCount++]=inv[a]/(inv[a]+inv[b]);
    }
    next[a]=head[k];head[k]=a
   }
+ }
+ function contacts(polish=false){
+  neighbors();
+  let peak=0;
+  for(let q=0;q<pairCount;q+=4){
+    const i=pairs[q],j=pairs[q+1],sep=pairs[q+2],share=pairs[q+3];
+    let x=P[i]-P[j],y=P[i+1]-P[j+1],z=P[i+2]-P[j+2];
+    const ds=x*x+y*y+z*z;
+    if(ds>=sep*sep)continue;
+    if(ds<1e-18)x=1e-9;
+    const len=sqrt(max(ds,1e-18)),depth=sep-len;
+    peak=max(peak,depth);
+    if(polish){
+     const factor=(1.65*depth+.00003)/len;
+     x*=factor;y*=factor;z*=factor;
+     P[i]+=share*x;P[i+1]+=share*y;P[i+2]+=share*z;
+     P[j]-=(1-share)*x;P[j+1]-=(1-share)*y;P[j+2]-=(1-share)*z;
+     continue;
+    }
+    let dx=P[i]-old[i]-P[j]+old[j],dy=P[i+1]-old[i+1]-P[j+1]+old[j+1],dz=P[i+2]-old[i+2]-P[j+2]+old[j+2];
+    const dot=(dx*x+dy*y+dz*z)/(ds+1e-14);
+    dx-=dot*x;dy-=dot*y;dz-=dot*z;
+    const fr=min(.55,grip*depth/sqrt(dx*dx+dy*dy+dz*dz+1e-12));
+    dx=x*depth/len-fr*dx;dy=y*depth/len-fr*dy;dz=z*depth/len-fr*dz;
+    P[i]+=share*dx;P[i+1]+=share*dy;P[i+2]+=share*dz;
+    P[j]-=(1-share)*dx;P[j+1]-=(1-share)*dy;P[j+2]-=(1-share)*dz;
+  }
+  return peak;
  }
  function boundary(i,axis,gap){
   P[i+axis]+=gap;
@@ -149,20 +193,24 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
   const x=P[a]-old[a],y=P[b]-old[b],f=min(.85,grip*abs(gap)/sqrt(x*x+y*y+1e-16));
   P[a]-=f*x;P[b]-=f*y
  }
- function walls(){
+ function walls(polish=false){
   for(let i=0;i<P.length;i+=3){
    const rad=nodes[i/3].r;
    for(const b of boxes){
     let best=Infinity,gap=0,axis=0;
     for(let a=0;a<3;a++){
      const q=P[i+a]-b.p[a],d=b.size[a]/2+rad-abs(q);
-     if(d<best){best=d;axis=a;gap=q<0?-d:d}
+     if(d<=0){best=0;break}
+     // A particle cannot fit between the case and the wall in a gap narrower
+     // than its diameter. Resolve toward a feasible face instead.
+     const edge=b.p[a]+(q<0?-1:1)*(b.size[a]/2+rad);
+     if(d<best&&edge>=rad-1e-8&&edge<=D[a]-rad+1e-8){best=d;axis=a;gap=q<0?-d:d}
     }
-    if(best>0)boundary(i,axis,gap)
+    if(best>0&&gap){if(polish)P[i+axis]+=gap;else boundary(i,axis,gap)}
    }
    for(let a=0;a<3;a++){
     const q=P[i+a],g=clamp(q,rad,D[a]-rad)-q;
-    if(g)boundary(i,a,g)
+    if(g){if(polish)P[i+a]+=g;else boundary(i,a,g)}
    }
   }
  }
@@ -171,7 +219,44 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
   return -degrees*Math.PI/180*f*f*(3-2*f)
  }
  const frames=[],angles=[];
- function save(t){frames.push(new Float32Array(P));angles.push(angle(t))}
+ // Split the position projection from the friction and momentum updates.
+ // Never turn residual penetration correction into an impulse in the next
+ // Verlet step. Ranking and replay consume the same projected coordinates.
+ let contactError=0;
+ const predicted=P.slice();
+ // Confirm the actual serialized coordinates, including wall/case constraints
+ // and any reintroduced penetration left by the finite projection budget.
+ function residual(f){
+  neighbors();
+  let peak=0;
+  for(let i=0;i<f.length;i+=3){
+   const r=nodes[i/3].r;
+   for(let a=0;a<3;a++)peak=max(peak,r-f[i+a],r+f[i+a]-D[a]);
+   for(const b of boxes){
+    let inside=Infinity;
+    for(let a=0;a<3;a++)inside=min(inside,b.size[a]/2+r-abs(f[i+a]-b.p[a]));
+    peak=max(peak,inside)
+   }
+  }
+  for(let q=0;q<pairCount;q+=4){
+   const i=pairs[q],j=pairs[q+1],x=f[i]-f[j],y=f[i+1]-f[j+1],z=f[i+2]-f[j+2];
+   peak=max(peak,pairs[q+2]-sqrt(x*x+y*y+z*z))
+  }
+  return peak;
+ }
+ function save(t){
+  predicted.set(P);
+  walls(true);
+  let gap=0;
+  for(let n=0;n<200;n++){
+   gap=contacts(true);walls(true);
+   if(gap<.00004)break;
+  }
+  const f=new Float32Array(P);
+  contactError=max(contactError,residual(f));
+  if(!finalOnly||t===ticks*dt){frames.push(f);angles.push(angle(t))}
+  for(let i=0;i<P.length;i++)last[i]+=P[i]-predicted[i];
+ }
  save(0);
  for(let step=1;step<=ticks;step++){
   const t=step*dt,theta=angle(t),prev=angle(t-dt),back=angle(t-2*dt);
@@ -179,10 +264,10 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
   const gx=-981*dt*dt*sin(theta),gy=-981*dt*dt*cos(theta);
   old.set(P);
   for(let i=0;i<P.length;i+=3){
-   const x=P[i]-27,y=P[i+1]-12,lx=last[i]-27,ly=last[i+1]-12;
+   const x=P[i]-cx,y=P[i+1]-cy,lx=last[i]-cx,ly=last[i+1]-cy;
    const u=a*x-b*y,v=b*x+a*y;
-   P[i]=27+u+.992*(u-c*lx+d*ly)+gx;
-   P[i+1]=12+v+.992*(v-d*lx-c*ly)+gy;
+   P[i]=cx+u+.992*(u-c*lx+d*ly)+gx;
+   P[i+1]=cy+v+.992*(v-d*lx-c*ly)+gy;
    P[i+2]+=.992*(P[i+2]-last[i+2])
   }
   last.set(old);
@@ -191,6 +276,6 @@ function pileRun({list,degrees=90,seconds=1.2,grip=.55}){
   }
   if(!(step%2))save(t)
  }
- return {frames,angles,bodies,rad,rate:50}
+ return {frames,angles,bodies,rad,rate:50,contactError}
 }
 if(typeof module!=='undefined')module.exports=pileRun;

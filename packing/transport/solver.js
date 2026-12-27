@@ -372,7 +372,7 @@ function solveBag(c,width){
    if(representatives.length===3)break;
  }
  const options=representatives.concat(ties,mirrors).slice(0,3).sort((a,b)=>a.score-b.score).map(({p,index,score,tests})=>({
-   list:p.list,miss:p.miss,mass:p.mass,peak:p.peak,wrapped:!!c.bundle,index,score,tests
+   list:p.list,miss:p.miss,mass:p.mass,peak:p.peak,wrapped:!!c.bundle,index,score,tests,placement:p
  }));
  result.transport={count:finalists.length,selected:0,options};
  for(let i=0;i<plans.length;i++){

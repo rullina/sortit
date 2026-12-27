@@ -13,7 +13,9 @@ The report embeds stills from the sample scene. Run `node refresh.cjs` to replac
 Run in this directory. No packages or network required.
 
 ```sh
+node ../pile/build.cjs
 node make.cjs
+node ranking.test.cjs
 node refresh.cjs
 node cloth.test.cjs
 node tumble.test.cjs
@@ -25,7 +27,7 @@ node guard.test.cjs
 node manifest/test.mjs
 ```
 
-- [Model and assumptions](transport.md) covers projected stacks, force balance, drop energy and scoring. Geometry, mass and hard constraints remain mandatory. The selected result has the lowest worst score among eligible sampled placements with the same contents. It can tie.
+- [Model and assumptions](transport.md) covers projected stacks, force balance, drop energy and scoring. Geometry, mass and hard constraints remain mandatory. The browser applies [four additional pile simulations per finalist](INTEGRATION.md) before recommending a layout. Use Replay pile to open the exact proposed layout.
 - [Packing requirements](notes/Packing%20requirements.md), [camera references](notes/Camera%20research.md), [case calibration](notes/Case%20compression.md) and [textile calibration](notes/Textile%20compression.md) distinguish evidence from chosen constants.
 - [Arrival trade-off](notes/arrival.md) and the manifest round trip are independent experiments. The manifest is not connected to real inventory. The fixed opening fixture checks 100 mm and 70 mm openings using a synthetic protected part.
 - Historical audits found a misplaced opening check, a floating-point edge rejection and trust in supplied shape metadata. The current tests cover those cases under the newer camera profile. Old claims about camera orientation and old dimensions do not carry over.

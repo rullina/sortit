@@ -5,6 +5,6 @@ const planner=require('../transport/solver.js');
 const fixtures=require('./fixtures.js');
 for(const id of ['handoff','personal'])fixtures[id]=planner.plan({...planner.initial,handling:id==='handoff'?'unknown':'personal'}).list;
 const js=src=>'<script>\n'+src.replace(/<\/script/gi,'<\\/script')+'\n</script>';
-const scripts=js('void '+lib.slice(lib.indexOf('/**')))+js('const catalog='+JSON.stringify(planner.catalog)+',wrapThickness=2,pileFixtures='+JSON.stringify(fixtures)+';')+['textiles','gear','case','shell'].map(n=>js(read('../transport/'+n+'.js'))).join('\n')+js(read('pile.js'))+js(read('show.js'))+'<script type="text/plain" id="credits">'+read('../transport/THREE-LICENSE.txt')+'\n'+read('../transport/OFL.txt')+'</script>';
+const scripts=js('void '+lib.slice(lib.indexOf('/**')))+js('const catalog='+JSON.stringify(planner.catalog)+',wrapThickness=2,pileFixtures='+JSON.stringify(fixtures)+';')+['textiles','gear','case','shell'].map(n=>js(read('../transport/'+n+'.js'))).join('\n')+js(read('fold.js'))+js(read('pile.js'))+js(read('show.js'))+'<script type="text/plain" id="credits">'+read('../transport/THREE-LICENSE.txt')+'\n'+read('../transport/OFL.txt')+'</script>';
 const page=read('index.template.html').replace('FONTDATA',fs.readFileSync(path.join(__dirname,'../transport/manrope.woff2')).toString('base64')).replace('<!--SCRIPTS-->',()=>scripts);
 fs.writeFileSync(path.resolve(__dirname,process.argv[2]||'index.html'),page);

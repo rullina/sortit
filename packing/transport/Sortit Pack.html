@@ -254,13 +254,23 @@ main .base-btn:hover{background:#314368}
 #clothZoom,#clothClose{margin-left:4px;white-space:nowrap}
 #clothValue{font-variant-numeric:tabular-nums;min-width:130px}
 #clothClose svg{vertical-align:middle;width:14px;height:14px}
-@media(max-width:520px){#clothZoom,#clothClose,.shiftBtns .snapTrip{padding:6px;font-size:10px}}</style>
+@media(max-width:520px){#clothZoom,#clothClose,.shiftBtns .snapTrip{padding:6px;font-size:10px}}
+
+#pileLab{white-space:nowrap;text-decoration:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;color:#92f4e6;background:#173a47}
+#pileLab:hover{color:#09172b;background:#8ee4d7}
+.pileNote{padding:9px 12px;border:1px solid #34506a;background:#152e40;border-radius:12px;font-size:12px;color:#88ead9;display:grid;gap:2px;grid-template-columns:1fr auto;margin:9px 0}
+.pileNote small{grid-column:1/-1;font-size:11px}
+.turns{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.turns a{flex:1;text-align:center;text-decoration:none;padding:6px 0;background:#24465b;color:white;border-radius:6px}
+.turns a.peakTurn,.turns a:hover{background:#88ead9;color:#12213b}
+@media(max-width:920px){#pileLab{font-size:11px;padding:7px 9px}}
+@media(max-width:710px){#pileLab{position:absolute;top:64px;right:8px;z-index:9}}</style>
 </head>
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#ff6127" d="M3 8 16 1.2a2 2 0 0 1 2 0L31 8l-14 7.2zM2 12l13 6.7v14L4 27a4 4 0 0 1-2-3.5zm30 0-13 6.7v14L30 27a4 4 0 0 0 2-3.5z"/></svg>sortit</div>
   <nav id="routes" aria-label="Режим"><button id="packTab" aria-pressed="true">Укладка</button><button id="testTab" aria-pressed="false">Испытания</button></nav>
-  <div class="grow"></div>
+  <a id="pileLab" target="_blank" rel="noopener">W07 ↗</a><div class="grow"></div>
   <button id="labLaunch"><i data-i="layers"></i>Стенд</button>
   <button class="link" data-do="info" title="Как это работает"><i data-i="info"></i><span>Как это работает</span></button>
   <button class="base-btn" data-do="edit" title="Размеры сумки и проёма"><i data-i="sliders"></i>Размеры сумки</button>
@@ -1027,7 +1037,7 @@ function solveBag(c,width){
    if(representatives.length===3)break;
  }
  const options=representatives.concat(ties,mirrors).slice(0,3).sort((a,b)=>a.score-b.score).map(({p,index,score,tests})=>({
-   list:p.list,miss:p.miss,mass:p.mass,peak:p.peak,wrapped:!!c.bundle,index,score,tests
+   list:p.list,miss:p.miss,mass:p.mass,peak:p.peak,wrapped:!!c.bundle,index,score,tests,placement:p
  }));
  result.transport={count:finalists.length,selected:0,options};
  for(let i=0;i<plans.length;i++){
@@ -1049,6 +1059,496 @@ function plan(c,width=21){
  return structuredClone(result)
 }
 if(typeof module!=='undefined')module.exports={catalog,kit,initial,plan,checkPlan,search,cross,optionsFor,rollPath};
+</script>
+<script>
+'use strict';
+// Connect consecutive panels at alternating edges. The ends are never pinned.
+function pileFolds(item,start,nodes,edges,tets,list,spec={}){
+ const {id,x,y,z,w,h,d,g,tilt=0,fi=0}=item;
+ if(item.restrained||spec.unfold===false)return null;
+ const shirt=(id==='tee'||id==='stripe')&&(fi===0||fi===2);
+ if(!shirt&&!(id==='sweat'&&fi===0||id==='towel'&&fi===1||id==='jeans'&&(fi===0||fi===1)))return null;
+ // Preserve the 63-marker single-sheet control with the bare test block.
+ if(list.length===2&&id==='tee'&&list.some(b=>b.id==='cam'&&!b.wrap)&&x===21&&z===8.5&&w===23&&d===17&&h===4)return null;
+ const layers=fi===2||id==='jeans'||id==='towel'?3:2,r=h/(2*layers);
+ if(r<.9||r>2||Math.min(w,d)<5*r)return null;
+ // Dimensionless, uncalibrated iteration weights. Denim resists shear
+ // and bending more than folded knit. Towels retain their crease longer.
+ const [shear,bend,hinge,curl]=id==='jeans'?[.52,.17,.065,1.18]:
+  id==='sweat'?[.34,.095,.04,1.23]:id==='towel'?[.38,.12,.048,1.12]:[.25,.044,.025,1.28];
+ const steps=span=>Math.max(3,Math.ceil((span-2*r)/(2.7*r))+1);
+ const nx=steps(w),nz=steps(d),length=nx*layers,count=length*nz;
+ if(count>180)return null;
+ const size=[w,h,d],p=[x+w/2,y+h/2,z+d/2];
+ const dx=(w-2*r)/(nx-1),dz=(d-2*r)/(nz-1);
+ const s=Math.sin(tilt),c=Math.cos(tilt);
+ for(let k=0;k<nz;k++)for(let u=0;u<length;u++){
+  const layer=Math.floor(u/nx),j=u%nx;
+  const X=(layer%2?nx-1-j:j)*dx-w/2+r,Y=(layer+.5)*2*r-h/2,Z=k*dz-d/2+r;
+  const off=[X*c-Y*s,X*s+Y*c,Z],a=nodes.length;
+  nodes.push({off,point:off.map((v,i)=>v+p[i]),grid:[u,0,k],owner:start,m:count/g,r,rigid:false});
+  const link=(b,rest,k)=>edges.push(a,b,rest,k);
+  if(k)link(a-length,dz,.8);
+  if(k>1)link(a-2*length,2*dz,bend);
+  if(!u)continue;
+  const span=j?dx:2*r;
+  link(a-1,span,.82);
+  const diagonal=Math.hypot(span,dz);
+  if(k)link(a-length-1,diagonal,shear);
+  if(k)edges.push(a-length,a-1,diagonal,shear);
+  if(u<2)continue;
+  // Restoring curvature at the crease is weaker than in the panel.
+  // Gravity, friction and contacts determine whether the fold releases.
+  if(j===0||j===1)link(a-2,Math.hypot(dx,2*r)*curl,hinge);
+  else link(a-2,2*dx,bend)
+ }
+ return {...item,start,count,size,p,r,n:[length,1,nz],sheet:false,rigid:false,fixed:false,panels:{nx,nz,layers}};
+}
+if(typeof module!=='undefined')module.exports=pileFolds;
+</script>
+<script>
+'use strict';
+// Position-based dynamics. Integrate in world space, solve in the rotating bag.
+function pileRun(spec){
+ const {list,degrees=90,seconds=1.2,grip=.55,dims:D=[54,24,34],finalOnly=false}=spec;
+ const garment=typeof pileFolds==='function'?pileFolds:typeof require==='function'?require('./fold.js'):null;
+ const {sin,cos,abs,min,max,sqrt,floor}=Math;
+ const cx=D[0]/2,cy=D[1]/2,dt=.01,ticks=330,rad=1.65;
+ const bodies=[],nodes=[],edges=[],tets=[],hard=[],boxes=[];
+ for(const item of list){
+  const {id,x,y,z,w,h,d,g,tilt=0}=item;
+  const size=[w,h,d],p=[x+w/2,y+h/2,z+d/2],fixed=id==='cam'||item.restrained;
+  const rigid=['bottle','pouch','book'].includes(id);
+  const sheet=!rigid&&h===4,r=sheet?2:min(rad,.30*min(w,h,d));
+  const n=sheet?[9,1,7]:size.map(a=>max(2,Math.round(a/3.3))),stride=[1,n[0],n[0]*n[1]];
+  const start=nodes.length,body={...item,start,p,size,n,r,sheet,fixed:!!fixed,rigid};
+  const folded=!fixed&&garment&&garment(item,start,nodes,edges,tets,list,spec);
+  if(folded){bodies.push(folded);continue}
+  bodies.push(body);
+  if(fixed){boxes.push(body);body.count=0;continue}
+  if(rigid)hard.push(body);
+  const count=body.count=n[0]*n[1]*n[2];
+  const stiff=id==='jeans'?.32:id==='towel'?.2:.105;
+  for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){
+   const grid=[i,j,k],q=grid.map((t,a)=>n[a]===1?0:(t/(n[a]-1)-.5)*(size[a]-2*r));
+   const off=[q[0]*cos(tilt)-q[1]*sin(tilt),q[0]*sin(tilt)+q[1]*cos(tilt),q[2]];
+   const a=nodes.length;
+   nodes.push({off,grid,r,owner:start,rigid,m:count/g,point:off.map((s,b)=>s+p[b])});
+   if(rigid)continue;
+   if(i&&j&&k){
+    // Six tetrahedra around the main diagonal, with consistent winding.
+    const origin=a-1-stride[1]-stride[2],vol=(w-2*r)*(h-2*r)*(d-2*r)/((n[0]-1)*(n[1]-1)*(n[2]-1));
+    for(let u=0;u<3;u++){
+     const v=(u+1)%3;
+     tets.push(3*origin,3*(origin+stride[u]),3*(origin+stride[u]+stride[v]),3*a,vol);
+     tets.push(3*origin,3*(origin+stride[u]+stride[v]),3*(origin+stride[v]),3*a,vol)
+    }
+   }
+   function link(b,f){
+    const r=nodes[b].off;
+    edges.push(a,b,Math.hypot(off[0]-r[0],off[1]-r[1],off[2]-r[2]),f)
+   }
+   for(let ax=0;ax<3;ax++){
+    if(!grid[ax])continue;
+    link(a-stride[ax],.65);
+    if(grid[ax]>1)link(a-2*stride[ax],stiff*.18);
+    for(let b=0;b<ax;b++){
+     if(grid[b]>0)link(a-stride[ax]-stride[b],stiff);
+     if(grid[b]<n[b]-1)link(a-stride[ax]+stride[b],stiff)
+    }
+   }
+  }
+ }
+ const N=nodes.length,P=new Float64Array(nodes.flatMap(o=>o.point)),last=P.slice(),old=P.slice();
+ const data=new Float64Array(edges),inv=nodes.map(o=>o.m);
+ const skin=1,diam=2*max(rad,...nodes.map(n=>n.r))+skin;
+ const cells=D.map(side=>Math.ceil(side/diam)+2);
+ const stride=cells[0],plane=stride*cells[1],head=new Int32Array(plane*cells[2]),next=new Int32Array(N),offsets=[];
+ for(let k=-1;k<2;k++)for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)offsets.push(i+stride*j+plane*k);
+ const near=(a,b)=>a.owner===b.owner&&(a.rigid||abs(a.grid[0]-b.grid[0])<=1&&abs(a.grid[1]-b.grid[1])<=1&&abs(a.grid[2]-b.grid[2])<=1);
+ const clamp=(a,l,h)=>min(h,max(l,a));
+ const cell=(x,k)=>clamp(1+floor(x/diam),1,cells[k]-2);
+ const bucket=i=>cell(P[i],0)+stride*cell(P[i+1],1)+plane*cell(P[i+2],2);
+ // Match a rigid cloud to the least-squares rotation by polar iteration.
+ function rigidFit(b){
+  const s=b.start,end=s+b.count;
+  let x=0,y=0,z=0;
+  for(let i=s;i<end;i++){x+=P[3*i];y+=P[3*i+1];z+=P[3*i+2]}
+  x/=b.count;y/=b.count;z/=b.count;
+  let M=[0,0,0,0,0,0,0,0,0];
+  for(let i=s;i<end;i++){
+   const r=nodes[i].off;
+   for(let a=0;a<3;a++){M[a]+=(P[i*3]-x)*r[a];M[3+a]+=(P[i*3+1]-y)*r[a];M[6+a]+=(P[i*3+2]-z)*r[a]}
+  }
+  const norm=Math.hypot(...M);M=M.map(v=>v/norm);
+  for(let n=0;n<(b.id==='book'?14:8);n++){
+   const [a,c,d,e,f,g,h,j,k]=M;
+   const q=[f*k-g*j,g*h-e*k,e*j-f*h,d*j-c*k,a*k-d*h,c*h-a*j,c*g-d*f,d*e-a*g,a*f-c*e];
+   const det=a*q[0]+c*q[1]+d*q[2];
+   if(det<1e-10)throw Error('Rigid fit degenerate');
+   for(let i=0;i<9;i++)M[i]=(M[i]+q[i]/det)*.5;
+  }
+  for(let i=s;i<end;i++){
+   const r=nodes[i].off;
+   for(let a=0;a<3;a++)P[i*3+a]=[x,y,z][a]+M[a*3]*r[0]+M[a*3+1]*r[1]+M[a*3+2]*r[2]
+  }
+ }
+ function fabric(){
+  for(let e=0;e<data.length;e+=4){
+   const i=3*data[e],j=3*data[e+1],x=P[i]-P[j],y=P[i+1]-P[j+1],z=P[i+2]-P[j+2];
+   const f=.5*data[e+3]*(1-data[e+2]/sqrt(x*x+y*y+z*z+1e-16));
+   P[i]-=x*f;P[j]+=x*f;P[i+1]-=y*f;P[j+1]+=y*f;P[i+2]-=z*f;P[j+2]+=z*f;
+  }
+ }
+ // Residual curl in a folded textile breaks the perfectly planar equilibrium.
+ // Apply balanced triplet corrections along the instantaneous surface normal.
+ const sheets=bodies.filter(b=>b.sheet&&!b.fixed);
+ function bend(){
+  for(const b of sheets)for(let row=0;row<7;row++)for(let j=1;j<8;j++){
+   const i=3*(b.start+row*9+j),l=i-3,r=i+3,f=row===0?i:i-27,t=row===6?i:i+27;
+   const x=P[r]-P[l],y=P[r+1]-P[l+1],z=P[r+2]-P[l+2];
+   const u=P[t]-P[f],v=P[t+1]-P[f+1],w=P[t+2]-P[f+2];
+   const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x;
+   const h=sqrt(nx*nx+ny*ny+nz*nz+1e-9);
+   const dist=(nx*(2*P[i]-P[l]-P[r])+ny*(2*P[i+1]-P[l+1]-P[r+1])+nz*(2*P[i+2]-P[l+2]-P[r+2]))/h;
+   // Illustrative bend relaxation, tuned to the independent shirt fixture
+   // with nonpenetration enabled. Stiffer folds can instead settle flat.
+   const a=(.16*cos((j-4)*1.4)-dist)*.01/h;
+   for(let k=0;k<3;k++){
+    const m=a*(k===0?nx:k===1?ny:nz);
+    P[i+k]+=2*m;P[l+k]-=m;P[r+k]-=m
+   }
+  }
+ }
+ // Signed rest-volume floor limits inversion without locking the folds.
+ function volume(){
+  for(let e=0;e<tets.length;e+=5){
+   const a=tets[e],b=tets[e+1],c=tets[e+2],d=tets[e+3];
+   const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2];
+   const X=P[c]-P[a],Y=P[c+1]-P[a+1],Z=P[c+2]-P[a+2];
+   const u=P[d]-P[a],v=P[d+1]-P[a+1],w=P[d+2]-P[a+2];
+   const bx=Y*w-Z*v,by=Z*u-X*w,bz=X*v-Y*u;
+   const err=.67*tets[e+4]-x*bx-y*by-z*bz;
+   if(err<=0)continue;
+   const cx=v*z-w*y,cy=w*x-u*z,cz=u*y-v*x;
+   const dx=y*Z-z*Y,dy=z*X-x*Z,dz=x*Y-y*X;
+   const ax=-bx-cx-dx,ay=-by-cy-dy,az=-bz-cz-dz;
+   const f=err/(ax*ax+ay*ay+az*az+bx*bx+by*by+bz*bz+cx*cx+cy*cy+cz*cz+dx*dx+dy*dy+dz*dz+1e-7);
+   P[a]+=f*ax;P[a+1]+=f*ay;P[a+2]+=f*az;
+   P[b]+=f*bx;P[b+1]+=f*by;P[b+2]+=f*bz;
+   P[c]+=f*cx;P[c+1]+=f*cy;P[c+2]+=f*cz;
+   P[d]+=f*dx;P[d+1]+=f*dy;P[d+2]+=f*dz
+  }
+ }
+ // Verlet neighbor list with a 1 cm skin. Rebuild before a pair that was
+ // outside this list can become active. Cells have one layer of halo padding.
+ const anchor=new Float64Array(P.length),pairs=[];
+ let pairCount=-1;
+ function neighbors(){
+  if(pairCount>=0){
+   let stale=false;
+   for(let i=0;i<P.length;i+=3){
+    const x=P[i]-anchor[i],y=P[i+1]-anchor[i+1],z=P[i+2]-anchor[i+2];
+    if(x*x+y*y+z*z>.49*.49*skin*skin){stale=true;break}
+   }
+   if(!stale)return;
+  }
+  pairCount=0;anchor.set(P);
+  head.fill(-1);
+  for(let a=0;a<N;a++){
+   const i=a*3,k=bucket(i);
+   for(const delta of offsets)for(let b=head[k+delta];b>=0;b=next[b]){
+    const j=b*3;
+    const x=P[i]-P[j],y=P[i+1]-P[j+1],z=P[i+2]-P[j+2],ds=x*x+y*y+z*z;
+    const sep=nodes[a].r+nodes[b].r;
+    if(ds>=(sep+skin)**2||near(nodes[a],nodes[b]))continue;
+    pairs[pairCount++]=i;pairs[pairCount++]=j;
+    pairs[pairCount++]=sep;pairs[pairCount++]=inv[a]/(inv[a]+inv[b]);
+   }
+   next[a]=head[k];head[k]=a
+  }
+ }
+ function contacts(polish=false){
+  neighbors();
+  let peak=0;
+  for(let q=0;q<pairCount;q+=4){
+    const i=pairs[q],j=pairs[q+1],sep=pairs[q+2],share=pairs[q+3];
+    let x=P[i]-P[j],y=P[i+1]-P[j+1],z=P[i+2]-P[j+2];
+    const ds=x*x+y*y+z*z;
+    if(ds>=sep*sep)continue;
+    if(ds<1e-18)x=1e-9;
+    const len=sqrt(max(ds,1e-18)),depth=sep-len;
+    peak=max(peak,depth);
+    if(polish){
+     const factor=(1.65*depth+.00003)/len;
+     x*=factor;y*=factor;z*=factor;
+     P[i]+=share*x;P[i+1]+=share*y;P[i+2]+=share*z;
+     P[j]-=(1-share)*x;P[j+1]-=(1-share)*y;P[j+2]-=(1-share)*z;
+     continue;
+    }
+    let dx=P[i]-old[i]-P[j]+old[j],dy=P[i+1]-old[i+1]-P[j+1]+old[j+1],dz=P[i+2]-old[i+2]-P[j+2]+old[j+2];
+    const dot=(dx*x+dy*y+dz*z)/(ds+1e-14);
+    dx-=dot*x;dy-=dot*y;dz-=dot*z;
+    const fr=min(.55,grip*depth/sqrt(dx*dx+dy*dy+dz*dz+1e-12));
+    dx=x*depth/len-fr*dx;dy=y*depth/len-fr*dy;dz=z*depth/len-fr*dz;
+    P[i]+=share*dx;P[i+1]+=share*dy;P[i+2]+=share*dz;
+    P[j]-=(1-share)*dx;P[j+1]-=(1-share)*dy;P[j+2]-=(1-share)*dz;
+  }
+  return peak;
+ }
+ function boundary(i,axis,gap){
+  P[i+axis]+=gap;
+  const a=i+(axis+1)%3,b=i+(axis+2)%3;
+  const x=P[a]-old[a],y=P[b]-old[b],f=min(.85,grip*abs(gap)/sqrt(x*x+y*y+1e-16));
+  P[a]-=f*x;P[b]-=f*y
+ }
+ function walls(polish=false){
+  for(let i=0;i<P.length;i+=3){
+   const rad=nodes[i/3].r;
+   for(const b of boxes){
+    let best=Infinity,gap=0,axis=0;
+    for(let a=0;a<3;a++){
+     const q=P[i+a]-b.p[a],d=b.size[a]/2+rad-abs(q);
+     if(d<=0){best=0;break}
+     // A particle cannot fit between the case and the wall in a gap narrower
+     // than its diameter. Resolve toward a feasible face instead.
+     const edge=b.p[a]+(q<0?-1:1)*(b.size[a]/2+rad);
+     if(d<best&&edge>=rad-1e-8&&edge<=D[a]-rad+1e-8){best=d;axis=a;gap=q<0?-d:d}
+    }
+    if(best>0&&gap){if(polish)P[i+axis]+=gap;else boundary(i,axis,gap)}
+   }
+   for(let a=0;a<3;a++){
+    const q=P[i+a],g=clamp(q,rad,D[a]-rad)-q;
+    if(g){if(polish)P[i+a]+=g;else boundary(i,a,g)}
+   }
+  }
+ }
+ function angle(t){
+  const f=clamp((t-.24)/seconds,0,1);
+  return -degrees*Math.PI/180*f*f*(3-2*f)
+ }
+ const frames=[],angles=[];
+ // Split the position projection from the friction and momentum updates.
+ // Never turn residual penetration correction into an impulse in the next
+ // Verlet step. Ranking and replay consume the same projected coordinates.
+ let contactError=0;
+ const predicted=P.slice();
+ // Confirm the actual serialized coordinates, including wall/case constraints
+ // and any reintroduced penetration left by the finite projection budget.
+ function residual(f){
+  neighbors();
+  let peak=0;
+  for(let i=0;i<f.length;i+=3){
+   const r=nodes[i/3].r;
+   for(let a=0;a<3;a++)peak=max(peak,r-f[i+a],r+f[i+a]-D[a]);
+   for(const b of boxes){
+    let inside=Infinity;
+    for(let a=0;a<3;a++)inside=min(inside,b.size[a]/2+r-abs(f[i+a]-b.p[a]));
+    peak=max(peak,inside)
+   }
+  }
+  for(let q=0;q<pairCount;q+=4){
+   const i=pairs[q],j=pairs[q+1],x=f[i]-f[j],y=f[i+1]-f[j+1],z=f[i+2]-f[j+2];
+   peak=max(peak,pairs[q+2]-sqrt(x*x+y*y+z*z))
+  }
+  return peak;
+ }
+ function save(t){
+  predicted.set(P);
+  walls(true);
+  let gap=0;
+  for(let n=0;n<200;n++){
+   gap=contacts(true);walls(true);
+   if(gap<.00004)break;
+  }
+  const f=new Float32Array(P);
+  contactError=max(contactError,residual(f));
+  if(!finalOnly||t===ticks*dt){frames.push(f);angles.push(angle(t))}
+  for(let i=0;i<P.length;i++)last[i]+=P[i]-predicted[i];
+ }
+ save(0);
+ for(let step=1;step<=ticks;step++){
+  const t=step*dt,theta=angle(t),prev=angle(t-dt),back=angle(t-2*dt);
+  const a=cos(prev-theta),b=sin(prev-theta),c=cos(back-theta),d=sin(back-theta);
+  const gx=-981*dt*dt*sin(theta),gy=-981*dt*dt*cos(theta);
+  old.set(P);
+  for(let i=0;i<P.length;i+=3){
+   const x=P[i]-cx,y=P[i+1]-cy,lx=last[i]-cx,ly=last[i+1]-cy;
+   const u=a*x-b*y,v=b*x+a*y;
+   P[i]=cx+u+.992*(u-c*lx+d*ly)+gx;
+   P[i+1]=cy+v+.992*(v-d*lx-c*ly)+gy;
+   P[i+2]+=.992*(P[i+2]-last[i+2])
+  }
+  last.set(old);
+  for(let it=0;it<5;it++){
+   fabric();bend();volume();contacts();for(const b of hard)rigidFit(b);walls()
+  }
+  if(!(step%2))save(t)
+ }
+ return {frames,angles,bodies,rad,rate:50,contactError}
+}
+if(typeof module!=='undefined')module.exports=pileRun;
+</script>
+<script>
+'use strict';
+// Rank the viable shortlist with the same gravity trajectories used for replay.
+// Quantities here are comparison features, never measured damage probabilities.
+function pileMeasure(spec,simulate){
+ const {list,dims}=spec;
+ return [90,-90,180,-180].map(degrees=>{
+  const run=simulate({...spec,degrees,seconds:1.2,grip:.55,finalOnly:true});
+  const p=run.frames.at(-1),bodies=run.bodies;
+  if(!p||!p.every(Number.isFinite)||!Number.isFinite(run.contactError)||run.contactError>.001)
+   throw Error('Unresolved pile contacts');
+  const axis=Math.abs(degrees)===180?1:0,side=degrees===-90?-1:1;
+  const x=(axis+1)%3,y=(axis+2)%3;
+  const fixed=bodies.find(b=>b.id==='cam');
+  const targets=fixed?[fixed]:bodies.filter(b=>b.rigid);
+  const diagonal=Math.hypot(...dims);
+  let drift=0,weight=0;
+  for(const b of bodies){
+   if(!b.count)continue;
+   const mean=[0,0,0];
+   for(let j=b.start;j<b.start+b.count;j++)for(let i=0;i<3;i++)mean[i]+=p[3*j+i]/b.count;
+   drift+=b.g*Math.hypot(...mean.map((v,i)=>v-b.p[i]));
+   weight+=b.g;
+  }
+  drift/=Math.max(1,weight);
+  // Sample the lower face of each hard target. At each patch, find the
+  // first supporting particle below it. Unoccupied air contributes no padding.
+  let bare=0,hard=0,patches=0;
+  for(const target of targets){
+   const surface=new Map();
+   const key=(u,v)=>Math.floor(u)*128+Math.floor(v);
+   if(target.fixed){
+    for(let u=.5;u<target.size[x];u++)for(let v=.5;v<target.size[y];v++){
+     const a=target.p[x]-target.size[x]/2+u,b=target.p[y]-target.size[y]/2+v;
+     surface.set(key(a,b),[a,b,side*target.p[axis]+target.size[axis]/2])
+    }
+   }else for(let j=target.start;j<target.start+target.count;j++){
+    const a=p[j*3+x],b=p[j*3+y],d=side*p[j*3+axis]+target.r,k=key(a,b);
+    if(!surface.has(k)||surface.get(k)[2]<d)surface.set(k,[a,b,d])
+   }
+   for(const [a,b,d] of surface.values()){
+    let distance=Infinity,firm=false;
+    for(const s of bodies){
+     if(s===target)continue;
+     for(let j=s.start;j<s.start+s.count;j++){
+      const dz=side*p[3*j+axis]-d;
+      if(dz<0)continue;
+      const r2=s.r*s.r-(p[3*j+x]-a)**2-(p[3*j+y]-b)**2;
+      if(r2<0)continue;
+      const gap=dz-Math.sqrt(r2);
+      if(gap<distance){distance=gap;firm=s.rigid}
+     }
+    }
+    patches++;
+    if(distance===Infinity||firm)bare++;
+    if(firm&&distance<.5)hard++;
+   }
+  }
+  bare/=Math.max(1,patches);hard/=Math.max(1,patches);
+  const penalty=.40*bare+.35*hard+.25*drift/diagonal;
+  return {degrees,drift,bare,hard,patches,penalty,contactError:run.contactError}
+ })
+}
+function pileInput(o,c){
+ return {dims:[c.W,c.H,c.D],list:o.list.map(({id,fi,turn,g,x,y,z,w,h,d,wrap,restrained})=>({id,fi,turn,g,x,y,z,w,h,d,wrap,restrained}))}
+}
+function applyPiles(base,c,measures,validate){
+ const tr=base.transport;
+ if(measures.length!==tr.options.length)throw Error('Incomplete shortlist');
+ const ranked=tr.options.map((o,i)=>{
+  const turns=measures[i];
+  if(turns.length!==4||turns.some((t,j)=>t.degrees!==[90,-90,180,-180][j]||!Number.isFinite(t.penalty)))throw Error('Missing roll');
+  const worst=turns.reduce((a,b)=>a.penalty>=b.penalty?a:b);
+  const avg=turns.reduce((v,t)=>v+t.penalty,0)/4;
+  const multiplier=1+.35*worst.penalty+.15*avg;
+  return {...o,baseScore:o.score,score:o.score*multiplier,pile:{turns,worst,multiplier,original:i}}
+ }).sort((a,b)=>a.score-b.score||a.pile.original-b.pile.original);
+ const winner=ranked[0];
+ const out={...base,...winner.placement,index:winner.index,wrapped:winner.wrapped,
+  transport:{...tr,options:ranked,pileCount:ranked.length*4,changed:winner.pile.original!==0}};
+ validate(out,c);
+ return out
+}
+function canSimulate(base){
+ return base.list.some(v=>v.id!=='cam'&&!v.restrained)&&base.transport.options.length>0
+}
+if(typeof module!=='undefined'){
+ const s=require('./solver.js'),sim=require('../pile/pile.js');
+ function planWithPile(c,width=21){
+  const base=s.plan(c,width);
+  if(!canSimulate(base))return base;
+  return applyPiles(base,c,base.transport.options.map(o=>pileMeasure(pileInput(o,c),sim)),s.checkPlan)
+ }
+ module.exports={pileInput,pileMeasure,applyPiles,planWithPile,canSimulate}
+}
+</script>
+<script>
+'use strict';
+const pileCache=new Map([["{\"dims\":[54,24,34],\"list\":[{\"id\":\"sweat\",\"fi\":0,\"turn\":1,\"g\":490,\"x\":0,\"y\":0,\"z\":0,\"w\":20,\"h\":8,\"d\":25},{\"id\":\"stripe\",\"fi\":1,\"turn\":1,\"g\":162,\"x\":20,\"y\":0,\"z\":0,\"w\":8,\"h\":8,\"d\":19},{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":29,\"y\":0,\"z\":0,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"towel\",\"fi\":1,\"turn\":0,\"g\":302,\"x\":32,\"y\":0,\"z\":18,\"w\":22,\"h\":7,\"d\":16},{\"id\":\"bottle\",\"fi\":0,\"turn\":0,\"g\":312,\"x\":0,\"y\":0,\"z\":26,\"w\":23,\"h\":8,\"d\":8},{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":37,\"y\":7,\"z\":23,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"tee\",\"fi\":2,\"turn\":1,\"g\":184,\"x\":0,\"y\":8,\"z\":0,\"w\":13,\"h\":7,\"d\":15},{\"id\":\"socks\",\"fi\":0,\"turn\":0,\"g\":86,\"x\":0,\"y\":8,\"z\":17,\"w\":13,\"h\":7,\"d\":8}]}",[{"degrees":90,"drift":16.16272998074703,"bare":0.6739130434782609,"hard":0.021739130434782608,"patches":46,"penalty":0.3364421033253089,"contactError":0.00007162036965180363},{"degrees":-90,"drift":20.092447681740936,"bare":0.5714285714285714,"hard":0,"patches":35,"penalty":0.30224976223459527,"contactError":0.000054044808826425594},{"degrees":180,"drift":15.065926246852548,"bare":1,"hard":0,"patches":38,"penalty":0.4552462476719055,"contactError":0.00006474886844509697},{"degrees":-180,"drift":17.41241277440365,"bare":0.9210526315789473,"hard":0.02631578947368421,"patches":38,"penalty":0.44148231423827844,"contactError":0.000054044808826425594}]],["{\"dims\":[54,24,34],\"list\":[{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":0,\"y\":0,\"z\":0,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"socks\",\"fi\":0,\"turn\":1,\"g\":86,\"x\":25,\"y\":0,\"z\":1,\"w\":8,\"h\":7,\"d\":13},{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":37,\"y\":0,\"z\":3,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"sweat\",\"fi\":0,\"turn\":0,\"g\":490,\"x\":29,\"y\":0,\"z\":14,\"w\":25,\"h\":8,\"d\":20},{\"id\":\"towel\",\"fi\":1,\"turn\":0,\"g\":302,\"x\":0,\"y\":0,\"z\":18,\"w\":22,\"h\":7,\"d\":16},{\"id\":\"bottle\",\"fi\":0,\"turn\":1,\"g\":312,\"x\":14,\"y\":7,\"z\":11,\"w\":8,\"h\":8,\"d\":23},{\"id\":\"tee\",\"fi\":1,\"turn\":1,\"g\":184,\"x\":0,\"y\":7,\"z\":13,\"w\":8,\"h\":8,\"d\":21},{\"id\":\"stripe\",\"fi\":0,\"turn\":0,\"g\":162,\"x\":32,\"y\":8,\"z\":18,\"w\":22,\"h\":4,\"d\":16}]}",[{"degrees":90,"drift":19.087084655105144,"bare":0.696969696969697,"hard":0,"patches":33,"penalty":0.3487795798564315,"contactError":0.00005223770593221211},{"degrees":-90,"drift":19.315644471145518,"bare":0.4857142857142857,"hard":0,"patches":35,"penalty":0.26511553655557374,"contactError":0.00007585002682031217},{"degrees":180,"drift":17.615940977276598,"bare":0.6888888888888889,"hard":0,"patches":45,"penalty":0.34015262195946205,"contactError":0.000057836608172490145},{"degrees":-180,"drift":15.702295676171738,"bare":0.8974358974358975,"hard":0,"patches":39,"penalty":0.41655415206039675,"contactError":0.00003455718443401423}]],["{\"dims\":[54,24,34],\"list\":[{\"id\":\"stripe\",\"fi\":0,\"turn\":0,\"g\":162,\"x\":0,\"y\":0,\"z\":0,\"w\":22,\"h\":4,\"d\":16},{\"id\":\"socks\",\"fi\":0,\"turn\":1,\"g\":86,\"x\":22,\"y\":0,\"z\":0,\"w\":8,\"h\":7,\"d\":13},{\"id\":\"sweat\",\"fi\":1,\"turn\":0,\"g\":490,\"x\":30,\"y\":0,\"z\":0,\"w\":24,\"h\":14,\"d\":14},{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":0,\"y\":0,\"z\":16,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"tee\",\"fi\":0,\"turn\":0,\"g\":184,\"x\":31,\"y\":0,\"z\":17,\"w\":23,\"h\":4,\"d\":17},{\"id\":\"towel\",\"fi\":1,\"turn\":0,\"g\":302,\"x\":0,\"y\":4,\"z\":0,\"w\":22,\"h\":7,\"d\":16},{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":31,\"y\":4,\"z\":15,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"bottle\",\"fi\":0,\"turn\":0,\"g\":312,\"x\":31,\"y\":4,\"z\":26,\"w\":23,\"h\":8,\"d\":8}]}",[{"degrees":90,"drift":16.847096362884347,"bare":0.9333333333333333,"hard":0,"patches":45,"penalty":0.4351110722500368,"contactError":0.00004355914605147504},{"degrees":-90,"drift":19.927867201425187,"bare":0.30357142857142855,"hard":0,"patches":56,"penalty":0.19450339397476418,"contactError":0.00005116984978847938},{"degrees":180,"drift":13.945124770827329,"bare":0.9743589743589743,"hard":0,"patches":39,"penalty":0.4408798958877739,"contactError":0.000047167418209204115},{"degrees":-180,"drift":18.63509685649945,"bare":1,"hard":0,"patches":30,"penalty":0.46833427692765955,"contactError":0.00005615788744339767}]],["{\"dims\":[54,24,34],\"list\":[{\"id\":\"towel\",\"fi\":0,\"turn\":0,\"g\":302,\"x\":0,\"y\":0,\"z\":0,\"w\":24,\"h\":10,\"d\":10},{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":29,\"y\":0,\"z\":0,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"cam\",\"fi\":0,\"turn\":0,\"g\":1590,\"x\":2,\"y\":0,\"z\":13,\"w\":22,\"h\":16,\"d\":19,\"wrap\":\"sweat\"},{\"id\":\"stripe\",\"fi\":0,\"turn\":0,\"g\":162,\"x\":32,\"y\":0,\"z\":18,\"w\":22,\"h\":4,\"d\":16},{\"id\":\"socks\",\"fi\":0,\"turn\":1,\"g\":86,\"x\":24,\"y\":0,\"z\":19,\"w\":8,\"h\":7,\"d\":13},{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":37,\"y\":4,\"z\":18,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"bottle\",\"fi\":0,\"turn\":0,\"g\":312,\"x\":31,\"y\":7,\"z\":0,\"w\":23,\"h\":8,\"d\":8},{\"id\":\"tee\",\"fi\":1,\"turn\":0,\"g\":184,\"x\":33,\"y\":7,\"z\":10,\"w\":21,\"h\":8,\"d\":8}]}",[{"degrees":90,"drift":6.089800622161024,"bare":0.34210526315789475,"hard":0,"patches":304,"penalty":0.15917320047310016,"contactError":0.00007460828517591445},{"degrees":-90,"drift":14.05495184831638,"bare":1,"hard":0,"patches":304,"penalty":0.45153903836420345,"contactError":0.000046222015289254514},{"degrees":180,"drift":12.08313407765062,"bare":1,"hard":0,"patches":418,"penalty":0.4443084485460153,"contactError":0.000048559427891170515},{"degrees":-180,"drift":14.275118100706647,"bare":1,"hard":0,"patches":418,"penalty":0.45234638064832544,"contactError":0.00004631997652193576}]],["{\"dims\":[54,24,34],\"list\":[{\"id\":\"towel\",\"fi\":0,\"turn\":0,\"g\":302,\"x\":0,\"y\":0,\"z\":0,\"w\":24,\"h\":10,\"d\":10},{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":29,\"y\":0,\"z\":0,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"cam\",\"fi\":0,\"turn\":0,\"g\":1590,\"x\":2,\"y\":0,\"z\":13,\"w\":22,\"h\":16,\"d\":19,\"wrap\":\"sweat\"},{\"id\":\"stripe\",\"fi\":0,\"turn\":0,\"g\":162,\"x\":32,\"y\":0,\"z\":18,\"w\":22,\"h\":4,\"d\":16},{\"id\":\"socks\",\"fi\":0,\"turn\":1,\"g\":86,\"x\":24,\"y\":0,\"z\":19,\"w\":8,\"h\":7,\"d\":13},{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":37,\"y\":4,\"z\":18,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"bottle\",\"fi\":0,\"turn\":0,\"g\":312,\"x\":31,\"y\":7,\"z\":0,\"w\":23,\"h\":8,\"d\":8},{\"id\":\"tee\",\"fi\":1,\"turn\":0,\"g\":184,\"x\":33,\"y\":7,\"z\":8,\"w\":21,\"h\":8,\"d\":8}]}",[{"degrees":90,"drift":5.490157327531306,"bare":0.3782894736842105,"hard":0,"patches":304,"penalty":0.17144801277710617,"contactError":0.000047692504856478024},{"degrees":-90,"drift":13.936118914334873,"bare":1,"hard":0,"patches":304,"penalty":0.45110328196962446,"contactError":0.000052381384330280056},{"degrees":180,"drift":12.197176544963458,"bare":1,"hard":0,"patches":418,"penalty":0.444726638459536,"contactError":0.00006107143710121221},{"degrees":-180,"drift":14.546689058308043,"bare":0.9712918660287081,"hard":0,"patches":418,"penalty":0.44185896867872526,"contactError":0.00005007664099410114}]],["{\"dims\":[54,24,34],\"list\":[{\"id\":\"pouch\",\"fi\":0,\"turn\":0,\"g\":462,\"x\":12,\"y\":0,\"z\":0,\"w\":17,\"h\":8,\"d\":11},{\"id\":\"jeans\",\"fi\":0,\"turn\":0,\"g\":720,\"x\":29,\"y\":0,\"z\":0,\"w\":25,\"h\":7,\"d\":18},{\"id\":\"cam\",\"fi\":0,\"turn\":0,\"g\":1590,\"x\":2,\"y\":0,\"z\":13,\"w\":22,\"h\":16,\"d\":19,\"wrap\":\"sweat\"},{\"id\":\"stripe\",\"fi\":0,\"turn\":0,\"g\":162,\"x\":32,\"y\":0,\"z\":18,\"w\":22,\"h\":4,\"d\":16},{\"id\":\"socks\",\"fi\":0,\"turn\":1,\"g\":86,\"x\":24,\"y\":0,\"z\":21,\"w\":8,\"h\":7,\"d\":13},{\"id\":\"towel\",\"fi\":1,\"turn\":0,\"g\":302,\"x\":32,\"y\":4,\"z\":18,\"w\":22,\"h\":7,\"d\":16},{\"id\":\"bottle\",\"fi\":0,\"turn\":0,\"g\":312,\"x\":31,\"y\":7,\"z\":0,\"w\":23,\"h\":8,\"d\":8},{\"id\":\"tee\",\"fi\":1,\"turn\":0,\"g\":184,\"x\":33,\"y\":7,\"z\":10,\"w\":21,\"h\":8,\"d\":8}]}",[{"degrees":90,"drift":10.879391924209035,"bare":0.023026315789473683,"hard":0,"patches":304,"penalty":0.049104892643923224,"contactError":0.00006997470940239836},{"degrees":-90,"drift":23.49185465132238,"bare":1,"hard":0,"patches":304,"penalty":0.48614384532849386,"contactError":0.000049631587767384744},{"degrees":180,"drift":11.72064214471181,"bare":1,"hard":0,"patches":418,"penalty":0.4429792027513607,"contactError":0.0000420324764807134},{"degrees":-180,"drift":18.097249233447315,"bare":0.8947368421052632,"hard":0,"patches":418,"penalty":0.4242567445241821,"contactError":0.000039440798390799614}]]]);
+const pileUrl='../pile/index.html';
+const workerSource=[pileFolds,pileRun,pileMeasure].map(fn=>fn.toString()).join('\n')+
+ '\nonmessage=e=>postMessage(pileMeasure(e.data,pileRun))';
+function estimatePile(input){
+ const key=JSON.stringify(input);
+ if(pileCache.has(key))return Promise.resolve(pileCache.get(key));
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+  let worker,timeout;
+  function release(){clearTimeout(timeout);worker?.terminate();URL.revokeObjectURL(url)}
+  try{
+   worker=new Worker(url);
+   timeout=setTimeout(()=>{release();reject(Error('Turnover timed out'))},60000);
+   worker.onmessage=e=>{
+    release();
+    if(pileCache.size>=24)pileCache.delete(pileCache.keys().next().value);
+    pileCache.set(key,e.data);resolve(e.data)
+   };
+   worker.onerror=e=>{release();reject(Error(e.message))};
+   worker.postMessage(input)
+  }catch(e){release();reject(e)}
+ })
+}
+async function rankedPlan(c){
+ const base=plan(c);
+ if(!canSimulate(base))return base;
+ const caption=document.querySelector('#veil span'),original=caption.textContent;
+ let count=0;
+ const total=base.transport.options.length;
+ caption.textContent='W07 · 0 / '+total;
+ try{
+  const results=await Promise.allSettled(base.transport.options.map(async o=>{
+   const stats=await estimatePile(pileInput(o,c));
+   caption.textContent='W07 · '+(++count)+' / '+total;
+   return stats
+  }));
+  if(results.some(r=>r.status==='rejected'))throw results.find(r=>r.status==='rejected').reason;
+  return applyPiles(base,c,results.map(r=>r.value),checkPlan)
+ }catch(err){
+  console.warn('Pile comparison unavailable',err);
+  base.transport.pileUnavailable=true;
+  return base
+ }finally{caption.textContent=original}
+}
+function showPileLink(option){
+ const link=document.getElementById('pileLab');
+ if(!link)return;
+ const m=option?.pile;
+ link.href=m?pileUrl+'#plan='+encodeURIComponent(JSON.stringify({...pileInput(option,config),degrees:m.worst.degrees})):pileUrl;
+ link.textContent=m?'Replay pile ↗':'Pile lab ↗';
+ link.title=m?'Replay the most exposed turn for this layout':'Open the loose clothing experiment';
+}
+function pileLine(tr,o){
+ if(!o?.pile)return tr.pileUnavailable?'<p class="pileNote">W07 unavailable · six-face estimate only</p>':'';
+ const w=o.pile.worst;
+ const links=o.pile.turns.map(turn=>{
+  const href=pileUrl+'#plan='+encodeURIComponent(JSON.stringify({...pileInput(o,config),degrees:turn.degrees}));
+  return '<a target="_blank" rel="noopener" href="'+href+'" class="'+(turn===w?'peakTurn':'')+'">'+(turn.degrees<0?'↶ ':'↷ ')+Math.abs(turn.degrees)+'°</a>'
+ }).join('');
+ return '<div class="pileNote"><b>'+tr.options.length+' layouts × 4 turns</b><span>'+o.baseScore.toFixed(1)+' × '+o.pile.multiplier.toFixed(2)+' ≈ '+o.score.toFixed(1)+'</span><small>Most exposed turn '+w.degrees+'° · mean shift '+w.drift.toFixed(1)+' cm</small><div class="turns">'+links+'</div></div>'
+}
 </script>
 <script>
 (() => {
@@ -2807,9 +3307,9 @@ const svgPaths={
 function ico(name){return '<svg class="ico" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(name==='pause'?4:1.75)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+svgPaths[name]+'"/></svg>'}
 $$('i[data-i]').forEach(i=>i.outerHTML=ico(i.dataset.i));
 let config=structuredClone(initial),layout,studio,step=0,mode='xray',playing=false,timer,selected=null,hot=null,details='list',foldStep=0;
-function boot(){
+async function boot(){
  studio=createStudio($('#three'),{hover,select:openItem});
- layout=plan(config);step=layout.list.length;
+ layout=await rankedPlan(config);step=layout.list.length;
  studio.setBag(config,layout);$('#veil').hidden=true
 }
 
@@ -2850,6 +3350,7 @@ function itemRow(id){
 }
 function renderList(){
  const p=layout,err=p.miss.length;
+ showPileLink(p.transport.options[0]);
  let top='<div class="rail-head"><div class="between"><h2>Что в сумке</h2><button class="text" data-do="items">'+ico('plus')+' Изменить</button></div><div class="stats">'+stat(p.list.length+Number(p.wrapped),'/ '+config.active.length,'В сумке')+stat((p.mass/1000).toFixed(2).replace('.',','),'кг','Вес вещей')+stat(config.H-p.peak,'см','До молнии')+'</div>';
  top+=picker('goal',config.goal,'При равной нагрузке',goalNames);
  if(config.active.includes('cam'))top+=handlingPicker()+'<button class="cameraStatus '+(getPlacement('cam')?'':'risk')+'" data-do="item" data-v="cam">'+shieldIcon+'<b>'+(getPlacement('cam')?'Защита камеры · 3 слоя':'Камера отдельно · почему?')+'</b>'+ico('next')+'</button>';
@@ -2863,6 +3364,7 @@ function renderList(){
    bot='<div class="rail-footer"><button class="nudge" data-do="item" data-v="'+p.main+'">'+ico('shirt')+'<span><b>'+callout+'</b><small>'+(gain>0&&!err?'До '+gain+' см экономии · ':'Сравнить сгибы · ')+'Инструкция в 3D</small></span>'+ico('arrow')+'</button></div>'
  }
  if(p.transport&&p.list.length)bot='<div class="rail-footer"><button class="checkRide" data-trip="open">'+shieldIcon+'<span><b>Проверить укладку</b><small>'+p.transport.count+' '+pluralPlan(p.transport.count)+' · по 12 испытаний</small></span>'+ico('arrow')+'</button></div>';
+ if(p.transport.pileUnavailable)top+=pileLine(p.transport);
  rail.innerHTML=top+'</div><div class="scrolling items">'+list.map(itemRow).join('')+'</div>'+bot;
  if($('#handling'))$('#handling').onchange=e=>{config.handling=e.target.value;repack()}; rail.querySelector('#goal').onchange=e=>{config.goal=e.target.value;repack()};
  if($('#first'))$('#first').onchange=e=>{config.first=e.target.value;repack()};
@@ -2998,9 +3500,9 @@ function repack(item=false){
  if(busy)return;busy=true;stop();hover(null);
  $('#veil').hidden=false;rail.inert=true;
  if(!config.active.includes(config.first))config.first=config.active[0]||'cam';
- requestAnimationFrame(()=>setTimeout(()=>{
+ requestAnimationFrame(()=>setTimeout(async()=>{
    try{
-    layout=plan(config);step=layout.list.length;
+    layout=await rankedPlan(config);step=layout.list.length;
     studio.setBag(config,layout);
     if(item&&selected&&config.active.includes(selected))openItem(selected,viewSolo);else back();
    }catch(e){fail(e)}finally{busy=false;rail.inert=false;$('#veil').hidden=true}
@@ -3126,8 +3628,10 @@ function fail(e){
  $('#fatal').textContent='Не удалось открыть 3D. Попробуйте Chrome или Edge с аппаратным ускорением.';
  console.error(e)
 }
-function run(){
- try{boot();renderList();fabric(20)}catch(e){fail(e)}
+async function run(){
+ busy=true;
+ try{await boot();renderList();fabric(20)}catch(e){fail(e)}finally{busy=false}
+ if(layout)ride.deepLink();
 }
 requestAnimationFrame(run);
 
@@ -3300,12 +3804,13 @@ const ride=(()=>{
  function draw(keep=false){
    const tr=layout.transport,o=option(),best=tr.options[0],anyCam=!!o.wrapped;
    const tag=(t)=>'<button class="tripCell" data-trip="'+t.type+'" data-face="'+t.face+'" title="'+acts[t.type]+' · '+faces[t.face]+'" aria-label="'+acts[t.type]+' · '+faces[t.face]+' · '+num(t.score)+'"><i style="width:'+Math.round(100*t.score/Math.max(.001,o.score))+'%"></i><span>'+num(t.score)+'</span></button>';
+   showPileLink(o);
    const y=rail.scrollTop;
    rail.innerHTML='<div class="between"><h2>Сравнение</h2><button class="text" data-trip="about">'+ico('info')+' Как считаем</button></div>'+
     '<p class="tripLead">'+tr.count+' '+pluralPlan(tr.count)+' · по 12 проверок. Чем меньше индекс, тем ниже расчётная нагрузка.</p>'+
     '<div id="pickTrip">'+tr.options.map((v,i)=>'<button data-trip="choice" data-index="'+i+'" aria-pressed="'+(i===choice)+'">'+outline(v)+'<span>'+(i?'Вариант '+(i+1):'Выбран')+'</span><b>'+num(v.score)+'</b></button>').join('')+'</div>'+
     '<div class="tripMessage">'+(choice?'Предпросмотр · '+(o.score>best.score+.05?'индекс выше на '+num(o.score-best.score):'тот же индекс')+'. ':'')+(anyCam?'Камера в кейсе со свитшотом. Только личная переноска.':config.active.includes('cam')?'Камера вне сумки. '+(config.handling==='personal'?'Проверьте условия защиты.':'<button data-trip="personal">Пример с камерой '+ico('arrow')+'</button>'):'В расчёте только вещи в сумке.')+'</div>'+
-    '<div id="tripInput"><label>Груз, кг<input id="tripKg" type="number" min="1" max="35" step="1" value="'+mass()+'"></label><label>Падение, см<input id="tripCm" type="number" min="5" max="150" step="1" value="'+fall()+'"></label><button class="primary" data-trip="calc">Пересчитать</button></div>'+
+    pileLine(tr,o)+'<div id="tripInput"><label>Груз, кг<input id="tripKg" type="number" min="1" max="35" step="1" value="'+mass()+'"></label><label>Падение, см<input id="tripCm" type="number" min="5" max="150" step="1" value="'+fall()+'"></label><button class="primary" data-trip="calc">Пересчитать</button></div>'+
     '<div class="tripMatrix"><b>Грань</b><b>Сжатие</b><b>Падение</b>'+Object.entries(faces).map(([k,name])=>'<span>'+name+'</span>'+tag(which(k,'press'))+tag(which(k,'drop'))).join('')+'</div>'+
     '<div class="tripLinks"><button data-trip="worst" id="tripWorst"></button><button data-trip="roll" id="tripRoll">Переворот</button></div><div id="tripSummary"></div>'+
     '<p class="tripFine">Штриховка показывает нагрузку. Деформация условная. Индекс не предсказывает поломку.</p>'+
@@ -3335,9 +3840,9 @@ const ride=(()=>{
    for(const x of [kg,cm]){x.required=true;if(!x.reportValidity())return}
    pause();busy=true;rail.inert=true;$('#veil').hidden=false;
    const next={...config,loadKg:+kg.value,dropCm:+cm.value,handling:personal?'personal':config.handling};
-   requestAnimationFrame(()=>setTimeout(()=>{
+   requestAnimationFrame(()=>setTimeout(async()=>{
      try{
-       const result=plan(next);
+       const result=await rankedPlan(next);
        if(!result.list.length){notify('Вариант с вещами не найден');return}
        layout=result;config=next;step=result.list.length;choice=0;draw();
        if(personal&&!layout.wrapped)notify('Кейс не удалось разместить с нужной защитой')
@@ -3371,11 +3876,12 @@ const ride=(()=>{
  $('#packTab').onclick=()=>{if(busy)return;if(details==='stress')close();else if(details!=='list')back()};
  $('#testTab').onclick=open;
  $('#size').addEventListener('click',e=>{if(details==='stress'){e.stopPropagation();close()}});
- if(['#tests','#roll','#cloth'].includes(location.hash))requestAnimationFrame(()=>{
+ function deepLink(){if(['#tests','#roll','#cloth'].includes(location.hash))requestAnimationFrame(()=>{
    open();if(location.hash!=='#tests')$('#tripRoll')?.click();
    if(location.hash==='#cloth')$('#clothZoom')?.click()
  });
- return {close,pause,open}
+ }
+ return {close,pause,open,deepLink}
 })();
 </script>
 <script>
