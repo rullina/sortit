@@ -40,18 +40,18 @@ function Wearing({ item }) { // clean, worn or in the wash; a counted thing says
 }
 function Photo({ id, label }) { // pick, drop or paste a picture
   const app = useApp(), file = useRef(), [over, setOver] = useState(false), url = photoOf(id); usePhotos()
-  const target = photoTarget(id)
+  const target = photoTarget(id), latest = useRef(0)
   const active = () => file.current?.isConnected && !document.querySelector('[role="dialog"], dialog[open]') && target && target === photoTarget(id)
   const pick = () => { if (active()) file.current.click() }
   const take = async f => {
     if (!f || !active()) return
-    const bad = await keepPhoto(id, f, active)
-    if (active()) app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok')
+    const request = ++latest.current, bad = await keepPhoto(id, f, active)
+    if (request === latest.current && active()) app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok')
   }
   const remove = async () => {
     if (!active()) return
-    const bad = await dropPhoto(id, active)
-    if (bad && active()) app.say(bad, 'bad')
+    const request = ++latest.current, bad = await dropPhoto(id, active)
+    if (bad && request === latest.current && active()) app.say(bad, 'bad')
   }
   useEffect(() => {
     const paste = e => {
