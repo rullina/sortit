@@ -115,8 +115,8 @@ meter::-webkit-meter-bar { background: transparent; border: none }
 meter::-webkit-meter-optimum-value { background: var(--gold) }
 meter::-moz-meter-bar { background: var(--gold) }
 .compare { margin: 17px 0 12px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 15px }
-#truth { color: #a5e0c6 }
-#truth.miss { color: #ffb39d }
+#truth { color: #a5e0c6; margin-bottom: 8px; font-weight: 600 }
+#truth.miss { color: #ffb39d; font-weight: 700 }
 footer { margin: 20px 0 0 }
 kbd { border: 1px solid var(--rule); border-radius: 4px; padding: 3px 6px; margin-right: 3px }
 @media (max-height: 780px) {

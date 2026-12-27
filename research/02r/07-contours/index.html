@@ -52,11 +52,14 @@
         </div>
         <div id="active" hidden>
           <div class="row"><span class="eyebrow">Shape suggestion</span><button id="revoke">Revoke &amp; clear</button></div>
-          <div role="status"><h2 id="verdict"></h2><p id="reason"></p></div>
+          <div role="status" aria-atomic="true">
+            <h2 id="verdict"></h2>
+            <p id="truth"></p>
+            <p id="reason"></p>
+          </div>
           <div id="scores"></div>
           <small>Overlap uses the shared area divided by the combined area. It does not measure certainty.</small>
           <div class="row compare"><span>Color alone</span><b id="color"></b></div>
-          <p id="truth"></p>
         </div>
       </section>
     </div>
