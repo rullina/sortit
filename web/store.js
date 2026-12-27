@@ -123,7 +123,8 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
     send(list, note, undoing) {
-      const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
+      const input = Array.isArray(list) ? list : [list]
+      const events = input.map(e => ({ id: newId('e'), received: now(), ...e }))
       if (!validBatch(events)) return { ok: false, reason: 'invalid-event', receipts: [], saved: false }
       const before = log, conflict = this.sync(false)
       const reject = (reason, receipts = []) => {
@@ -132,6 +133,23 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       }
       if (conflict) return reject(conflict)
       if (hasDependents(log, events)) return reject('dependent-events')
+      // New app actions own their grouping. Caller-assigned IDs are replay data.
+      if (input.some(e => e && Object.hasOwn(e, 'id'))) {
+        const known = new Map(log.map(e => [e.id, e]))
+        for (const e of events) {
+          const old = known.get(e.id)
+          if (!old) delete e.journalAction
+          else if (Object.hasOwn(old, 'journalAction') && !Object.hasOwn(e, 'journalAction')) e.journalAction = old.journalAction
+        }
+      } else {
+        const visible = events.filter(e => e.kind !== 'void')
+        for (const e of events) delete e.journalAction
+        // The first event lists its peers. Each peer points back to the first event.
+        for (const [i, e] of visible.entries()) {
+          const value = i ? visible[0].id : Object.freeze(visible.slice(1).map(x => x.id))
+          Object.defineProperty(e, 'journalAction', { value, enumerable: true })
+        }
+      }
       const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return reject(bad.reason, receipts)
       const saved = save(next)
       if (saved === null) return reject('generation-changed')
