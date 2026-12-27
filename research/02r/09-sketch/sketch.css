@@ -1,0 +1,89 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../../../web/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #f7eee3;
+  --muted: #b9bcc8;
+  --gold: #f6c17e;
+  --line: #414351;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 15% 0, #272534, #11131e 64%);
+  font: 500 14px/1.42 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { width: min(94%,1510px); margin: auto; padding-top: 22px }
+h1,h2,p { margin: 0 }
+h1 { font-size: 25px; letter-spacing: -.8px; line-height: 1.2 }
+h2 { font-size: 19px; letter-spacing: -.5px }
+p { color: var(--muted); font-size: 13px }
+.eyebrow { font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 1.9px; font-weight: 800 }
+.row, header, nav { display: flex; align-items: center; gap: 12px }
+.row { justify-content: space-between }
+header { margin-bottom: 20px }
+nav { margin-left: auto; gap: 8px; flex-wrap: wrap }
+button, select, input {
+  padding: 0 14px;
+  border: 1px solid #484957;
+  background: #2a2d3a;
+  color: var(--ink);
+  border-radius: 10px;
+  min-height: 40px;
+  font: 700 14px Manrope, sans-serif;
+}
+button,select { cursor: pointer }
+button:hover:enabled, select:hover, input:hover { border-color: var(--gold); filter: brightness(1.12) }
+button:disabled { color: #a7a7b4; background: #1c1e29; cursor: default }
+.primary, [aria-pressed="true"] { color: #352315; background: var(--gold); border-color: transparent }
+button:focus-visible,input:focus-visible,select:focus-visible { outline: 3px solid #ffdfa8; outline-offset: 3px }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; min-height: clamp(590px, 100dvh - 152px, 930px) }
+.board, aside { border-radius: 22px; border: 1px solid var(--line); overflow: hidden }
+.board {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: radial-gradient(#9892a22e .9px,transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(ellipse at center,#323244,#181b29 90%);
+}
+.summary { padding: 22px 26px 0 }
+.summary h2 { font-size: 23px; margin-top: 3px }
+#drawing { width: 100%; height: 100%; min-height: 385px; display: block; user-select: none }
+#drawing [data-index] { cursor: pointer }
+#drawing [data-index]:hover { stroke: #ffdea3; stroke-width: 4 }
+.legend { color: #dedde5; padding: 0 26px 22px; font-size: 13px; flex-wrap: wrap }
+#reach { color: #a4e6cd; font-weight: 700 }
+aside { background: #212330; padding: 22px; display: flex; flex-direction: column; justify-content: center }
+label { color: #d2d1db; display: block; font-size: 13px; font-weight: 650 }
+input,select { display: block; width: 100%; min-width: 0; margin-top: 6px; background: #171924; font-size: 16px }
+#room { color: #ffdaa6; border-color: #916c4d; min-height: 45px; margin-top: 9px }
+form { display: grid; gap: 13px; margin: 17px 0; padding-bottom: 20px; border-bottom: 1px solid var(--line) }
+.apply { flex: 1; color: #ffdaa6; background: #403336; border-color: #875f47 }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px }
+#next { margin: 5px 0 12px }
+.limits { margin-top: 13px }
+footer { min-height: 56px; padding: 0 4px }
+#status { color: var(--ink); font-size: 14px; font-weight: 650 }
+#status.warning { color: #ffb292 }
+footer p:last-child { flex-shrink: 0 }
+@media (max-width: 1040px) {
+  main { width: 96% }
+  .workspace { grid-template-columns: minmax(0, 1fr) 301px }
+  aside { padding: 16px }
+  .legend, .summary { padding-inline: 15px }
+  footer { flex-wrap: wrap; padding: 14px 0 }
+}
+@media (max-width: 840px) {
+  header { flex-wrap: wrap }
+  nav { margin-left: 0 }
+  .workspace { grid-template-columns: 1fr }
+  .board { min-height: 530px }
+}
+#sides button span { color: var(--gold) }
+#sides .blocked { background: transparent; border-style: dashed; color: var(--muted) }
+#sides .blocked span { color: #edac98 }

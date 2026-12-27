@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Room sketch · Sortit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="sketch.css">
+  <script type="module" src="ui.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46">
+      <rect width="46" height="46" rx="13" fill="#f5c37f"/>
+      <path d="M10 10H36V36H23V25H10ZM23 10V17M23 21V25H27M32 25H36" fill="none" stroke="#38291e" stroke-width="2.5"/>
+    </svg>
+    <div><p class="eyebrow">Sortit &nbsp; / &nbsp; Design lab</p><h1>Room sketch</h1></div>
+    <nav aria-label="Draft actions">
+      <button id="undo" disabled>↶ &nbsp; Undo</button>
+      <button id="reset">Reset example</button>
+      <button id="new">New plan</button>
+      <button id="download" class="primary">↓ &nbsp; Export draft JSON</button>
+    </nav>
+  </header>
+  <div class="workspace">
+    <section class="board" aria-label="Floor plan">
+      <div class="row summary">
+        <div><p class="eyebrow">Synthetic draft</p><h2 id="summary"></h2></div>
+        <button id="route" aria-pressed="false">Show paths</button>
+      </div>
+      <svg id="drawing" role="img" aria-label="Synthetic rooms and connecting doors"></svg>
+      <div class="row legend">
+        <span id="doors"></span>
+        <span id="reach"></span>
+      </div>
+    </section>
+    <aside aria-label="Room editor">
+      <label for="room" class="eyebrow">Selected room</label>
+      <select id="room"></select>
+      <form id="sizing" novalidate autocomplete="off">
+        <label>Room type<select id="kind"></select></label>
+        <div class="pair">
+          <label>Width (m)<input id="width" type="number" required min="2" max="6" step="0.1"></label>
+          <label>Depth (m)<input id="depth" type="number" required min="2" max="6" step="0.1"></label>
+        </div>
+        <div class="row"><p>2–6 m &nbsp;·&nbsp; 0.1 m steps</p><strong id="area"></strong></div>
+        <div class="row">
+          <button class="apply" type="submit">Apply changes</button>
+          <button id="cancel" type="button" title="Discard field edits (Esc)">Cancel</button>
+        </div>
+      </form>
+      <h2>Attach a room</h2>
+      <p id="next"></p>
+      <div class="pair" id="sides">
+        <button data-side="north" data-arrow="↑"><span aria-hidden="true">↑</span> &nbsp; North</button>
+        <button data-side="east" data-arrow="→"><span aria-hidden="true">→</span> &nbsp; East</button>
+        <button data-side="west" data-arrow="←"><span aria-hidden="true">←</span> &nbsp; West</button>
+        <button data-side="south" data-arrow="↓"><span aria-hidden="true">↓</span> &nbsp; South</button>
+      </div>
+      <p class="limits">8 rooms max &nbsp;·&nbsp; 18 × 18 m overall</p>
+    </aside>
+  </div>
+  <footer class="row">
+    <p role="status" id="status">Pick a room on the plan or in the list. Choose a side to add its neighbour.</p>
+    <p>In memory only &nbsp;·&nbsp; Use invented dimensions</p>
+  </footer>
+</main>
+</body>
+</html>
