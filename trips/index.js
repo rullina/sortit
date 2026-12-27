@@ -15,12 +15,14 @@ export function fold(events) {
     if (voided.has(e.id) || done.has(e.id) || !String(e.kind).startsWith('trip.')) continue
     done.add(e.id)
     if (e.kind === 'trip.plan') {
-      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs || LEGS, need: [...new Set(e.need || [])], departed: new Map(), gained: new Map(), settled: new Map(), home: null, closed: null, planned: t })
+      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), home: null, closed: null, planned: t })
       continue
     }
     const trip = trips.get(e.trip); if (!trip) continue
     switch (e.kind) {
-      case 'trip.edit': for (const k of ['title', 'leaveAt', 'bag']) if (e[k] !== undefined) trip[k] = e[k]; break
+      case 'trip.edit': for (const k of ['title', 'leaveAt', 'bag', 'nights']) if (e[k] !== undefined) trip[k] = e[k]; if (e.legs && e.legs.length > 1 && !trip.departed.size) trip.legs = e.legs; break
+      case 'trip.qty': if (e.n > 1) trip.qty[e.item] = Math.round(e.n); else delete trip.qty[e.item]; break
+      case 'trip.wear': e.on === false ? trip.wear.delete(e.item) : trip.wear.add(e.item); break
       case 'trip.need': trip.need = e.on === false ? trip.need.filter(i => i !== e.item) : [...new Set([...trip.need, e.item])]; break
       case 'trip.depart': trip.departed.set(e.leg, { took: [...(e.took || [])], without: [...(e.without || [])], at: t, id: e.id }); break
       case 'trip.gain': trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought' }); break
@@ -32,10 +34,18 @@ export function fold(events) {
   return trips
 }
 
+// stops between leaving home and coming back. Each one gets its own check before leaving it
+export const legsFor = stops => { const s = stops.map(x => x.trim()).filter(Boolean); return s.length < 2 ? (s.length ? [LEGS[0], { ...LEGS[1], from: s[0] }] : LEGS) : [LEGS[0], ...s.slice(0, -1).map((from, i) => ({ id: 's' + (i + 1), label: s[i + 1], from })), { ...LEGS[1], from: s.at(-1) }] }
+export const stopsOf = trip => trip.legs.slice(1).map(l => l.from).filter(Boolean)
+// how many of a counted thing the nights ask for, never more than there are
+export function quantity(item, nights) {
+  if (!item || !item.perNight || !(nights > 0)) return { n: 1, short: 0 }
+  const want = Math.max(1, Math.ceil(item.perNight * nights)), have = item.count || 1; return { n: Math.min(want, have), short: Math.max(0, want - have) }
+}
 // named sets of things that usually travel together
 export function foldKits(events) {
   const kits = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
-  for (const { e } of ordered(events)) if (!voided.has(e.id)) { if (e.kind === 'kit.save') kits.set(e.kit, { id: e.kit, label: e.label, items: [...(e.items || [])] }); if (e.kind === 'kit.drop') kits.delete(e.kit) }
+  for (const { e } of ordered(events)) if (!voided.has(e.id)) { if (e.kind === 'kit.save') kits.set(e.kit, { id: e.kit, label: e.label, items: [...(e.items || [])], words: [...(e.words || [])] }); if (e.kind === 'kit.drop') kits.delete(e.kit) }
   return kits
 }
 

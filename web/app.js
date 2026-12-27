@@ -32,7 +32,7 @@ function Site({ home, store, suffix, was }) {
   const { inv, trips, kits, gear, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
   const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
-  const path = (id, from = 1) => id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
+  const path = (id, from = 1) => id && inv.places.get(id)?.type === 'person' ? inv.places.get(id).label : id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
   const send = (events, note) => {
     const r = store.send(events, note)
     if (!r.ok) { say(REASONS[r.reason] || 'Эту запись нельзя добавить: ' + r.reason, 'bad'); return false }

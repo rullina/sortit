@@ -5,7 +5,7 @@
 export const KINDS = ['place.add', 'place.edit', 'place.move', 'place.retire', 'item.add', 'item.edit', 'item.retire', 'seen', 'packed', 'absent', 'attached', 'detached', 'void']
 
 const PLACE_FIELDS = ['label', 'type', 'code', 'aliases', 'note', 'look', 'color']
-const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power']
+const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power', 'perNight', 'last']
 const pick = (from, fields) => Object.fromEntries(fields.filter(k => from[k] !== undefined).map(k => [k, from[k]]))
 
 // ---- order of events: by the time something happened, then by the order it reached us

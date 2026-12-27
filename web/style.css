@@ -56,3 +56,6 @@ input[type=range]{accent-color:var(--amber);height:24px}
 .command form input:focus-visible{outline:0}
 claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--ink);--claude-background:rgba(24,29,58,.8);--claude-font-family:inherit}claude-comment:not(:defined){display:none} /* a note to Claude, drawn only when the page is open there */
 .modal .list{display:grid;gap:6px;max-height:300px;overflow:auto}.modal .list .line{display:grid;grid-template-columns:1fr 270px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.modal .list small+small{display:block}.modal .list .warn{color:var(--amber);display:block}
+.steps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.options .few{width:56px!important;height:28px!important;padding:0 6px!important}.on-me{font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;background:var(--soft);color:var(--mute)}.on-me[aria-pressed=true]{background:var(--amber);color:var(--on-amber)}
+.modal form>.bar:last-child{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 16px;background:#1b2246;border-top:1px solid var(--line)}
+.on-me[aria-pressed=true],.on-me[aria-pressed=true]:hover{background:var(--amber)!important;color:var(--on-amber)!important}

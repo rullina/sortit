@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { project, append } from '../inventory/index.js'
 import { fromFixture } from '../inventory/fixture.js'
-import { fold, check, depart, currentLeg, stage, forgottenParts, unpacking, openEnds, due } from './index.js'
+import { fold, check, depart, currentLeg, stage, forgottenParts, unpacking, openEnds, due, legsFor, stopsOf, quantity } from './index.js'
 
 const d = JSON.parse(readFileSync(new URL('../contracts/v1/room-trip.json', import.meta.url)))
 const all = fromFixture(d), plan = { id: 't0', kind: 'trip.plan', trip: 't', title: 'Съёмка', bag: 'bag', need: d.trip.required }
@@ -70,3 +70,15 @@ test('reload keeps both legs', () => {
   assert.deepEqual(look(again, 'back').c.packed.sort(), ['head', 'stand']); assert.deepEqual([...fold(again).get('t').departed.keys()], ['out'])
 })
 test('an empty list is never ready', () => assert.equal(look([...upTo('obs2'), { ...plan, need: [] }], 'out').c.ready, false))
+
+test('every stop gets its own check, from zero', () => {
+  const legs = legsFor(['Саша', 'студия']); assert.deepEqual(legs.map(l => l.id), ['out', 's1', 'back']); assert.deepEqual(legsFor([]).map(l => l.id), ['out', 'back'])
+  let log = [...upTo('obs4'), { ...plan, legs }], r = look(log); log = add(log, { id: 'd0', ...depart(r.inv, r.trip, 'out') }); r = look(log)
+  assert.deepEqual(stopsOf(r.trip), ['Саша', 'студия']); assert.equal(currentLeg(r.trip), 's1'); assert.equal(stage(r.trip), 'return'); assert.deepEqual(r.c.missing.map(m => m.item).sort(), ['head', 'stand'])
+  log = add(log, { id: 'p1', kind: 'packed', item: 'stand', place: 'bag', leg: 's1', trip: 't' }, { id: 'p2', kind: 'packed', item: 'head', place: 'bag', leg: 's1', trip: 't' }); r = look(log); assert.equal(r.c.ready, true)
+  log = add(log, { id: 'd1', ...depart(r.inv, r.trip, 's1') }); r = look(log); assert.equal(currentLeg(r.trip), 'back'); assert.equal(r.c.ready, false)
+})
+test('nights ask for a number, the drawer sets the limit', () => {
+  const socks = { perNight: 1, count: 6 }; assert.deepEqual(quantity(socks, 3), { n: 3, short: 0 }); assert.deepEqual(quantity(socks, 8), { n: 6, short: 2 }); assert.deepEqual(quantity(socks, 0), { n: 1, short: 0 }); assert.deepEqual(quantity({ count: 4 }, 3), { n: 1, short: 0 })
+  const t = fold([...upTo('obs2'), { ...plan, nights: 3, qty: { a: 3 }, wear: ['stand'] }, { id: 'q', kind: 'trip.qty', trip: 't', item: 'a', n: 1 }, { id: 'w', kind: 'trip.wear', trip: 't', item: 'stand', on: false }]).get('t'); assert.equal(t.nights, 3); assert.deepEqual(t.qty, {}); assert.equal(t.wear.size, 0)
+})

@@ -46,7 +46,7 @@ const TESTS = {
     return t
   },
   async 'a new trip from a set'(b, url) {
-    const t = await open(b, url), { p } = t; await t.tab('Сборы'); await p.click('[aria-label="Новая поездка"]'); await p.fill('.modal input >> nth=0', 'К друзьям'); await p.click('text=Одна ночь'); assert.match(await t.text('.modal'), /Что берём: 7 вещей/); await t.shot('plan'); await p.click('text=Начать сборы'); assert.match(await t.text('.panel.l h2'), /К друзьям/)
+    const t = await open(b, url), { p } = t; await t.tab('Сборы'); await p.click('[aria-label="Новая поездка"]'); await p.fill('.modal input >> nth=1', 'К друзьям'); await p.click('text=Ночёвка'); assert.match(await t.text('.modal'), /Что берём: 7 вещей/); await t.shot('plan'); await p.click('text=Начать сборы'); assert.match(await t.text('.panel.l h2'), /К друзьям/)
     await p.click('[aria-label="Изменить поездку"]'); await p.click('.modal label:has-text("Паспорт")'); await p.click('text=Сохранить >> nth=-1'); assert.equal(await t.state('x => x.trips.get([...x.trips.keys()].at(-1)).need.length'), 6)
     return t
   },
@@ -65,6 +65,15 @@ const TESTS = {
     await t.tab('Квартира'); await p.click('.panel.l .row:has-text("Кладовка")'); await p.click('.panel.r >> text=Новое место'); await p.fill('.modal input', 'Коробка 08'); await p.click('.modal button[type=submit]'); await t.tell('штатив настольный в коробке 08'); await t.enter(); assert.match(await t.text('.panel.r'), /Кладовка · Коробка 08/)
     await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); const copy = await p.inputValue('textarea'); assert.match(copy, /Штатив настольный/); await p.click('text=Назад'); await p.click('text=Начать со своими вещами'); await p.click('text=Начать чисто'); assert.equal(await t.state('x => x.inv.items.size'), 0); assert.match(await t.text('.panel.r'), /Список пуст/); await t.shot('empty')
     await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); await p.fill('textarea', copy); await p.click('text=Вернуть из этого текста'); await p.click('text=Заменить'); assert.ok(await t.state('x => x.inv.items.size > 30'))
+    return t
+  },
+  async 'a trip told in one phrase, with stops and a bag to choose'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tell('завтра в 9 снимаю ролик, ночую три ночи, сначала к Саше, потом в студию'); assert.match(await t.text('.answers'), /Похоже на поездку/); await t.enter(); await p.waitForSelector('[aria-label="Сколько: Носки"]')
+    assert.equal(await p.inputValue('.modal input >> nth=1'), 'Снимаю ролик'); assert.equal(await p.inputValue('[aria-label="Сколько: Носки"]'), '3'); await p.click('.modal .options label:has-text("Кроссовки")'); await p.click('.modal .options label:has-text("Кроссовки") .on-me'); await t.shot('phrase'); await p.click('text=Начать сборы')
+    assert.deepEqual(await t.state('x => { const r = [...x.trips.values()].at(-1); return [r.nights, r.qty.socks, r.legs.length, [...r.wear].join()] }'), [3, 3, 3, 'sneakers'])
+    await p.click('text=Сравнить с другими сумками'); await p.waitForFunction(() => !/Примеряю:/.test(document.querySelector('.modal')?.innerText || 'Примеряю:'), null, { timeout: 60000 }); await t.shot('compare'); assert.equal(await p.locator('.modal .note').count(), 3); await p.keyboard.press('Escape')
+    await p.click('[aria-label^="Уложить: Кроссовки"]'); await p.waitForTimeout(200); assert.equal(await t.state('x => x.L.locate(x.inv, "sneakers").place'), 'me')
+    await p.click('text=/Выехать раньше/'); await p.click('.modal button:text-is("Выехать")'); assert.match(await t.text('.panel.l'), /Перед выездом: Саше/); await p.click('[aria-label^="Уложить: Кроссовки"]'); await t.shot('stop'); await p.click('text=Едем дальше'); assert.match(await t.text('.panel.l'), /Перед выездом: студию/)
     return t
   },
   async 'furniture can be placed, moved and removed'(b, url) {
