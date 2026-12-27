@@ -18,10 +18,15 @@ export function Stage({ layout, shown, finish, variant, tags = [], onReady, onPi
     el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
   useEffect(() => {
     if (flat) { onReady(null); return }
-    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, quality: graphics(), onSlow: () => graphics('lite'), onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d), onShoot: (id, at) => live.current.onShoot(id, at) }); window.v = viewer.current; onReady(viewer.current)
+    // Pointer releases and dialog callbacks can arrive after this canvas lost its context.
+    let active = true
+    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, quality: graphics(), onSlow: () => graphics('lite'), onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => { if (active) live.current.onDraft(d) }, onShoot: (id, at) => live.current.onShoot(id, at) }); window.v = viewer.current; onReady(viewer.current)
       // the graphics driver may restart: build the home again
-      const c = viewer.current.canvas; c.addEventListener('webglcontextlost', e => { if (viewer.current?.canvas !== c) return; e.preventDefault(); setLost(true); onReady(null) }); c.addEventListener('webglcontextrestored', () => { setLost(false); setLife(n => n + 1) }) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
-    return () => { viewer.current && viewer.current.dispose(); viewer.current = null }
+      const c = viewer.current.canvas
+      c.addEventListener('webglcontextlost', e => { if (viewer.current?.canvas !== c) return; e.preventDefault(); active = false; setLost(true); onReady(null) })
+      c.addEventListener('webglcontextrestored', () => { if (viewer.current?.canvas !== c) return; setLost(false); setLife(n => n + 1) })
+    } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
+    return () => { active = false; viewer.current && viewer.current.dispose(); viewer.current = null }
   }, [flat, life])
   useEffect(() => { viewer.current && viewer.current.setFurniture(layout.furniture) }, [layout, life])
   useEffect(() => { viewer.current && viewer.current.setFinish(finish) }, [finish, life])

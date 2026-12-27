@@ -194,6 +194,38 @@ const TESTS = {
     await p.evaluate(() => v.pick('cabinet')); assert.match(await t.text('.panel.r'), /сначала запишите/)
     return t
   },
+  async 'a room restart keeps the editable furniture draft'(b, url) {
+    const t = await open(b, url), { p } = t, moves = { cabinet: { at: [4.3, 0.25], rot: 0 } }
+    const before = await p.evaluate(() => sortit.log)
+    const restart = async escape => {
+      await p.evaluate(() => {
+        window.lostRoom = v.canvas
+        window.loss = lostRoom.getContext('webgl2').getExtension('WEBGL_lose_context')
+        loss.loseContext()
+      })
+      await p.waitForSelector('.plan2d svg')
+      assert.equal(await p.locator('.panel.r button:text-is("Оставить вариантом")').count(), 0)
+      if (escape) await p.keyboard.press('Escape')
+      await p.evaluate(() => loss.restoreContext())
+      await p.waitForFunction(() => v.canvas !== lostRoom && v.canvas.style.opacity === '1' && !document.querySelector('.plan2d'))
+    }
+    for (const action of ['escape', 'cancel', 'save']) {
+      await p.click('.dock >> text=/Расставить/')
+      await p.evaluate(m => { v.startDraft(m); v.pick('cabinet') }, moves)
+      await p.waitForSelector('.panel.r button:text-is("Оставить вариантом")')
+      await restart(action === 'escape')
+      if (action === 'escape') { await p.waitForSelector('.dock'); assert.deepEqual(await p.evaluate(() => v.draftState().changes), {}); assert.deepEqual(await p.evaluate(() => sortit.log), before); continue }
+      assert.deepEqual(await p.evaluate(() => v.draftState()), { changes: moves, pick: 'cabinet', clashes: {} })
+      assert.deepEqual(await p.evaluate(() => sortit.log), before)
+      await p.click(action === 'save' ? '.panel.r button:text-is("Оставить вариантом")' : '.panel.r button:text-is("Отмена")')
+      if (action === 'cancel') { assert.deepEqual(await p.evaluate(() => v.draftState().changes), {}); assert.deepEqual(await p.evaluate(() => sortit.log), before) }
+    }
+    const log = await p.evaluate(() => sortit.log)
+    assert.deepEqual(log.slice(0, -1), before); assert.equal(log.at(-1).kind, 'variant.save'); assert.deepEqual(log.at(-1).moves, moves)
+    await p.reload(); await p.waitForSelector('.dock')
+    assert.deepEqual(await p.evaluate(() => sortit.log), log); assert.deepEqual(await p.evaluate(() => v.draftState().changes), moves)
+    return t
+  },
   async 'without 3D the plan still answers'(b, url) {
     const t = await open(b, url + '&flat'), { p } = t; await t.tell('Где головка?'); await t.enter(); assert.match(await t.text('.panel.r'), /Полка 03/); assert.equal(await p.locator('.plan2d rect[fill="#ffb454"]').count(), 1); await t.shot('flat'); await t.tab('Сборы'); assert.match(await t.text('.panel.l'), /Прихожая/)
     return t
