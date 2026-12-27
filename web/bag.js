@@ -43,6 +43,11 @@ export function toPack(item) { // sizes come from the item when it has them, oth
   const v = c.size[0] * c.size[1] * c.size[2]; return { ...c, ...(item.soon ? { soon: true } : {}), volume: v, min: v * (c.minShare || 1) }
 }
 const base = id => id.split('#')[0], copies = i => { const t = toPack(i), n = i.n > 1 ? i.n : 1; return Array.from({ length: t ? n : 1 }, (_, k) => [i, t && n > 1 ? { ...t, id: i.id + '#' + (k + 1), name: `${i.label}, ${k + 1} из ${n}` } : t]) }
+const itemKey = items => JSON.stringify(items.map(i => [i.id, i.label, i.pack, i.sizeMm, i.massG, i.color, i.soft, i.fragile, i.soon, i.n]))
+function inputs(items) {
+  const pairs = items.flatMap(copies)
+  return { things: pairs.map(k => k[1]).filter(Boolean), unknown: pairs.filter(k => !k[1]).map(k => k[0]) }
+}
 const cache = new Map(); let slowLane = false; const main = { w: null }, side = { w: null } // the bag on screen and the comparison search on their own
 // where a page may not start workers, the same search runs here in short slices
 async function here(bag, things, ms, key) {
@@ -51,7 +56,8 @@ async function here(bag, things, ms, key) {
   const r = window.Solver.finish(s.value); cache.set(key, r); return r
 }
 function solve(bag, things, ms, lane = main) {
-  const key = JSON.stringify([bag.id, bag.w, bag.d, bag.h, things.map(t => [t.id, t.size, t.kg, t.soon])]); if (cache.has(key)) return Promise.resolve(cache.get(key))
+  // Reuse placement on a display-only rename, but keep changed templates and shapes distinct.
+  const key = JSON.stringify([bag.id, bag.w, bag.d, bag.h, things.map(({ name, color, ...shape }) => shape)]); if (cache.has(key)) return Promise.resolve(cache.get(key))
   if (lane.w) lane.w.terminate()
   if (slowLane) return here(bag, things, ms, key)
   return new Promise((ok, no) => { try { lane.w = new Worker(src('solver.js')) } catch { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } const mine = lane.w; let heard = false; mine.onerror = e => { e.preventDefault(); if (lane.w !== mine) return; mine.terminate(); lane.w = null; if (!heard) { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } ms < 9000 ? solve(bag, things, ms * 3, lane).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
@@ -61,12 +67,12 @@ const time = spec => 2600 * Math.min(3, Math.max(1, litres(spec) / 40)) // a lar
 const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
 
 export function BagView({ items, inside, bag: place }) {
-  const box = useRef(), [plan, setPlan] = useState(null), [busy, setBusy] = useState('Загружаю рюкзак'), [step, setStep] = useState(null), playing = useRef(0), [play, setPlay] = useState(false), sign = items.map(i => i.id + (i.sizeMm || '') + (i.massG || '') + (i.soon || '') + (i.n || '')).join(), kind = [kindOf(place), place?.sizeMm].join()
-  useEffect(() => {
-    let dead = false; setPlan(null); setStep(null); setPlay(false)
+  const box = useRef(), [plan, setPlan] = useState(null), [busy, setBusy] = useState('Загружаю рюкзак'), [step, setStep] = useState(null), playing = useRef(0), [play, setPlay] = useState(false), sign = itemKey(items), kind = [kindOf(place), place?.sizeMm].join()
+  useLayoutEffect(() => {
+    let dead = false; setBusy('Загружаю рюкзак'); setPlan(null); setStep(null); setPlay(false)
     load().then(async () => {
-      if (dead) return; const { Catalog, Solver } = window, spec = specOf(place, Catalog.BAGS), known = items.flatMap(i => copies(i)), things = known.map(k => k[1]).filter(Boolean), unknown = known.filter(k => !k[1]).map(k => k[0])
-      if (!things.length) { setBusy('Список пока пуст'); return }
+      if (dead) return; const { Catalog, Solver } = window, spec = specOf(place, Catalog.BAGS), { things, unknown } = inputs(items)
+      if (!things.length) { setBusy(unknown.length ? omitted(unknown) : 'Список пока пуст'); return }
       setBusy('Примеряю вещи'); const r = await solve(spec, things, time(spec)); if (dead) return
       const by = new Map(things.map(t => [t.id, t])), bag = Solver.makeBag(spec), list = Solver.prepare(r.parts.main.map(id => by.get(id))), full = Solver.replay(bag, list, r.plan, r.p)
       const layout = { placed: full.placed, items: list, things: by, pockets: r.parts.pockets, nested: r.parts.nested }
@@ -131,26 +137,41 @@ export function BagView({ items, inside, bag: place }) {
     ${plan && !cur && !!plan.steps.length && html`<${Weight} plan=${plan} place=${place} />`}
     ${plan && !cur && !!plan.left.length && html`<div class="note hot"><b>Не помещается:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}. Это лучшая из найденных раскладок, а не доказательство: попробуйте чемодан или уберите что-то.</div>`}
     ${plan && !cur && !!plan.likely.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.likely.map(i => i.label).join(', ')}. Измерьте и впишите в карточку вещи, тогда раскладка станет точнее.</div>`}
-    ${plan && !cur && !!plan.unknown.length && html`<div class="note"><b>Без размеров:</b> ${plan.unknown.map(i => i.label).join(', ')}. В раскладке их нет.</div>`}`
+    ${plan && !cur && !!plan.unknown.length && html`<div class="note">${omitted(plan.unknown)}</div>`}`
 }
+const omitted = unknown => html`<b>Без размеров:</b> ${unknown.map(i => i.n > 1 ? i.label + ' × ' + i.n : i.label).join(', ')}. В раскладке их нет.`
 function Weight({ plan, place }) { // how heavy it gets and how it sits on the back; an empty bag weighs nothing until somebody weighs it
   const own = (place?.massG || 0) / 1000, all = plan.kg + own, most = (place?.limitG || 0) / 1000, over = most && all > most, kg = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' кг', bad = plan.sits?.bad || []
   return html`<div class=${`note ${over ? 'hot' : bad.length ? 'warm' : ''}`}><b>${over ? `Тяжелее предела на ${kg(all - most)}` : `Около ${kg(all)}`}</b>${over ? `: ${kg(all)} при пределе ${kg(most)}` : most ? `, предел ${kg(most)}` : ''}${own ? '' : ', без самой сумки'}.${bad.length ? ` ${bad.join('; ').replace(/^./, c => c.toUpperCase())}.` : ' Вес распределён ровно.'}${plan.deep.length ? html`<br />Придётся доставать из глубины: ${plan.deep.map(d => plan.by.get(d.id).name).join(', ')}.` : ''}</div>`
 }
 // the same list tried in every bag, the smallest one first: the measured bags of the person and a typical one of every kind they do not have
 export function Compare({ items, bag: mine, bags, onPick, onClose }) {
-  const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки')
-  useEffect(() => {
+  const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки'), [{ unknown, checked }, setCoverage] = useState({ unknown: [], checked: false })
+  const sign = itemKey(items), bagKey = JSON.stringify(bags.map(b => [b.id, b.label, kindOf(b), b.sizeMm]))
+  useLayoutEffect(() => {
     let dead = false
+    setRows([]); setCoverage({ unknown: [], checked: false }); setNow('Загружаю сумки')
     load().then(async () => {
-      const B = window.Catalog.BAGS, all = [...bags.map(b => ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })), ...Object.values(B).filter(t => !bags.some(b => kindOf(b) === t.id)).map(t => ({ id: t.id, name: t.name, spec: t }))].sort((a, b) => litres(a.spec) - litres(b.spec)), things = items.flatMap(copies).map(k => k[1]).filter(Boolean)
+      if (dead) return
+      const B = window.Catalog.BAGS, all = [...bags.map(b => ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })), ...Object.values(B).filter(t => !bags.some(b => kindOf(b) === t.id)).map(t => ({ id: t.id, name: t.name, spec: t }))].sort((a, b) => litres(a.spec) - litres(b.spec)), { things, unknown } = inputs(items)
+      setCoverage({ unknown, checked: things.length > 0 })
+      if (!things.length) { setRows(all); setNow(''); return }
       for (const one of all) { if (dead) return; setNow(one.name); try { const r = await solve(one.spec, things, time(one.spec), side), by = new Map(things.map(t => [t.id, t.name])); if (!dead) setRows(x => [...x, { ...one, left: r.left.map(id => by.get(id)) }]) } catch { if (!dead) setRows(x => [...x, { ...one, error: true }]) } }
       if (!dead) setNow('')
-    }).catch(() => setNow('Сравнить сейчас не получилось'))
+    }).catch(() => { if (!dead) setNow('Сравнить сейчас не получилось') })
     return () => { dead = true }
-  }, [])
-  const best = !now && rows.find(r => !r.error && !r.left.length)
-  return html`<${Modal} title="Во что это влезет" wide onClose=${onClose}><div class="form">${rows.map(r => html`<div class=${`note ${r === best ? 'good' : r.left?.length ? 'hot' : ''}`} key=${r.id}><b>${r.name}, ${litres(r.spec)} л</b>${r.own && !r.own.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />${r.error ? 'Не удалось примерить.' : r.left.length ? `Не нашлось места: ${r.left.join(', ')}.` : r === best ? 'Влезает всё, и это самая маленькая из подходящих.' : 'Влезает всё.'}${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && !r.error ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
+  }, [sign, bagKey])
+  const best = checked && !unknown.length && !now && rows.find(r => !r.error && !r.left.length)
+  function outcome(r) {
+    if (!checked) return unknown.length ? 'Нет размеров для сравнения.' : 'Список пока пуст'
+    if (r.error) return 'Не удалось примерить.'
+    if (r.left.length) return `Не нашлось места: ${r.left.join(', ')}.`
+    if (unknown.length) return 'Раскладка неполная.'
+    return r === best ? 'Влезает всё, и это самая маленькая из подходящих.' : 'Влезает всё.'
+  }
+  return html`<${Modal} title="Во что это влезет" wide onClose=${onClose}><div class="form">
+    ${!!unknown.length && html`<p role="status">${omitted(unknown)}</p>`}
+    ${rows.map(r => html`<div class=${`note ${r === best ? 'good' : r.left?.length ? 'hot' : ''}`} key=${r.id}><b>${r.name}, ${litres(r.spec)} л</b>${r.own && !r.own.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />${outcome(r)}${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : checked && r.id !== mine?.id && !r.error ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
     ${now && html`<p class="muted" role="status">Примеряю: ${now}…</p>`}<p class="muted">Если места не нашлось, это лучшая из найденных раскладок, а не доказательство.</p></div></${Modal}>`
 }
 export const weigh = items => items.reduce((a, i) => { const t = window.Catalog && toPack(i); return a + (i.massG ? i.massG / 1000 : t ? t.kg : 0) }, 0)
