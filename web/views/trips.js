@@ -6,9 +6,10 @@ import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
 import { guess } from '../guess.js'
 import { locate, partsOf, within } from '../../inventory/index.js'
-import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
+import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
 import { Quiet, Sweep } from './after.js'
-import { tour, pathLength, middle } from '../../scene/plan.js'
+import { collection, quickOptions, recentExit, reviewKit, waypoints } from '../../trips/route.js'
+import { tour, pathLength } from '../../scene/plan.js'
 import { NextStep, isLate, notClean, prepFor } from './prepare.js'
 import { apartEnds, dev, leftPlugged, Rejoin } from './setups.js'
 import { cleanCount, wearable } from '../../care/clothes.js'
@@ -26,17 +27,53 @@ function NoTrip() {
   return html`<${Panel} side="l" label="Сборы"><h2>Поездок пока нет</h2><p class="muted">Соберите список один раз. Перед выездом и перед дорогой обратно каждая вещь проверяется заново.</p><${Btn} kind="main" class="big" icon="plus" onClick=${() => plan(app)}>Новая поездка</${Btn}><${Btn} class="big" icon="right" onClick=${() => quick(app)}>Выхожу сейчас</${Btn}>${past.length ? html`<${Past} list=${past} />` : ''}</${Panel}>`
 }
 function Past({ list }) { const app = useApp(); return html`<${Section} title="Прошлые">${list.map(t => { const ends = openEnds(app.inv, t); return html`<div class="row"><span><b>${t.title}</b><small>${t.closed ? when(t.closed.at, app.now) : ''}${ends.length ? ` · не вернулось: ${ends.map(e => app.inv.items.get(e.item)?.label).join(', ')}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => plan(app, null, t)}>Повторить</${Btn}></div>` })}</${Section}>` }
-// out of the door with the things of every day: one press, no form
-const DAILY = /каждый день|ежедневн|на каждый/i
+// A healthy daily kit stays one click. Review uncertainty before writing a trip.
+const lastExit = new WeakMap()
 export function quick(app) {
-  const { inv, kits, trips, now } = app, kit = [...kits.values()].find(k => DAILY.test(k.label)), bags = [...inv.places.values()].filter(p => p.type === 'bag'), bag = bags.find(b => b.look === 'backpack') || bags[0]; if (!kit || !bag) return app.setDialog({ type: 'custom', body: close => html`<${Daily} onClose=${close} />` })
-  const need = kit.items.filter(id => inv.items.has(id) && !inv.items.get(id).retired), trip = newId('trip'), title = `Выход, ${clock(now)}`, away = [...trips.values()].find(t => !t.closed && t.bag === bag.id && t.departed.size); if (away) return app.say(`${bag.label} сейчас в поездке «${away.title}». Сначала закройте её.`, 'bad')
-  if (app.send([{ kind: 'trip.plan', trip, title, bag: bag.id, leaveAt: new Date(now + 10 * 6e4).toISOString(), need }], `${things(need.length)} на каждый день`)) { app.go('trips'); app.setTripId(trip) }
+  const view = app.store.view, q = quickOptions(view)
+  if (!q.direct) return app.setDialog({ type: 'custom', body: close => html`<${Daily} onClose=${close} />` })
+  startExit(app, view, q.preferred.id, q.need)
 }
+
+function startExit(app, view, bag, need, save) {
+  if (view !== app.store.view) { app.say('Список изменился. Откройте сборы заново.', 'bad'); return false }
+  const { now } = app, existing = recentExit(view.trips, lastExit.get(app.store), bag, need, now)
+  const trip = existing?.id || newId('trip'), events = save ? [save] : []
+  if (!existing) events.push({ kind: 'trip.plan', trip, title: `Выход, ${clock(now)}`, bag, leaveAt: new Date(now + 10 * 6e4).toISOString(), need })
+  if (events.length && !app.send(events, `${things(need.length)} на каждый день`)) return false
+  lastExit.set(app.store, trip)
+  app.go('trips'); app.setTripId(trip); return true
+}
+
 function Daily({ onClose }) {
-  const app = useApp(), { inv } = app, live = [...inv.items.values()].filter(i => !i.retired), [on, setOn] = useState(new Set(live.filter(i => ['keys', 'passport', 'bank', 'phones'].includes(i.look)).map(i => i.id))), hasBag = [...inv.places.values()].some(p => p.type === 'bag')
-  const save = e => { e.preventDefault(); if (!on.size || !hasBag) return; const kit = newId('k'); onClose(); if (app.send([{ kind: 'kit.save', kit, label: 'Каждый день', items: [...on] }])) app.setDialog(null), setTimeout(() => window.dispatchEvent(new Event('sortit-quick'))) }
-  return html`<${Modal} title="Что вы берёте каждый день?" onClose=${onClose}><form class="form" onSubmit=${save}><p class="muted">Отметьте один раз. Дальше сборы на выход начнутся одной кнопкой.</p>${!hasBag && html`<div class="note hot">Сначала добавьте сумку как место в квартире.</div>`}<div class="options" style="max-height:320px;grid-template-columns:1fr 1fr">${live.map(i => html`<label class="tick row" key=${i.id} style="min-height:36px"><input type="checkbox" checked=${on.has(i.id)} onChange=${() => { const s = new Set(on); s.has(i.id) ? s.delete(i.id) : s.add(i.id); setOn(s) }} />${i.label}</label>`)}</div>${!live.length && html`<p class="muted">В списке пока нет вещей.</p>`}<div class="bar"><button class="btn main" type="submit" disabled=${!on.size || !hasBag}>Запомнить и собираться</button><${Btn} onClick=${onClose}>Отмена</${Btn}></div></form></${Modal}>`
+  const app = useApp(), [view] = useState(app.store.view), { inv } = view
+  const { choices, kit, free, preferred } = quickOptions(view), live = [...inv.items.values()].filter(i => !i.retired)
+  const [chosen, choose] = useState(kit), [bag, setBag] = useState(free.includes(preferred) ? preferred.id : '')
+  const [on, setOn] = useState(new Set(kit ? reviewKit(inv, kit.items).need : choices.length ? [] : live.filter(i => ['keys', 'passport', 'bank', 'phones'].includes(i.look)).map(i => i.id)))
+  const [skip, setSkip] = useState(false), [update, setUpdate] = useState(false)
+  const { need, valid, parts } = reviewKit(inv, on), { stale } = reviewKit(inv, chosen?.items || [])
+  const changed = view !== app.store.view, ready = !changed && bag && valid && (chosen || !choices.length) && (!parts.length || skip)
+  const save = e => {
+    e.preventDefault(); if (!ready) return
+    const event = (!chosen || update) && { kind: 'kit.save', kit: chosen?.id || 'daily', label: chosen?.label || 'Каждый день', items: need, words: chosen?.words || [] }
+    if (startExit(app, view, bag, need, event)) onClose()
+  }
+  return html`<${Modal} title="Что вы берёте каждый день?" onClose=${onClose}><form class="form" onSubmit=${save}>
+    ${choices.length > 1 && html`<label>Подходит несколько наборов<select value=${chosen?.id || ''} onChange=${e => {
+      const k = view.kits.get(e.target.value); choose(k); setOn(new Set(reviewKit(inv, k?.items || []).need)); setSkip(false); setUpdate(false)
+    }}><option value="">Выберите набор</option>${choices.map((k, i) => html`<option value=${k.id}>${i + 1}. ${k.label} · ${things(k.items.length)}</option>`)}</select></label>`}
+    ${!preferred ? html`<div class="note hot">Сначала добавьте сумку как место в квартире.</div>` : !free.length ? html`<div class="note hot">Все сумки сейчас в поездках.</div>` : html`<label>${!free.includes(preferred) ? 'Обычная сумка занята. Выберите другую' : 'Во что собираем'}<select value=${bag} onChange=${e => setBag(e.target.value)}><option value="">Выберите сумку</option>${free.map(b => html`<option value=${b.id}>${b.label}</option>`)}</select></label>`}
+    ${!!stale.length && html`<div class="note hot">В инвентаре больше нет: ${stale.map(id => inv.items.get(id)?.label || id).join(', ')}. Проверьте состав.</div>`}
+    ${chosen && !chosen.items.length && html`<p class="muted">Набор пуст. Выберите вещи для выхода.</p>`}
+    ${(chosen || !choices.length) && html`<div class="options" style="max-height:320px;grid-template-columns:1fr 1fr">${live.map(i => html`<label class="tick row" key=${i.id} style="min-height:36px"><input type="checkbox" checked=${on.has(i.id)} onChange=${() => { const s = new Set(on); s.has(i.id) ? s.delete(i.id) : s.add(i.id); setOn(s); setSkip(false) }} />${i.label}</label>`)}</div>`}
+    ${!live.length && html`<p class="muted">В списке пока нет вещей.</p>`}
+    ${!!parts.length && html`<div class="note hot">Съёмные части вне списка: ${parts.map(id => inv.items.get(id).label).join(', ')}.
+      <${Btn} onClick=${() => { setOn(new Set([...on, ...parts])); setSkip(false) }}>Добавить в список</${Btn}>
+      <label class="tick"><input type="checkbox" checked=${skip} onChange=${e => setSkip(e.target.checked)} />Сегодня без них</label></div>`}
+    ${chosen && html`<label class="tick"><input type="checkbox" checked=${update} onChange=${e => setUpdate(e.target.checked)} />Обновить набор «${chosen.label}»</label>`}
+    ${changed && html`<div class="note hot" role="alert">Данные изменились. Откройте сборы заново.</div>`}
+    <div class="bar"><button class="btn main" type="submit" disabled=${!ready}>${!choices.length || update ? 'Запомнить и собираться' : 'Начать сборы'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}></div>
+  </form></${Modal}>`
 }
 export const plan = (app, trip, from, phrase) => app.setDialog({ type: 'custom', body: close => html`<${TripForm} trip=${trip} from=${from} phrase=${phrase} onClose=${close} />` })
 
@@ -44,26 +81,40 @@ function Trip({ trip }) {
   const app = useApp(), { inv, viewer, now } = app, st = stage(trip), leg = currentLeg(trip), checking = st === 'pack' || st === 'return', c = checking ? check(inv, trip, leg) : null, list = checking ? due(trip, leg) : [], [ask, setAsk] = useState(null)
   const late = isLate(inv, trip), prep = st === 'pack' ? prepFor(app, trip) : null, wet = new Set((prep?.steps || []).filter(s => s.id === 'wet' || s.id === 'wash' && s.late).flatMap(s => s.items)), tail = st === 'pack' ? c.missing.filter(late) : []
   // groups in walking order. From home the route goes through rooms, elsewhere there is one plain list
-  const stops = useMemo(() => st === 'pack' ? [...route(inv, trip, leg, app.roomOf)].map(([room, list]) => ({ room, list: list.filter(m => !late(m)) })).filter(s => s.list.length) : st === 'unpack' ? group(unpacking(inv, trip).filter(u => !u.put && !trip.settled.has(u.item)), u => app.roomOf(u.home)) : [], [inv, trip, st, leg])
-  const key = stops.map(s => s.room + ':' + s.list.map(m => m.item).join()).join('|'), door = app.layout.door
+  const stops = useMemo(() => st === 'pack'
+    ? collection(inv, trip, c.missing.filter(m => !late(m)), app.roomOf, app.trips)
+    : st === 'unpack' ? group(unpacking(inv, trip).filter(u => !u.put && !trip.settled.has(u.item)), u => app.roomOf(u.home)) : [],
+  [inv, trip, st, leg, app.layout, app.trips])
+  // A correction within a room can move the waypoint without changing any item or room IDs.
+  const door = app.layout.door
   const way = useMemo(() => {
-    const at = stops.filter(s => s.room).map(s => { const place = s.list[0].last?.place || s.list[0].home; return { id: s.room, at: app.spotOf(place) || middle(app.layout.rooms.find(r => r.id === s.room)) } })
+    const at = waypoints(stops, app.spotOf)
     if (!at.length || !door) return { order: at.map(a => a.id), legs: [] }
-    return tour(app.walk, door, at, st === 'pack' ? door : null)
-  }, [key, viewer, app.walk])
+    const path = tour(app.walk, door, at, st === 'pack' ? door : null)
+    return path.legs.length === at.length + (st === 'pack' ? 1 : 0) ? path : { order: at.map(a => a.id), legs: [], incomplete: true }
+  }, [stops, viewer, app.walk, st, door])
   const sorted = [...stops].sort((a, b) => (way.order.indexOf(a.room) + 1 || 99) - (way.order.indexOf(b.room) + 1 || 99)), metres = way.legs.reduce((a, l) => a + pathLength(l), 0)
   useEffect(() => {
-    if (!viewer) return; const open = new Set(stops.map(s => s.room)), hall = app.roomOf(trip.bag)
+    if (!viewer) return; const open = new Set(stops.map(s => s.room).filter(Boolean)), hall = app.roomOf(trip.bag)
     viewer.setRoute(way.legs); viewer.setLights(id => open.has(id) ? 1.1 : st === 'return' || st === 'road' ? 0.12 : !open.size ? (id === hall ? 1.1 : 0.55) : id === hall ? 0.5 : 0.14); return () => viewer.setRoute(null)
-  }, [viewer, key, way, st])
-  useEffect(() => { app.setTags(way.order.map((id, i) => ({ key: 's-' + id, at: v => v.at.room(id), body: html`<button class="stop" aria-label=${`Остановка ${i + 1}`} onClick=${() => viewer.focus({ room: id })}>${i + 1}</button>` }))) }, [key, way])
+  }, [viewer, stops, way, st])
+  useEffect(() => { app.setTags(way.order.map((id, i) => ({ key: 's-' + id, at: v => v.at.room(id), body: html`<button class="stop" aria-label=${`Остановка ${i + 1}`} onClick=${() => viewer.focus({ room: id })}>${i + 1}</button>` }))) }, [viewer, way])
 
   const label = id => (inv.items.get(id)?.label || id) + (trip.qty[id] > 1 ? ` × ${trip.qty[id]}` : ''), here = trip.legs.find(l => l.id === leg), next = trip.legs[trip.legs.indexOf(here) + 1], steps = stepsOf(trip)
   const put = m => { const fits = inv.items.get(m.item)?.fits; if (fits && m.hostPacked) return setAsk(m); const me = trip.wear.has(m.item); app.send([...(me && !inv.places.has(ON_ME) ? [{ kind: 'place.add', place: ON_ME, parent: null, label: 'На себе', type: 'person' }] : []), { kind: 'packed', item: m.item, place: me ? ON_ME : trip.bag, leg, trip: trip.id, source: 'tap' }], `${label(m.item)}: ${me ? 'на вас' : 'в рюкзаке'}`) }
   const take = id => { const l = locate(inv, id); app.send([{ kind: 'void', of: l.event }]); app.say(`${label(id)}: снова не проверено`) }
   const others = [...app.trips.values()], instead = m => { const t = st === 'pack' && (trouble(inv, trip, m.item, others) || wet.has(m.item) && { what: 'wet' }), list = t ? substitutes(inv, trip, m.item, others, 9).filter(id => cleanCount(app.clothes, inv.items.get(id)) > 0).slice(0, 2) : []; return t && html`<div class="instead"><span>${t.what === 'lent' ? `Отдано: ${t.who}.` : t.what === 'away' ? `Уехало: ${t.trip}.` : t.what === 'wet' ? 'Не успеет стать чистой и сухой.' : 'Там не нашли.'}${list.length ? ' Вместо этого:' : ' Замены в списке нет.'}</span>${list.map(id => html`<${Btn} class="small" key=${id} onClick=${() => app.send([{ kind: 'trip.need', trip: trip.id, item: m.item, on: false }, { kind: 'trip.need', trip: trip.id, item: id }], `${inv.items.get(id).label}: едет вместо «${label(m.item)}»`)}>${inv.items.get(id).label}</${Btn}>`)}</div>` }
-  const row = (m, sub) => html`<div class="row act" style="padding:0" key=${m.item}><button class="row" onClick=${() => put(m)} aria-label=${`Уложить: ${label(m.item)}`}><span class=${`pip ${m.critical ? 'must' : ''}`} title=${m.critical ? 'Нельзя забыть' : ''}>${m.critical ? '!' : ''}</span><span><b>${label(m.item)}</b><small>${sub}</small></span></button>${st === 'pack' ? html`<button class="mini" title="Показать, где лежит" aria-label=${`Показать, где лежит ${label(m.item)}`} onClick=${() => { app.select({ item: m.item }); viewer?.focus({ item: m.item }) }}><${Icon} n="pin" s=${16} /></button>` : html`<button class="mini" title="Не едет обратно" aria-label=${`Не едет обратно: ${label(m.item)}`} onClick=${() => settle(m.item)}><${Icon} n="dots" s=${16} /></button>`}</div>${instead(m)}`
-  const where = m => { const i = inv.items.get(m.item), l = m.last, r = app.gear.readings.get(m.item), parts = [l?.place ? app.path(l.place, 2) || app.path(l.place) : 'место неизвестно', l?.doubt && 'там не нашли', { worn: 'ждёт стирки', wash: 'в стирке' }[notClean(app, trip, m.item)?.state], app.gear.links.some(k => [dev(k.from), dev(k.to)].includes(m.item) && !apartEnds(inv, k).length) && 'подключено, сначала отсоедините', i.power && r && powerState(r) !== 'full' && `заряд ${Math.round(r.level * 100)}%`]; return parts.filter(Boolean).join(' · ') }
+  const row = (m, sub) => html`<div class="row act" style="padding:0" key=${m.item}><button class="row" disabled=${st === 'pack' && (!inv.items.has(m.item) || !!inv.items.get(m.item).retired)} onClick=${() => put(m)} aria-label=${`Уложить: ${label(m.item)}`}><span class=${`pip ${m.critical ? 'must' : ''}`} title=${m.critical ? 'Нельзя забыть' : ''}>${m.critical ? '!' : ''}</span><span><b>${label(m.item)}</b><small>${sub}</small></span></button>${st === 'pack' ? html`<button class="mini" title="Показать, где лежит" aria-label=${`Показать, где лежит ${label(m.item)}`} onClick=${() => { app.select({ item: m.item }); viewer?.focus({ item: m.item }) }}><${Icon} n="pin" s=${16} /></button>` : html`<button class="mini" title="Не едет обратно" aria-label=${`Не едет обратно: ${label(m.item)}`} onClick=${() => settle(m.item)}><${Icon} n="dots" s=${16} /></button>`}</div>${instead(m)}`
+  const where = m => {
+    const i = inv.items.get(m.item)
+    if (!i || i.retired) return 'Вещи нет в инвентаре. Проверьте список поездки.'
+    const l = m.last, r = app.gear.readings.get(m.item), parts = [
+      i.fits && 'съёмная часть, проверьте отдельно',
+      l?.place ? `последняя отметка: ${app.path(l.place)}` : 'место неизвестно',
+      l?.attached && `по связи с вещью «${label(l.via)}»`,
+      l?.doubt && 'там не нашли', { worn: 'ждёт стирки', wash: 'в стирке' }[notClean(app, trip, m.item)?.state], app.gear.links.some(k => [dev(k.from), dev(k.to)].includes(m.item) && !apartEnds(inv, k).length) && 'подключено, сначала отсоедините', i.power && r && powerState(r) !== 'full' && `заряд ${Math.round(r.level * 100)}%`]
+    return parts.filter(Boolean).join(' · ')
+  }
   const settle = id => app.setDialog({ type: 'custom', body: close => html`<${Modal} title=${`${label(id)}: что случилось?`} onClose=${close}><div class="form">${Object.entries(SETTLE).map(([k, s]) => html`<${Btn} onClick=${() => { close(); app.send([{ kind: 'trip.settle', trip: trip.id, item: id, leg: leg || trip.legs.at(-1).id, as: k }], `${label(id)}: ${s.label.toLowerCase()}`) }}>${s.label}</${Btn}>`)}<p class="muted">Одолженное, оставленное и потерянное останется в памяти поездки, пока вещь снова не увидят.</p></div></${Modal}>` })
   const leave = () => c.ready ? app.send([depart(inv, trip, leg), ...(st === 'pack' ? leftPlugged(app, trip, c.packed) : [])], st === 'pack' ? 'Хорошей поездки. На обратном пути всё проверим заново.' : next ? `Всё с вами. Следующая проверка перед выездом: ${next.from || next.label}.` : 'Всё с вами. Хорошей дороги.') : app.setDialog({ type: 'custom', body: close => html`<${Leave} trip=${trip} leg=${leg} onClose=${close} />` })
   const forgot = st === 'pack' ? forgottenParts(inv, trip) : [], all = (checking ? list : lastTaken(trip)).map(id => inv.items.get(id)).filter(Boolean), items = all.filter(i => !trip.wear.has(i.id)).map(i => trip.qty[i.id] > 1 ? { ...i, n: trip.qty[i.id] } : i), inside = new Set(checking ? c.packed : st === 'road' ? items.map(i => i.id) : unpacking(inv, trip).filter(u => !u.put).map(u => u.item)), left3 = checking ? c.missing.length : stops.reduce((a, s) => a + s.list.length, 0), total = checking ? list.length : all.length
@@ -74,9 +125,10 @@ function Trip({ trip }) {
       <div class="steps" style=${`grid-template-columns:repeat(${steps.length},1fr)`}>${steps.map((s, i) => html`<span title=${s} class=${i === at ? 'now' : i < at ? 'past' : ''}>${s}</span>`)}</div>
       <${Quiet} trip=${trip} />
       ${st === 'pack' && html`<${NextStep} trip=${trip} />`}
-      ${st === 'pack' && !!metres && html`<small>По квартире ${num(metres, 0)} м в этом порядке.</small>`}
+      ${st === 'pack' && way.incomplete && html`<small>Маршрут построен не полностью. Сверьтесь со списком комнат.</small>`}
+      ${st === 'pack' && !!metres && html`<small>Между комнатами около ${num(metres, 0)} м в этом порядке.</small>`}
       ${!!forgot.length && html`<div class="note warm">${forgot.map(id => html`<div class="banner"><span><b>${label(id)}</b> снимается с вещи «${label(inv.items.get(id).fits)}», а в списке её нет.</span><${Btn} class="small" onClick=${() => app.send([{ kind: 'trip.need', trip: trip.id, item: id }], `${label(id)}: в списке поездки`)}>Взять</${Btn}></div>`)}</div>`}
-      ${st === 'pack' && sorted.map(s => html`<div class="group" key=${s.room || 'none'}><header>${s.room ? html`<button class="num" aria-label="Показать комнату" style="text-align:center" onClick=${() => viewer?.focus({ room: s.room })}>${way.order.indexOf(s.room) + 1}</button>` : html`<span class="num">?</span>`}<h3>${s.room ? inv.places.get(s.room)?.label : s.list.every(m => m.last?.place) ? 'Не дома' : 'Место неизвестно'}</h3></header>${s.list.map(m => row(m, where(m)))}</div>`)}
+      ${st === 'pack' && sorted.map(s => html`<div class="group" key=${s.key}><header>${s.room ? html`<button class="num" aria-label="Показать комнату" style="text-align:center" onClick=${() => viewer?.focus({ room: s.room })}>${way.order.indexOf(s.room) + 1}</button>` : html`<span class="num">?</span>`}<h3>${s.room ? inv.places.get(s.room)?.label : s.reason}</h3></header>${s.list.map(m => row(m, where(m)))}</div>`)}
       ${[['Надеть на себя', tail.filter(m => trip.wear.has(m.item))], ['В последний момент', tail.filter(m => !trip.wear.has(m.item))]].map(([title, l]) => !!l.length && html`<div class="group" key=${title}><header><span class="num"><${Icon} n="clock" s=${14} /></span><h3>${title}</h3></header>${l.map(m => row(m, where(m)))}</div>`)}
       ${st === 'return' && html`<div class="note">${trip.legs.length > 2 && here.from ? html`<b>Перед выездом: ${here.from}.</b> ` : ''}Проверяем заново: то, что вещь лежала в рюкзаке по дороге туда, ничего не доказывает.</div>${c.missing.length ? html`<div class="group">${c.missing.map(m => row(m, [inv.items.get(m.item)?.fits && `съёмная часть, проверьте отдельно`].filter(Boolean).join(' · ') || 'ещё не видели на этом пути'))}</div>` : ''}<${Btn} icon="plus" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${Gain} trip=${trip} leg=${leg} onClose=${close} />` })}>Появилось в поездке</${Btn}><${Sweep} trip=${trip} leg=${leg} />`}
       ${checking && !!(c.packed.length + c.settled.length) && html`<${Section} title=${`Проверено: ${c.packed.length + c.settled.length} из ${list.length}`}>${c.packed.map(id => { const l = locate(inv, id); return html`<button class="row done" key=${id} onClick=${() => take(id)} aria-label=${`Снять отметку: ${label(id)}`}><span class="pip"><${Icon} n="check" s=${14} /></span><span><b>${label(id)}</b>${l.attached && html`<small>на вещи: ${label(l.via)}</small>`}</span></button>` })}${c.settled.map(s => html`<button class=${`row ${s.open ? 'lost' : 'done'}`} key=${s.item} onClick=${() => app.send([{ kind: 'trip.settle', trip: trip.id, item: s.item, leg, as: null }], `${label(s.item)}: снова в списке`)}><span class="pip"><${Icon} n=${s.open ? 'warn' : 'check'} s=${13} /></span><span><b>${label(s.item)}</b><small>${SETTLE[s.as]?.label.toLowerCase()}</small></span></button>`)}</${Section}>`}
