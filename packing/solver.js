@@ -427,6 +427,7 @@
     let cur = best, round = 0
     while (best && inTime()) {
       const f = (now() - t0) / budget, r4 = Math.min(3, Math.floor(f / 0.16))
+      if (f >= 1) break
       if (r4 !== round) {
         round = r4
         if (r4 === 3) cur = best
@@ -455,6 +456,7 @@
           g.order.splice((rand() * at) | 0, 0, g.order.splice(at, 1)[0]); if (rand() < 0.5) g.p = Math.min(1, g.p + 0.15)
         }
       }
+      if (!inTime()) break
       const e = evaluate(g), d = e.m.score - cur.m.score
       if (d < 0 || rand() < Math.exp(-d / temp)) cur = e
       if (e !== best && rand() < 0.004) cur = best
