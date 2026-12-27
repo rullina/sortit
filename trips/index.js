@@ -1,5 +1,6 @@
 // W06 · Trips and returns. Reads the shared event log plus W02 projections, never writes item records.
 // A trip has legs. Every leg starts with nothing proven: each thing has to be checked again before leaving.
+import { withEvidence, proven } from './evidence.js'
 import { locate, within, partsOf, ordered } from '../inventory/index.js'
 
 export const LEGS = [{ id: 'out', label: 'Туда' }, { id: 'back', label: 'Обратно' }]
@@ -11,7 +12,8 @@ export const SETTLE = {
 
 export function fold(events) {
   const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
-  for (const { e, t } of ordered(events)) {
+  const rows = ordered(events)
+  for (const { e, t } of rows) {
     if (voided.has(e.id) || done.has(e.id) || !String(e.kind).startsWith('trip.')) continue
     done.add(e.id)
     if (e.kind === 'trip.plan') {
@@ -32,7 +34,7 @@ export function fold(events) {
       case 'trip.close': trip.closed = { at: t, id: e.id }; break
     }
   }
-  return trips
+  return withEvidence(trips, rows, voided)
 }
 
 // stops between leaving home and coming back. Each one gets its own check before leaving it
@@ -63,18 +65,6 @@ export function due(trip, leg) {
   const before = trip.departed.get(trip.legs[k - 1].id), list = before ? [...before.took] : [...trip.need]
   for (const [item, g] of trip.gained) if (legIndex(trip, g.leg) <= k && !list.includes(item)) list.push(item)
   return list
-}
-
-// was this very thing seen going into the bag on this leg?
-function proven(inv, trip, leg, id, depth = 0) {
-  const l = locate(inv, id)
-  if (!l || depth > 9) return false
-  const mine = x => x.leg === leg && (x.trip === undefined || x.trip === trip.id)
-  if (l.attached) { // riding on another thing counts only if somebody saw it attached during this leg
-    const host = inv.hosts.get(id)
-    return mine(host) && proven(inv, trip, leg, host.to, depth + 1)
-  }
-  return l.kind === 'packed' && mine(l)
 }
 
 // One check for one leg. ready is true only when every due thing is proven or knowingly settled.
