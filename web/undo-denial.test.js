@@ -64,8 +64,8 @@ async function open(t, events) {
   return { io, s, verify, click, releases, notifications, notices }
 }
 
-for (const [leg, events] of [['out', out], ['back', back]]) {
-  for (const mode of ['denied', 'noop']) test(leg + ' repeated ' + mode + ' undo preserves the check and retries once', async t => {
+function repeatedRefusal(events, mode) {
+  return async t => {
     const { io, s, click, notices, verify, notifications } = await open(t, events)
     io.disk = JSON.stringify(JSON.parse(io.disk), null, 2) // compare with the exact prewrite bytes
     const disk = io.disk, before = s.view, last = s.undoable
@@ -97,9 +97,11 @@ for (const [leg, events] of [['out', out], ['back', back]]) {
     assert.notEqual(notices.at(-1).kind, 'bad')
     assert.notEqual(notices.at(-1).text, notices[0].text)
     verify(false)
-  })
+  }
+}
 
-  for (const mode of ['stripped', 'corrupt', 'substituted', 'reformatted']) test(leg + ' rejects ' + mode + ' recovery envelope even when events match', async t => {
+function changedEnvelope(events, mode) {
+  return async t => {
     const { io, s, click, notices, releases, notifications } = await open(t, events)
     const original = s.log
     io.rewrite = data => {
@@ -126,9 +128,11 @@ for (const [leg, events] of [['out', out], ['back', back]]) {
     if (mode === 'corrupt') assert.equal(reopened.trouble, 'read')
     else assert.deepEqual(reopened.log, disk.events)
     assert.equal(reopened.prior === prior, mode === 'reformatted')
-  })
+  }
+}
 
-  for (const mode of ['readback', 'divergent', 'unreplayable']) test(leg + ' ' + mode + ' verification refuses success and revokes the writer', async t => {
+function unverifiedUndo(events, mode) {
+  return async t => {
     const { io, s, click, notices, verify, releases, notifications } = await open(t, events)
     io.mode = mode
     const original = s.log
@@ -159,8 +163,28 @@ for (const [leg, events] of [['out', out], ['back', back]]) {
       assert.equal(reopened.log.at(-1).kind, 'void')
       assert.equal(check(reopened.view.inv, reopened.view.trips.get('A')).ready, false)
     } else assert.equal(io.disk, io.alternate)
-  })
+  }
 }
+
+test('out repeated denied undo preserves the check and retries once', repeatedRefusal(out, 'denied'))
+test('out repeated noop undo preserves the check and retries once', repeatedRefusal(out, 'noop'))
+test('out rejects stripped recovery envelope even when events match', changedEnvelope(out, 'stripped'))
+test('out rejects corrupt recovery envelope even when events match', changedEnvelope(out, 'corrupt'))
+test('out rejects substituted recovery envelope even when events match', changedEnvelope(out, 'substituted'))
+test('out rejects reformatted recovery envelope even when events match', changedEnvelope(out, 'reformatted'))
+test('out readback verification refuses success and revokes the writer', unverifiedUndo(out, 'readback'))
+test('out divergent verification refuses success and revokes the writer', unverifiedUndo(out, 'divergent'))
+test('out unreplayable verification refuses success and revokes the writer', unverifiedUndo(out, 'unreplayable'))
+
+test('back repeated denied undo preserves the check and retries once', repeatedRefusal(back, 'denied'))
+test('back repeated noop undo preserves the check and retries once', repeatedRefusal(back, 'noop'))
+test('back rejects stripped recovery envelope even when events match', changedEnvelope(back, 'stripped'))
+test('back rejects corrupt recovery envelope even when events match', changedEnvelope(back, 'corrupt'))
+test('back rejects substituted recovery envelope even when events match', changedEnvelope(back, 'substituted'))
+test('back rejects reformatted recovery envelope even when events match', changedEnvelope(back, 'reformatted'))
+test('back readback verification refuses success and revokes the writer', unverifiedUndo(back, 'readback'))
+test('back divergent verification refuses success and revokes the writer', unverifiedUndo(back, 'divergent'))
+test('back unreplayable verification refuses success and revokes the writer', unverifiedUndo(back, 'unreplayable'))
 
 test('an unseen replacement invalidates the old action even when event IDs repeat', async t => {
   const { io, s } = await open(t, back)
