@@ -74,6 +74,45 @@ test('looking and not finding keeps the last place and marks it doubtful', () =>
   log = feed([...log, { id: 'f', kind: 'seen', item: 'head', place: 's03' }]); assert.equal(locate(project(log), 'head').doubt, null)
 })
 
+test('only relevant searches change doubt, including after reload and correction', () => {
+  for (const id of ['obs4', 'obs6']) {
+    const base = until(id), bag = { id: 'miss', kind: 'absent', item: 'head', place: 'bag' }
+    const elsewhere = { id: 'other', kind: 'absent', item: 'head', place: 'cab' }
+    const read = (...events) => locate(project(JSON.parse(JSON.stringify(feed([...base, ...events])))), 'head')
+    assert.equal(read(elsewhere).doubt, null)
+    const l = read(bag, elsewhere)
+    assert.equal(l.place, 'front'); assert.equal(l.event, id); assert.equal(l.doubt.id, bag.id)
+    const found = { ...base.at(-1), id: 'recheck' }
+    assert.equal(read(bag, elsewhere, found).doubt, null)
+    assert.deepEqual(read(bag, elsewhere, found, { id: 'undo', kind: 'void', of: found.id }), l)
+    assert.equal(read(bag, elsewhere, { id: 'undo', kind: 'void', of: bag.id }).doubt, null)
+  }
+})
+
+test('moving a container cannot change which searches contradicted a sighting', () => {
+  const move = { id: 'move', kind: 'place.move', place: 'front', to: 'cab' }
+  const check = place => locate(project(feed([...until('obs4'), { id: 'miss', kind: 'absent', item: 'head', place }, move])), 'head')
+  assert.equal(check('cab').doubt, null)
+  assert.equal(check('bag').doubt.id, 'miss')
+})
+
+test('a part inherits host doubt but keeps its own failed check when the host moves', () => {
+  const base = [...until('obs3'), { id: 'clip', kind: 'attached', item: 'head', to: 'stand' }]
+  const search = { id: 'miss', kind: 'absent', item: 'stand', place: 'bag' }
+  const elsewhere = { id: 'other', kind: 'absent', item: 'head', place: 'cab' }
+  const move = { id: 'move', kind: 'seen', item: 'stand', place: 'cab' }
+  const read = (...events) => project(feed([...base, ...events]))
+  assert.equal(locate(read(elsewhere), 'head').doubt, null)
+  const s = read(search, elsewhere), l = locate(s, 'head')
+  assert.equal(l.doubt.id, search.id); assert.equal(l.event, 'clip'); assert.equal(l.via, 'stand')
+  assert.equal(history(s, 'head').at(0).id, 'obs2')
+  assert.equal(locate(read(search, move), 'head').doubt, null)
+  const miss = { ...search, id: 'part', item: 'head' }, moved = locate(read(search, miss, move), 'head')
+  assert.equal(moved.place, 'cab'); assert.equal(moved.doubt.id, miss.id); assert.equal(moved.doubt.place, 'bag')
+  const found = locate(read(search, miss, move, { id: 'found', kind: 'seen', item: 'head', place: 'front' }), 'head')
+  assert.equal(found.doubt, null); assert.equal(found.via, undefined)
+})
+
 test('many events at once end where one by one does', () => {
   const at = n => `2026-12-0${n}T10:00:00Z`, list = [
     { id: '1', kind: 'place.add', place: 'r', label: 'R', at: at(1) }, { id: '2', kind: 'item.add', item: 'a', label: 'A', at: at(1) }, { id: '2', kind: 'item.add', item: 'a', label: 'A', at: at(1) },

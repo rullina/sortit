@@ -23,7 +23,21 @@ const same = (a, b) => {
   return clean(a) === clean(b)
 }
 
-export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), doubts: new Map(), voided: new Set() })
+export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), detached: new Set(), doubts: new Map(), voided: new Set() })
+
+// The same walk validates a proposed link and resolves an existing one. The nearest failed check wins.
+function traceHost(state, part, to) {
+  const visited = new Set([part])
+  let doubt = state.doubts.get(part)
+  while (!visited.has(to)) {
+    visited.add(to)
+    doubt ??= state.doubts.get(to)
+    const next = state.hosts.get(to)
+    if (!next) return { id: to, doubt: doubt ?? null }
+    to = next.to
+  }
+  return null
+}
 
 // ---- can this event be accepted on top of the current state? null = yes, otherwise a reason
 export function objection(state, e) {
@@ -64,8 +78,7 @@ export function objection(state, e) {
     case 'absent': return !item(e.item) ? 'unknown-item' : !place(e.place) ? 'unknown-place' : null
     case 'attached':
       if (!item(e.item) || !item(e.to)) return 'unknown-item'
-      for (let h = e.to, n = 0; h && n < 99; h = state.hosts.get(h)?.to, n++) if (h === e.item) return 'cycle'
-      return null
+      return traceHost(state, e.item, e.to) ? null : 'cycle'
     case 'detached': return !item(e.item) ? 'unknown-item' : state.hosts.has(e.item) ? null : 'not-attached'
     case 'void': return e.of ? null : 'no-event'
     default: return String(e.kind || '').includes('.') ? null : 'unknown-kind' // other streams keep their own kinds in the same log
@@ -90,7 +103,12 @@ function apply(state, e, t) {
       state.doubts.delete(e.item); state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
       break
     }
-    case 'absent': state.doubts.set(e.item, { place: e.place, id: e.id, at: t }); break // looked there and did not find it. Not a proof of loss
+    case 'absent': {
+      // Compare at search time. A later move or a search elsewhere cannot undo a failed check.
+      const focus = locate(state, e.item)?.place
+      if (focus && within(state, focus, e.place)) state.doubts.set(e.item, { place: e.place, id: e.id, at: t })
+      break
+    }
     case 'attached': state.doubts.delete(e.item); state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
     case 'detached': state.hosts.delete(e.item); break
   }
@@ -146,17 +164,26 @@ export const within = (state, id, ancestor) => chain(state, id).some(p => p.id =
 // Last known location. It is a focus for a search, never a proof that the thing is there.
 // exact = the place has no numbered parts that the report left open. A box or a bag standing there is not such a part.
 export function locate(state, id) {
-  const host = state.hosts.get(id), doubt = state.doubts.get(id) || null
+  const host = state.hosts.get(id)
   if (host) {
-    const at = locate(state, host.to)
-    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt }
+    if (state.items.get(id)?.retired) return null
+    const root = traceHost(state, id, host.to)
+    if (!root) return null
+    const at = directLocation(state, root.id)
+    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt: root.doubt }
   }
+  return directLocation(state, id)
+}
+
+function directLocation(state, id) {
+  if (state.detached?.has(id) || state.items.get(id)?.retired) return null
+  const doubt = state.doubts.get(id) || null
   const list = state.sightings.get(id)
   if (!list || !list.length) return null
   const last = list[list.length - 1]
   let before = null
   for (let k = list.length - 2; k >= 0 && !before; k--) if (list[k].place !== last.place) before = list[k]
-  return { place: last.place, exact: !childrenOf(state, last.place).some(p => p.type !== 'box' && p.type !== 'bag'), event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt: doubt && within(state, last.place, doubt.place) ? doubt : null }
+  return { place: last.place, exact: !childrenOf(state, last.place).some(p => p.type !== 'box' && p.type !== 'bag'), event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt }
 }
 
 export const history = (state, id) => [...(state.sightings.get(id) || [])].reverse()
