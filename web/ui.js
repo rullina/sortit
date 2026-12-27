@@ -8,6 +8,14 @@ export const App = createContext(null)
 export const useApp = () => useContext(App)
 
 const P = {
+  'find-head': 'M5 3h14v3H5zM10 6v2a5 5 0 1 0 4 0V6M7 14v4h10v-4m-5 4v3M6 21h12m-1-10h4v3h-4M10 12h1',
+  'find-hub': 'M5 8h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2v-8q0-2 2-2zM8 8V4h8v4M6 12h6v4H6zm11 0h.1M17 16h.1',
+  'find-camera': 'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM16 13.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0M18.5 10h.2',
+  'find-laptop': 'M4 16V5h16v11m-16 0-2 3h20l-2-3ZM11 8h2',
+  'find-battery': 'M4 5h6v15H4zM6 3h2m6 2h6v15h-6zM16 3h2M4 10h6m4 0h6',
+  'find-keys': 'M13 12a5 5 0 1 0-2-2L3 18v3h4v-3h3v-3ZM17 7h.1',
+  'find-stand': 'M10 3h4v6h-4zM12 9v12M5 21l7-9 7 9M8 13h8',
+
   shirt: 'M8.5 4c.7 1.8 6.300 1.800 7 0L21 6.800l-2 5-2.500-.8V20h-9v-9L5 11.800l-2-5z',
   list: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
   save: 'M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14',
