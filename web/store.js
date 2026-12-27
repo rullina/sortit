@@ -71,7 +71,41 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
-    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); if (r.reason === 'unreadable-log') undoStack.push(last); return r.ok ? last : null },
+    undo() {
+      const last = undoStack.at(-1)
+      if (!last || this.sync() === false || this.readOnly || last !== undoStack.at(-1)) return null
+      // Ordinary edits may be memory-only. Undo must not claim to retract a durable check
+      // until the entire group is durable. Keep the original action available on denial.
+      const voids = last.ids.map(of => ({ id: newId('e'), received: now(), kind: 'void', of }))
+      const { events: next, receipts } = appendAll(log, voids)
+      if (receipts.some(r => r.status !== 'accepted') || !save(next)) return null
+
+      let saved
+      try { saved = JSON.parse(storage.read()) } catch { /* write acknowledged, verification unavailable */ }
+      const supportedLog = supported(saved) && Array.isArray(saved.events)
+      const actual = supportedLog && JSON.stringify(saved.events)
+      if (supportedLog && saved.gen === gen && actual === JSON.stringify(next)) {
+        log = next; undoStack.pop(); changed(); return last
+      }
+      if (supportedLog && (!saved.gen || saved.gen === gen) && actual === JSON.stringify(log)) {
+        trouble = 'write'; return null // silent refusal, safe to retry
+      }
+      // Never compensate with another write. Expose a different primary only if it
+      // replays intact. Otherwise preserve the acknowledged write as an unverified copy.
+      let recovery = next
+      if (supportedLog && validBatch(saved.events)) {
+        try {
+          if (appendAll([], saved.events, { strict: false }).events.length === saved.events.length) {
+            projections(saved.events)
+            recovery = saved.events; gen = saved.gen || gen
+          }
+        } catch { /* do not publish an unreadable projection */ }
+      }
+      log = recovery
+      undoStack = []; view = null; trouble = 'read'
+      storage.onUnreadable?.()
+      return null
+    },
     // another tab may have written meanwhile: keep the union, by id
     sync(tell = true) { const saved = load(); if (saved === undefined) return false; if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g'), keep) {

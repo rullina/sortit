@@ -77,7 +77,14 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { if (store.readOnly) return say(REASONS[store.lockReason], 'bad'); const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => {
+    if (store.readOnly) return say(REASONS[store.lockReason], 'bad')
+    const target = store.undoable
+    if (!target) return say('Отменять нечего')
+    if (store.undo()) return say('Отменено')
+    if (store.readOnly || store.trouble === 'read') return say(REASONS['unreadable-log'], 'bad')
+    say('Не удалось отменить действие.', 'bad', store.undoable === target)
+  }
   const jumpTo = useRef(null), previous = useRef(null)
   const select = (s, jump) => { jumpTo.current = jump ? s : null; setSel(s || {}); if (jump && tab !== 'home' && tab !== 'things') go('home') }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); if (t !== tab || round || dress || journal) setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
