@@ -181,6 +181,51 @@ export function Menu({ first = null, onClose: close }) {
   const refused = (message = refusal) => {
     setFailure(message); app.say(message, 'bad'); return false
   }
+  const previousTitle = 'Прежние записи · Без фото'
+  const readPrevious = () => {
+    if (store.readOnly) return null
+    try { return app.aside.read() } catch { return undefined }
+  }
+  const previous = (step === 'data' || (failure && step?.restore)) ? readPrevious() : null
+  const openPrevious = () => {
+    if (!ready(false)) return
+    const unsupported = () => {
+      const message = 'Не подошли: прежние записи.'
+      setStep({ error: message }); app.say(message, 'bad')
+    }
+    if (typeof previous !== 'string' || previous !== readPrevious() || /[\uD800-\uDFFF]/u.test(previous)) return unsupported()
+    try {
+      const photos = JSON.parse(previous)?.photos
+      if (incomplete(readBackup(previous))) return unsupported()
+      if (photos !== undefined && (!photos || typeof photos !== 'object' || Array.isArray(photos) || Object.keys(photos).length)) return unsupported()
+    } catch { return unsupported() }
+    // Preserve the stored inner JSON, including whitespace. Never serialize the active log.
+    session.previous = previous
+    setStep('previous')
+  }
+  if (step === 'previous' && session.previous && !store.readOnly) {
+    const snapshot = session.previous
+    const current = () => ready(false) && (readPrevious() === snapshot || refused())
+    const download = async () => {
+      if (!current()) return
+      let ok = false
+      try { ok = await saveFile('sortit-previous.json', snapshot, 'application/json') } catch { /* leave the text available */ }
+      if (!active() || store.readOnly || generation !== store.gen) return
+      if (!ok) return refused(downloadFailed)
+      setFailure(null)
+      if (!globalThis.claude?.use) app.say('Копия скачивается. Если файла нет, возьмите копию текстом.')
+    }
+    const copy = async () => {
+      if (!current()) return
+      let message = 'Скопировано'
+      try { await navigator.clipboard.writeText(snapshot) } catch { message = 'Скопируйте вручную: Ctrl+A, Ctrl+C в этом поле' }
+      if (active() && !store.readOnly && generation === store.gen) app.say(message)
+    }
+    return html`<${Modal} title=${previousTitle} wide onClose=${onClose}><div class="form">${warning}
+      <textarea rows="10" readOnly aria-label="Копия данных" value=${snapshot} onFocus=${e => e.target.select()}></textarea>
+      <div class="bar"><${Btn} kind="main" icon="down" onClick=${download}>Скачать копию</${Btn}><${Btn} onClick=${copy}>Скопировать</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div>
+    </div></${Modal}>`
+  }
   const replace = events => {
     if (!ready()) return false
     const pending = transfer(store)
@@ -206,13 +251,21 @@ export function Menu({ first = null, onClose: close }) {
     const receipt = { text, warning: store.log === restoredLog ? storageWarning : 'Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.' }
     if (n !== pics) transfer(store).warning = receipt
     result(photoReceipt(store, receipt), n === pics && !store.trouble ? 'ok' : 'bad')
-  }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
+  }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}>${failure && previous !== null && html`<${Btn} icon="down" onClick=${openPrevious}>${previousTitle}</${Btn}>`}</div></div></${Modal}>`
   if (step === 'clean' || step === 'example') return html`<${Modal} title=${step === 'clean' ? 'Начать со своими вещами?' : 'Вернуть пример?'} onClose=${onClose}><div class="form">${warning}<p>${step === 'clean' ? `${things(n)} и поездки будут убраны, комнаты и шкафы останутся.` : 'Все нынешние записи заменит пример с выдуманными вещами.'}</p><p class="muted">Нынешние записи останутся в этом меню до следующей замены. Надёжнее ещё и сохранить копию.</p><div class="bar"><${Btn} icon="down" onClick=${() => ready(false) && backup(app)}>Сначала сохранить копию</${Btn}></div><div class="bar"><${Btn} kind="main" onClick=${step === 'clean' ? clean : () => { if (replace(seedEvents(home.seed))) result('Пример на месте') }}>${step === 'clean' ? 'Начать чисто' : 'Вернуть пример'}</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
   if (step === 'copy') return html`<${Modal} title="Копия текстом" wide onClose=${onClose}><div class="form"><p class="muted">Скопируйте и сохраните в файл. Чтобы вернуть, вставьте сюда такой же текст.</p><textarea rows="10" aria-label="Копия данных" value=${text} onInput=${e => setText(e.target.value)} onFocus=${e => e.target.select()}></textarea><div class="bar"><${Btn} kind="main" onClick=${async () => { try { await navigator.clipboard.writeText(text); app.say('Скопировано') } catch { app.say('Скопируйте вручную: Ctrl+A, Ctrl+C в этом поле') } }}>Скопировать</${Btn}><${Btn} onClick=${() => check(text)}>Вернуть из этого текста</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
-  const old = step === 'data' && app.aside.read(), at = old && /"exported": ?"([^"]+)/.exec(old), before = at && new Date(at[1]).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), light = app.viewer?.stats().lite, Item = ({ icon, name, sub, ...p }) => html`<button class="row" ...${p}><${Icon} n=${icon} /><span><b>${name}</b><small>${sub}</small></span></button>`
+  const old = step === 'data' && previous, at = old && /"exported": ?"([^"]+)/.exec(old), before = at && new Date(at[1]).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), light = app.viewer?.stats().lite, Item = ({ icon, name, sub, ...p }) => html`<button class="row" ...${p}><${Icon} n=${icon} /><span><b>${name}</b><small>${sub}</small></span></button>`
+  let photoNote = ''
+  if (before) {
+    try {
+      const photos = JSON.parse(old)?.photos
+      if (!photos || typeof photos !== 'object' || !Object.keys(photos).length) photoNote = '. Без фото'
+    } catch { /* The existing restore check reports malformed copies. */ }
+  }
   if (step === 'data' || step?.error) return html`<${Modal} title="Копия и данные" onClose=${onClose}>${step?.error && html`<div class="note hot" role="alert" style="margin-bottom:10px">${step.error}</div>`}<p class=${store.trouble ? "note hot" : "muted"} style="margin-bottom:8px">${store.trouble ? storageWarning : app.cloud === 'saved' ? 'Записи хранятся в этом браузере и в вашем Claude' : 'Записи хранятся только в этом браузере'}${store.trouble ? ' ' : ': '}${count(store.log.length, 'событие', 'события', 'событий')}, ${things(n)}.</p>
     <${Item} icon="save" name="Скачать копию" sub=${photoCount() ? `Файл со всеми записями и фото (${photoCount()})` : 'Файл со всеми записями'} onClick=${() => ready(false) && backup(app)} /><${Item} icon="box" name="Вернуть из копии" sub="Файл заменит нынешние записи" onClick=${() => pick(log)} /><${Item} icon="edit" name="Копия текстом" sub=${photoCount() ? 'Если файлы не скачиваются. Без фото' : 'Если файлы не скачиваются'} onClick=${() => { if (ready(false)) { setText(store.export()); setStep('copy') } }} />
-    ${before && html`<${Item} icon="undo" name="Вернуть прежние записи" sub=${`Те, что были до замены ${before}`} onClick=${() => check(app.aside.read())} />`}
+    ${before && html`<${Item} icon="undo" name="Вернуть прежние записи" sub=${`Те, что были до замены ${before}${photoNote}`} onClick=${() => ready(false) && check(readPrevious())} />`}
+    ${step === 'data' && previous !== null && html`<${Item} icon="down" name=${previousTitle} sub="Скачать копию · Копия текстом" onClick=${openPrevious} />`}
     <${Item} icon="broom" name="Начать со своими вещами" sub="Комнаты и шкафы останутся" onClick=${() => setStep('clean')} /><${Item} icon="turn" name="Вернуть пример" sub="Выдуманные вещи и поездка" onClick=${() => setStep('example')} />
     <${Item} icon="home" name="Загрузить свой план квартиры" sub="Файл с комнатами и мебелью, только на этом компьютере" onClick=${() => pick(plan)} />${home.own && !window.SORTIT_HOME && html`<${Item} icon="x" name="Убрать свой план" sub="Вернётся вымышленная квартира" onClick=${() => { if (ready() && canReload()) { forgetHome(); location.reload() } }} />`}
     <${Item} icon="left" name="Назад" sub="Остальное меню" onClick=${() => setStep(null)} />
