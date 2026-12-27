@@ -1,15 +1,24 @@
 import { balance } from './bags.js'
 import { expired } from './bag-search.js'
+import { grams } from './bag-input.js'
 
 const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
 
 // Keep record IDs opaque. Generated copy IDs are local to this preview.
 export function request(items, toPack) {
-  const things = [], unknown = [], estimates = [], inferred = [], owner = new Map()
+  const things = [], unknown = [], estimates = [], inferred = [], protection = [], owner = new Map()
+  const mass = { known: 0, estimated: 0, missing: false }
   const used = new Set(items.map(i => i.id))
   for (const item of items) {
-    const t = toPack(item), n = item.n > 1 ? item.n : 1
+    const t = toPack(item), n = item.n ?? 1
+    if (!Number.isSafeInteger(n) || n < 1 || n > 1000) { unknown.push(item.label); mass.missing = true; continue }
     const label = item.label + (n > 1 ? ' × ' + n : '')
+    if (grams(item.massG)) mass.known += item.massG * n
+    else {
+      mass.missing = true
+      if (t?.kg > 0 && Number.isFinite(t.kg)) mass.estimated += Math.round(t.kg * 1000) * n
+    }
+    if ((item.fragile || t?.fragile) && !t?.envelopeMm) protection.push(label)
     if (!t) { unknown.push(label); continue }
     if (!item.sizeMm && !item.envelopeMm) {
       estimates.push(label)
@@ -26,7 +35,18 @@ export function request(items, toPack) {
       things.push(n > 1 ? { ...t, id, name: `${item.label}, ${k} из ${n}` } : t)
     }
   }
-  return { things, unknown, estimates, inferred, owner, by: new Map(things.map(t => [t.id, t])) }
+  return { things, unknown, estimates, inferred, protection, mass, owner, by: new Map(things.map(t => [t.id, t])) }
+}
+
+// The limit includes the empty bag and the whole requested list, even unplaced items.
+export function loadOf({ mass }, place) {
+  const shell = grams(place?.massG) ? place.massG : null
+  const limit = grams(place?.limitG) ? place.limitG : null
+  const known = mass.known + (shell || 0), total = known + mass.estimated
+  const missing = mass.missing || !shell || !Number.isSafeInteger(total)
+  const state = !limit ? 'unrated' : known > limit ? 'over' :
+    total > limit ? 'estimated-over' : missing ? 'unknown' : 'within'
+  return { state, total, limit, missing, shell }
 }
 
 export function status(input, r) {
@@ -66,14 +86,22 @@ export function preview(input, spec, r, solver) {
   const m = solver.measure(bag, list, { ...full, left: [] }, r.p)
   const out = { sleeve: [spec.w / 2, spec.d, 0.4 * spec.h], front: [spec.w / 2, 0, 0.2 * spec.h],
     side: [spec.w, spec.d / 2, 0.3 * spec.h], straps: [0, spec.d / 2, 0.5 * spec.h] }
-  const sits = balance(spec, [...(m.kg ? [{ kg: m.kg, x: m.centre[0], y: m.centre[1], z: m.centre[2] }] : []),
-    ...pockets.map(p => ({ kg: by.get(p.id).kg, x: out[p.pocket][0], y: out[p.pocket][1], z: out[p.pocket][2] }))])
   const deep = full.placed.filter(q => q.above).map(q => ({ id: list[q.i].id, above: q.above }))
   // The grid reserves whole cells. Draw the actual envelope in the centred aperture.
   const placed = bag.span ? full.placed.map(q => {
     const [w, d] = list[q.i].shapes[q.si].size.map(v => v / 10)
     return { ...q, w, d, x: q.x + (spec.w - bag.span[0] / 10) / 2, y: q.y + (spec.d - bag.span[1] / 10) / 2 }
   }) : full.placed
+  const centres = new Map(pockets.map(p => [p.id, out[p.pocket]]))
+  for (const q of placed) centres.set(list[q.i].id, [q.x + q.w / 2, q.y + q.d / 2, (q.z + q.zTop) / 2])
+  // Nested contents contribute their own mass at the host's estimated centre.
+  const weights = bag.span || !m.kg ? [] : [{ kg: m.kg, x: m.centre[0], y: m.centre[1], z: m.centre[2] }]
+  for (const step of steps) {
+    if (!bag.span && !step.host && !pockets.some(p => p.id === step.id)) continue
+    const [x, y, z] = centres.get(step.host ?? step.id)
+    weights.push({ kg: by.get(step.id).kg, x, y, z })
+  }
+  const sits = balance(spec, weights)
   return { ...input, steps, sits, deep, left: r.left, kg: steps.reduce((a, s) => a + by.get(s.id).kg, 0),
     layout: { placed, items: list, things: by, pockets, nested } }
 }

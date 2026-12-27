@@ -1,11 +1,11 @@
 // Adapter to packing/ (W07). Turns the list of a trip into things its solver understands and shows the result in its own viewer.
 import * as THREE from 'three'
-import { toPack } from './bag-input.js'
+import { grams, toPack } from './bag-input.js'
 export { toPack }
 import { kindOf, litres, specOf } from './bags.js'
 import { html, useEffect, useLayoutEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
 import { searchLane } from './bag-search.js'
-import { fit, preview, request, status, visibility } from './bag-plan.js'
+import { fit, loadOf, preview, request, status, visibility } from './bag-plan.js'
 import { scripts, viewer } from './bag-view.js'
 
 const src = f => window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href
@@ -66,15 +66,17 @@ function BagPanel({ items, inside, bag: place }) {
     ${state === 'timeout' && 'Расчёт не завершён. Основной отсек не проверен. '}
     ${(state === 'timeout' || state === 'error') && html`<button class="link" data-bag-retry="plan" onClick=${() => retry(attempt + 1)}>Повторить расчёт</button>`}
     ${plan && messages[plan.fit] && html`<small>${messages[plan.fit]}</small>`}
+    ${plan && !!plan.protection.length && html`<small>Проверьте защиту: ${plan.protection.join(', ')}. Хрупкие вещи в мягкой упаковке не сжимаем.</small>`}
     ${plan && !!plan.inferred.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.inferred.join(', ')}.</div>`}
     ${plan && !!plan.unknown.length && html`<div class="note warm"><b>Без размеров:</b> ${plan.unknown.join(', ')}. В раскладке их нет.</div>`}
     ${plan && !!plan.left.length && html`<div class="note warm"><b>${state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}.</div>`}
+    ${plan && !cur && state !== 'empty' && html`<${Weight} plan=${plan} place=${place} />`}
     </div>
     ${!!n && html`<${Model} plan=${plan} step=${step} inside=${inside} />
     <small>Проверьте застёжку вручную. Шаги не отмечают вещи собранными.</small>
     <div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>
     ${cur && html`<div class="note" role="status" data-bag-step=${step + 1}><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}<br /><button class="link" onClick=${() => { setPlay(false); setStep(null) }}>К проверенным вещам</button></div>`}
-    ${!cur && html`<${Weight} plan=${plan} place=${place} />`}`}
+    `}
     ${plan && !!plan.estimates.length && html`<small>Примерные размеры: ${plan.estimates.join(', ')}.</small>`}`
 }
 
@@ -121,9 +123,20 @@ function Model({ plan, step, inside }) {
     ${mode === 'flat' && html`<small>Без 3D. Доступны список и шаги. ${!new URLSearchParams(location.search).has('flat') && html`<button class="link" onClick=${() => retry(attempt + 1)}>Повторить 3D</button>`}</small>`}
     ${view && html`<div class="cams"><button aria-label="Приблизить" onClick=${() => view.zoom(1.18)}><${Icon} n="plus" s=${15} /></button><button aria-label="Отдалить" onClick=${() => view.zoom(0.85)}><${Icon} n="minus" s=${15} /></button></div>`}</div>`
 }
-function Weight({ plan, place }) { // how heavy it gets and how it sits on the back; an empty bag weighs nothing until somebody weighs it
-  const own = (place?.massG || 0) / 1000, all = plan.kg + own, most = (place?.limitG || 0) / 1000, over = most && all > most, kg = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' кг', bad = plan.sits?.bad || []
-  return html`<div class=${`note ${over ? 'hot' : bad.length ? 'warm' : ''}`}>${(plan.left.length || plan.unknown.length) ? 'Только для показанных вещей. ' : ''}<b>${over ? `Тяжелее предела на ${kg(all - most)}` : `Около ${kg(all)}`}</b>${over ? `: ${kg(all)} при пределе ${kg(most)}` : most ? `, предел ${kg(most)}` : ''}${own ? '' : ', без самой сумки'}.${bad.length ? ` ${bad.join('; ').replace(/^./, c => c.toUpperCase())}.` : ''}${plan.deep.length ? html`<br />Придётся доставать из глубины: ${plan.deep.map(d => plan.by.get(d.id).name).join(', ')}.` : ''}</div>`
+const overLimit = load => ['over', 'estimated-over'].includes(load?.state)
+function Load({ load }) {
+  const { total, limit, shell, missing } = load
+  const kg = g => String(g / 1000).replace('.', ',') + ' кг'
+  return html`<small data-bag-load=${load.state}>${overLimit(load) && html`<b>Тяжелее предела${missing ? ' по оценке' : ' на ' + kg(total - limit)}. </b>`}
+    ${total ? (missing ? 'Около ' : '') + kg(total) + ' за весь список' : 'Вес неизвестен'}${shell ? '' : ', без самой сумки'}${limit ? ', предел ' + kg(limit) : ', предел неизвестен'}.${missing ? ' Уточните вес.' : ''}</small>`
+}
+function Weight({ plan, place }) {
+  const load = loadOf(plan, place), bad = plan.sits?.bad || []
+  return html`<div class=${`note ${overLimit(load) ? 'hot' : bad.length ? 'warm' : ''}`}>
+    <${Load} load=${load} />
+    ${!!bad.length && html`<small>Примерный баланс показанных вещей: ${bad.join(', ')}.</small>`}
+    ${!!plan.deep?.length && html`<br />Придётся доставать из глубины: ${plan.deep.map(d => plan.by.get(d.id).name).join(', ')}.`}
+  </div>`
 }
 
 export function Compare(props) {
@@ -149,7 +162,7 @@ function Comparison({ items, bag: mine, bags, onPick, onClose }) {
         try {
           const r = data.things.length ? await lane.solve(one.spec, data.things, time(one.spec)) : null
           if (dead) return
-          setRows(x => [...x, { ...one, state: status(data, r), fit: fit(data, r), left: r?.left.map(id => data.by.get(id).name) || [] }])
+          setRows(x => [...x, { ...one, state: status(data, r), fit: fit(data, r), load: loadOf(data, one.own), left: r?.left.map(id => data.by.get(id).name) || [] }])
         } catch { if (!dead) setRows(x => [...x, { ...one, state: 'error' }]) }
       }
       if (!dead) setNow('')
@@ -160,15 +173,20 @@ function Comparison({ items, bag: mine, bags, onPick, onClose }) {
   return html`<${Modal} title="Во что это влезет" wide onClose=${onClose}><div class="form">
     ${input && !!input.unknown.length && html`<p>Размеры неизвестны: ${input.unknown.join(', ')}. Эти вещи не проверены.</p>`}
     ${input && !!input.estimates.length && html`<small>Примерные размеры: ${input.estimates.join(', ')}.</small>`}
-    ${rows.map(r => html`<div data-bag-row=${r.state} data-bag-fit=${r.fit} class=${`note ${r.state !== 'ready' ? 'warm' : ''}`} key=${r.id}>
+    ${input && !!input.protection.length && html`<small>Проверьте защиту: ${input.protection.join(', ')}. Хрупкие вещи в мягкой упаковке не сжимаем.</small>`}
+    ${rows.map(r => html`<div data-bag-row=${r.state} data-bag-fit=${r.fit} class=${`note ${overLimit(r.load) ? 'hot' : r.state !== 'ready' ? 'warm' : ''}`} key=${r.id}>
       <b>${r.name}, ${litres(r.spec)} л</b>${!r.own?.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />
       ${r.state === 'error' ? 'Не удалось примерить.' : r.state === 'timeout' ? 'Расчёт не завершён. Основной отсек не проверен.' :
         r.state === 'empty' ? 'Список пуст.' : messages[r.fit]}
       ${!!r.left?.length && html`<br />${r.state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}: ${r.left.join(', ')}.`}
-      ${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && ['candidate', 'estimate', 'partial'].includes(r.fit) ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
+      ${r.load && r.state !== 'empty' && html`<br /><${Load} load=${r.load} />`}
+      ${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && !overLimit(r.load) && ['candidate', 'estimate', 'partial'].includes(r.fit) ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
     ${now && html`<p class="muted" role="status">Примеряю: ${now}…</p>`}
     ${error && html`<p role="status">Сравнить сейчас не получилось.</p>`}
     ${retryable && html`<button class="link" data-bag-retry="compare" onClick=${() => retry(attempt + 1)}>Повторить сравнение</button>`}
     <p class="muted">Расчёт приблизительный. Проверьте проём, защиту вещей и застёжку вручную.</p></div></${Modal}>`
 }
-export const weigh = items => items.reduce((a, i) => { const t = window.Catalog && toPack(i); return a + (i.massG ? i.massG / 1000 : t ? t.kg : 0) }, 0)
+export const weigh = items => items.reduce((a, i) => {
+  const kg = grams(i.massG) ? i.massG / 1000 : window.Catalog && toPack(i)?.kg
+  return a + (kg || 0) * (grams(i.n) ? i.n : 1)
+}, 0)
