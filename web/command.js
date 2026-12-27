@@ -20,7 +20,7 @@ const norm = s => s.toLowerCase().replaceAll('ё', 'е')
 // on one clause can commit another, or a denied move can suggest a loss.
 const doubt = /(?:^|[^\p{L}\p{N}])(?:вроде|кажется|наверное?|возможно|может|похоже|вероятно|сомневаюсь|бы|ли|не)(?![\p{L}\p{N}])/iu
 function holdReport(text, proposals) {
-  const report = proposals.some(p => p.status !== 'find' && (p.places?.length ||
+  const report = proposals.some(p => !['find', 'future'].includes(p.status) && (p.places?.length || p.verb === 'attach' || p.verb === 'detach' ||
     p.status === 'negated' && /(?:^|\s)(?:в|во|на|под|за|у|около|возле|внутрь|внутри|домой)(?:\s|$)/i.test(text)))
   return report && (text.includes('?') || doubt.test(text))
 }
