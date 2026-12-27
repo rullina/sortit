@@ -1,5 +1,5 @@
 // The parts of a trip that happen when nobody is writing things down: a look around before leaving, and coming back to old records.
-import { stage, due } from './index.js'
+import { stage, due, unpacking } from './index.js'
 const H = 36e5
 
 // Where things stay behind. mine: which of the taken things usually end up there. A hint where to look, not a place record
@@ -16,6 +16,14 @@ export function sweep(inv, trip, leg) {
   return SPOTS.map(s => ({ s, items: things.filter(i => !taken.has(i.id) && s.mine(i) && taken.add(i.id)) }))
     .filter(({ s, items }) => items.length || !(s.night && !trip.nights) && !s.gear)
     .map(({ s, items }) => ({ id: s.id, label: s.label, items: items.map(i => i.id), done: seen.has(s.id) }))
+}
+
+// Called only by an explicit placement action naming the item and its home.
+export function homePlacement(inv, trip, item) {
+  if (!trip.home || trip.closed || trip.settled.has(item)) return null
+  const row = unpacking(inv, trip).find(u => u.item === item)
+  if (!row?.home || row.put) return null
+  return { kind: 'seen', item, place: row.home, source: 'tap', ...(row.pending ? { trip: trip.id, origin: row.origin } : {}) }
 }
 
 // A plan whose time has passed without a word. Silence says neither that it happened nor that it did not
