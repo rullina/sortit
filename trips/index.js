@@ -1,0 +1,114 @@
+// W06 · Trips and returns. Reads the shared event log plus W02 projections, never writes item records.
+// A trip has legs. Every leg starts with nothing proven: each thing has to be checked again before leaving.
+import { locate, within, partsOf, ordered } from '../inventory/index.js'
+
+export const LEGS = [{ id: 'out', label: 'Туда' }, { id: 'back', label: 'Обратно' }]
+// how a due thing may legitimately not come back. open = still an obligation
+export const SETTLE = {
+  used: { label: 'Израсходовано', open: false }, gave: { label: 'Отдано насовсем', open: false },
+  lent: { label: 'Одолжено', open: true }, left: { label: 'Оставлено на месте', open: true }, lost: { label: 'Не нашлось', open: true }
+}
+
+export function fold(events) {
+  const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
+  for (const { e, t } of ordered(events)) {
+    if (voided.has(e.id) || done.has(e.id) || !String(e.kind).startsWith('trip.')) continue
+    done.add(e.id)
+    if (e.kind === 'trip.plan') {
+      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs || LEGS, need: [...new Set(e.need || [])], departed: new Map(), gained: new Map(), settled: new Map(), home: null, closed: null, planned: t })
+      continue
+    }
+    const trip = trips.get(e.trip); if (!trip) continue
+    switch (e.kind) {
+      case 'trip.edit': for (const k of ['title', 'leaveAt', 'bag']) if (e[k] !== undefined) trip[k] = e[k]; break
+      case 'trip.need': trip.need = e.on === false ? trip.need.filter(i => i !== e.item) : [...new Set([...trip.need, e.item])]; break
+      case 'trip.depart': trip.departed.set(e.leg, { took: [...(e.took || [])], without: [...(e.without || [])], at: t, id: e.id }); break
+      case 'trip.gain': trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought' }); break
+      case 'trip.settle': if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id }); else trip.settled.delete(e.item); break
+      case 'trip.home': trip.home = { at: t, id: e.id }; break
+      case 'trip.close': trip.closed = { at: t, id: e.id }; break
+    }
+  }
+  return trips
+}
+
+const legIndex = (trip, leg) => trip.legs.findIndex(l => l.id === leg)
+
+// the leg being prepared now, or null when the last one has left
+export const currentLeg = trip => (trip.legs.find(l => !trip.departed.has(l.id)) || {}).id ?? null
+export const stage = trip => trip.closed ? 'closed' : trip.home ? 'unpack' : !trip.departed.size ? 'pack' : currentLeg(trip) ? 'return' : 'road'
+
+// what has to be accounted for on a leg
+export function due(trip, leg) {
+  const k = legIndex(trip, leg)
+  if (k <= 0) return [...trip.need]
+  const before = trip.departed.get(trip.legs[k - 1].id), list = before ? [...before.took] : [...trip.need]
+  for (const [item, g] of trip.gained) if (legIndex(trip, g.leg) <= k && !list.includes(item)) list.push(item)
+  return list
+}
+
+// was this very thing seen going into the bag on this leg?
+function proven(inv, trip, leg, id, depth = 0) {
+  const l = locate(inv, id)
+  if (!l || depth > 9) return false
+  const mine = x => x.leg === leg && (x.trip === undefined || x.trip === trip.id)
+  if (l.attached) { // riding on another thing counts only if somebody saw it attached during this leg
+    const host = inv.hosts.get(id)
+    return mine(host) && proven(inv, trip, leg, host.to, depth + 1)
+  }
+  return l.kind === 'packed' && mine(l)
+}
+
+// One check for one leg. ready is true only when every due thing is proven or knowingly settled.
+export function check(inv, trip, leg = currentLeg(trip)) {
+  const packed = [], missing = [], settled = []
+  for (const id of due(trip, leg)) {
+    const s = trip.settled.get(id)
+    if (proven(inv, trip, leg, id)) packed.push(id)
+    else if (s && legIndex(trip, s.leg) <= legIndex(trip, leg)) settled.push({ item: id, ...s, open: SETTLE[s.as]?.open ?? true })
+    else {
+      const thing = inv.items.get(id), host = thing && thing.fits
+      missing.push({ item: id, critical: !!(thing && thing.critical), hostPacked: !!(host && proven(inv, trip, leg, host)), last: locate(inv, id) })
+    }
+  }
+  missing.sort((a, b) => b.hostPacked - a.hostPacked || b.critical - a.critical)
+  return { leg, packed, missing, settled, ready: !missing.length && packed.length + settled.length > 0 }
+}
+
+// Removable parts of listed things that nobody put on the list. A question for the person, not an addition.
+export function forgottenParts(inv, trip) {
+  return trip.need.flatMap(id => partsOf(inv, id)).filter(p => !trip.need.includes(p.id)).map(p => p.id)
+}
+
+// Collection route: things still to take, grouped by the place where they were last seen.
+export function route(inv, trip, leg, roomOf) {
+  const stops = new Map()
+  for (const m of check(inv, trip, leg).missing) {
+    const place = m.last ? m.last.place : null, room = place ? roomOf(place) : null
+    if (!stops.has(room)) stops.set(room, [])
+    stops.get(room).push(m)
+  }
+  return stops
+}
+
+// After coming home: what is still in the bag and where each thing lives.
+export function unpacking(inv, trip) {
+  const last = trip.departed.get(trip.legs.at(-1).id), took = last ? last.took : []
+  return took.map(id => {
+    const l = locate(inv, id), inBag = !!(l && l.place && trip.bag && (l.kind === 'packed' || within(inv, l.place, trip.bag)))
+    return { item: id, home: inv.items.get(id)?.home ?? null, put: !inBag, at: l && l.place }
+  })
+}
+
+// obligations that outlive the trip: lent, left behind, never found, or left without a word
+export function openEnds(inv, trip) {
+  const out = []
+  for (const [item, s] of trip.settled) if (SETTLE[s.as]?.open) {
+    const l = locate(inv, item)
+    if (!l || !l.at || l.at <= s.at) out.push({ item, as: s.as, at: s.at })
+  }
+  return out
+}
+
+// events the interface sends. took is frozen at the moment of leaving
+export const depart = (inv, trip, leg) => { const c = check(inv, trip, leg); return { kind: 'trip.depart', trip: trip.id, leg, took: c.packed, without: c.missing.map(m => m.item) } }

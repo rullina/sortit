@@ -1,0 +1,161 @@
+// W02 · Inventory. The only authority for accepted observations and current locations.
+// Everything is an append-only log of events. State is always rebuilt from the log.
+// Pure functions, no DOM, no storage. See README.md.
+
+export const KINDS = ['place.add', 'place.edit', 'place.move', 'place.retire', 'item.add', 'item.edit', 'item.retire', 'seen', 'packed', 'attached', 'detached', 'void']
+
+const PLACE_FIELDS = ['label', 'short', 'type', 'code', 'note', 'scene']
+const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category']
+const pick = (from, fields) => Object.fromEntries(fields.filter(k => from[k] !== undefined).map(k => [k, from[k]]))
+
+// ---- order of events: by the time something happened, then by the order it reached us
+// An event without a time is taken to have happened when it was received.
+export function ordered(events) {
+  let last = ''
+  return events.map((e, seq) => {
+    last = e.at ? e.at : e.received || last
+    return { e, seq, t: e.at || e.received || last }
+  }).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a.seq - b.seq)
+}
+
+const same = (a, b) => {
+  const clean = o => JSON.stringify(Object.keys(o).filter(k => k !== 'received').sort().map(k => [k, o[k]]))
+  return clean(a) === clean(b)
+}
+
+export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), voided: new Set() })
+
+// ---- can this event be accepted on top of the current state? null = yes, otherwise a reason
+export function objection(state, e) {
+  if (!e || typeof e !== 'object' || !e.id) return 'no-id'
+  if (e.at !== undefined && Number.isNaN(Date.parse(e.at))) return 'bad-time'
+  const place = id => state.places.has(id), item = id => state.items.has(id)
+  switch (e.kind) {
+    case 'place.add':
+      if (!e.place) return 'no-place'
+      if (place(e.place)) return 'place-exists'
+      if (e.parent != null && !place(e.parent)) return 'unknown-parent'
+      return e.label ? null : 'no-label'
+    case 'place.edit': return place(e.place) ? null : 'unknown-place'
+    case 'place.move':
+      if (!place(e.place) || !place(e.to)) return 'unknown-place'
+      return within(state, e.to, e.place) ? 'cycle' : null
+    case 'place.retire':
+      if (!place(e.place)) return 'unknown-place'
+      if (childrenOf(state, e.place).length) return 'has-places'
+      return contents(state, e.place).length ? 'not-empty' : null
+    case 'item.add':
+      if (!e.item) return 'no-item'
+      if (item(e.item)) return 'item-exists'
+      if (e.home != null && !place(e.home)) return 'unknown-place'
+      return e.label ? null : 'no-label'
+    case 'item.edit': return !item(e.item) ? 'unknown-item' : e.home != null && !place(e.home) ? 'unknown-place' : null
+    case 'item.retire': return item(e.item) ? null : 'unknown-item'
+    case 'seen': case 'packed': {
+      if (!item(e.item)) return 'unknown-item'
+      if (!place(e.place)) return 'unknown-place'
+      if (e.refines) {
+        const base = (state.sightings.get(e.item) || []).find(s => s.id === e.refines)
+        if (!base) return 'unknown-event'
+        if (!within(state, e.place, base.place)) return 'not-a-refinement'
+      }
+      return null
+    }
+    case 'attached':
+      if (!item(e.item) || !item(e.to)) return 'unknown-item'
+      for (let h = e.to, n = 0; h && n < 99; h = state.hosts.get(h)?.to, n++) if (h === e.item) return 'cycle'
+      return null
+    case 'detached': return !item(e.item) ? 'unknown-item' : state.hosts.has(e.item) ? null : 'not-attached'
+    case 'void': return e.of ? null : 'no-event'
+    default: return String(e.kind || '').includes('.') ? null : 'unknown-kind' // other streams keep their own kinds in the same log
+  }
+}
+
+// ---- one step of the replay. Late events that no longer apply are skipped, never thrown
+function apply(state, e, t) {
+  if (objection(state, e)) return
+  switch (e.kind) {
+    case 'place.add': state.places.set(e.place, { id: e.place, parent: e.parent ?? null, ...pick(e, PLACE_FIELDS) }); break
+    case 'place.edit': Object.assign(state.places.get(e.place), pick(e, PLACE_FIELDS)); break
+    case 'place.move': state.places.get(e.place).parent = e.to; state.places.get(e.place).moved = { id: e.id, at: t }; break
+    case 'place.retire': state.places.delete(e.place); break
+    case 'item.add': state.items.set(e.item, { id: e.item, ...pick(e, ITEM_FIELDS) }); break
+    case 'item.edit': Object.assign(state.items.get(e.item), pick(e, ITEM_FIELDS)); break
+    case 'item.retire': state.items.get(e.item).retired = e.id; state.hosts.delete(e.item); break
+    case 'seen': case 'packed': {
+      const list = state.sightings.get(e.item) || []
+      if (!list.length) state.sightings.set(e.item, list)
+      list.push({ id: e.id, kind: e.kind, place: e.place, at: t, timed: !!(e.at || e.received), ...pick(e, ['leg', 'trip', 'utterance', 'source', 'refines', 'evidence']) })
+      state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
+      break
+    }
+    case 'attached': state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
+    case 'detached': state.hosts.delete(e.item); break
+  }
+}
+
+export function project(events) {
+  const state = empty()
+  const list = ordered(events)
+  for (const { e } of list) if (e.kind === 'void') state.voided.add(e.of)
+  const seen = new Set()
+  for (const { e, t } of list) {
+    if (seen.has(e.id) || state.voided.has(e.id)) continue
+    seen.add(e.id); apply(state, e, t)
+  }
+  return state
+}
+
+// ---- append with a receipt. The caller may say "saved" only when status is accepted or duplicate
+export function append(events, e, state = project(events)) {
+  const known = events.find(x => x.id === e.id)
+  if (known) return same(known, e) ? { status: 'duplicate', events, event: known.id } : { status: 'conflict', events, event: known.id, reason: 'same-id-other-content' }
+  const reason = e.kind === 'void' ? (events.some(x => x.id === e.of) ? null : 'unknown-event') : objection(state, e)
+  if (reason) return { status: 'rejected', events, event: e.id, reason }
+  return { status: 'accepted', events: [...events, e], event: e.id }
+}
+
+// ---- reading
+export const childrenOf = (state, id) => [...state.places.values()].filter(p => p.parent === id)
+
+export function chain(state, id) { // from the place up to the root
+  const out = []
+  for (let p = state.places.get(id); p && !out.includes(p); p = state.places.get(p.parent)) out.push(p)
+  return out
+}
+export const within = (state, id, ancestor) => chain(state, id).some(p => p.id === ancestor)
+
+// Last known location. It is a focus for a search, never a proof that the thing is there.
+// exact = the place has no numbered parts that the report left open.
+export function locate(state, id) {
+  const host = state.hosts.get(id)
+  if (host) {
+    const at = locate(state, host.to)
+    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true }
+  }
+  const list = state.sightings.get(id)
+  if (!list || !list.length) return null
+  const last = list[list.length - 1]
+  let before = null
+  for (let k = list.length - 2; k >= 0 && !before; k--) if (list[k].place !== last.place) before = list[k]
+  return { place: last.place, exact: !childrenOf(state, last.place).length, event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before }
+}
+
+export const history = (state, id) => [...(state.sightings.get(id) || [])].reverse()
+
+export function contents(state, place, deep = false) {
+  return [...state.items.values()].filter(i => {
+    if (i.retired) return false
+    const l = locate(state, i.id)
+    return l && l.place && (deep ? within(state, l.place, place) : l.place === place)
+  })
+}
+
+export const partsOf = (state, id) => [...state.items.values()].filter(i => i.fits === id && !i.retired)
+export const attachedTo = (state, id) => [...state.hosts].filter(([, h]) => h.to === id).map(([k]) => state.items.get(k))
+export const atHome = (state, id) => { const i = state.items.get(id), l = locate(state, id); return !!(i && i.home && l && l.place && within(state, l.place, i.home)) }
+
+export function pathLabel(state, place, sep = ' · ', from = 1) { // "Шкаф 01 · Полка 03", without the root
+  const c = chain(state, place).reverse()
+  return c.slice(Math.min(from, c.length - 1)).map(p => p.label).join(sep)
+}
