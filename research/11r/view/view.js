@@ -9,13 +9,38 @@
     $('hint').hidden = true
     $('selection-guide').hidden = $('decision').hidden = false
   }
-  const scene = window.apartmentScene
+  let scene
   const model = window.apartmentView
   const targets = names.map($)
   const pins = { three: null, babylon: null }
   let state, frame, selection = null, cursor = null, error = null
   let ready = false, pending = false, drawing = false, initialized = false
   let timer
+
+  // Bind every typed record, mesh tag, transform, override and geometry byte to
+  // the reviewed 2155444 export. Never reuse the mutable globals after admission.
+  async function admit() {
+    const json = JSON.stringify(window.apartmentScene)
+    const source = window.apartmentBinary
+    if (!json || !(source instanceof ArrayBuffer) || source.byteLength !== 6033944) return null
+    const binary = new Uint8Array(source).slice().buffer
+    const sha256 = async bytes => {
+      const digest = await crypto.subtle.digest('SHA-256', bytes)
+      return Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('')
+    }
+    const [metadata, geometry] = await Promise.all([sha256(new TextEncoder().encode(json)), sha256(binary)])
+    if (metadata !== '2ba4947e7dd16286e306b40355dc3d11f52eb7759204aa23c27bdf3d5248fb88'
+        || geometry !== '9ec2870f697ff01522846981e1e3907582ecba721e976d15f6b8c483506df121') return null
+    const frozen = JSON.parse(json, (_, value) => value && typeof value === 'object' ? Object.freeze(value) : value)
+    return { scene: frozen, binary }
+  }
+
+  function disableControls(disabled) {
+    $('exact').hidden = $('coarse').hidden = disabled
+    for (const id of ['overview', 'studio', 'exact', 'coarse', 'one', 'zero', 'reset', 'help']) {
+      $(id).disabled = disabled
+    }
+  }
 
   function clearPick() {
     selection = cursor = null
@@ -45,13 +70,17 @@
     $('pair').setAttribute('aria-busy', 'false')
     $('notice').hidden = false
     $('status').textContent = '3D comparison unavailable'
-    $('detail').textContent = error + ' Check WebGL 2 and the extracted files, then reload. The original image is linked above.'
+    $('detail').textContent = error + (frame ? ' Check WebGL 2 and the extracted files, then reload.'
+      : ' Use the complete local folder and a browser with Web Crypto, then reload.') + ' The original image is linked above.'
     $('retry').hidden = false
     $('hint').textContent = frame ? 'Location and task settings remain available.' : ''
     for (const name of names) {
       try { engines[name]?.dispose() } catch { /* Keep the original error. */ }
     }
-    if (!frame) for (const button of document.querySelectorAll('.controls button')) button.disabled = true
+    if (!frame) {
+      $('location').textContent = 'Location unknown'
+      disableControls(true)
+    }
   }
 
   function place(element, x, y) {
@@ -76,7 +105,8 @@
     for (const id of [...model.poses, ...model.tasks]) {
       $(id).setAttribute('aria-pressed', String(id === frame.pose || id === frame.task))
     }
-    $('location').textContent = frame.coarse ? 'Cabinet 01 only' : 'Cabinet 01 · Shelf 03'
+    const labels = { cab: 'Cabinet 01 only', s03: 'Cabinet 01 · Shelf 03' }
+    $('location').textContent = labels[model.location(scene, state).place] ?? 'Location unknown'
     const levels = scene.levels[frame.task]
     $('levels').textContent = frame.task === 'one'
       ? 'Studio ' + levels.studio + ' · Other rooms ' + levels.hall
@@ -126,14 +156,18 @@
     draw()
   }
 
+  function inside(x, y) {
+    return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x < frame.width && y >= 0 && y < frame.height
+  }
+
   function pick(name, x, y) {
-    if (!ready || !names.includes(name) || !(x >= 0 && x < frame.width && y >= 0 && y < frame.height)) return null
+    if (!ready || !names.includes(name) || !inside(x, y)) return null
     if (guarded) return guardedPick(name, x, y) ?? null
     return model.hit(scene, frame, engines[name].pick(x, y))
   }
 
   function setCursor(x, y) {
-    cursor = [Math.min(frame.width - 1, Math.max(0, x)), Math.min(frame.height - 1, Math.max(0, y))]
+    cursor = [x, y]
     for (const name of names) place($(name + '-cross'), ...cursor)
   }
 
@@ -142,12 +176,13 @@
     const nodes = engines[name].pick(x, y)
     if (!Array.isArray(nodes)) return undefined
     if (!nodes.length) return null
-    if (nodes.some(i => !Number.isInteger(i) || !model.hit(scene, frame, [i]))) return undefined
+    for (const i of nodes) if (!Number.isInteger(i) || !model.hit(scene, frame, [i])) return undefined
     return model.hit(scene, frame, [nodes[0]])
   }
 
   function inspect(from, x, y) {
     if (!ready) return
+    if (!inside(x, y)) return clearPick()
     try {
       setCursor(x, y)
       selection = { from, x: cursor[0], y: cursor[1] }
@@ -195,7 +230,12 @@
       event.preventDefault()
       const step = event.shiftKey ? (guarded ? .5 : 1) : 12
       clearPick()
-      setCursor(x + delta[0] * step, y + delta[1] * step)
+      // Preserve fractional pointer positions. Only limit keyboard movement.
+      const move = (value, direction, size) => {
+        const next = value + direction * step
+        return next >= size ? Math.max(value, size - 1) : Math.max(0, next)
+      }
+      setCursor(move(x, delta[0], frame.width), move(y, delta[1], frame.height))
     } else if (key === 'enter' || key === ' ') {
       event.preventDefault()
       inspect(name, x, y)
@@ -206,8 +246,8 @@
   window.viewer11R = Object.freeze({
     snapshot: () => copy({
       frame, ready, error, selection, pins,
-      location: frame && model.location(scene, state),
-      levels: frame && scene.levels[frame.task],
+      location: frame ? model.location(scene, state) : null,
+      levels: frame ? scene.levels[frame.task] : null,
       engines: Object.fromEntries(names.map(name => [name, engines[name]?.info || null]))
     }),
     project: (name, xyz) => ready && names.includes(name) ? copy(engines[name].project(xyz)) : null,
@@ -215,10 +255,13 @@
   })
 
   async function start() {
+    disableControls(true)
     $('retry').addEventListener('click', () => window.location.reload())
-    $('help').addEventListener('click', () => $('guide').showModal())
     if (guarded && !window.selection11R?.assess) throw new Error('Missing selection check.')
-    if (!model || scene?.version !== 1 || scene?.rooms?.length !== 6) throw new Error('Missing or incompatible scene.')
+    const fixture = await admit().catch(() => null)
+    if (!fixture || !model) throw new Error('Cannot verify the apartment fixture.')
+    scene = fixture.scene
+    $('help').addEventListener('click', () => $('guide').showModal())
     for (const id of [...model.poses, ...model.tasks, 'reset']) {
       $(id).addEventListener('click', () => request(id))
     }
@@ -231,11 +274,12 @@
     }
     document.addEventListener('keydown', key)
     request('reset')
+    disableControls(false)
     const observer = new ResizeObserver(() => {
       if (Math.round(targets[0].getBoundingClientRect().width) !== frame.width) request()
     })
     observer.observe(targets[0])
-    if (!(window.apartmentBinary instanceof ArrayBuffer) || !window.buildMaps) throw new Error('Missing local scene assets.')
+    if (!window.buildMaps) throw new Error('Missing local scene assets.')
     const maps = window.buildMaps()
     if (maps.length !== scene.maps.length) throw new Error('Incomplete material maps.')
     const factory = { three: window.createThree, babylon: window.createBabylon }
@@ -245,7 +289,7 @@
       const canvas = $(name)
       canvas.width = frame.width
       canvas.height = frame.height
-      const engine = await factory[name](canvas, scene, window.apartmentBinary, maps, frame)
+      const engine = await factory[name](canvas, scene, fixture.binary, maps, frame)
       if (error) engine.dispose()
       else engines[name] = engine
     }))
