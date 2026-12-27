@@ -28,10 +28,41 @@ function validEvent(e) {
 }
 const validBatch = events => Array.isArray(events) && events.every(validEvent)
 
+// Follow inventory's duplicate rule, including retries with another receipt time.
+function additions(log, incoming) {
+  const known = new Map(log.map(e => [e.id, e])), extra = []
+  for (const e of incoming) {
+    const old = known.get(e.id)
+    if (!old) { known.set(e.id, e); extra.push(e) }
+    else if (JSON.stringify(old) !== JSON.stringify(e) && appendAll([old], [e]).receipts[0].reason) return null
+  }
+  return extra
+}
+
+// Undo a creation and its initial sightings together, never orphan a later report.
+function hasDependents(log, events) {
+  const targets = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  if (!targets.size) return false
+  const items = new Set(), places = new Set(), removed = new Set(targets)
+  for (const e of log) {
+    if (e.kind === 'void') removed.add(e.of)
+    if (!targets.has(e.id)) continue
+    if (e.kind === 'item.add') items.add(e.item)
+    if (e.kind === 'place.add') places.add(e.place)
+  }
+  if (!items.size && !places.size) return false
+  return log.some(e => !removed.has(e.id) && (
+    items.has(e.item) || items.has(e.fits) || (e.kind === 'attached' && items.has(e.to)) ||
+    places.has(e.place) || places.has(e.home) || places.has(e.parent) || places.has(e.bag) ||
+    (e.kind === 'place.move' && places.has(e.to)) ||
+    [e.need, e.items, e.wear, e.took, e.without].some(list => Array.isArray(list) && list.some(id => items.has(id)))
+  ))
+}
+
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
   let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
-  let primary = null
+  let primary = null, undoReason = null
   // An unreadable log is not an empty home. Keep the fallback usable in memory.
   const load = (initial = false) => {
     try {
@@ -54,7 +85,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       storage.write(text); primary = text; trouble = null; return true
     } catch { trouble = 'write'; return false }
   }
-  const changed = () => { view = null; for (const f of listeners) f() }
+  const changed = source => { view = null; for (const f of listeners) f(source) }
   const first = load(true); if (first) { log = first.events; gen = first.gen || gen }
   const store = {
     fresh: !first,
@@ -66,18 +97,47 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     send(list, note) {
       const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
       if (!validBatch(events)) return { ok: false, reason: 'invalid-event', receipts: [], saved: false }
-      const before = gen
-      this.sync(false)
-      if (gen !== before) return { ok: false, reason: 'generation-changed', receipts: [], saved: false }
-      const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return { ok: false, reason: bad.reason, receipts, saved: false }
+      const before = log, conflict = this.sync(false)
+      const reject = (reason, receipts = []) => {
+        if (before !== log || conflict) changed('sync')
+        return { ok: false, reason, receipts, saved: false }
+      }
+      if (conflict) return reject(conflict)
+      if (hasDependents(log, events)) return reject('dependent-events')
+      const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return reject(bad.reason, receipts)
       log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
       if (ids.length && !events.every(e => e.kind === 'void')) undoStack.push({ ids, note }); changed()
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
-    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); return r.ok ? last : null },
+    get undoReason() { return undoReason },
+    undo() {
+      undoReason = null
+      const before = gen, last = undoStack.pop()
+      if (!last) return null
+      const result = this.send(last.ids.map(of => ({ kind: 'void', of })))
+      if (result.ok) return last
+      if (gen === before) undoStack.push(last)
+      undoReason = result.reason
+      return null
+    },
     // another tab may have written meanwhile: keep the union, by id
-    sync(tell = true) { const saved = load(); if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
+    sync(tell = true) {
+      const saved = load()
+      if (!saved) return
+      if (saved.gen && saved.gen !== gen) {
+        gen = saved.gen; log = saved.events; undoStack = []; view = null
+        if (tell) changed('sync')
+        return 'generation-changed'
+      }
+      const extra = additions(log, saved.events)
+      if (!extra) { trouble = 'read'; return 'same-id-other-content' }
+      if (extra.length) {
+        const theirs = new Set(saved.events.map(e => e.id))
+        log = [...saved.events, ...log.filter(e => !theirs.has(e.id))]; view = null
+        if (tell) changed('sync')
+      }
+    },
     replace(events, as = newId('g')) {
       if (!validBatch(events)) { trouble = 'read'; return false }
       try { projections(events) } catch { trouble = 'read'; return false }
@@ -99,8 +159,8 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     merge(events) {
       const saved = load()
       if (saved === undefined || (saved?.gen && saved.gen !== gen) || !validBatch(events)) { trouble = 'read'; return 0 }
-      const have = new Set(log.map(e => e.id)), extra = []
-      for (const e of [...saved?.events || [], ...events]) if (!have.has(e.id)) { have.add(e.id); extra.push(e) }
+      const extra = additions(log, [...saved?.events || [], ...events])
+      if (!extra) { trouble = 'read'; return 0 }
       if (!extra.length) return 0
       const t = e => e.at || e.received || ''
       const next = [...log, ...extra].sort((a, b) => t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : 0)
