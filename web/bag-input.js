@@ -38,7 +38,8 @@ function geometry(item, catalog) {
       const box = custom({ ...unit, size: cm, color: COLORS[item.color] || t.color })
       return { ...box, ...unit, lay: t.lay || box.lay, first: t.first, last: t.last, must: t.must }
     }
-    return { ...resolve(t, cm ? { size: cm, nests: false } : {}), ...unit }
+    // Nested contents have no independent retrieval-depth check.
+    return { ...resolve(t, cm ? { size: cm } : {}), ...unit, nests: !cm && !unit.soon && t.nests }
   }
   if (!cm) return null
   const c = custom({ id: item.id, name: item.label, size: item.soft ? cm.map(v => Math.max(1, v)) : cm, kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
