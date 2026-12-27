@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { entries, reviewCorrection } from './journal.js'
-import { createStore } from './store.js'
+import { createStore, readBackup } from './store.js'
 
 const at = ms => new Date(Date.UTC(2026, 11, 27, 12, 0, 0, ms)).toISOString()
 const seen = (id, ms = 0) => ({ id, received: at(ms), kind: 'seen', item: 'key', place: 'box' })
@@ -77,4 +77,23 @@ test('cancellation and repeated callbacks cannot consume a later review', () => 
   assert.equal(first.take(store, original), null)
   assert.deepEqual(second.take(store, original), [{ kind: 'void', of: 'a' }])
   assert.equal(second.take(store, original), null)
+})
+
+test('restoring an unmarked backup with reused IDs requires a fresh review', () => {
+  const { store, open } = setup(), peer = open()
+  const original = row(store), review = reviewCorrection(store, original)
+  const prior = [...peer.log.slice(0, -1), { ...seen('a'), note: 'prior copy' }, seen('b')]
+  const imported = readBackup(JSON.stringify({ format: 'sortit-log', version: 1, events: prior }))
+  assert.deepEqual(imported.bad, [])
+  peer.replace(imported.events)
+  store.sync()
+  assert.equal(review.take(store, original), null)
+  assert.equal(review.take(store, row(store)), null)
+  assert.deepEqual(open().log, prior)
+  const next = reviewCorrection(store, row(store))
+  assert.deepEqual(open().log, prior)
+  assert.ok(store.send(next.take(store, row(store))).saved)
+  const after = open().log
+  assert.deepEqual(after.slice(0, -1), prior)
+  assert.deepEqual(after.filter(e => e.kind === 'void').map(e => e.of), ['a'])
 })
