@@ -68,14 +68,24 @@ export function assembly(setup, links) {
 export const parted = (links, gone) => { const g = new Set(gone); return links.filter(l => { const a = g.has(device(l.from)), b = g.has(device(l.to)); return a !== b || g.has(l.id) && !(a && b) }) }
 
 // ---- power
-// a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate.
-// Without a reading only a whole charging time on the charger says something
-export function levelNow(gear, item, now) { const r = gear.readings.get(item.id), c = gear.charging.get(item.id); if (!r) return c && now - Date.parse(c.at) >= item.power.hours * 36e5 ? 1 : null; const from = c && Math.max(Date.parse(c.at), Date.parse(r.at)); return c ? Math.min(1, r.level + (now - from) / 36e5 / item.power.hours) : r.level }
+const validLevel = n => Number.isFinite(n) && n >= 0 && n <= 1
+const validHours = n => Number.isFinite(n) && n > 0
+// Only a reading can anchor an estimate. Elapsed time alone cannot confirm a charge.
+export function levelNow(gear, item, now) {
+  const r = gear.readings.get(item.id), c = gear.charging.get(item.id)
+  if (!validLevel(r?.level)) return null
+  if (!c || !validHours(item.power?.hours)) return r.level
+  const elapsed = now - Math.max(Date.parse(c.at), Date.parse(r.at))
+  return elapsed > 0 ? Math.min(1, r.level + elapsed / 36e5 / item.power.hours) : r.level
+}
 // batteries: { id, hours (empty to full), level (0..1 or null when nobody looked) }
 // chargers: { id, channels, fits?: [battery ids] }. Longest job first onto the channel that frees up first.
 export function plan(batteries, chargers, hoursLeft) {
   const slots = chargers.flatMap(c => Array.from({ length: c.channels }, (_, k) => ({ charger: c.id, channel: k + 1, fits: c.fits, free: 0 })))
-  const jobs = batteries.map(b => ({ ...b, unknown: b.level == null, need: b.hours == null ? null : b.hours * (1 - (b.level ?? 0)) }))
+  const jobs = batteries.map(b => {
+    const level = validLevel(b.level) ? b.level : null
+    return { ...b, level, unknown: level == null, need: validHours(b.hours) ? b.hours * (1 - (level ?? 0)) : null }
+  })
   const out = [], done = jobs.filter(j => j.need === 0)
   for (const j of jobs.filter(j => j.need !== 0).sort((a, b) => (b.need ?? 1e9) - (a.need ?? 1e9))) {
     const slot = slots.filter(s => !s.fits || s.fits.includes(j.id)).sort((a, b) => a.free - b.free)[0]
