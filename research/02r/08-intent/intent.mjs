@@ -57,7 +57,7 @@ function destinations(ctx) {
   for (const p of ctx.places.filter(p => normal(p.label) === w.shelf + ' 03')) {
     const shelves = [join(w.on, w.third, w.shelfAcc)]
     for (const form of [w.shelfAcc, w.shelfLoc]) {
-      for (const n of ['', '3', '03']) shelves.push(join(w.on, form, n).trim())
+      for (const n of ['3', '03']) shelves.push(join(w.on, form, n))
     }
     for (const shelf of shelves) {
       add(shelf, p)
@@ -97,6 +97,9 @@ function clause(text, ctx, places) {
   const candidates = { items, places: matches, start, count: subject.length }
   if (!items.length) return hold('unknown', 'The complete item name must match a known label.', candidates)
   if (items.length > 1) return hold('pending', 'Choose one physical item. Matching color is insufficient.', candidates)
+  if (!matches.length && any([w.shelf, w.shelfAcc, w.shelfLoc])) {
+    return hold('pending', 'Which shelf number? Give an existing number and check the cabinet.', candidates)
+  }
   if (matches.length !== 1) return hold('pending', matches.length
     ? 'Several destinations match. Add the cabinet number.'
     : 'Give one known destination. Check its number and spelling.', candidates)

@@ -125,3 +125,36 @@ test('CSP permits local JSON modules without allowing external connections', () 
   assert.deepEqual([...source.matchAll(/from '([^']+\.json)'/g)].map(m => m[1]),
     ['../../../contracts/v1/room-trip.json', './lexicon.json'])
 })
+
+test('held-out shelf regression requires an explicit unique shelf even under a named cabinet', () => {
+  const move = join(w.head, w.put)
+  for (const second of [false, true]) {
+    const parents = ['', join(w.inside, w.cabinet, '01')]
+    if (second) parents.push(join(w.inside, w.cabinet, '02'))
+    for (const parent of parents) {
+      const place = parent.endsWith('02') ? 't03' : 's03'
+      const expected = second && !parent ? [] : [{ kind: 'seen', item: 'head', place }]
+      const destination = join(parent, w.on).trim()
+      for (const form of [w.shelfAcc, w.shelfLoc]) {
+        const bare = join(destination, form)
+        for (const text of [join(move, bare), join(bare, w.put, w.head)]) {
+          const r = compare(text, second).trial
+          assert.deepEqual(r.events, [], text)
+          assert.equal(r.rows[0].status, 'pending')
+          assert.match(r.rows[0].reason, /shelf number/i)
+          assert.deepEqual(r.rows[0].places, [])
+        }
+        for (const number of ['3', '03', '04']) {
+          const text = join(move, bare, number)
+          assert.deepEqual(compare(text, second).trial.events, number === '04' ? [] : expected, text)
+        }
+      }
+      assert.deepEqual(compare(join(move, destination, w.third, w.shelfAcc), second).trial.events, expected)
+    }
+  }
+  const bare = join(move, w.on, w.shelfAcc)
+  assert.equal(compare(bare).current.events[0].place, 's03')
+  const mixed = compare(byName('Direct').text + '. ' + bare).trial
+  assert.deepEqual(mixed.events, [])
+  assert.ok(mixed.rows.every(row => !row.event))
+})
