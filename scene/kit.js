@@ -10,22 +10,23 @@ const M = {
   plaster: ['#ffffff', 0.92, { map: 'plaster' }], pink: ['#ffffff', 0.9, { map: 'pink' }], blue: ['#ffffff', 0.9, { map: 'blue' }], sagewall: ['#ffffff', 0.9, { map: 'sagewall' }],
   tilewall: ['#ffffff', 0.3, { map: 'tile_white' }], tealwall: ['#ffffff', 0.3, { map: 'tile_teal' }], woodwall: ['#ffffff', 0.55, { map: 'pine' }],
   planks_oak: ['#ffffff', 0.42, { map: 'planks_oak' }], planks_walnut: ['#ffffff', 0.42, { map: 'planks_walnut' }], planks_pale: ['#ffffff', 0.45, { map: 'planks_pale' }], parquet: ['#ffffff', 0.4, { map: 'parquet' }],
-  terracotta: ['#ffffff', 0.3, { map: 'terracotta' }], tile_white: ['#ffffff', 0.28, { map: 'tile_white' }], tile_grey: ['#ffffff', 0.35, { map: 'tile_grey' }], splash: ['#ffffff', 0.2, { map: 'splash' }],
+  terracotta: ['#ffffff', 0.3, { map: 'terracotta' }], tile_white: ['#cedce5', 0.48, { map: 'tile_white' }], tile_grey: ['#ffffff', 0.35, { map: 'tile_grey' }], splash: ['#ffffff', 0.2, { map: 'splash' }],
   cherry: ['#ffffff', 0.35, { map: 'cherry' }], cherry2: ['#c98f78', 0.38, { map: 'cherry' }], oak: ['#ffffff', 0.5, { map: 'oak' }], pine: ['#ffffff', 0.5, { map: 'pine' }], walnut: ['#ffffff', 0.4, { map: 'walnut' }], door: ['#ecdcce', 0.52, { map: 'cherry' }],
-  cut: ['#413440', 0.65], slab: ['#574350', 0.72], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#fbf9f2', 0.12], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
+  cut: ['#635162', 0.52], slab: ['#574350', 0.72], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#e2e5e4', 0.25], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
   black: ['#15161b', 0.35], darkmetal: ['#292a30', 0.42, { metal: 0.6 }], ink: ['#22252e', 0.5], screen: ['#0f1622', 0.08], glass: ['#dcecf5', 0.05, { opacity: 0.22 }], smoke: ['#4b4a52', 0.1, { opacity: 0.6 }], frost: ['#88b3c1', 0.45, { opacity: 0.62 }],
   sky: ['#1a223d', 0.6, { glow: 0.8, own: '#ffffff', art: 'skyline' }], sage: ['#8aa872', 0.9], curtain: ['#6c8448', 0.95, { two: true }], beige: ['#dccaa8', 0.95, { two: true }], sheer: ['#f6f5f0', 0.95, { opacity: 0.5, two: true }],
   leaf: ['#3f7a3a', 0.6, { two: true }], leaf2: ['#6a9a4a', 0.6, { two: true }], trunk: ['#6b4a2e', 0.85], pot: ['#e8e2d6', 0.6], soil: ['#3a2a1e', 1], water: ['#a6d6ee', 0.06],
   orange: ['#ff5b2e', 0.5], orange2: ['#d9451f', 0.55], teal: ['#3f9c90', 0.65], royal: ['#4a68cf', 0.65], lilac: ['#a995d6', 0.65], peach: ['#f4a98d', 0.75], yellow: ['#ffc533', 0.45], grey: ['#8d93a0', 0.6], red: ['#b8433c', 0.6], card: ['#c99a63', 0.9], paperw: ['#f2ead9', 0.85], green: ['#4f8a5b', 0.7],
   duvet: ['#e4e9f1', 0.95, { cloth: true }], linen: ['#ffffff', 0.95, { cloth: true }], sofa: ['#387b85', 0.95, { cloth: true }], sofa2: ['#245765', 0.95, { cloth: true }], navy: ['#31416f', 0.95, { cloth: true }], wool: ['#d9a15b', 1, { cloth: true }],
   rug: ['#ffffff', 1, { map: 'rug', fit: true }], rug_blue: ['#ffffff', 1, { map: 'rug_blue', fit: true }],
-  lamp: ['#ffdab0', 0.4, { lamp: 3.1 }], strip: ['#ffd19b', 0.4, { lamp: 2.5 }], screenon: ['#142030', 0.32, { glow: 0.93, own: '#ffffff', art: 'display' }], led: ['#7dffa1', 0.4, { glow: 1.4 }]
+  shade: ['#ffdeaf', 0.8, { lamp: 2.15, fabric: true }], lamp: ['#ffdab0', 0.4, { lamp: 2.25 }], strip: ['#ffd19b', 0.4, { lamp: 2.5 }], screenon: ['#142030', 0.32, { glow: 0.93, own: '#ffffff', art: 'display' }], led: ['#7dffa1', 0.4, { glow: 1.4 }]
 }
 const made = new Map()
 export function material(name) { // a name from the table or any #colour
   if (made.has(name)) return made.get(name)
   const [color, roughness, o = {}] = M[name] || [name, 0.6], m = new THREE.MeshStandardMaterial({ color, roughness, metalness: o.metal || 0 })
   if (o.map) m.map = texture(o.map)
+  if (o.fabric) m.emissiveMap = m.map = texture('pleats')
   if (o.art) m.emissiveMap = texture(o.art)
   if (o.cloth) { m.bumpMap = texture('cloth'); m.bumpScale = 0.3 }
   if (o.opacity) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false }
@@ -68,9 +69,13 @@ export class Kit {
   add(geometry, mat, matrix) {
     let g = geometry.index ? geometry.toNonIndexed() : geometry
     if (matrix) g.applyMatrix4(matrix)
-    const scale = repeat(mat); if (M[mat]?.[2]?.art) fitWall(g)
-    else if (scale) project(g, scale)
-    else fitTop(g)
+    // Lampshades keep the cylinder's continuous wrap around the fabric.
+    if (!M[mat]?.[2]?.fabric) {
+      const scale = repeat(mat)
+      if (M[mat]?.[2]?.art) fitWall(g)
+      else if (scale) project(g, scale)
+      else fitTop(g)
+    }
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k)
     if (!this.parts.has(mat)) this.parts.set(mat, [])
     this.parts.get(mat).push(g); return this

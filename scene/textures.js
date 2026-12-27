@@ -144,7 +144,23 @@ function screenArt(g, S) {
     g.fill()
   }
 }
+function pleats(g, S, r) {
+  const q = g.createLinearGradient(0, 0, 0, S)
+  q.addColorStop(0, '#cf9e70')
+  q.addColorStop(0.42, '#fff1d5')
+  q.addColorStop(1, '#ffd292')
+  g.fillStyle = q
+  g.fillRect(0, 0, S, S)
+  for (let i = 0; i < S; i += S / 24) {
+    g.fillStyle = 'rgba(91,46,27,0.24)'
+    g.fillRect(i, 0, S / 96, S)
+    g.fillStyle = 'rgba(255,255,255,0.38)'
+    g.fillRect(i + S / 96, 0, S / 120, S)
+  }
+  grainNoise(g, S, r, 4)
+}
 const RECIPES = {
+  pleats: [pleats, 1],
   skyline: [skyline, 1], display: [screenArt, 1],
   planks_oak: [planks('#d3a56f', '#bd8c58'), 1.5], planks_walnut: [planks('#986446', '#725043'), 1.5], planks_pale: [planks('#dcc09a', '#cbab82'), 1.5],
   parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#bdcbd4', '#8192a1', 4, 5), 1.0], tile_teal: [tiles('#458383', '#24485c', 6, 6, 0.12), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
@@ -155,7 +171,7 @@ const RECIPES = {
 const cache = new Map()
 export function texture(name, size = 1024) {
   if (cache.has(name)) return cache.get(name)
-  const [draw, metres] = RECIPES[name], t = new THREE.CanvasTexture(canvas(['cloth', 'display'].includes(name) ? 256 : Math.min(size, 512), draw))
+  const [draw, metres] = RECIPES[name], t = new THREE.CanvasTexture(canvas(['cloth', 'display', 'pleats'].includes(name) ? 256 : Math.min(size, 512), draw))
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { metres }
   cache.set(name, t); return t
 }

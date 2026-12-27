@@ -116,7 +116,7 @@ export const BUILD = {
   },
   nightstand(k, f, [w, d, h]) {
     k.box(w, h - 0.14, d, [0, 0.12, 0], f.wood || 'oak', { r: 0.014 }); legs(k, w, d, 0.12, 'darkmetal', 0.012, 0.05); k.box(w - 0.04, 0.13, 0.014, [0, h - 0.2, d / 2], 'white'); k.cyl(0.01, 0.02, [0, h - 0.135, d / 2 + 0.015], 'brass', { axis: 'z' })
-    if (f.lamp !== false) { k.cyl(0.06, 0.012, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.008, 0.2, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.1, 0.15, [-w * 0.22, h + 0.16, -0.06], 'lamp', { top: 0.07 }); k.glow([-w * 0.22, h + 0.24, -0.06], 0.9) }
+    if (f.lamp !== false) { k.cyl(0.06, 0.012, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.008, 0.2, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.1, 0.15, [-w * 0.22, h + 0.16, -0.06], 'shade', { top: 0.07 }); k.glow([-w * 0.22, h + 0.24, -0.06], 0.9) }
     k.slot(f.place, [w * 0.16, h - 0.02, 0.03], w * 0.5, d * 0.7, 0.4)
   },
   tvunit(k, f, [w, d, h]) {
@@ -126,7 +126,14 @@ export const BUILD = {
   },
   rug(k, f, [w, d]) { k.box(w, 0.012, d, [0, 0, 0], f.pattern || 'rug', { r: 0.004 }) },
   plant(k, f, [w, , h]) { k.cyl(0.13, 0.3, [0, 0, 0], f.pot || 'pot', { top: 0.17 }); k.cyl(0.155, 0.012, [0, 0.29, 0], 'soil'); k.tube([[0, 0.3, 0], [0.03, h * 0.5, 0], [-0.02, h * 0.75, 0.02]], 0.017, 'trunk'); k.leaves([0, h * 0.72, 0], w * 0.62, h * 0.3, 380, 0.07) },
-  floorlamp(k, f, [, , h]) { k.cyl(0.15, 0.02, [0, 0, 0], 'darkmetal'); k.cyl(0.011, h - 0.25, [0, 0.02, 0], 'brass'); k.cyl(0.19, 0.27, [0, h - 0.27, 0], 'lamp', { top: 0.14 }); k.glow([0, h - 0.13, 0], 1.7) },
+  floorlamp(k, f, [, , h]) {
+    k.cyl(0.15, 0.02, [0, 0, 0], 'darkmetal')
+    k.cyl(0.011, h - 0.25, [0, 0.02, 0], 'brass')
+    k.cyl(0.19, 0.27, [0, h - 0.27, 0], 'shade', { top: 0.14 })
+    k.ring(0.188, 0.007, [0, h - 0.263, 0], 'brass')
+    k.ring(0.14, 0.006, [0, h - 0.006, 0], 'brass')
+    k.glow([0, h - 0.13, 0], 1.7)
+  },
   pendant(k, f, [w, , h]) { const y = f.y || 1.75; k.cyl(0.004, 2.5 - y - h, [0, y + h * 0.5, 0], 'ink'); k.cyl(w / 2, h * 0.5, [0, y, 0], f.color || 'orange2', { top: 0.05 }); k.ball(0.07, [0, y + 0.01, 0], 'lamp'); k.glow([0, y, 0], 1.3) },
   ringlamp(k, f, [w]) { const y = f.y || 2.05; k.ring(w / 2, 0.026, [0, y + 0.03, 0], 'darkmetal'); k.ring(w / 2, 0.02, [0, y, 0], 'lamp'); k.cyl(0.07, 0.03, [0, 2.5, 0], 'darkmetal'); for (let i = 0; i < 3; i++) k.tube([[w / 2 * Math.cos(i * 2.1), y + 0.03, w / 2 * Math.sin(i * 2.1)], [0, 2.52, 0]], 0.006, 'darkmetal', { straight: true }); k.glow([0, y, 0], 1.5) },
   curtain(k, f, [w, , h]) { k.curtain(w, h, [0, f.y ?? 0.03, 0], f.color || 'beige', Math.max(3, Math.round(w / 0.13)), f.amp ?? 0.04) },
