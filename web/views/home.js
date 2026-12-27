@@ -1,4 +1,5 @@
 // Light shows outstanding outbound checks. Selection has its own outline.
+import { FindGuide, CheckProgress } from '../hush-interaction.js'
 import { light, roomWork, syncRoomTags } from '../hush.js'
 import { WindowLight } from './window-light.js'
 import { html, useApp, useEffect, useMemo, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
@@ -63,7 +64,6 @@ function Overview({ work, c }) {
   const reminder = c?.missing.find(m => m.hostPacked) || (c?.missing.length === 1 && c.missing[0])
   const mapped = [...work.values()].reduce((sum, ids) => sum + ids.length, 0)
   return html`<${Panel} label="Обзор">
-    ${app.store.trouble && html`<div role="alert" class="note hot"><b>${app.store.trouble === 'read' ? 'Не удалось прочитать записи.' : 'Браузер не сохранил записи.'}</b> До закрытия вкладки откройте меню «Копия и данные» и скачайте копию.</div>`}
     <${Back} />
     <section class="evening">
       <${WindowLight} />
@@ -77,7 +77,7 @@ function Overview({ work, c }) {
           <span>${c.missing.length ? `Проверить · ${things(c.missing.length)}` : c.settled.length ? 'Есть исключения' : c.ready ? 'Все отметки собраны' : 'Список поездки пуст'}</span>
           <${Btn} kind="main" onClick=${() => app.go('trips')}>${c.missing.length && st === 'pack' ? 'Собрать' : 'К поездке'}<${Icon} n="arrow" s=${17} /></${Btn}>
         </div>
-        ${!!(c.packed.length + c.missing.length) && html`<div class="progress" title=${`Подтверждено: ${c.packed.length}`}><i style=${`width:${100 * c.packed.length / (c.packed.length + c.missing.length)}%`}></i></div>`}
+        <${CheckProgress} c=${c} />
         ${reminder && html`<p class="reminder"><${Icon} n="bag" s=${17} /><span><b>${inv.items.get(reminder.item)?.label || reminder.item}</b>
           <small>${reminder.hostPacked ? 'Проверьте съёмную часть отдельно.' : 'Осталось проверить эту вещь.'} ${reminder.last?.doubt ? 'По последней записи не нашли.' : st === 'pack' && !reminder.last?.place ? 'Место неизвестно.' : ''}</small></span></p>`}
         ${st === 'pack' && !!c.missing.length && html`<${NextStep} trip=${trip} />`}
@@ -86,6 +86,7 @@ function Overview({ work, c }) {
         <h2>Квартира</h2><p>${count(app.layout.rooms.length, 'комната', 'комнаты', 'комнат')} · ${things(live.length)}</p>
         <${Btn} kind="main" icon="box" onClick=${() => app.showThings(null)}>Открыть вещи</${Btn}>`}
     </section>
+    <${FindGuide} key=${live.length ? 'items' : 'rooms'} live=${live} checklist=${c} />
     <div class="pair"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div>
     <${Rooms} work=${work} inline />
     ${st === 'pack' && !!c?.missing.length && html`<details class="lamp-key">

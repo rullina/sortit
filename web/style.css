@@ -264,3 +264,36 @@ select option {background:#172824}
   .tabs [aria-selected=true],.row.on,.tag .room-tag[aria-pressed=true] {outline:2px solid Highlight}
   .tag .room-tag,.btn,.dock button {border:1px solid ButtonText}
 }
+
+/* Keep the guide in the panel so the room and the original actions stay reachable. */
+.hush-guide {border-block:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.hush-guide summary,.hush-guide .link,.hush-recover {display:flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}
+.hush-guide summary {list-style:none;padding:4px 5px;color:var(--sage);font-weight:690;border-radius:9px}
+.hush-guide summary::-webkit-details-marker {display:none}
+.hush-guide summary:hover,.hush-guide .link:hover {background:var(--soft)}
+.hush-guide summary svg:last-child {margin-left:auto}
+.hush-guide[open] summary {color:var(--amber)}
+.hush-guide[open] summary svg:last-child {transform:rotate(180deg)}
+.hush-page {display:grid;gap:8px;color:var(--mute);padding:4px 6px 10px 14px;border-left:2px solid var(--amber);margin:2px 0 10px 12px;grid-template-columns:minmax(0,1fr)}
+.hush-page b {color:var(--ink)}
+.hush-page select {min-width:0;width:100%;text-overflow:ellipsis;font-size:14px}
+.hush-page .link {justify-self:start;padding:3px 5px;border-radius:8px}
+.hush-page small {line-height:1.4;color:var(--sage)}
+.hush-browse {display:flex;justify-content:space-between;gap:5px}
+.hush-count .progress {display:flex;height:5px}
+.hush-count .progress i+i {background:repeating-linear-gradient(-45deg,var(--hot) 0 3px,#5d403c 3px 5px)}
+.hush-count small {display:block;font-size:12.5px;color:var(--hot);margin-top:6px}
+.hush-review .hush-count {margin-bottom:8px}
+.panel.l:has(.hush-review[data-exceptions]) ~ .panel.r>.foot>.progress {display:none}
+.hush-recover {flex:none;padding:4px 8px;background:#472a25;border:1px solid #bd7869;color:#ffe1d7;text-align:left;border-radius:12px;font-weight:740;line-height:1.35;font-size:13px}
+.hush-recover small {display:block;color:#ffdfaf;text-decoration:underline;text-underline-offset:2px}
+.hush-recover:hover {background:#633932}
+.hush-guide :focus-visible,.hush-recover:focus-visible {outline:2px solid #ffe1a7;outline-offset:2px;box-shadow:0 0 0 4px var(--deep)}
+@media (prefers-reduced-motion:no-preference) {
+  .hush-guide summary svg:last-child {transition:transform .16s}
+  .hush-guide[open] .hush-page,.hush-turn {animation:hush-turn .18s ease-out}
+  @keyframes hush-turn {from {opacity:.55;transform:translateX(-4px)}}
+}
+@media (forced-colors:active) {
+  .hush-guide :focus-visible,.hush-recover:focus-visible {outline-color:Highlight}
+}

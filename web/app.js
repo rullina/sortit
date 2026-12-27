@@ -18,6 +18,7 @@ import { finished, finishOf, mergeFinish } from '../scene/finish.js'
 import { freeName, variantsOf } from '../scene/variants.js'
 import { savePicture } from './files.js'
 import { left, things } from './format.js'
+import { Recovery } from './hush-interaction.js'
 import { canPin } from './hush.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
@@ -111,7 +112,8 @@ function Site({ home, store, suffix, was }) {
   const pins = [...tags, ...(mark?.item && canPin(inv, mark.item, locate(inv, mark.item)) ? [{ key: 'pin', at: v => v.at.isExact(mark.item) ? v.at.item(mark.item) : null, body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} selectedItem=${!draft && !shoot && !round && !dress && !journal && (tab === 'home' || tab === 'things') ? mark?.item : null} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top" data-tab=${tab}><div class="logo"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M3 32V16a13 13 0 0 1 26 0v16ZM16 3v29M3 17h26" /><path fill="currentColor" stroke="none" d="M7 20h6v9H7zm12 0h6v9h-6zM7 14a9 9 0 0 1 6-7v7zm12 0V7a9 9 0 0 1 6 7z"/></svg>sortit</div>
+    <header class="top" data-tab=${tab}>
+      ${store.trouble ? html`<${Recovery} />` : html`<div class="logo"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M3 32V16a13 13 0 0 1 26 0v16ZM16 3v29M3 17h26" /><path fill="currentColor" stroke="none" d="M7 20h6v9H7zm12 0h6v9h-6zM7 14a9 9 0 0 1 6-7v7zm12 0V7a9 9 0 0 1 6 7z"/></svg>sortit</div>`}
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" title=${trip.title} onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
