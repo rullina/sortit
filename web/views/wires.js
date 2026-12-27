@@ -27,11 +27,41 @@ function Chain({ links, cut, name }) { // the path through the chosen cable, eve
   const all = [...before, l, ...after], pos = all.indexOf(l)
   return html`<div class="chain"><div class="dev">${name(dev(all[0].from))}</div>${all.map((k, i) => html`<div class=${`lk ${i === pos ? 'cut' : ''}`} style=${`--c:${k.paint}`}>${name(k.id)}${i === pos ? ', вынут' : ''}</div><div class=${`dev ${i >= pos ? 'off' : ''}`}>${name(dev(k.to))}${i >= pos ? html`<small style="color:inherit">нет сигнала</small>` : ''}</div>`)}</div>`
 }
-function Spare({ link }) { // what could take the place of this cable, with everything that is not known about it
-  const app = useApp(), { inv, gear } = app, list = spares(gear.links, [...inv.items.values()], link.id), name = id => inv.items.get(id).label
+function Spare({ link }) {
+  const app = useApp(), { inv, gear, open = [] } = app, original = inv.items.get(link.id)
+  const pair = i => Array.isArray(i.ends) && i.ends.length === 2 && i.ends.every(e => typeof e === 'string' && /[\p{L}\p{N}]/u.test(e) && !e.includes('|'))
+  const list = spares(gear.links, [...inv.items.values()].filter(pair), link.id)
   if (!list) return html`<p class="muted">Чтобы подобрать запасной, <button class="link" onClick=${() => app.editItem(link.id)}>укажите разъёмы</button> этого провода.</p>`
   if (!list.length) return html`<p class="muted">Запасного с такими же разъёмами в списке нет.</p>`
-  return html`<div class="group"><h3>Запасной</h3>${list.slice(0, 3).map(s => html`<div class="row" key=${s.id}><span><b>${name(s.id)}</b><small>${app.path(locate(inv, s.id)?.place) || 'место неизвестно'}. Разъёмы те же${s.short ? ', но короче' : ''}.${s.unknown.includes('carries') ? ' Что он передаёт, не записано: проверьте.' : ` Передаёт: ${inv.items.get(s.id).carries}.`}${s.unknown.includes('length') ? ' Длина не записана.' : ''}</small></span><${Btn} class="small" onClick=${() => { if (app.send([{ kind: 'link.cut', link: link.id }, { kind: 'link.add', link: s.id, from: link.from, to: link.to, carries: link.carries, ...(inv.items.get(s.id).lengthM ? { lengthM: inv.items.get(s.id).lengthM } : {}) }, { kind: 'seen', item: s.id, place: locate(inv, link.to.split('.')[0])?.place || locate(inv, link.id)?.place, source: 'tap' }].filter(e => e.kind !== 'seen' || e.place), `${name(s.id)}: подключён вместо «${name(link.id)}»`)) app.select({ item: s.id }) }}>Заменить</${Btn}></div>`)}</div>`
+  const signal = value => typeof value === 'string' ? value.trim() : ''
+  const needed = signal(link.carries) || signal(original.carries)
+  const length = cable => Number.isFinite(cable.lengthM) && cable.lengthM > 0 ? cable.lengthM : null
+  const available = []
+  for (const { id, short } of list) {
+    const at = locate(inv, id), cable = inv.items.get(id), carries = signal(cable.carries)
+    if (!at?.place || at.doubt || at.attached || at.kind === 'packed' || !inv.places.has(at.place)) continue
+    if (open.some(t => !t.home && [...t.departed.values()].at(-1)?.took.includes(id))) continue
+    let place = inv.places.get(at.place)
+    while (place && place.type !== 'person') place = inv.places.get(place.parent)
+    if (place) continue
+    const conflict = short || !!(needed && carries && needed !== carries)
+    available.push({ cable, at, carries, short, conflict })
+  }
+  if (!available.length) return html`<p class="muted">Запасной · нет</p>`
+  const swap = (cable, carries) => {
+    // Record only this connection. Neither the destination nor the old signal is a new observation.
+    const add = { kind: 'link.add', link: cable.id, from: link.from, to: link.to }
+    if (carries && carries === signal(link.carries)) add.carries = carries
+    if (length(cable)) add.lengthM = cable.lengthM
+    if (app.send([{ kind: 'link.cut', link: link.id }, add], `${cable.label}: подключён вместо «${original.label}»`)) app.select({ item: cable.id })
+  }
+  return html`<div class="group"><h3>Запасной</h3>
+    <div class="note warm">Проверьте разъёмы, сигнал и длину. <br />${original.label} · ${needed || '?'} · ${length(link) ?? length(original) ?? '?'} м</div>
+    ${available.sort((a, b) => a.conflict - b.conflict).slice(0, 3).map(({ cable, at, carries, short, conflict }) => html`
+      <div class="row" key=${cable.id}><span><b>${cable.label}</b><small>${app.path(at.place)}. Разъёмы те же${short ? ', но короче' : ''}.
+        ${carries ? `Что передаёт: ${carries}.` : 'Что он передаёт, не записано: проверьте.'} ${length(cable) ? `${cable.lengthM} м` : 'Длина не записана.'}</small></span>
+        ${conflict ? html`<button class="link" onClick=${() => app.editItem(cable.id)}>⚠ Изменить</button>` : html`<${Btn} class="small" title="Записать подключение" onClick=${() => swap(cable, carries)}>Заменить</${Btn}>`}</div>`)}
+  </div>`
 }
 function Charging() {
   const app = useApp(), { inv, gear, trip, now } = app, leg = trip && !trip.home ? currentLeg(trip) : null, need = leg ? new Set(due(trip, leg)) : null, all = [...inv.items.values()].filter(i => !i.retired && i.power?.hours), mine = need ? all.filter(i => need.has(i.id)) : all, other = need ? all.filter(i => !need.has(i.id)) : []
