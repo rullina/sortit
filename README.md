@@ -4,6 +4,17 @@ Organize a physical room, find items, pack for a trip and bring everything back.
 
 **Current scope** — an illustrated research study and interactive examples. No personal records, live voice ingestion, scheduled reminders or production backend.
 
+## Parallel work
+
+Use the [nine development workstreams](docs/WORKSTREAMS.md) for ownership, first tasks and integration checks. The [sorting lab](research/sorting/README.md) can continue independently. Start with the [synthetic example](contracts/v1/room-trip.json).
+
+```sh
+python3 contracts/v1/check.py
+python3 research/sorting/compare.py
+```
+
+These examples require Python 3.10+ and the standard library. They check the scenario and a storage model, not a deployed product.
+
 ## Resume here
 
 1. [Owner requirements R01–R17](docs/REQUIREMENTS.md) preserve the decisions made in the conversation.
