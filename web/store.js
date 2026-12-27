@@ -111,6 +111,54 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
   }
   return store
 }
+
+// Acquire before the first read. One writer per home keeps send() synchronous
+// without relying on a later storage event to recover an acknowledged write.
+export async function createGuardedStore(storage, key, options = {}) {
+  let reason = 'writer-unavailable', release, ready, done
+  const granted = new Promise(resolve => { ready = resolve })
+  const held = new Promise(resolve => { release = resolve })
+  try {
+    const locks = options.locks === undefined ? globalThis.navigator?.locks : options.locks
+    done = locks.request(key, { mode: 'exclusive', ifAvailable: true }, lock => {
+      reason = lock ? null : 'writer-busy'
+      ready()
+      if (lock) return held
+    }).catch(() => { reason = 'writer-unavailable'; ready() })
+    await granted
+  } catch { reason = 'writer-unavailable' }
+
+  const store = createStore({
+    read: () => storage.read(),
+    write(text) {
+      if (reason) throw new Error(reason)
+      storage.write(text)
+    }
+  }, options)
+  Object.defineProperties(store, {
+    readOnly: { get: () => !!reason },
+    lockReason: { get: () => reason }
+  })
+  store.releaseWriter = () => {
+    reason ||= 'writer-unavailable'
+    release()
+    return done
+  }
+  const { send, undo, merge, replace, replaceSafely } = store
+  store.send = (...args) => reason
+    ? { ok: false, saved: false, reason, receipts: [], ids: [] }
+    : send.apply(store, args)
+  store.undo = () => reason ? null : undo.call(store)
+  store.merge = events => reason ? 0 : merge.call(store, events)
+  if (replaceSafely) store.replaceSafely = (...args) => !reason && replaceSafely.apply(store, args)
+  // A fresh reader can display the example without racing the writer to seed disk.
+  store.replace = (events, as) => {
+    if (!reason || (store.fresh && !store.log.length && events.every(e => String(e.id).startsWith('seed-'))))
+      replace.call(store, events, as)
+  }
+  return store
+}
+
 // a file somebody gives us is checked event by event before it replaces anything
 export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
