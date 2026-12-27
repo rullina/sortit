@@ -55,8 +55,13 @@ function Site({ home, store, suffix, was }) {
     if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
     return true
   }
+  const generation = store.gen
   const report = (events, note) => {
-    const { extra, out } = tripReports(inv, trips, trip, events)
+    store.sync()
+    if (generation !== store.gen) return false
+    // A stale trip object cannot match a new projection, even with the same ID.
+    const live = store.view
+    const { extra, out } = tripReports(live.inv, live.trips, trip, events)
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
