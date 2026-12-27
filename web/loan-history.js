@@ -50,15 +50,13 @@ export function borrowEvents({ name, who, due = null, place }) {
   return events
 }
 
-// A child's attachment event stays the same when its host changes hands.
-export function returnContext(inv, item, generation) {
-  const chain = [generation]
-  for (let id = item; id; id = inv.hosts.get(id)?.to) {
-    const i = inv.items.get(id), host = inv.hosts.get(id), seen = inv.sightings.get(id)?.at(-1)
-    if (!i || i.retired) return null
-    chain.push([id, i.owner, i.due, host?.id, seen?.id, inv.doubts.get(id)?.id])
-  }
-  return JSON.stringify(chain)
+// The store caches each projection until the log changes. Pin the one the user
+// reviewed, including all attached hosts, places and names, even across redraws.
+export const loanContext = app => ({ inv: app.inv, generation: app.store.gen })
+export const currentLoanContext = (store, start) => start.generation === store.gen && start.inv === store.view.inv
+export function checkLoanContext(store, start) {
+  store.sync()
+  return store.trouble !== 'read' && currentLoanContext(store, start)
 }
 
 // A return is one undoable action, including the due date. A bag is not a packing check.

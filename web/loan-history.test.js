@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { locate } from '../inventory/index.js'
 import { createStore, readBackup } from './store.js'
 import { seedEvents } from './seed.js'
-import { peopleOf, loans, loanNames, lendEvents, borrowEvents, returnContext, returnEvents, loanHistory } from './loan-history.js'
+import { peopleOf, loans, loanNames, lendEvents, borrowEvents, loanContext, currentLoanContext, checkLoanContext, returnEvents, loanHistory } from './loan-history.js'
 
 const due = '2027-01-02T18:00:00Z', who = 'Alex'
 function fixture() {
@@ -130,12 +130,11 @@ test('attached head tracks the stand changing from Alex to Sam, with one explici
     { kind: 'attached', item: 'head', to: 'stand' },
     { kind: 'attached', item: 'a', to: 'head' }])
   send(lendEvents(inv(), { item: 'stand', who: 'Alex' }))
-  const context = id => returnContext(inv(), id, store.gen)
-  const head = context('head'), nested = context('a'), attachment = locate(inv(), 'head').event
+  const start = loanContext({ inv: inv(), store }), attachment = locate(inv(), 'head').event
   send(lendEvents(inv(), { item: 'stand', who: 'Sam', due }))
   assert.equal(locate(inv(), 'head').event, attachment)
-  assert.notEqual(context('head'), head)
-  assert.notEqual(context('a'), nested)
+  assert.equal(checkLoanContext(store, start), false)
+  assert.equal(loans(inv(), Date.now()).find(l => l.item === 'a').who, 'Sam')
   assert.deepEqual(history().map(r => r.item), ['stand', 'stand'])
   send(returnEvents(inv(), 'head', 'cab'))
   assert.equal(locate(inv(), 'head').exact, false)
@@ -146,4 +145,34 @@ test('attached head tracks the stand changing from Alex to Sam, with one explici
   assert.equal(locate(inv(), 'head').via, 'stand')
   assert.equal(loans(inv(), Date.now()).find(l => l.item === 'head').who, 'Sam')
   assert.equal(history().some(r => r.item === 'head'), false)
+})
+
+test('unseen edits invalidate loan drafts and returns before submit, including a reused ID and label', () => {
+  for (const change of ['rename', 'lend', 'replace', 'retire']) {
+    const { store, inv, reload } = fixture(), other = reload()
+    const start = loanContext({ store, inv: inv() })
+    assert.equal(checkLoanContext(store, start), true)
+    if (change === 'replace') other.replace(other.log)
+    if (change === 'rename') other.send({ kind: 'item.edit', item: 'a', label: 'Changed' })
+    if (change === 'lend') other.send(lendEvents(other.view.inv, { item: 'a', who: 'Sam' }))
+    if (change === 'retire') other.send({ kind: 'item.retire', item: 'a' })
+    assert.equal(currentLoanContext(store, start), true)
+    assert.equal(checkLoanContext(store, start), false, change)
+    assert.equal(currentLoanContext(store, start), false)
+    assert.deepEqual(reload().log, other.log)
+    assert.equal(checkLoanContext(store, loanContext({ store, inv: inv() })), true)
+  }
+})
+
+test('a captured incoming return cannot retire an identical replacement after a redraw', () => {
+  const { store, send, inv, reload } = fixture()
+  const borrowed = borrowEvents({ name: 'Cable', who }), id = borrowed[0].item
+  send(borrowed)
+  const old = loanContext({ store, inv: inv() }), other = reload()
+  other.replace(other.log)
+  store.sync()
+  assert.notEqual(store.gen, old.generation)
+  assert.equal(checkLoanContext(store, old), false)
+  assert.equal(checkLoanContext(store, { ...old, generation: store.gen }), false)
+  assert.equal(loans(reload().view.inv, Date.now()).find(l => l.item === id).who, who)
 })
