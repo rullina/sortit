@@ -15,7 +15,7 @@ export function fold(events) {
     if (e.kind === 'link.cut') links.delete(e.link)
     if (e.kind === 'setup.save') setups.set(e.setup, { id: e.setup, label: e.label, trip: e.trip, links: (e.links || []).map(l => ({ ...l })), at: t })
     if (e.kind === 'setup.drop') setups.delete(e.setup)
-    if (e.kind === 'charge.reading') readings.set(e.item, { level: e.level, at: t })
+    if (e.kind === 'charge.reading' && validLevel(e.level)) readings.set(e.item, { level: e.level, at: t })
     if (e.kind === 'charge.start') charging.set(e.item, { channel: e.channel, at: t })
     if (e.kind === 'charge.stop') charging.delete(e.item)
     if (e.kind === 'charger.set') { if (e.channels > 0) chargers.set(e.charger, { id: e.charger, label: e.label, channels: e.channels }); else chargers.delete(e.charger) }
@@ -68,14 +68,22 @@ export function assembly(setup, links) {
 export const parted = (links, gone) => { const g = new Set(gone); return links.filter(l => { const a = g.has(device(l.from)), b = g.has(device(l.to)); return a !== b || g.has(l.id) && !(a && b) }) }
 
 // ---- power
-// a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate.
-// Without a reading only a whole charging time on the charger says something
-export function levelNow(gear, item, now) { const r = gear.readings.get(item.id), c = gear.charging.get(item.id); if (!r) return c && now - Date.parse(c.at) >= item.power.hours * 36e5 ? 1 : null; const from = c && Math.max(Date.parse(c.at), Date.parse(r.at)); return c ? Math.min(1, r.level + (now - from) / 36e5 / item.power.hours) : r.level }
+const validLevel = n => Number.isFinite(n) && n >= 0 && n <= 1
+const validHours = n => Number.isFinite(n) && n > 0
+// Charging can pause. Only a recorded reading changes the observed level.
+export function levelNow(gear, item) {
+  const level = gear.readings.get(item.id)?.level
+  return validLevel(level) ? level : null
+}
+// ready means the schedule fits. reach estimates a deadline level, assuming empty if unknown.
 // batteries: { id, hours (empty to full), level (0..1 or null when nobody looked) }
 // chargers: { id, channels, fits?: [battery ids] }. Longest job first onto the channel that frees up first.
 export function plan(batteries, chargers, hoursLeft) {
   const slots = chargers.flatMap(c => Array.from({ length: c.channels }, (_, k) => ({ charger: c.id, channel: k + 1, fits: c.fits, free: 0 })))
-  const jobs = batteries.map(b => ({ ...b, unknown: b.level == null, need: b.hours == null ? null : b.hours * (1 - (b.level ?? 0)) }))
+  const jobs = batteries.map(b => {
+    const level = validLevel(b.level) ? b.level : null
+    return { ...b, level, unknown: level == null, need: validHours(b.hours) ? b.hours * (1 - (level ?? 0)) : null }
+  })
   const out = [], done = jobs.filter(j => j.need === 0)
   for (const j of jobs.filter(j => j.need !== 0).sort((a, b) => (b.need ?? 1e9) - (a.need ?? 1e9))) {
     const slot = slots.filter(s => !s.fits || s.fits.includes(j.id)).sort((a, b) => a.free - b.free)[0]
