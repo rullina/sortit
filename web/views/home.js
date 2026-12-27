@@ -22,7 +22,7 @@ export function HomeView() {
       return { key: 'r-' + r.id, at: v => v.at.room(r.id), body: html`<button class="folio-tag" aria-current=${r.id === room ? 'location' : undefined}
         onClick=${() => app.select({ room: r.id }, true)}>${label}${n && html`<b aria-label=${'К сбору: ' + n}>${n}</b>`}</button>` }
     }))
-  }, [room, sel.room, inv, work])
+  }, [room, sel.room, inv, work, app.roomTagsMissing])
   return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} />`}`
 }
 function Rooms({ room, work }) {
