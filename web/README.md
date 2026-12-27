@@ -15,7 +15,9 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit. The same module reads a pasted list, one thing per line, and shows what it understood before adding.
 - `stage.js` holds the [3D home](../scene/README.md). Views say which rooms have work, and only those are lit. Without WebGL the same data shows on a flat plan.
 - `views/arrange.js` is where the furniture is put as it really stands. The layout file is only the start.
-- `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark.
+- `views/shoot.js` plans a shoot at home: a person, a camera, up to four lights and the picture through the lens. A saved plan is a `shoot.*` event and moves nothing. Things are written down as brought only by their own button.
+- `capture/plan.js` reads a trip told in one phrase: date, nights, stops, kits. The form shows what was understood before anything is saved.
+- `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
 - `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.
 
 ## Your own home
@@ -26,7 +28,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # seven browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # nine browser scenarios, needs Playwright
 ```
 
 ## Known limits

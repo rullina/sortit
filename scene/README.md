@@ -8,6 +8,7 @@
 - **Soft shadows.** While something moves, one plain frame is drawn. At rest, samples with shifted lights accumulate. A slow card gets longer pauses and fewer pixels.
 - **Drafts.** Furniture moves in a draft with a collision check. Leaving the draft restores the home. A kept variant is only a picture.
 - **Facts.** `arrange.js` adds, moves, resizes and removes real pieces from `furn.*` events, which only the button «Так и стоит дома» or an explicit add writes. Things ride along with their shelf. A piece that holds something cannot be removed.
+- **Shoot plans.** `shoot.js` counts what a lens sees, says what spoils the picture and suggests a first arrangement. `setShoot(plan)` draws the person, camera and lights from `rigs.js`, `setPreview(canvas)` keeps a small live picture through the lens, `setThrough(true)` opens it large with full walls and a ceiling. Brightness is relative: it shows direction and balance, not lux.
 - **Routes.** `plan.js` finds a walk through doors on a grid and orders the rooms.
 
 `demo.html` shows the scene alone. URL options for tests: `?n=` shadow samples, `?pr=` pixel ratio, `?flat` plan without 3D. The engine choice is recorded in [DECISION.md](DECISION.md).
