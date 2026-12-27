@@ -3,6 +3,7 @@ import * as pc from '/vendor/playcanvas/playcanvas.min.mjs'
 
 export async function create(canvas, data) {
   const device = new pc.WebglGraphicsDevice(canvas, {
+    powerPreference: 'default',
     alpha: false, antialias: false, depth: true, stencil: false, preserveDrawingBuffer: false
   })
   const shader = new pc.Shader(device, {
