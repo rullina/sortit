@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { append, project, locate, contents, history, atHome, pathLabel, within } from './index.js'
+import { append, appendAll, project, locate, contents, history, atHome, pathLabel, within } from './index.js'
 import { fromFixture } from './fixture.js'
 
 const d = JSON.parse(readFileSync(new URL('../contracts/v1/room-trip.json', import.meta.url)))
@@ -72,4 +72,13 @@ test('looking and not finding keeps the last place and marks it doubtful', () =>
   let log = feed([...until('obs1'), { id: 'n', kind: 'absent', item: 'head', place: 'cab' }]), l = locate(project(log), 'head')
   assert.equal(l.place, 's03'); assert.equal(l.doubt.id, 'n')
   log = feed([...log, { id: 'f', kind: 'seen', item: 'head', place: 's03' }]); assert.equal(locate(project(log), 'head').doubt, null)
+})
+
+test('many events at once end where one by one does', () => {
+  const at = n => `2026-12-0${n}T10:00:00Z`, list = [
+    { id: '1', kind: 'place.add', place: 'r', label: 'R', at: at(1) }, { id: '2', kind: 'item.add', item: 'a', label: 'A', at: at(1) }, { id: '2', kind: 'item.add', item: 'a', label: 'A', at: at(1) },
+    { id: '3', kind: 'seen', item: 'a', place: 'r', at: at(4) }, { id: '4', kind: 'seen', item: 'b', place: 'r', at: at(4) }, { id: '5', kind: 'item.add', item: 'b', label: 'B', at: at(3) }, { id: '6', kind: 'seen', item: 'b', place: 'r', at: at(5) },
+    { id: '7', kind: 'void', of: '5' }, { id: '8', kind: 'item.add', item: 'b', label: 'B again', at: at(6) }, { id: '9', kind: 'void', of: 'nothing' }, { id: '6', kind: 'seen', item: 'b', place: 'nowhere', at: at(5) }, null ]
+  let one = []; const said = list.map(e => { if (!e) return 'rejected'; const r = append(one, e); one = r.events; return r.status })
+  for (const strict of [true, false]) { const all = appendAll([], list, { strict }); assert.deepEqual(all.receipts.map(r => r.status), said); assert.deepEqual(all.events, one) }
 })

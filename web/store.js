@@ -1,5 +1,5 @@
 // One log for the whole site. Every module reads its own projection of it, nothing else is stored about belongings.
-import { append, project } from '../inventory/index.js'
+import { appendAll, project } from '../inventory/index.js'
 import { fold as foldTrips, foldKits } from '../trips/index.js'
 import { fold as foldGear } from '../equipment/index.js'
 import { fold as foldCare } from '../care/index.js'
@@ -27,8 +27,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     // All or nothing: a group of events that belong to one action is accepted together
     send(list, note) {
       const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
-      this.sync(false); let next = log; const receipts = []
-      for (const e of events) { const r = append(next, e); receipts.push(r); if (r.status !== 'accepted' && r.status !== 'duplicate') return { ok: false, reason: r.reason, receipts, saved: false }; next = r.events }
+      this.sync(false); const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return { ok: false, reason: bad.reason, receipts, saved: false }
       log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
       if (ids.length && !events.every(e => e.kind === 'void')) undoStack.push({ ids, note }); changed()
       return { ok: true, receipts, saved, ids }
@@ -48,7 +47,6 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
 export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
   const list = Array.isArray(data) ? data : data && data.events; if (!Array.isArray(list)) return { error: 'В файле нет списка событий.' }
-  let log = []; const bad = []
-  for (const e of list) { const r = append(log, e); if (r.status === 'accepted') log = r.events; else if (r.status !== 'duplicate') bad.push({ id: e && e.id, reason: r.reason }) }
+  const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
   return log.length ? { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) } : { error: 'Ни одно событие из файла не подошло.' }
 }

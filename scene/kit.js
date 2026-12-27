@@ -12,7 +12,7 @@ const M = {
   planks_oak: ['#ffffff', 0.42, { map: 'planks_oak' }], planks_walnut: ['#ffffff', 0.42, { map: 'planks_walnut' }], planks_pale: ['#ffffff', 0.45, { map: 'planks_pale' }], parquet: ['#ffffff', 0.4, { map: 'parquet' }],
   terracotta: ['#ffffff', 0.3, { map: 'terracotta' }], tile_white: ['#ffffff', 0.28, { map: 'tile_white' }], tile_grey: ['#ffffff', 0.35, { map: 'tile_grey' }], splash: ['#ffffff', 0.2, { map: 'splash' }],
   cherry: ['#ffffff', 0.35, { map: 'cherry' }], cherry2: ['#c98f78', 0.38, { map: 'cherry' }], oak: ['#ffffff', 0.5, { map: 'oak' }], pine: ['#ffffff', 0.5, { map: 'pine' }], walnut: ['#ffffff', 0.4, { map: 'walnut' }], door: ['#a08072', 0.38, { map: 'cherry' }],
-  cut: ['#3c3230', 0.9], slab: ['#8f8474', 0.95], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#fbf9f2', 0.12], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
+  cut: ['#2f2e36', 0.9], slab: ['#8f8474', 0.95], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#fbf9f2', 0.12], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
   black: ['#15161b', 0.35], darkmetal: ['#292a30', 0.42, { metal: 0.6 }], ink: ['#22252e', 0.5], screen: ['#0f1622', 0.08], glass: ['#dcecf5', 0.05, { opacity: 0.22 }], smoke: ['#4b4a52', 0.1, { opacity: 0.6 }], frost: ['#e9b45c', 0.25, { opacity: 0.8 }],
   sky: ['#2b3f74', 0.2, { glow: 0.55, own: '#31477c' }], sage: ['#8aa872', 0.9], curtain: ['#6c8448', 0.95, { two: true }], beige: ['#dccaa8', 0.95, { two: true }], sheer: ['#f6f5f0', 0.95, { opacity: 0.5, two: true }],
   leaf: ['#3f7a3a', 0.6, { two: true }], leaf2: ['#6a9a4a', 0.6, { two: true }], trunk: ['#6b4a2e', 0.85], pot: ['#e8e2d6', 0.6], soil: ['#3a2a1e', 1], water: ['#a6d6ee', 0.06],
@@ -59,6 +59,9 @@ function shape(key, make) {
   return shapes.get(key).clone()
 }
 
+// a plain box minus one hidden face, 0..5 = right, left, top, bottom, front, back
+function without(box, face) { if (face == null) return box; const g = box.toNonIndexed(); for (const [k, a] of Object.entries(g.attributes)) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from([...a.array].filter((_, i) => Math.floor(i / a.itemSize / 6) !== face)), a.itemSize)); return g }
+
 export class Kit {
   constructor() { this.parts = new Map(); this.slots = []; this.glows = [] }
   add(geometry, mat, matrix) {
@@ -76,7 +79,7 @@ export class Kit {
   // pos is the middle of the bottom face
   box(w, h, d, pos, mat, o = {}) {
     const r = Math.min(o.r ?? 0.008, 0.48 * Math.min(w, h, d)), seg = r > 0.02 ? 3 : 1
-    const g = r < 0.002 ? shape(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)) : shape(`r${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
+    const g = r < 0.002 ? shape(`b${w},${h},${d},${o.without ?? ''}`, () => without(new THREE.BoxGeometry(w, h, d), o.without)) : shape(`r${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
     g.translate(0, h / 2, 0); return this.add(g, mat, this.at(pos, o))
   }
   cyl(r, h, pos, mat, o = {}) { // o.top = upper radius, o.axis = 'x' | 'z' lies down around pos

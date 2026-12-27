@@ -5,7 +5,7 @@
 - **Layout.** Metres, x east, y south. Rooms are rectangles, walls have openings, furniture has a kind, a size and `rot` (0 faces south, 90 east). `shelves` lists place IDs from the bottom up. See [the invented example](layouts/demo.json).
 - **Known only as precisely as reported.** An item with a shelf gets a spot on it. An item known by cabinet gets a frame around the whole cabinet and no point.
 - **Light.** `setLights` takes a level per room. The rest of the home stays dim.
-- **Soft shadows.** While something moves, one plain frame is drawn. At rest, samples with shifted lights accumulate. A slow card gets longer pauses and fewer pixels.
+- **Soft shadows.** While something moves, one plain frame is drawn. At rest, samples with shifted lights accumulate. A slow card gets longer pauses, and fewer pixels while something moves. If that is not enough, the scene switches itself to simple shadows (`setQuality('lite')`), about 2.5 times cheaper in motion and the same at rest.
 - **Drafts.** Furniture moves in a draft with a collision check. Leaving the draft restores the home. A kept variant is only a picture.
 - **Facts.** `arrange.js` adds, moves, resizes and removes real pieces from `furn.*` events, which only the button «Так и стоит дома» or an explicit add writes. Things ride along with their shelf. A piece that holds something cannot be removed.
 - **Finish.** `finish.js` holds the looks of walls and floors. A room paints only its own side of a wall, so one long wall may change along its length. `finish.set` is a fact, a look to try stays outside the log. `setFinish(layout)` rebuilds only what changed.

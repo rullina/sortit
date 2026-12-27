@@ -174,6 +174,13 @@ function spoken(s) { // the name as it was said, for a thing we do not know yet
   return keep.join(' ')
 }
 
+// a tidy name for a new thing: known connectors in capitals, and after a number the plain plural, "2 аккумулятора" are Аккумуляторы
+export const neat = s => s.replace(/(^|[^a-zа-яё0-9])(usb|hdmi|xlr|ssd|hdd|sd|nd|led|aa|aaa)(?![a-zа-яё])/gi, (_, a, b) => a + b.toUpperCase()).replace(/(USB)-(a|c)(?![a-z])/g, (_, a, b) => a + '-' + b.toUpperCase()).replace(/^./, c => c.toUpperCase())
+export function plural(name, n) {
+  const [w, ...rest] = name.split(' '); if (n < 2 || w.length < 4) return name; const few = n % 10 > 1 && n % 10 < 5 && (n < 11 || n > 14), end = c => /[гкхжшщч]/.test(c) ? 'и' : 'ы'
+  const many = few ? w.replace(/([бвгджзклмнпрстфхцчшщ])а$/, (_, c) => c + end(c)).replace(/я$/, 'и') : w.replace(/([бвгджзклмнпрстфхцчшщ])ов$/, (_, c) => c + end(c)).replace(/ей$/, 'и').replace(/ек$/, 'ки')
+  return [many, ...rest].join(' ')
+}
 // ---- many things at once, one per line: "Зонт, прихожая", "Кабель USB-C 3 шт в коробке 08", "Кладовка, полка 02:" and things under it
 export function parseList(text, { items = [], places = [] }) {
   const byId = new Map(places.map(p => [p.id, p])), norm = s => s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim(), known = new Map(items.map(i => [norm(i.label), i])), taken = new Map()
@@ -191,9 +198,9 @@ export function parseList(text, { items = [], places = [] }) {
   for (const raw of text.split('\n')) {
     let line = raw.replace(/^\s*(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').trim(); if (!line) continue
     if (/:$/.test(line)) { const said = line.slice(0, -1).trim(); head = { said, spots: find(said) }; continue }
-    line = line.replace(/[.,;]+$/, ''); const at = split(line); let name = at.name, count = 1
-    name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/^(\d{1,3})\s+(?:шт\.?\s+)?(?=[а-яё]{3})/i, (_, a) => { count = +a; return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue // "4 батарейки"
-    const place = at.said ? at : head || at, label = name[0].toUpperCase() + name.slice(1), twin = known.get(norm(label)), first = taken.get(norm(label))
+    line = line.replace(/[.,;]+$/, ''); const at = split(line); let name = at.name, count = 1, led = false
+    name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/^(\d{1,3})\s+(?:шт\.?\s+)?(?=[а-яё]{3})/i, (_, a) => { count = +a; led = true; return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue // "4 батарейки"
+    const place = at.said ? at : head || at, label = neat(led ? plural(name, count) : name), twin = known.get(norm(label)), first = taken.get(norm(label))
     const row = { label, count: Math.max(1, count), said: place.said, place: place.spots.length === 1 ? place.spots[0].id : null, options: place.spots.length > 1 ? place.spots.map(p => p.id) : [], known: twin ? twin.id : null }
     if (first) Object.assign(first, { ...row, count: Math.max(first.count, row.count) }); else { taken.set(norm(label), row); rows.push(row) }
   }

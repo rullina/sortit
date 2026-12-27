@@ -1,6 +1,6 @@
 // A long dictated text, said on the way and pasted later. Sentence by sentence it becomes proposals with the time they are about.
 // Like every part of this module it never writes: the form shows each line before anything is saved.
-import { parse } from './index.js'
+import { neat, parse } from './index.js'
 import { isTrip } from './plan.js'
 import { parseLoan } from './loan.js'
 import { heard } from '../care/clothes.js'
@@ -33,7 +33,7 @@ const PRONOUN = /(^|\s)(ее|её|его|их)(?=[\s,.!]|$)/i, OPEN = /^\s*(а\s
 // "купил отвёртку" names an Отвёртка. A guess, the form lets it be corrected
 export function called(name, text) {
   const own = text.match(/[a-zа-яё0-9-]+/gi) || [], back = w => own.find(o => o.toLowerCase().replaceAll('ё', 'е') === w) || w
-  const s = name.split(' ').map(back).map(w => w.length < 4 ? w : w.replace(/ую$/, 'ая').replace(/юю$/, 'яя').replace(/([^аеиоуыэюяё])у$/i, '$1а').replace(/([ьийлнр])ю$/i, '$1я')).join(' '); return s[0].toUpperCase() + s.slice(1)
+  const s = name.split(' ').map(back).map(w => w.length < 4 ? w : w.replace(/ую$/, 'ая').replace(/юю$/, 'яя').replace(/([^аеиоуыэюяё])у$/i, '$1а').replace(/([ьийлнр])ю$/i, '$1я')).join(' '); return neat(s)
 }
 // talk that is not about things
 const TALK = /^(приш|уш[еёл]|поех|приех|прилет|вернулс|поел|позавтрак|поужин|лег |легла|проснул|устал|сделал|был[аи]?( |$)|дума|пош[её]л|пошла|вышел|вышла|работал|поработал|смотрел|звонил|да$|нет$|ок)/i

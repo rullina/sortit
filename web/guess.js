@@ -16,5 +16,5 @@ const ROWS = [
 ]
 const row = name => ROWS.find(([, re]) => re.test(String(name).toLowerCase()))
 export const lookOf = name => row(name)?.[0] || 'box'
-export const guess = name => { const r = row(name), color = saidColor(String(name)); return { category: r?.[2] || 'Разное', look: r?.[0] || 'box', ...(r?.[3] ? { soft: true } : {}), ...(color ? { color } : {}) } }
+export const guess = name => { const r = row(name), color = saidColor(String(name)); return { category: r?.[2] || 'Разное', look: r?.[0] || 'box', ...(r?.[3] ? { soft: true } : {}), ...(r?.[2] === 'Важное' ? { critical: true } : {}), ...(color ? { color } : {}) } }
 export const similar = name => row(name)?.[4] || null

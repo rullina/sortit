@@ -117,6 +117,22 @@ export function append(events, e, state = project(events)) {
   return { status: 'accepted', events: [...events, e], event: e.id }
 }
 
+// Many events at once: one running state instead of a replay for each. A late or taken back event makes the state stale.
+// strict replays before the next question, otherwise only before a refusal, which is enough for a log that was accepted once.
+export function appendAll(events, list, { strict = true } = {}) {
+  const out = [...events], known = new Map(out.map(e => [e.id, e])), receipts = []; let state = project(out), last = ordered(out).at(-1)?.t || '', stale = false
+  const fresh = () => { if (stale) { state = project(out); stale = false } return state }
+  for (const e of list) {
+    const old = e && known.get(e.id); if (old) { receipts.push(same(old, e) ? { status: 'duplicate', event: e.id } : { status: 'conflict', event: e.id, reason: 'same-id-other-content' }); continue }
+    let reason = e && e.kind === 'void' && e.id ? (known.has(e.of) ? null : 'unknown-event') : objection(strict ? fresh() : state, e)
+    if (reason && stale && e && e.kind !== 'void') reason = objection(fresh(), e)
+    if (reason) { receipts.push({ status: 'rejected', event: e && e.id, reason }); continue }
+    out.push(e); known.set(e.id, e); receipts.push({ status: 'accepted', event: e.id }); const t = e.at || e.received || last
+    if (e.kind === 'void' || t < last) stale = true; else { last = t; if (!stale || !strict) apply(state, e, t) }
+  }
+  return { events: out, receipts }
+}
+
 // ---- reading
 export const childrenOf = (state, id) => [...state.places.values()].filter(p => p.parent === id)
 

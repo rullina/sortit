@@ -12,5 +12,5 @@ test('a name is enough for a picture, a section and cloth', () => {
 })
 test('a size is borrowed only from something alike', () => { assert.equal(similar('Ноутбук'), 'lap'); assert.equal(similar('Кроссовки'), null); assert.equal(similar('Гантель'), null) })
 test('a number in front of a listed thing is how many there are', () => {
-  assert.deepEqual(parseList('4 батарейки\n2 шт. изоленты\n3D-ручка\nКабель 2 шт', {}).map(r => [r.label, r.count]), [['Батарейки', 4], ['Изоленты', 2], ['3D-ручка', 1], ['Кабель', 2]])
+  assert.deepEqual(parseList('4 батарейки\n2 аккумулятора\n3 кабеля usb-c\n5 ножей\n2 шт. изоленты\n3D-ручка\nКабель 2 шт', {}).map(r => [r.label, r.count]), [['Батарейки', 4], ['Аккумуляторы', 2], ['Кабели USB-C', 3], ['Ножи', 5], ['Изоленты', 2], ['3D-ручка', 1], ['Кабель', 2]])
 })

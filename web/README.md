@@ -48,4 +48,4 @@ SHOTS=/tmp/shots node web/check.cjs [name]   # twenty browser scenarios, needs P
 
 ## Known limits
 
-Item sizes, charge times and the example things are invented. The camera path was checked with software rendering only, so speed on a real graphics card is unmeasured. A weak card gets fewer pixels automatically. One person, one log: two devices merge by event ID, and the later report wins.
+Item sizes, charge times and the example things are invented. The camera path was checked with software rendering only, so speed on a real graphics card is unmeasured. A weak card is noticed and gets lighter graphics by itself, the menu has a switch. One person, one log: two devices merge by event ID, and the later report wins.

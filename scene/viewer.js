@@ -21,8 +21,8 @@ export function createViewer(host, options = {}) {
   const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Объёмная модель квартиры. Стрелки двигают, плюс и минус меняют масштаб'); host.append(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   const info = renderer.getContext().getExtension('WEBGL_debug_renderer_info'), gpu = info ? renderer.getContext().getParameter(info.UNMASKED_RENDERER_WEBGL) : ''
-  const soft = /swiftshader|llvmpipe|software/i.test(gpu), samples = options.samples ?? (soft ? 0 : 64)
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping
+  const soft = /swiftshader|llvmpipe|software/i.test(gpu); let lite = options.quality === 'lite', samples = options.samples ?? (soft ? 0 : lite ? 28 : 64)
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = lite ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#13172c')
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 120), controls = new MapControls(camera, canvas)
   Object.assign(controls, { enableDamping: !calm, dampingFactor: 0.12, minDistance: 2.2, maxDistance: 46, maxPolarAngle: 1.36, zoomToCursor: true, screenSpacePanning: false })
@@ -32,11 +32,11 @@ export function createViewer(host, options = {}) {
   // ---- light: a cold evening sky for everyone, one warm lamp per room
   const hemi = new THREE.HemisphereLight('#8ea6ff', '#2a2036', 0.62); scene.add(hemi)
   const sunLike = (color, intensity, size) => { const l = new THREE.DirectionalLight(color, intensity); l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.025; l.shadow.autoUpdate = false; const r = spanXZ * 0.78; Object.assign(l.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 60 }); l.target.position.copy(centre); scene.add(l, l.target); return l }
-  const moon = sunLike('#90a8ff', 0.85, soft ? 1024 : 2048), dome = sunLike('#8ea6ff', 0, 1024)
+  const moon = sunLike('#9dbcff', 1.25, soft ? 1024 : 2048), dome = sunLike('#8ea6ff', 0, 1024)
   const MOON = V(-0.62, 1, 0.5).normalize(); moon.position.copy(centre).addScaledVector(MOON, 24); dome.position.copy(centre).addScaledVector(V(0, 1, 0.01), 24)
   const rooms = new Map()
   layout.rooms.forEach((r, i) => {
-    const m = middle(r), at = r.lamp || [m[0], m[1], 2.0], l = new THREE.PointLight(r.tint || '#ffb468', 0, r.reach || 7, 1.7)
+    const m = middle(r), at = r.lamp || [m[0], m[1], 2.0], l = new THREE.PointLight(r.tint || '#ffbd7c', 0, r.reach || 7, 1.7)
     l.position.set(at[0], at[2], at[1]); l.castShadow = i < 8; l.shadow.mapSize.set(soft ? 256 : 512, soft ? 256 : 512); l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.camera.near = 0.08; l.shadow.autoUpdate = false; scene.add(l)
     rooms.set(r.id, { room: r, light: l, home: l.position.clone(), power: r.power ?? 15, level: 1, want: 1, glows: [] })
   })
@@ -48,7 +48,7 @@ export function createViewer(host, options = {}) {
   // ---- ground: a pool of blue light around the house
   { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), q = g.createRadialGradient(256, 256, 30, 256, 256, 256); q.addColorStop(0, '#3a4675'); q.addColorStop(0.28, '#2b345c'); q.addColorStop(0.62, '#1b2140'); q.addColorStop(1, '#13172c'); g.fillStyle = q; g.fillRect(0, 0, 512, 512)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4.4, spanXZ * 4.4), new THREE.MeshBasicMaterial({ map: t })); pool.rotation.x = -Math.PI / 2; pool.position.copy(centre).setY(-0.24); scene.add(pool)
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4.4, spanXZ * 4.4), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.3, 1.3, 1.3) })); pool.rotation.x = -Math.PI / 2; pool.position.copy(centre).setY(-0.24); scene.add(pool)
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4, spanXZ * 4), new THREE.ShadowMaterial({ opacity: 0.6, color: '#02040c' })); sh.rotation.x = -Math.PI / 2; sh.position.copy(centre).setY(-0.235); sh.receiveShadow = true; scene.add(sh) }
 
   // ---- floors, walls, doors
@@ -62,9 +62,9 @@ export function createViewer(host, options = {}) {
   let capN = 0
   function wallPiece(k, w, top) { // everything of one wall up to height `top`
     const [a, b, c, d] = w.r, alongX = c - a >= d - b, len = alongX ? c - a : d - b, th = alongX ? d - b : c - a, mats = Array.isArray(w.mat) ? w.mat : [w.mat || 'plaster', w.mat || 'plaster']
-    const put = (from, to, y0, y1) => { // two leaves, so that each room keeps its own wallpaper
+    const put = (from, to, y0, y1) => { // two leaves, so that each room keeps its own wallpaper. Their touching faces are left out: they flicker through the cap
       const h = Math.min(y1, top) - y0; if (h <= 0.001 || to - from <= 0.001) return
-      ;[-1, 1].forEach((s, i) => { let u = from; for (const [end, mat] of Array.isArray(mats[i]) ? mats[i] : [[len, mats[i]]]) { const v = Math.min(to, end); if (v - u < 0.001) continue; const m = (u + v) / 2, off = s * th / 4; if (alongX) k.box(v - u, h, th / 2, [a + m, y0, (b + d) / 2 + off], mat, { r: 0 }); else k.box(th / 2, h, v - u, [(a + c) / 2 + off, y0, b + m], mat, { r: 0 }); u = v } })
+      ;[-1, 1].forEach((s, i) => { let u = from; for (const [end, mat] of Array.isArray(mats[i]) ? mats[i] : [[len, mats[i]]]) { const v = Math.min(to, end); if (v - u < 0.001) continue; const m = (u + v) / 2, off = s * th / 4; if (alongX) k.box(v - u, h, th / 2, [a + m, y0, (b + d) / 2 + off], mat, { r: 0, without: s < 0 ? 4 : 5 }); else k.box(th / 2, h, v - u, [(a + c) / 2 + off, y0, b + m], mat, { r: 0, without: s < 0 ? 0 : 1 }); u = v } })
     }
     const cap = (from, to, y) => { const m = (from + to) / 2, e = 0.006 + 0.00015 * (capN++ % 30); if (alongX) k.box(to - from + 0.012, 0.012 + e, th + 0.012, [a + m, y - 0.004, (b + d) / 2], 'cut', { r: 0 }); else k.box(th + 0.012, 0.012 + e, to - from + 0.012, [(a + c) / 2, y - 0.004, b + m], 'cut', { r: 0 }) }
     const wins = [...(w.windows || [])].sort((p, q) => p.from - q.from); let x = 0
@@ -334,39 +334,51 @@ export function createViewer(host, options = {}) {
 
   // ---- drawing. While something moves: one plain frame. At rest: many frames with shifted lights add up to soft shadows
   let dirty = true, shade = true, idle = 0, n = 0, raf = 0, dead = false, t0 = performance.now()
-  let sharp = 1, pace = 0.016, frames = 0, was = false, gap = 0, cost = 0.016 // a weak graphics card gets fewer pixels while moving and longer pauses between soft shadow samples
+  // A weak graphics card gets fewer pixels while something moves and all of them at rest. When even that is slow, simpler shadows follow.
+  let fit = 1, coarse = false, pace = 0.016, frames = 0, was = false, gap = 0, cost = 0.016
+  function keepUp(dt) {
+    pace = pace * 0.88 + dt * 0.12; if (++frames < 10 || options.pixelRatio) return
+    if (pace > 0.027) { if (fit > 0.5) fit = Math.max(0.5, fit * Math.min(0.88, Math.sqrt(0.018 / pace))); else if (pace > 0.034 && !lite && options.quality !== 'full') { setQuality('lite'); hooks.onSlow && hooks.onSlow() } frames = 0; pace = 0.02 }
+    else if (pace < 0.0185 && fit < 1 && frames > 90) { fit = Math.min(1, fit * 1.12); frames = 0 }
+  }
+  function setQuality(q) {
+    options.quality = q; const next = q === 'lite'; if (next === lite) return; lite = next; samples = options.samples ?? (soft ? 0 : lite ? 28 : 64); renderer.shadowMap.type = lite ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true }); frames = 0; resize(); shadows()
+  }
   const touch = () => { dirty = true }, shadows = () => { shade = true; dirty = true }
   const rt = (type, s) => new THREE.WebGLRenderTarget(4, 4, { type, samples: s, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: s !== -1 })
   const base = rt(THREE.HalfFloatType, 4), one = rt(THREE.HalfFloatType, 0); let sum = rt(THREE.FloatType, 0), sum2 = rt(THREE.FloatType, 0)
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), quadScene = new THREE.Scene(); quadScene.add(quad); quad.frustumCulled = false
   const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
   const addMat = new THREE.ShaderMaterial({ uniforms: { a: { value: null }, b: { value: null } }, vertexShader: vs, fragmentShader: 'varying vec2 v;uniform sampler2D a,b;void main(){gl_FragColor=texture2D(a,v)+min(texture2D(b,v),vec4(12.));}', depthTest: false, depthWrite: false })
-  const outMat = new THREE.ShaderMaterial({ uniforms: { a: { value: base.texture }, b: { value: null }, n: { value: 1 }, k: { value: 0 }, e: { value: options.exposure ?? 1.3 } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: `varying vec2 v;uniform sampler2D a,b;uniform float n,k,e;
+  const outMat = new THREE.ShaderMaterial({ uniforms: { a: { value: base.texture }, s: { value: 1 }, b: { value: null }, n: { value: 1 }, k: { value: 0 }, e: { value: options.exposure ?? 1.3 } }, vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: `varying vec2 v;uniform sampler2D a,b;uniform float n,k,e,s;
     vec3 aces(vec3 x){const mat3 I=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),O=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=I*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(O*x,0.,1.);}
-    void main(){vec3 c=texture2D(a,v).rgb;if(k>0.)c=mix(c,texture2D(b,v).rgb/n,k);c=aces(c*e/.8);c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.06);
+    void main(){vec3 c=texture2D(a,v*s).rgb;if(k>0.)c=mix(c,texture2D(b,v).rgb/n,k);c=aces(c*e/.8);c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.06);
     c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(h-.5)/255.,1.);}` })
   const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(quadScene, quadCam) }
   const size = new THREE.Vector2()
-  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : 2) * sharp, (devicePixelRatio || 1) * sharp); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
+  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : lite ? 1.25 : 2), devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
   let moved = false // free space: the panels cover the edges, so the middle of the picture shifts
   const lens = () => through ? eye : camera
   function view(jx = 0, jy = 0) {
     const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight
     if (through) { const W = Math.max(80, Math.min(w - l - r - 48, (h - t - b - 48) * 16 / 9)), H = W * 9 / 16; eye.aspect = w / h; eye.fov = 2 * Math.atan(SENSOR[1] / 2 / shoot.plan.cam.lens * h / H) * 180 / Math.PI; Object.assign(finder.style, { width: W + 'px', height: H + 'px', left: (w + l - r - W) / 2 + 'px', top: (h + t - b - H) / 2 + 'px' }) }
+    camera.near = Math.max(1, (camera.position.distanceTo(controls.target) - spanXZ * 1.2) * 0.8) // a closer near plane would make the thin caps of the walls flicker from afar
     lens().setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h)
   }
   const small = new THREE.WebGLRenderTarget(640, 360, { type: THREE.HalfFloatType, samples: 4 })
   function drawPreview() { // the same scene through the planned camera, copied into a small picture of the panel
     const W = Math.min(640, size.x, Math.floor(size.y * 16 / 9)), H = Math.round(W * 9 / 16), c = preview.getContext('2d'), pr = renderer.getPixelRatio(); if (preview.width !== W || preview.height !== H) { preview.width = W; preview.height = H }
     eye.clearViewOffset(); eye.aspect = 16 / 9; eye.fov = 2 * Math.atan(SENSOR[1] / 2 / shoot.plan.cam.lens) * 180 / Math.PI; eye.updateProjectionMatrix(); dress(true); once(); renderer.setRenderTarget(small); renderer.render(scene, eye)
-    outMat.uniforms.a.value = small.texture; outMat.uniforms.k.value = 0; renderer.setViewport(0, 0, W / pr, H / pr); pass(outMat, null); renderer.setViewport(0, 0, size.x / pr, size.y / pr); outMat.uniforms.a.value = base.texture
+    outMat.uniforms.s.value = 1; outMat.uniforms.a.value = small.texture; outMat.uniforms.k.value = 0; renderer.setViewport(0, 0, W / pr, H / pr); pass(outMat, null); renderer.setViewport(0, 0, size.x / pr, size.y / pr); outMat.uniforms.a.value = base.texture
     c.drawImage(canvas, 0, size.y - H, W, H, 0, 0, W, H); dress(false); stale = false; shade = true
   }
   controls.addEventListener('start', () => { moved = true })
   function cutaway() { const d = camera.position.clone().sub(controls.target).setY(0).normalize(), flat = camera.position.clone().sub(controls.target).normalize().y > 0.95; for (const T of tall) T.want = flat || d.dot(T.out) > -0.05 ? 0 : 1 }
   const once = () => { for (const l of [moon, ...[...rooms.values()].map(R => R.light), ...spots()]) l.shadow.needsUpdate = true }
   const ambient = () => { let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return shoot ? 0.62 : 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
-  function plain() { const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 0.85 * k * (shoot ? 0.5 : 1); if (shoot && preview && !through && (shade || stale)) drawPreview(); if (shade) { once(); shade = false } view(); renderer.setRenderTarget(base); renderer.render(scene, lens()); outMat.uniforms.k.value = 0; pass(outMat, null) }
+  function plain(moving) { const s = moving ? fit : 1; coarse = s < 1; base.viewport.set(0, 0, Math.round(size.x * s), Math.round(size.y * s)); const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 1.3 * k * (shoot ? 0.5 : 1); if (shoot && preview && !through && (shade || stale)) drawPreview(); if (shade) { once(); shade = false } view(); outMat.uniforms.s.value = s; renderer.setRenderTarget(base); renderer.render(scene, lens()); calls = renderer.info.render.calls; triangles = renderer.info.render.triangles; outMat.uniforms.k.value = 0; pass(outMat, null) }
+  let calls = 0, triangles = 0
   const lit = () => [...rooms.values()].filter(R => R.level > 0.02)
   function refine() { // one more sample
     if (n === 0) { renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear() } n++
@@ -384,8 +396,8 @@ export function createViewer(host, options = {}) {
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
-    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(); if (busy && was) { pace = pace * 0.92 + dt * 0.08; frames++ } was = busy; hooks.onFrame && hooks.onFrame() }
-    else if (frames > 24 && pace > 0.03 && sharp > 0.6 && !options.pixelRatio) { sharp *= 0.75; pace = 0.016; frames = 0; resize() } // only at rest, so a camera flight is never cut
+    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(busy); if (busy && was) keepUp(dt); was = busy; hooks.onFrame && hooks.onFrame() }
+    else if (coarse) { was = false; idle += dt; if (idle > 0.09) { idle = 0; plain(); hooks.onFrame && hooks.onFrame() } }
     else if (samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
   }
   let lastMark = null
@@ -406,7 +418,7 @@ export function createViewer(host, options = {}) {
       }))
     },
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
-    stats: () => ({ gpu, n, sharp, pace, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,
+    setQuality, stats: () => ({ gpu, n, fit, lite, pace, calls, triangles }), redraw: touch,
     dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
   }
 }
