@@ -4,7 +4,8 @@ import { Panel } from './cards.js'
 import { askLabels } from './labels.js'
 import { newId } from '../store.js'
 import { locate } from '../../inventory/index.js'
-import { assembly, parted, portName, saveSetup, spares } from '../../equipment/index.js'
+import { assembly, parted, portName, saveSetup } from '../../equipment/index.js'
+import { availableCable, connection, setupSpare } from '../../equipment/setup-spare.js'
 import { together } from '../../trips/prepare.js'
 import { pathLength } from '../../scene/plan.js'
 import { count, num } from '../format.js'
@@ -48,14 +49,32 @@ export function Assemble({ setup, paint }) {
   const app = useApp(), { inv, gear, viewer } = app, steps = assembly(setup, gear.links), done = steps.filter(s => s.state === 'on').length, [pick, setPick] = useState(null), cur = steps.find(s => s.link === pick && s.state !== 'on') || steps.find(s => s.state !== 'on') || null, name = id => inv.items.get(id)?.label || id, room = cur && app.roomOf(placeOf(inv, dev(cur.to)) || placeOf(inv, dev(cur.from)))
   useEffect(() => { if (!viewer) return; viewer.setLights(id => !room ? 0.7 : id === room ? 1 : 0.12); viewer.setCables(steps.map((s, i) => ({ id: s.link, from: dev(s.from), to: dev(s.to), color: paint(s.link, i), hot: s === cur, dim: s !== cur && s.state !== 'on', path: s.route === 'wall' ? lay(app, { ...s, id: s.link })?.wall?.path : null }))); if (cur) viewer.focus(placeOf(inv, dev(cur.to)) ? { place: placeOf(inv, dev(cur.to)) } : { all: true }); return () => viewer.setCables(null) }, [viewer, inv, gear.links, cur?.link])
   useEffect(() => { app.setTags(cur ? [dev(cur.from), dev(cur.to)].map((id, i) => ({ key: 'e-' + id, at: v => v.at.item(id), body: html`<div class="end" style="transform:translate(-50%,-150%)">${endName(inv, i ? cur.to : cur.from)}</div>` })) : []) }, [inv, cur?.link])
-  const plug = (s, link = s.link) => { const { state, by, link: was, ...l } = s, at = placeOf(inv, dev(s.to)); return [{ kind: 'link.add', ...l, link }, ...(at && placeOf(inv, link) !== at ? [{ kind: 'seen', item: link, place: at, source: 'tap' }] : [])] }
+  const available = s => availableCable(inv, s.link, app.trips)
+  const details = x => [x.carries || '?', Number.isFinite(x.lengthM) && x.lengthM > 0 ? num(x.lengthM) + ' м' : '? м'].join(' · ')
   const dest = (id, to) => [to, inv.items.get(id)?.home].find(p => p && open(inv, p)) || null // where it must be to be plugged in
-  const step = s => { const cable = inv.items.get(s.link), l = locate(inv, s.link), to = placeOf(inv, dev(s.to)), away = [dev(s.from), dev(s.to)].filter(id => !open(inv, placeOf(inv, id))), gone = !cable || cable.retired || !l?.place || l.doubt || inv.places.get(l.place)?.type === 'person', other = gone && cable ? spares(gear.links, [...inv.items.values()], s.link)?.[0] : null
-    return html`<div class="step3"><p>${endName(inv, s.from)}<br />→ ${endName(inv, s.to)}</p><small>${s.state === 'busy' ? 'Этот провод сейчас записан в другом подключении.' : gone ? 'Где провод, неизвестно.' : `Провод: ${app.path(l.place, 2) || app.path(l.place)}.`}${s.carries ? ` Идёт: ${s.carries}.` : ''}</small>
+  const confirmed = new Set(steps.filter(s => s.state === 'on').map(s => s.by || s.link))
+  const toReview = s => gear.links.filter(x => s.review?.includes(x.id) || x.id === s.link ||
+    (!confirmed.has(x.id) && dev(x.from) === dev(s.from) && dev(x.to) === dev(s.to)))
+  const step = s => {
+    const cable = inv.items.get(s.link), l = locate(inv, s.link), to = placeOf(inv, dev(s.to)), away = [dev(s.from), dev(s.to)].filter(id => !open(inv, placeOf(inv, id))), gone = !available(s)
+    const candidate = gone && s.state === 'off' && setupSpare(inv, gear.links, s, app.trips, steps.map(x => x.link))
+    const other = candidate?.item
+    const check = toReview(s)
+    return html`<div class="step3"><p>${endName(inv, s.from)}<br />→ ${endName(inv, s.to)}</p><small>${s.state === 'busy' ? 'Этот провод сейчас записан в другом подключении.' : gone && (!l?.place || l.doubt) ? 'Где провод, неизвестно.' : gone ? app.path(l.place) : `Провод: ${app.path(l.place, 2) || app.path(l.place)}.`} · ${details({ ...s, lengthM: s.lengthM ?? cable?.lengthM })}</small>
+      ${!!check.length && html`<div class="note warm"><b>Проверить разъёмы</b>
+        ${check.map(x => html`<div key=${x.id}><button class="link" onClick=${() => app.select({ item: x.id })}>${name(x.id)} →</button>
+          <small>${endName(inv, x.from)} → ${endName(inv, x.to)} · ${x.carries || '?'}</small></div>`)}
+      </div>`}
+      ${other && html`<div class="note ${candidate.matches ? '' : 'warm'}"><b>${other.label}</b> · Разъёмы те же<br />${details(other)}
+        <small>${app.path(placeOf(inv, other.id))}</small>
+        ${!candidate.matches && html`<button class="link" onClick=${() => app.editItem(other.id)}>Изменить</button>`}</div>`}
       ${away.map(id => html`<div class="banner note warm"><span>${name(id)}: ${app.path(placeOf(inv, id), 2) || 'место неизвестно'}.</span>${dest(id, to) && html`<${Btn} class="small" title=${`Записать: ${app.path(dest(id, to), 2)}`} onClick=${() => app.report([{ kind: 'seen', item: id, place: dest(id, to), source: 'tap' }])}>Уже на месте</${Btn}>`}</div>`)}
-      <div class="choice"><${Btn} class="small" kind="main" icon="check" onClick=${() => app.send(plug(s), `${name(s.link)}: подключён`)}>${s.state === 'busy' ? 'Переключил сюда' : 'Подключено'}</${Btn}>${other && html`<${Btn} class="small" onClick=${() => app.send(plug(s, other.id), `${name(other.id)}: подключён`)}>Вместо него: ${name(other.id)}</${Btn}>`}</div></div>` }
+      <div class="choice">
+        ${gone ? cable && !cable.retired && html`<${Btn} class="small" onClick=${() => app.select({ item: s.link }, true)}>${name(s.link)} →</${Btn}>` : html`<${Btn} class="small" kind="main" icon="check" onClick=${() => app.send([connection(s)], `${name(s.link)}: подключён`)}>${s.state === 'busy' ? 'Переключил сюда' : 'Записать подключение'}</${Btn}>`}
+        ${candidate?.matches && html`<${Btn} class="small" kind="main" icon="check" onClick=${() => app.send([connection(s, other)], `${name(other.id)}: подключён`)}>Записать подключение: ${name(other.id)}</${Btn}>`}</div></div>` }
   const rest = steps.filter(s => s.state === 'off')
-  return html`<${Panel} side="l" label=${setup.label} foot=${html`<div class="progress ${cur ? '' : 'full'}"><i style=${`width:${100 * done / steps.length}%`}></i></div>${cur && rest.length > 1 ? html`<${Btn} onClick=${() => app.send(rest.flatMap(s => plug(s)), `${setup.label}: всё подключено`)}>Всё уже подключено</${Btn}>` : ''}<div class="bar"><${Btn} kind=${cur ? 'soft' : 'main'} class="grow" onClick=${() => app.select({})}>${cur ? 'Продолжить позже' : 'Готово'}</${Btn}><${Btn} icon="trash" onClick=${() => { app.select({}); app.send([{ kind: 'setup.drop', setup: setup.id }], `Схема «${setup.label}» забыта`) }}>Забыть</${Btn}></div>`}>
+  const canConfirmAll = rest.length > 1 && rest.length + done === steps.length && rest.every(s => !toReview(s).length && available(s))
+  return html`<${Panel} side="l" label=${setup.label} foot=${html`<div class="progress ${cur ? '' : 'full'}"><i style=${`width:${100 * done / steps.length}%`}></i></div>${canConfirmAll ? html`<${Btn} onClick=${() => app.send(rest.map(s => connection(s)), `${setup.label}: всё подключено`)}>Всё уже подключено</${Btn}>` : ''}<div class="bar"><${Btn} kind=${cur ? 'soft' : 'main'} class="grow" onClick=${() => app.select({})}>${cur ? 'Продолжить позже' : 'Готово'}</${Btn}><${Btn} icon="trash" onClick=${() => { app.select({}); app.send([{ kind: 'setup.drop', setup: setup.id }], `Схема «${setup.label}» забыта`) }}>Забыть</${Btn}></div>`}>
     <header><h2>${setup.label}</h2><small>${cur ? `${count(steps.length, 'провод', 'провода', 'проводов')}, по одному от источника. Подключено ${done}.` : 'Всё подключено, как было.'}</small></header>
     <div class="group">${steps.map((s, i) => html`<div key=${s.link}><button class=${`row ${s.state === 'on' ? 'done' : s === cur ? 'on' : ''}`} onClick=${() => setPick(s.link)}><span class="pip">${s.state === 'on' ? html`<${Icon} n="check" s=${14} />` : i + 1}</span><span><b>${name(s.by || s.link)}</b>${s !== cur && html`<small>${name(dev(s.from))} → ${name(dev(s.to))}</small>`}</span></button>${s === cur && step(s)}</div>`)}</div></${Panel}>`
 }

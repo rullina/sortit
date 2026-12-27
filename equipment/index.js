@@ -58,11 +58,39 @@ export function spares(links, items, id) {
 // ---- setups: how it was connected, kept so that it can be put together again
 const FIELDS = ['from', 'to', 'carries', 'route', 'lengthM'], bare = (l, link = l.id) => ({ link, ...Object.fromEntries(FIELDS.filter(k => l[k] != null).map(k => [k, l[k]])) })
 export const saveSetup = (setup, label, links, more = {}) => ({ kind: 'setup.save', setup, label, links: links.map(l => bare(l, l.link || l.id)), ...more })
+// A one-letter legacy port is unspecified. Two named ports must agree on the same device.
+function sameEndpoint(a, b) {
+  const left = portName(a).trim(), right = portName(b).trim()
+  return device(a) === device(b) && (!left || !right || left.toLowerCase() === right.toLowerCase())
+}
 // the steps from the source to the last device. A cable that now serves elsewhere is not taken silently
 export function assembly(setup, links) {
   const left = setup.links.map(l => ({ ...l })), out = [], fed = new Set(left.map(l => device(l.to))), lit = new Set(left.map(l => device(l.from)).filter(d => !fed.has(d)))
   while (left.length) { const i = Math.max(0, left.findIndex(l => lit.has(device(l.from)))), [l] = left.splice(i, 1); lit.add(device(l.to)); out.push(l) }
-  return out.map(l => { const now = links.find(x => x.id === l.link), same = x => device(x.from) === device(l.from) && device(x.to) === device(l.to), other = !now && links.find(x => same(x) && (x.carries || '') === (l.carries || '')); return { ...l, state: now ? same(now) ? 'on' : 'busy' : other ? 'on' : 'off', ...(other ? { by: other.id } : {}) } })
+  // Check each live record against the whole setup, including already matched rows.
+  // Filling one socket cannot identify the socket of an anonymous parallel cable.
+  const named = l => portName(l.from).trim() && portName(l.to).trim()
+  const rows = out.map(step => ({ step, matches: [], review: [] }))
+  for (const x of links) {
+    const possible = rows.filter(({ step: l }) =>
+      sameEndpoint(x.from, l.from) && sameEndpoint(x.to, l.to) &&
+      (x.id === l.link && !l.carries || (x.carries || '') === (l.carries || '')))
+    const exact = named(x) ? possible.filter(r => named(r.step)) : []
+    const targets = exact.length ? exact : possible
+    const own = exact.filter(r => r.step.link === x.id)
+    const row = own.length === 1 ? own[0] : targets.length === 1 ? targets[0] : null
+    if (row) row.matches.push(x)
+    else for (const r of targets) r.review.push(x.id)
+  }
+  return rows.map(({ step: l, matches, review }) => {
+    const exact = named(l) ? matches.filter(named) : []
+    const best = exact.length ? exact : matches
+    const match = best.find(x => x.id === l.link) || (best.length === 1 && best[0])
+    if (match) return match.id === l.link ? { ...l, state: 'on' } : { ...l, state: 'on', by: match.id }
+    const busy = links.some(x => x.id === l.link) && !review.includes(l.link)
+    const check = [...review, ...best.map(x => x.id)].sort()
+    return { ...l, state: busy ? 'busy' : 'off', ...(check.length && { review: check }) }
+  })
 }
 // cables that cannot still be connected once these things have left: one end is away, or the cable itself
 export const parted = (links, gone) => { const g = new Set(gone); return links.filter(l => { const a = g.has(device(l.from)), b = g.has(device(l.to)); return a !== b || g.has(l.id) && !(a && b) }) }
