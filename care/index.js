@@ -11,7 +11,13 @@ export function fold(events) {
     if (e.kind === 'care.drop') tasks.delete(e.task)
     if (e.kind === 'care.done') done.set(e.task, t)
     if (e.kind === 'zone.checked') done.set('zone:' + e.zone, t)
-    if (e.kind === 'device.set') devices.set(e.device, { ...devices.get(e.device), id: e.device, ...Object.fromEntries(['label', 'model', 'manual', 'furniture'].filter(k => e[k] !== undefined).map(k => [k, e[k]])) })
+    if (e.kind === 'device.set') {
+      const device = { ...devices.get(e.device), id: e.device }
+      // A model edit expires the previous selection. A replacement can travel with the edit.
+      if (e.model !== undefined && e.model !== device.model) device.manual = null
+      for (const k of ['label', 'model', 'manual', 'furniture']) if (e[k] !== undefined) device[k] = e[k]
+      devices.set(e.device, device)
+    }
   }
   return { tasks, done, devices }
 }
@@ -65,8 +71,13 @@ export function homeHints(inv, places, min = 3, recent = 5) {
 }
 
 // ---- service: nothing is prescribed for a device whose exact model and manual are unknown
-export function service(device) {
-  if (!device.model) return { step: 'identify model', lubrication: false, tasks: [] }
-  if (!device.manual) return { step: 'find manual', lubrication: false, tasks: [] }
-  return { step: 'follow manual', lubrication: (device.manual.tasks || []).some(t => t.kind === 'lubrication'), tasks: device.manual.tasks || [] }
+export function service({ model, manual }) {
+  if (typeof model !== 'string' || !model.trim()) return { step: 'identify model', lubrication: false, tasks: [] }
+  // Legacy selections can omit the model tag. An explicit tag must match exactly.
+  const tasks = manual?.tasks
+  if ((manual?.model !== undefined && manual.model !== model) || !Array.isArray(tasks) ||
+      tasks.some(t => typeof t?.kind !== 'string' || !t.kind.trim())) {
+    return { step: 'find manual', lubrication: false, tasks: [] }
+  }
+  return { step: 'follow manual', lubrication: tasks.some(t => t.kind === 'lubrication'), tasks }
 }
