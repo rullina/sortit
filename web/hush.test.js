@@ -5,7 +5,7 @@ import { seedEvents } from './seed.js'
 import demo from './demo.js'
 import { locate } from '../inventory/index.js'
 import { check, depart } from '../trips/index.js'
-import { roomWork, light, canPin, followSelection } from './hush.js'
+import { roomWork, light, canPin, followSelection, syncRoomTags } from './hush.js'
 
 function setup() {
   let disk
@@ -19,7 +19,7 @@ function setup() {
       return null
     }
     const list = check(inv, trip)
-    return { inv, trip, list, work: roomWork(inv, trip, list, roomOf), pin: canPin(locate(inv, 'head')) }
+    return { inv, trip, list, work: roomWork(inv, trip, list, roomOf), pin: canPin(inv, 'head', locate(inv, 'head')) }
   }
   const pack = (item, leg = 'out') => send({ kind: 'packed', trip: demo.trip.trip, leg, item, place: item === 'head' ? 'front' : 'bag' })
   return { read, send, pack, store }
@@ -67,7 +67,7 @@ test('Reading the display never records a move. No trip or no sightings leaves a
   assert.equal(roomWork(inv, trip, { missing: [{ item: 'head', last: null }] }, () => 'studio').size, 0)
   const none = roomWork(inv, null, null)
   assert.equal(light(none, 'studio'), light(none, 'kitchen'))
-  assert.equal(canPin(null), false)
+  assert.equal(canPin(inv, 'head', null), false)
 })
 
 test('The same selected item backs out from shelf to cabinet just once', () => {
@@ -84,4 +84,53 @@ test('The same selected item backs out from shelf to cabinet just once', () => {
   last = followSelection(viewer, last, 'head', cabinet)
   followSelection(viewer, last, 'head', cabinet)
   assert.deepEqual(calls, [['highlight', { item: 'head' }], ['focus', { item: 'head' }]])
+})
+
+test('Attached items lose room cues and pins for a disputed ancestor, then recover on sighting', () => {
+  const { send, read } = setup()
+  send({ kind: 'attached', item: 'head', to: 'stand' })
+  assert.equal(read().pin, true)
+  send({ kind: 'absent', item: 'stand', place: 'corner' })
+  assert.equal(read().work.size, 0)
+  assert.equal(read().pin, false)
+  send({ kind: 'attached', item: 'stand', to: 'cam' })
+  assert.equal(read().work.get('studio').length, 2)
+  send({ kind: 'absent', item: 'cam', place: 'cab' })
+  assert.equal(read().work.size, 0)
+  assert.equal(read().pin, false)
+  assert.equal(read().list.missing.length, 2)
+  send({ kind: 'seen', item: 'cam', place: 's02' })
+  assert.equal(read().pin, true)
+  send({ kind: 'item.retire', item: 'cam' })
+  assert.equal(read().pin, false)
+  assert.equal(read().work.size, 0)
+})
+
+test('A loan inside a room cannot light that room or pin the item', () => {
+  const { send, read } = setup()
+  send({ kind: 'place.add', place: 'person', label: 'Example', type: 'person', parent: 'studio' })
+  send({ kind: 'place.add', place: 'case', label: 'Case', type: 'box', parent: 'person' })
+  send({ kind: 'seen', item: 'head', place: 'case' })
+  assert.equal(read().work.has('studio'), false)
+  assert.equal(read().pin, false)
+  assert.equal(read().list.missing.length, 2)
+})
+
+test('Missing and cyclic sources cannot generate a pin', () => {
+  const { inv } = setup().read()
+  const record = locate(inv, 'head')
+  assert.equal(canPin(inv, 'missing', record), false)
+  assert.equal(canPin(inv, 'head', { ...record, via: 'missing' }), false)
+  assert.equal(canPin(inv, 'head', { ...record, via: 'head' }), false)
+})
+
+test('Reopening Home restores its room tags without a render loop', () => {
+  const tags = [{ key: 'r-studio' }], updates = []
+  const app = { tags: [], setTags(next) { updates.push(next); this.tags = next } }
+  syncRoomTags(app, tags)
+  syncRoomTags(app, tags)
+  app.tags = []
+  syncRoomTags(app, tags)
+  syncRoomTags(app, tags)
+  assert.deepEqual(updates, [tags, tags])
 })

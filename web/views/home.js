@@ -1,5 +1,5 @@
 // Light shows outstanding outbound checks. Selection has its own outline.
-import { light, roomWork } from '../hush.js'
+import { light, roomWork, syncRoomTags } from '../hush.js'
 import { WindowLight } from './window-light.js'
 import { html, useApp, useEffect, useMemo, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
@@ -18,10 +18,11 @@ export function HomeView() {
   const list = useMemo(() => trip && !trip.home && currentLeg(trip) ? check(inv, trip) : null, [inv, trip])
   const work = useMemo(() => roomWork(inv, trip, list, app.roomOf), [inv, trip, list, layout])
   useEffect(() => { viewer && viewer.setLights(id => light(work, id)) }, [viewer, work])
-  useEffect(() => { app.setTags(layout.rooms.filter(r => r.id !== room || sel.room).map(r => ({
+  const tags = useMemo(() => layout.rooms.filter(r => r.id !== room || sel.room).map(r => ({
     key: 'r-' + r.id, pending: work.get(r.id)?.length, at: v => v.at.room(r.id),
     body: html`<button class="room-tag" aria-pressed=${sel.room === r.id} onClick=${() => app.select({ room: r.id }, true)}>${inv.places.get(r.id)?.label || r.label}<${Work} ids=${work.get(r.id)} /></button>`
-  }))) }, [room, sel.room, inv, work])
+  })), [room, sel.room, inv, work, layout, viewer])
+  useEffect(() => syncRoomTags(app, tags), [app.tags, tags])
   if (!sel.item && !sel.room && !sel.place) return html`<${Overview} work=${work} c=${list} />`
   return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : html`<${PlaceCard} id=${sel.place || sel.room} />`}`
 }
