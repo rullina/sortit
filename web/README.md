@@ -20,6 +20,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `views/round.js` walks shelf by shelf through the home to write down real things. It stops and continues anywhere: progress is the `zone.checked` events.
 - `views/loans.js` keeps what is with other people and what belongs to them. A person is a place of type `person`, a borrowed thing has an `owner`, both may have `due`.
 - `views/trips.js` also has the quick way out: «Выхожу» opens a short trip from the set `daily`. When a needed thing is lent, away or lost, the trip offers what can go instead.
+- `views/notes.js` takes a text dictated elsewhere and pasted here. Every line shows what was understood and can be changed or left out before anything is written.
 - `views/prepare.js` shows the way to the door by the clock: charging, laundry, cables, collecting, the last round, and trips that want the same thing or bag. The rules are in `trips/prepare.js`, all times are estimates.
 - `care/clothes.js` keeps clean, worn and washing apart from where a thing lies. `care/howto.js` holds ready chores with a technique and its source.
 - `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded. A backup file holds them, the copy as text does not.
@@ -35,7 +36,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # thirteen browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # fourteen browser scenarios, needs Playwright
 ```
 
 ## Known limits

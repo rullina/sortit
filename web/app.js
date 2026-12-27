@@ -8,6 +8,7 @@ import { Arrange, draftEvents } from './views/arrange.js'
 import { Shoot, startPlan } from './views/shoot.js'
 import { openPhotos } from './photos.js'
 import { Round } from './views/round.js'
+import { askNotes } from './views/notes.js'
 import { arrange, facts } from '../scene/arrange.js'
 import { shoots } from '../scene/shoot.js'
 import { finished, finishOf, mergeFinish } from '../scene/finish.js'
@@ -39,7 +40,10 @@ function Site({ home, store, suffix, was }) {
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
   const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
   const path = (id, from = 1) => id && inv.places.get(id)?.type === 'person' ? inv.places.get(id).label : id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
-  const send = (events, note) => {
+  const send = (list, note) => {
+    let born; const since = id => { if (!born) { born = new Map(); for (const e of store.log) if (e.kind === 'item.add' || e.kind === 'place.add') born.set(e.item || e.place, Date.parse(e.at || e.received || 0)) } return (born.get(id) ?? -1) + 1 }
+    // a report cannot be older than the thing or the place it speaks about
+    const events = [list].flat().map(e => e.at ? { ...e, at: new Date(Math.max(Date.parse(e.at), since(e.item), since(e.place), since(e.to))).toISOString() } : e)
     const r = store.send(events, note)
     if (!r.ok) { say(REASONS[r.reason] || 'Эту запись нельзя добавить: ' + r.reason, 'bad'); return false }
     if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
@@ -54,7 +58,7 @@ function Site({ home, store, suffix, was }) {
       if (!due(trip, leg).includes(x.item)) extra.push(leg === trip.legs[0].id ? { kind: 'trip.need', trip: trip.id, item: x.item } : { kind: 'trip.gain', trip: trip.id, item: x.item, leg })
       return { ...x, kind: 'packed', leg, trip: trip.id }
     })
-    const one = events[0], name = inv.items.get(one.item)?.label, text = note || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
+    const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
@@ -83,7 +87,7 @@ function Site({ home, store, suffix, was }) {
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
-    const q = () => quick(app); addEventListener('keydown', k); addEventListener('sortit-quick', q); return () => { removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
+    const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
   })
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }

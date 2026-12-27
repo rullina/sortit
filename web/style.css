@@ -77,3 +77,4 @@ claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--in
 .how{margin:4px 0 0;padding-left:18px;display:grid;gap:3px;font-size:13px;line-height:1.4}
 .wearing{display:flex;gap:6px;flex-wrap:wrap}.wearing button{padding:6px 11px;border-radius:11px;background:rgba(255,255,255,.07);font-weight:650;font-size:13px}.wearing button[aria-pressed=true]{background:var(--amber);color:var(--on-amber)}
 .row.next{flex:none;padding:10px 12px;height:auto}.row:has(>span>.how){align-items:flex-start}
+.heard{display:grid;gap:4px;max-height:320px;overflow:auto;margin:0 -6px;padding:0 6px}.heard .one{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.035)}.heard .one.on{background:rgba(255,180,84,.09)}.heard .tick{min-height:0;padding:2px 0 0}.heard .two{margin-top:7px}.heard p b{margin-right:4px}

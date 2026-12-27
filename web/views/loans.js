@@ -13,14 +13,19 @@ export function loans(inv, now) { // [{ item, dir, who, due, late }], the most u
   return [...inv.items.values()].filter(i => !i.retired).flatMap(i => { const at = names.get(locate(inv, i.id)?.place), due = i.due || null, x = { item: i.id, due, late: !!due && new Date(due) < now }; return i.owner ? [{ ...x, dir: 'in', who: i.owner }] : at ? [{ ...x, dir: 'out', who: at }] : [] }).sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9')))
 }
 const dayOf = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }), input = t => t ? new Date(t).toLocaleDateString('sv') : ''
+// people: names already added in the same batch of events
+export function lendEvents(inv, { item, name, who, due = null, utterance, at }, people = new Map()) {
+  const old = peopleOf(inv).find(p => lower(p.label) === lower(who))?.id || people.get(lower(who)), place = old || newId('who'), id = item || newId('i'); people.set(lower(who), place)
+  return [...(old ? [] : [{ kind: 'place.add', place, parent: null, label: who, type: 'person', at }]), ...(item ? [] : [{ kind: 'item.add', item: id, label: name, category: 'Разное', look: lookOf(name), at }]), { kind: 'seen', item: id, place, source: 'tap', at, ...(utterance ? { utterance } : {}) }, { kind: 'item.edit', item: id, due, at }].map(e => { const { at: t, ...x } = e; return t ? e : x })
+}
 export function LoanDialog({ draft = {}, onClose }) { // draft comes from a phrase or from a thing's card
   const app = useApp(), { inv } = app, [f, setF] = useState({ dir: draft.dir || 'out', item: draft.item || (draft.name && !draft.options?.length ? NEW : ''), name: draft.name || '', who: draft.who || '', due: input(draft.due), place: '' }), [error, setError] = useState(''), set = k => e => setF({ ...f, [k]: e.target.value }), out = f.dir === 'out'
   const mine = [...inv.items.values()].filter(i => !i.retired && !i.owner).sort((a, b) => (draft.options || []).includes(b.id) - (draft.options || []).includes(a.id) || a.label.localeCompare(b.label, 'ru'))
   const save = e => {
     e.preventDefault(); const who = f.who.trim(), due = f.due ? new Date(f.due + 'T20:00').toISOString() : null; if (!who) return setError(out ? 'Кому отдали?' : 'Чья это вещь?')
     if (out) {
-      if (!f.item) return setError('Какую вещь отдали?'); const known = peopleOf(inv).find(p => lower(p.label) === lower(who)), place = known?.id || newId('who'), item = f.item === NEW ? newId('i') : f.item, label = inv.items.get(item)?.label || f.name.trim()
-      if (app.send([...(known ? [] : [{ kind: 'place.add', place, parent: null, label: who, type: 'person' }]), ...(f.item === NEW ? [{ kind: 'item.add', item, label, category: 'Разное', look: lookOf(label) }] : []), { kind: 'seen', item, place, source: 'tap', ...(draft.utterance ? { utterance: draft.utterance } : {}) }, { kind: 'item.edit', item, due }], `${label}: отдано (${who})`)) onClose()
+      if (!f.item) return setError('Какую вещь отдали?'); const label = inv.items.get(f.item)?.label || f.name.trim()
+      if (app.send(lendEvents(inv, { item: f.item === NEW ? null : f.item, name: label, who, due, utterance: draft.utterance }), `${label}: отдано (${who})`)) onClose()
     } else {
       const label = f.name.trim(), item = newId('i'); if (!label) return setError('Как называется вещь?'); if ([...inv.items.values()].some(i => !i.retired && lower(i.label) === lower(label))) return setError(`«${label}» уже есть. Уточните название.`)
       if (app.send([{ kind: 'item.add', item, label, category: 'Чужое', look: lookOf(label), owner: who, due }, ...(f.place ? [{ kind: 'seen', item, place: f.place, source: 'tap' }] : [])], `${label}: записано, вернуть (${who})`)) onClose()
