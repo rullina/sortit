@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ledger, byInitial, indexHint } from './loom.js'
+import { ledger, byInitial, indexHint, evidence, followSelection } from './loom.js'
 import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import demo from './demo.js'
@@ -17,7 +17,7 @@ function setup(need = ['head', 'stand']) {
   const read = () => ledger(store.view.inv, trip(), p => ['studio', 'store', 'hall'].find(r => within(store.view.inv, p, r)))
   const pack = (item, leg = 'out') => send({ kind: 'packed', item, place: item === 'head' ? 'front' : 'bag', trip: 'demo-trip', leg })
   const hint = () => indexHint(store.view.inv, 'head', p => pathLabel(store.view.inv, p))
-  return { read, send, pack, hint, leave: () => send(depart(store.view.inv, trip(), 'out')) }
+  return { read, send, pack, hint, selected: () => evidence(store.view.inv, 'head'), leave: () => send(depart(store.view.inv, trip(), 'out')) }
 }
 test('Cabinet-only report keeps one studio check after packing the stand', () => {
   const { read, send, pack, hint, leave } = setup()
@@ -55,4 +55,47 @@ test('The letter index excludes retired items and preserves unique IDs and numer
   assert.equal(index.get('#')[0].id, 4)
   assert.ok(index.has('Ё'))
   assert.ok(!index.has('Я'))
+})
+
+test('A host dispute hides the location but keeps the required check', () => {
+  const { read, send, selected } = setup(['head'])
+  send({ kind: 'attached', item: 'head', to: 'stand' })
+  assert.equal(read().counts.get('store'), 1)
+  send({ kind: 'absent', item: 'stand', place: 'corner' })
+  assert.equal(selected(), null)
+  assert.equal(read().counts.size, 0)
+  send({ kind: 'seen', item: 'stand', place: 'corner' })
+  assert.equal(read().counts.get('store'), 1)
+  send({ kind: 'attached', item: 'stand', to: 'cam' })
+  send({ kind: 'absent', item: 'cam', place: 'cab' })
+  assert.equal(selected(), null)
+  assert.equal(read().counts.size, 0)
+  assert.deepEqual(read().review.missing.map(m => m.item), ['head'])
+})
+
+test('A loan inside a room and retired records have no room or pin', () => {
+  const { read, send, selected } = setup(['head'])
+  send({ kind: 'place.add', place: 'loan', parent: 'studio', type: 'person', label: 'Loan' })
+  send({ kind: 'seen', item: 'head', place: 'loan' })
+  assert.equal(selected(), null)
+  assert.equal(read().counts.size, 0)
+  send({ kind: 'seen', item: 'head', place: 's03' })
+  send({ kind: 'item.retire', item: 'head' })
+  assert.equal(selected(), null)
+  assert.equal(read().counts.size, 0)
+  assert.equal(read().review.missing.length, 1)
+})
+
+test('Frame the cabinet only once when the same selection loses precision', () => {
+  const { send, selected } = setup()
+  const calls = [], viewer = { highlight: m => calls.push(['highlight', m]), focus: m => calls.push(['focus', m]) }
+  let previous = followSelection(viewer, null, 'head', selected())
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  assert.equal(followSelection(null, previous, 'head', selected()), null)
+  assert.equal(followSelection(viewer, 'stand', 'head', selected()), null)
+  assert.equal(followSelection(viewer, previous, null, null), null)
+  assert.deepEqual(calls, [])
+  previous = followSelection(viewer, previous, 'head', selected())
+  followSelection(viewer, previous, 'head', selected())
+  assert.deepEqual(calls, [['highlight', { item: 'head' }], ['focus', { item: 'head' }]])
 })

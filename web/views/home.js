@@ -12,18 +12,18 @@ import { things, when, left } from '../format.js'
 import { ledger, byInitial, indexHint } from '../loom.js'
 
 const Folio = ({ n }) => html`<span class="folio" aria-hidden="true">${String(n + 1).padStart(2, '0')}</span>`
-const Lamp = ({ n }) => n ? html`<span class="lamp" title=${`По списку: ${things(n)}`} aria-label=${`По списку: ${things(n)}`}><${Icon} n="lamp" s=${15} />${n}</span>` : null
+const Lamp = ({ n }) => n ? html`<span class="lamp" role="img" title=${`По списку: ${things(n)}`} aria-label=${`По списку: ${things(n)}`}><${Icon} n="lamp" s=${15} />${n}</span>` : null
 
-export function HomeView() {
+export function HomeView({ emptyTags } = {}) {
   const app = useApp(), { inv, trip, sel, viewer, layout } = app, room = sel.room || app.roomOf(sel.place || (sel.item && locate(inv, sel.item)?.place))
   const work = useMemo(() => ledger(inv, trip, app.roomOf), [inv, trip, layout])
   useEffect(() => { viewer?.setLights(work.light) }, [viewer, work])
-  useEffect(() => {
-    app.setTags(layout.rooms.map((r, i) => ({
+  const roomTags = useMemo(() => layout.rooms.map((r, i) => ({
       key: 'r-' + r.id, at: v => v.at.room(r.id),
       body: html`<button class="room-tag" aria-pressed=${room === r.id} onClick=${() => app.select({ room: r.id }, true)}><${Folio} n=${i} />${inv.places.get(r.id)?.label || r.label}<${Lamp} n=${work.counts.get(r.id)} /></button>`
-    })).filter((_, i) => layout.rooms[i].id !== room || sel.room))
-  }, [room, sel.room, work, layout])
+    })).filter((_, i) => layout.rooms[i].id !== room || sel.room), [room, sel.room, work, layout])
+  // An active Home tab click clears tags without changing the selection.
+  useEffect(() => { app.setTags(roomTags) }, [roomTags, emptyTags])
   const example = useMemo(() => app.store.log.some(e => e.kind === 'item.add' && e.source === 'example'), [app.store.log])
   return html`<div class="loom">
     ${example && !sel.item && !sel.room && !sel.place && html`<span class="proof"><${Icon} n="files" s=${16} />Пример · вещи выдуманы</span>`}
@@ -36,9 +36,9 @@ function Cards({ review, mode }) {
   const { inv, path, sel } = useApp(), [letter, choose] = useState(null)
   const pages = useMemo(() => byInitial(inv), [inv])
   const active = pages.has(letter) ? letter : pages.keys().next().value
-  const list = mode === 'letters' ? pages.get(active) || [] : review?.missing.map(m => inv.items.get(m.item)).filter(i => i && !i.retired) || []
+  const list = mode === 'letters' ? pages.get(active) || [] : review?.missing.map(m => inv.items.get(m.item) || { id: m.item, retired: true }) || []
   return html`${mode === 'letters' && html`<div class="initials" role="group" aria-label="Первая буква">${[...pages.keys()].map(c => html`<button key=${c} aria-pressed=${active === c} onClick=${() => choose(c)}>${c}</button>`)}</div>`}
-    <div class="index-list" key=${mode + active}>${list.length ? html`<${More} list=${list} n=${12} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} on=${sel.item === i.id} sub=${indexHint(inv, i.id, path)} />`} />` : html`<p>${mode === 'letters' ? 'Список пуст.' : review?.missing.length ? 'Проверьте список поездки.' : 'Нет вещей для проверки.'}</p>`}</div>`
+    <div class="index-list" key=${mode + active}>${list.length ? html`<${More} list=${list} n=${12} row=${i => i.retired ? html`<p key=${i.id}>${i.label || i.id} · Нет в каталоге, проверьте список поездки.</p>` : html`<${ItemRow} key=${i.id} id=${i.id} on=${sel.item === i.id} sub=${indexHint(inv, i.id, path)} />`} />` : html`<p>${mode === 'letters' ? 'Список пуст.' : review?.missing.length ? 'Проверьте список поездки.' : 'Нет вещей для проверки.'}</p>`}</div>`
 }
 
 function Rooms({ room, work }) {
@@ -54,7 +54,7 @@ function Rooms({ room, work }) {
       <div class="directory">
         <div class="room-grid">${layout.rooms.map((r, i) => {
           const n = contents(inv, r.id, true).length, open = room === r.id
-          return html`<button key=${r.id} class=${`row ${open ? 'on' : ''}`} title=${things(n)} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}><${Folio} n=${i} /><span><b>${inv.places.get(r.id)?.label || r.label}</b></span><${Lamp} n=${counts.get(r.id)} /></button>`
+          return html`<button key=${r.id} class=${`row ${open ? 'on' : ''}`} title=${things(n)} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}><${Folio} n=${i} /><span><b>${inv.places.get(r.id)?.label || r.label}</b><small>${things(n)}</small></span><${Lamp} n=${counts.get(r.id)} /></button>`
         })}</div>
         ${room && html`<div class="branch">${childrenOf(inv, room).map(p => Place(p, 0))}</div>`}
       </div>

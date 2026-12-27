@@ -188,6 +188,8 @@ h3 {font-size:15px}
 .room-grid {display:grid; grid-template-columns:repeat(2,1fr); column-gap:10px}
 .room-grid .row {min-height:36px; padding:5px 4px; gap:6px; border-bottom:1px solid var(--line); border-radius:0}
 .room-grid .row b {font-size:13.5px; font-weight:750}
+.room-grid .row {padding-block:4px}
+.room-grid .row small {font-weight:600; font-size:12px; line-height:1.25}
 .room-grid .folio {color:var(--mute)}
 .room-grid .lamp {background:#ffcb78}
 .sheet .row.on {background:#74425918}
