@@ -50,6 +50,17 @@ export function borrowEvents({ name, who, due = null, place }) {
   return events
 }
 
+// A child's attachment event stays the same when its host changes hands.
+export function returnContext(inv, item, generation) {
+  const chain = [generation]
+  for (let id = item; id; id = inv.hosts.get(id)?.to) {
+    const i = inv.items.get(id), host = inv.hosts.get(id), seen = inv.sightings.get(id)?.at(-1)
+    if (!i || i.retired) return null
+    chain.push([id, i.owner, i.due, host?.id, seen?.id, inv.doubts.get(id)?.id])
+  }
+  return JSON.stringify(chain)
+}
+
 // A return is one undoable action, including the due date. A bag is not a packing check.
 export function returnEvents(inv, item, place) {
   const i = inv.items.get(item)
@@ -64,6 +75,15 @@ export function returnEvents(inv, item, place) {
 // show the recorded change, since they cannot prove a return.
 export function loanHistory(log, inv) {
   const rows = [], holders = new Map(), people = new Map(), used = new Set()
+  const hosts = new Map()
+  const holderOf = item => {
+    const visited = new Set()
+    while (hosts.has(item) && !visited.has(item)) {
+      visited.add(item)
+      item = hosts.get(item)
+    }
+    return holders.get(item)
+  }
   const sightings = new Set()
   for (const list of inv.sightings.values()) for (const s of list) sightings.add(s.id)
   for (const { e } of ordered(log)) {
@@ -74,6 +94,8 @@ export function loanHistory(log, inv) {
     if (e.kind === 'place.retire') people.delete(e.place)
     const item = e.item, i = inv.items.get(item)
     if (!i) continue
+    if (e.kind === 'attached') hosts.set(item, e.to)
+    if (e.kind === 'detached' || e.kind === 'item.retire') hosts.delete(item)
     const row = { id: e.id, item, at: e.at || e.received || null }
     if (e.kind === 'item.add' && e.owner) rows.push({ ...row, action: 'in', who: e.owner, due: e.due })
     if (e.kind === 'item.retire' && i.retired === e.id && (i.owner || holders.has(item))) {
@@ -81,14 +103,18 @@ export function loanHistory(log, inv) {
       holders.delete(item)
     }
     if (e.kind === 'item.edit' && holders.has(item) && e.due !== undefined) holders.get(item).due = e.due
-    if (!sightings.has(e.id) || i.owner) continue
-    const who = people.get(e.place), previous = holders.get(item)
+    if (!sightings.has(e.id)) continue
+    const returned = e.evidence === 'loan-return'
+    const previous = returned ? holderOf(item) : holders.get(item)
+    hosts.delete(item)
+    if (i.owner) continue
+    const who = people.get(e.place)
     if (who) {
       const loan = { ...row, action: 'out', who }
       holders.set(item, loan)
       rows.push(loan)
-    } else if (previous) {
-      rows.push({ ...row, action: e.evidence === 'loan-return' ? 'back' : 'seen', place: e.place, who: previous.who })
+    } else if (previous || returned) {
+      rows.push({ ...row, action: returned ? 'back' : 'seen', place: e.place, who: previous?.who })
       holders.delete(item)
     }
   }

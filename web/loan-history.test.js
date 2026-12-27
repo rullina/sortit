@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { locate } from '../inventory/index.js'
 import { createStore, readBackup } from './store.js'
 import { seedEvents } from './seed.js'
-import { peopleOf, loans, loanNames, lendEvents, borrowEvents, returnEvents, loanHistory } from './loan-history.js'
+import { peopleOf, loans, loanNames, lendEvents, borrowEvents, returnContext, returnEvents, loanHistory } from './loan-history.js'
 
 const due = '2027-01-02T18:00:00Z', who = 'Alex'
 function fixture() {
@@ -121,4 +121,29 @@ test('newly lent item and person undo together and a generic item removal has no
   store.undo()
   assert.equal(inv().items.size, 2)
   assert.deepEqual(history(), [])
+})
+
+test('attached head tracks the stand changing from Alex to Sam, with one explicit return and undo', () => {
+  const { inv, send, store, history, reload } = fixture()
+  send([{ kind: 'item.add', item: 'stand', label: 'Stand' },
+    { kind: 'item.add', item: 'head', label: 'Head', home: 's03' },
+    { kind: 'attached', item: 'head', to: 'stand' },
+    { kind: 'attached', item: 'a', to: 'head' }])
+  send(lendEvents(inv(), { item: 'stand', who: 'Alex' }))
+  const context = id => returnContext(inv(), id, store.gen)
+  const head = context('head'), nested = context('a'), attachment = locate(inv(), 'head').event
+  send(lendEvents(inv(), { item: 'stand', who: 'Sam', due }))
+  assert.equal(locate(inv(), 'head').event, attachment)
+  assert.notEqual(context('head'), head)
+  assert.notEqual(context('a'), nested)
+  assert.deepEqual(history().map(r => r.item), ['stand', 'stand'])
+  send(returnEvents(inv(), 'head', 'cab'))
+  assert.equal(locate(inv(), 'head').exact, false)
+  const next = reload(), rows = loanHistory(next.log, next.view.inv)
+  assert.deepEqual(rows.filter(r => r.item === 'head').map(r => [r.action, r.who, r.place]), [['back', 'Sam', 'cab']])
+  assert.equal(loans(next.view.inv, Date.now()).find(l => l.item === 'stand').due, due)
+  store.undo()
+  assert.equal(locate(inv(), 'head').via, 'stand')
+  assert.equal(loans(inv(), Date.now()).find(l => l.item === 'head').who, 'Sam')
+  assert.equal(history().some(r => r.item === 'head'), false)
 })

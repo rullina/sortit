@@ -4,7 +4,7 @@ import { locate } from '../../inventory/index.js'
 import { placeOptions } from './dialogs.js'
 import { ItemRow } from './cards.js'
 import { when } from '../format.js'
-import { peopleOf, loans, loanNames, nameKey, lendEvents, borrowEvents, returnEvents, loanHistory } from '../loan-history.js'
+import { peopleOf, loans, loanNames, nameKey, lendEvents, borrowEvents, returnContext, returnEvents, loanHistory } from '../loan-history.js'
 export { peopleOf, loans, lendEvents }
 
 const dayOf = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -69,23 +69,31 @@ export function LoanDialog({ draft = {}, onClose }) {
 }
 export const askLoan = (app, draft) => app.setDialog({ type: 'custom', body: close => html`<${LoanDialog} draft=${draft} onClose=${close} />` })
 
-function recordReturn(app, id, place) {
-  const events = returnEvents(app.inv, id, place)
+function recordReturn(app, id, place, expected) {
+  app.store.sync()
+  const inv = app.store.view.inv
+  if (!expected || expected !== returnContext(inv, id, app.store.gen)) {
+    app.say('Эту запись нельзя добавить', 'bad')
+    return false
+  }
+  const events = returnEvents(inv, id, place)
   if (!events.length) return false
-  const i = app.inv.items.get(id), text = i.owner ? 'вернули (' + i.owner + ')' : app.path(place)
+  const i = inv.items.get(id), text = i.owner ? 'вернули (' + i.owner + ')' : app.path(place)
   return app.send(events, i.label + ': ' + text)
 }
-export const giveBack = (app, id) => recordReturn(app, id)
-export const backHome = (app, id) => app.setDialog({ type: 'custom', body: close => html`<${ReturnPlace} id=${id} onClose=${close} />` })
+export const giveBack = (app, id) => recordReturn(app, id, null, returnContext(app.inv, id, app.store.gen))
+export function backHome(app, id) {
+  const start = returnContext(app.inv, id, app.store.gen)
+  app.setDialog({ type: 'custom', body: close => html`<${ReturnPlace} id=${id} start=${start} onClose=${close} />` })
+}
 
-function ReturnPlace({ id, onClose }) {
+function ReturnPlace({ id, start, onClose }) {
   const app = useApp(), { inv } = app, i = inv.items.get(id)
-  const [start] = useState({ generation: app.store.gen, event: locate(inv, id)?.event })
-  if (start.generation !== app.store.gen || start.event !== locate(inv, id)?.event || i?.retired) {
+  if (!start || start !== returnContext(inv, id, app.store.gen)) {
     return html`<${Modal} title="Отдано и чужое" onClose=${onClose}><p role="alert">Эту запись нельзя добавить</p></${Modal}>`
   }
   const roots = [...inv.places.values()].filter(p => !p.parent && p.type === 'home')
-  const pick = p => { if (recordReturn(app, id, p.id)) onClose() }
+  const pick = p => { if (recordReturn(app, id, p.id, start)) onClose() }
   return html`<${Modal} title=${'Где теперь лежит: ' + (i?.label || 'Вещь') + '?'} onClose=${onClose}>
     ${roots.map(p => html`<${Btn} icon="home" onClick=${() => pick(p)}>Дома · ${p.label}</${Btn}>`)}
     <${Picker} options=${destinations(app)} onPick=${pick} placeholder="Комната, шкаф, полка или коробка" autofocus=${false} />
@@ -97,7 +105,7 @@ function History({ display }) {
   const { store, inv, path, now } = useApp()
   const rows = useMemo(() => loanHistory(store.log, inv), [inv])
   return rows.length ? html`<ul class="hist" style="overflow-wrap:anywhere"><${More} list=${rows} row=${r => html`<li key=${r.id}><span>
-    <b>${display(inv.items.get(r.item))}</b> · ${actions[r.action]} · ${r.who}${deadline(r)}
+    <b>${display(inv.items.get(r.item))}</b> · ${actions[r.action]}${r.who && ' · ' + r.who}${deadline(r)}
     ${r.place && ' · ' + (path(r.place) || 'место убрано')}<br /><small>${when(r.at, now)}</small>
   </span></li>`} /></ul>` : html`<p class="muted">Ничего не нашлось</p>`
 }
@@ -112,8 +120,9 @@ export function Loans({ always }) {
     const via = out && location?.attached ? ' · на вещи: ' + inv.items.get(location.via).label : ''
     const sub = identity + (out ? 'Отдано: ' : 'владелец: ') + l.who + deadline(l) + via
     const home = inv.places.get(i.home)
+    const expected = returnContext(inv, i.id, app.store.gen)
     const act = out ? html`<span style="display:grid;gap:4px;flex:0 0 46%;padding:4px">
-      ${home && home.type !== 'person' && html`<${Btn} class="small" kind=${kind} style="white-space:normal;height:auto;padding:6px;overflow-wrap:anywhere" onClick=${() => recordReturn(app, i.id, home.id)}>Дома · ${app.path(home.id)}</${Btn}>`}
+      ${home && home.type !== 'person' && html`<${Btn} class="small" kind=${kind} style="white-space:normal;height:auto;padding:6px;overflow-wrap:anywhere" onClick=${() => recordReturn(app, i.id, home.id, expected)}>Дома · ${app.path(home.id)}</${Btn}>`}
       <button class="link" onClick=${() => backHome(app, i.id)}>Где теперь лежит</button>
     </span>` : html`<${Btn} class="small" kind=${kind} onClick=${() => giveBack(app, i.id)}>Вернули</${Btn}>`
     return html`<${ItemRow} key=${i.id} id=${i.id} on=${l.late} sub=${sub} act=${act} />`
