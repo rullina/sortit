@@ -10,12 +10,23 @@ export const SETTLE = {
 }
 
 export function fold(events) {
-  const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
+  const trips = new Map(), withdrawn = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
   // Shared event order also works for untimed v1 records and equal timestamps.
   const evidence = { inventory: events.some(e => e.kind === 'absent') ? [] : null, order: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
   for (const { e, t } of ordered(events)) {
-    if (voided.has(e.id) || done.has(e.id)) continue
+    if (done.has(e.id)) continue
     done.add(e.id)
+    if (voided.has(e.id)) {
+      // A later, independent finding may still cite the withdrawn exception.
+      if (e.kind === 'trip.settle' && known(e)) {
+        const trip = trips.get(e.trip)
+        if (trip && (e.origin ? outstanding(trip).get(e.item)?.origin === e.origin
+          : currentLeg(trip) === e.leg && legIndex(trip, e.leg) > 0 && due(trip, e.leg).includes(e.item))) {
+          withdrawn.set(e.id, e)
+        }
+      }
+      continue
+    }
     evidence.order.set(e.id, done.size)
     if (e.kind === 'place.move') evidence.lastMove = e.id
     if (e.kind === 'absent') {
@@ -23,7 +34,14 @@ export function fold(events) {
       list.push({ id: e.id, place: e.place, end: evidence.inventory.length })
       evidence.absences.set(e.item, list)
     } else if (evidence.inventory && e.kind !== 'void' && KINDS.includes(e.kind)) evidence.inventory.push(e)
-    if (e.kind === 'seen' && e.origin) evidence.origins.set(e.id, e.origin)
+    if (e.kind === 'seen' && e.origin) {
+      const mark = withdrawn.get(e.origin), trip = trips.get(e.trip)
+      const pending = trip && mark && mark.trip === e.trip && mark.item === e.item && outstanding(trip).get(e.item)
+      // An unscoped exception is ambiguous if the original departure was replaced.
+      const same = pending && (mark.origin ? mark.origin === pending.origin : mark.leg === pending.leg &&
+        !events.some(d => d.kind === 'trip.depart' && d.trip === e.trip && d.leg === mark.leg && d.id !== pending.origin))
+      evidence.origins.set(e.id, same ? pending.origin : e.origin)
+    }
     if (!String(e.kind).startsWith('trip.')) continue
     if (e.kind === 'trip.plan') {
       if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, evidence, planId: e.id, unchecked: new Map(), title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), looked: new Map(), home: null, closed: null, planned: t, example: e.source === 'example' })
@@ -39,12 +57,23 @@ export function fold(events) {
         if (trip.departed.has(e.leg)) break
         const took = [...(e.took || [])], without = [...(e.without || [])]
         trip.departed.set(e.leg, { took, without, at: t, id: e.id, pendingVersion: e.pendingVersion })
-        if (legIndex(trip, e.leg) <= 0) break // outbound omissions did not leave home
+        const k = legIndex(trip, e.leg)
+        if (k <= 0) break // outbound omissions did not leave home
+        // A withdrawn exception leaves a gap even when the departure recorded no skips.
+        // Reconcile only actual prior departures and gains. Never fill a gap from the plan.
+        const unresolved = new Set(without)
+        if (trip.departed.has(trip.legs[k - 1].id)) {
+          const carried = new Set(took)
+          for (const item of due(trip, e.leg)) {
+            const s = trip.settled.get(item)
+            if (!carried.has(item) && !settles(trip, s, e.leg)) unresolved.add(item)
+          }
+        }
         for (const item of took) if (e.pendingVersion === 1) {
           trip.unchecked.delete(item)
           trip.settled.delete(item)
         }
-        for (const item of without) {
+        for (const item of unresolved) {
           if (!trip.unchecked.has(item)) trip.unchecked.set(item, { item, origin: e.id, leg: e.leg, at: t, pending: true })
           const s = trip.settled.get(item)
           if (e.pendingVersion === undefined && s?.as === 'lost' && s.leg === e.leg) s.legacy = true
@@ -106,12 +135,13 @@ export function due(trip, leg) {
   const before = trip.departed.get(trip.legs[k - 1].id), list = before ? [...before.took] : [...trip.need]
   for (const [item, p] of trip.unchecked) if (legIndex(trip, p.leg) < k && !list.includes(item)) list.push(item)
   for (const [item, s] of trip.settled) if (SETTLE[s.as]?.open && legIndex(trip, s.leg) < k && !list.includes(item)) list.push(item)
-  for (const [item, g] of trip.gained) if (legIndex(trip, g.leg) <= k && !list.includes(item)) list.push(item)
+  for (const [item, g] of trip.gained) if ((g.leg == null || legIndex(trip, g.leg) >= 0 && legIndex(trip, g.leg) <= k) && !list.includes(item)) list.push(item)
   return list
 }
 
 const after = (trip, id, since) => trip.evidence.order.get(id) > trip.evidence.order.get(since)
 const known = s => s && Object.hasOwn(SETTLE, s.as)
+const settles = (trip, s, leg) => known(s) && legIndex(trip, s.leg) >= 0 && legIndex(trip, s.leg) <= legIndex(trip, leg)
 // A search applies to the location at that instant. Repacking a host cannot undo it
 // or make a previously unrelated search relevant. Replay only ambiguous histories.
 const coverage = new WeakMap()
@@ -155,7 +185,7 @@ export function check(inv, trip, leg = currentLeg(trip)) {
   for (const id of due(trip, leg)) {
     const s = trip.settled.get(id)
     if (proven(inv, trip, leg, id) && (!s || after(trip, locate(inv, id).event, s.id))) packed.push(id)
-    else if (known(s) && legIndex(trip, s.leg) >= 0 && legIndex(trip, s.leg) <= legIndex(trip, leg)) settled.push({ item: id, ...s, open: SETTLE[s.as].open })
+    else if (settles(trip, s, leg)) settled.push({ item: id, ...s, open: SETTLE[s.as].open })
     else {
       const thing = inv.items.get(id), host = thing && thing.fits
       missing.push({ item: id, critical: !!thing?.critical, hostPacked: !!(host && proven(inv, trip, leg, host)), last: locate(inv, id) })
