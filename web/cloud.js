@@ -5,22 +5,47 @@
 const PIECE = 200, FULL = 120000 // events in a base piece; characters in a growing one, documents of the store are capped
 const nothing = { read: () => null, write: () => {} }
 // started keeps the name of a log that was begun on purpose and has not reached the store yet, so a closed page does not bring the old one back
-export async function connect(store, db, { device, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
-  const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false, timer = 0
+export async function connect(store, db, { device, aside, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
+  const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let applying = false, head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false, timer = 0
   const fail = e => { dead = e && e.code === 'revoked' || e && e.code === 'not_granted'; onState('error', e); clearTimeout(timer); if (!dead) { timer = setTimeout(retry, again); timer.unref?.() } }
   const parts = gen => db.collection(`gens/${gen}/parts`), queue = f => { busy = busy.then(f).catch(fail); return busy }
+  function acceptForeign(events, gen) {
+    if (events.some(e => !e?.id || !e.kind)) return false
+    const previous = own() && store.export()
+    applying = true
+    try {
+      if (aside) {
+        // An app with a recovery menu requires both writes before changing live state.
+        if (store.replaceSafely?.(events, aside, gen) !== true) return false
+      } else {
+        // Legacy callers without a recovery menu report write failures through trouble.
+        store.replace(events, gen)
+        if (store.trouble || store.gen !== gen) return false
+      }
+      lastGen = gen
+    } finally { applying = false }
+    if (previous) onForeign(previous)
+    return true
+  }
   function follow(gen) { // listen to all pieces of one log
     if (following === gen) return; stop && stop(); following = gen; docs = new Map(); sure = false
     stop = parts(gen).onSnapshot(s => {
+      if (gen !== following || dead) return
       docs = new Map(s.docs.map(d => [d.id, d.data().events || []])); const all = [...docs.values()].flat()
-      if (gen !== store.gen) { if (s.metadata.fromCache || !all.length) return; if (own()) onForeign(store.export()); lastGen = gen; store.replace(all, gen) } else store.merge(all)
+      if (gen !== store.gen) {
+        if (s.metadata.fromCache || !all.length) return
+        if (!acceptForeign(all, gen)) { sure = false; onState('error', new Error('Replacement was not saved')); return }
+      } else {
+        store.merge(all)
+        if (store.trouble) { sure = false; onState('error', new Error('Local merge was not saved')); return }
+      }
       if (!s.metadata.fromCache) { sure = true; push() }
     }, fail)
   }
   function push() { // everything the store does not have yet goes into this browser's piece
-    if (dead || !sure || following !== store.gen) return
+    if (dead || store.trouble || !sure || following !== store.gen) return
     queue(async () => {
-      if (following !== store.gen) return; let n = 0; while (docs.has(`${device}-${n + 1}`)) n++
+      if (store.trouble || !sure || following !== store.gen) return; let n = 0; while (docs.has(`${device}-${n + 1}`)) n++
       const mine = `${device}-${n}`, there = new Set([...docs.values()].flat().map(e => e.id)), gen = store.gen, rest = store.log.filter(e => !there.has(e.id)); let body = [...docs.get(mine) || []], size = JSON.stringify(body).length
       if (!rest.length) return onState('saved'); onState('saving')
       const write = async () => { const id = `${device}-${n}`; await parts(gen).doc(id).set({ events: body }); if (following === gen) docs.set(id, body) }
@@ -35,11 +60,13 @@ export async function connect(store, db, { device, started = nothing, again = 30
   })
   const waiting = () => store.gen !== head && started.read() === store.gen
   const retry = () => { if (dead || head === undefined) return; if (waiting() || head === null && own()) begin(); else push() }
-  const off = store.subscribe(() => { if (dead || head === undefined) return; if (store.gen !== lastGen) { lastGen = store.gen; begin(); return } if (waiting()) return begin(); if (head === null) { if (own()) begin() } else push() })
+  const off = store.subscribe(() => { if (applying || dead || head === undefined) return; if (store.gen !== lastGen) { lastGen = store.gen; begin(); return } if (waiting()) return begin(); if (head === null) { if (own()) begin() } else push() })
   const unhead = db.doc('head/current').onSnapshot(s => {
     if (s.metadata.fromCache && !s.exists) return // an empty cache is not an empty store
     if (!s.exists) { head = null; onState('empty'); if (own()) begin(); return }
-    head = s.data().gen; if (waiting()) begin(); else follow(head)
+    const gen = s.data()?.gen
+    if (typeof gen !== 'string' || !gen || gen.includes('/')) { onState('error', new Error('Invalid generation')); return }
+    head = gen; if (waiting()) begin(); else follow(head)
   }, fail)
   return () => { clearTimeout(timer); off(); unhead(); stop && stop() }
 }
