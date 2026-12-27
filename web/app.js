@@ -26,8 +26,9 @@ import { ThingsView } from './views/things.js'
 import { TripsView, quick } from './views/trips.js'
 import { WiresView } from './views/wires.js'
 import { OrderView } from './views/order.js'
-import { pathLabel, project, within, locate } from '../inventory/index.js'
-import { currentLeg, check, stage, due } from '../trips/index.js'
+import { pathLabel, project, locate } from '../inventory/index.js'
+import { tripReports } from './trip-report.js'
+import { currentLeg, check, stage } from '../trips/index.js'
 import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
@@ -61,15 +62,13 @@ function Site({ home, store, suffix, was }) {
     if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
     return true
   }
-  // A report about a place. Inside the bag of the trip being prepared it is also a check of this leg
+  const generation = store.gen
   const report = (events, note) => {
-    const leg = trip && !trip.home ? currentLeg(trip) : null, extra = [], out = events.map(e => {
-      const { status, ...x } = e; if (!leg) return x
-      if (x.kind === 'attached') return { ...x, leg, trip: trip.id }
-      if (x.kind !== 'seen' || !trip.bag || !within(inv, x.place, trip.bag)) return x
-      if (!due(trip, leg).includes(x.item)) extra.push(leg === trip.legs[0].id ? { kind: 'trip.need', trip: trip.id, item: x.item } : { kind: 'trip.gain', trip: trip.id, item: x.item, leg })
-      return { ...x, kind: 'packed', leg, trip: trip.id }
-    })
+    store.sync()
+    if (generation !== store.gen) return false
+    // A stale trip object cannot match a new projection, even with the same ID.
+    const live = store.view
+    const { extra, out } = tripReports(live.inv, live.trips, trip, events)
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
