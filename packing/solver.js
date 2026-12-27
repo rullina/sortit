@@ -391,11 +391,16 @@
     const opt = options || {}, rand = rng(opt.seed || 1), bag = makeBag(bagSpec)
     const parts = assign(bagSpec, things), items = prepare(parts.main, bag), N = items.length
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
-    const t0 = now(), budget = opt.ms || 4000, stats = { tried: 0, full: 0, naive: null, naiveOf: 0 }
+    const t0 = now(), budget = opt.ms ?? 4000, stats = { tried: 0, full: 0, naive: null, naiveOf: 0 }
+    const inTime = () => now() - t0 < budget
+    let best = null
     const evaluate = gene => {
       const res = decode(bag, items, gene, opt); stats.tried++
       if (!res.left.length) stats.full++
-      return { gene, res, m: measure(bag, items, res, gene.p) }
+      const e = { gene, res, m: measure(bag, items, res, gene.p) }
+      // Any yield can exhaust the budget, including during the random comparison.
+      if (!best || e.m.score < best.m.score) best = e
+      return e
     }
     const jitter = () => Object.fromEntries(Object.entries(WEIGHTS).map(([k, v]) => [k, v * (0.6 + 0.8 * rand())]))
     const fresh = kind => {
@@ -410,23 +415,30 @@
     if (!N) return { bag, items, parts, best: null, stats }
     // what tossing things in at random gives, for comparison
     const naive = []
-    for (let k = 0; k < 9; k++) {
-      const g = fresh('random'); g.p = 0; naive.push(evaluate(g).res.placed.length); yield { stats, best: null }
+    for (let k = 0; k < 9 && inTime(); k++) {
+      const g = fresh('random'); g.p = 0; naive.push(evaluate(g).res.placed.length); yield { stats, best }
     }
-    stats.naive = naive.sort((a, b) => a - b)[4]; stats.naiveOf = N
-    let best = null
-    if (opt.start && opt.start.order.length === N) best = evaluate({ ...opt.start, order: [...opt.start.order], lock: [...opt.start.lock] })
+    if (naive.length === 9) { stats.naive = naive.sort((a, b) => a - b)[4]; stats.naiveOf = N }
+    if (opt.start && opt.start.order.length === N && inTime()) evaluate({ ...opt.start, order: [...opt.start.order], lock: [...opt.start.lock] })
     for (let k = 0; k < 14 && now() - t0 < budget * 0.1; k++) {
-      const e = evaluate(fresh('smart')); if (!best || e.m.score < best.m.score) best = e; yield { stats, best }
+      evaluate(fresh('smart')); yield { stats, best }
     }
     // several short independent runs, then a long polish of the best one: a single run often gets stuck
     let cur = best, round = 0
-    while (now() - t0 < budget) {
+    while (best && inTime()) {
       const f = (now() - t0) / budget, r4 = Math.min(3, Math.floor(f / 0.16))
       if (r4 !== round) {
         round = r4
         if (r4 === 3) cur = best
-        else { cur = null; for (let k = 0; k < 8; k++) { const e = evaluate(fresh('smart')); if (!cur || e.m.score < cur.m.score) cur = e; yield { stats, best } } if (cur.m.score < best.m.score) best = cur }
+        else {
+          cur = null
+          for (let k = 0; k < 8 && inTime(); k++) {
+            const e = evaluate(fresh('smart'))
+            if (!cur || e.m.score < cur.m.score) cur = e
+            yield { stats, best }
+          }
+          if (!cur || !inTime()) break
+        }
       }
       const q = r4 < 3 ? f / 0.16 - r4 : (f - 0.48) / 0.52, temp = (r4 < 3 ? 14 : 9) * (1 - q) * (1 - q) + 0.05
       const g = { order: [...cur.gene.order], lock: [...cur.gene.lock], w: { ...cur.gene.w }, p: cur.gene.p, step: f > (bag.n > 1000 ? 0.88 : 0.7) ? 1 : 2 }
@@ -445,8 +457,7 @@
       }
       const e = evaluate(g), d = e.m.score - cur.m.score
       if (d < 0 || rand() < Math.exp(-d / temp)) cur = e
-      if (e.m.score < best.m.score) best = e
-      else if (rand() < 0.004) cur = best
+      if (e !== best && rand() < 0.004) cur = best
       yield { stats, best }
     }
     return { bag, items, parts, best, stats }
@@ -461,12 +472,19 @@
   }
 
   function finish(out) {
-    const { bag, items, parts, best, stats } = out
-    if (!best) return { plan: [], p: 0, left: [], parts: strip(parts), stats }
-    const plan = best.res.placed.map(r => ({ i: r.i, si: r.si, x: r.x, y: r.y }))
+    const { bag, items, best, stats } = out, parts = strip(out.parts)
+    const plan = best ? best.res.placed.map(r => ({ i: r.i, si: r.si, x: r.x, y: r.y })) : []
+    const left = best ? best.res.left.map(i => items[i].id) : [...parts.main]
+    const hosts = new Set([...plan.map(q => parts.main[q.i]), ...parts.pockets.map(p => p.id)])
+    parts.nested = parts.nested.filter(n => {
+      if (hosts.has(n.host)) return true
+      left.push(n.id)
+      return false
+    })
+    if (!best) return { plan, p: 0, left, parts, stats, timedOut: items.length > 0 }
     const p = relax(bag, items, plan, best.gene.p)
     return {
-      plan, p, left: best.res.left.map(i => items[i].id), parts: strip(parts), stats,
+      plan, p, left, parts, stats,
       start: { order: best.gene.order, lock: best.gene.lock, w: best.gene.w, p: best.gene.p, step: best.gene.step }, score: best.m.score
     }
   }
