@@ -2,6 +2,7 @@
 import { html, useEffect, useRef, useState, useApp } from './ui.js'
 import { createViewer, canDraw } from '../scene/viewer.js'
 import { bounds, middle } from '../scene/plan.js'
+import { followSelection } from './hush.js'
 import { locate } from '../inventory/index.js'
 import { sizeOf } from '../scene/furniture.js'
 
@@ -12,7 +13,8 @@ export function sceneState(inv) { // what the scene is allowed to know: a thing 
 }
 // how much the graphics card is asked for: 'auto' steps down by itself when moving is slow, and the next visit starts there
 export function graphics(next) { try { if (next) localStorage.setItem('sortit.graphics', next); return localStorage.getItem('sortit.graphics') || 'auto' } catch { return next || 'auto' } }
-export function Stage({ layout, shown, finish, variant, tags = [], onReady, onPick, onDraft, onShoot }) {
+export function Stage({ layout, shown, selectedItem, finish, variant, tags = [], onReady, onPick, onDraft, onShoot }) {
+  const lastExact = useRef(null)
   const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [life, setLife] = useState(0), [flat, setFlat] = useState(() => !canDraw() || new URLSearchParams(location.search).has('flat')), [lost, setLost] = useState(false), inv = shown, live = useRef({}); live.current = { tags, onPick, onDraft, onShoot }
   const glue = () => { const v = viewer.current, put = []; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; const box = el.firstElementChild, w = (box?.offsetWidth || 40) / 2 + 3, h = (box?.offsetHeight || 26) + 3; if (!s.behind) { for (let n = 0; n < 6; n++) { const o = put.find(q => Math.abs(q.x - s.x) < q.w + w && Math.abs(q.y - s.y) < Math.max(q.h, h)); if (!o) break; s.y = o.y + (s.y < o.y ? -1 : 1) * (Math.max(o.h, h) + 0.5) } put.push({ x: s.x, y: s.y, w, h }) } // labels make room for each other
     el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
@@ -27,6 +29,10 @@ export function Stage({ layout, shown, finish, variant, tags = [], onReady, onPi
   useEffect(() => { viewer.current && viewer.current.setFinish(finish) }, [finish, life])
   useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, life])
   useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout, life])
+  // The renderer must receive the new placement before it can frame the cabinet.
+  useEffect(() => {
+    lastExact.current = followSelection(lost ? null : viewer.current, lastExact.current, selectedItem, selectedItem && locate(inv, selectedItem))
+  }, [inv, selectedItem, life, lost])
   useEffect(glue)
   if (flat) return html`<${Plan} layout=${layout} tags=${tags} onPick=${onPick} />`
   return html`<div class="stage" ref=${host} style=${lost ? 'visibility:hidden' : ''}></div>${lost ? html`<${Plan} layout=${layout} tags=${tags} onPick=${onPick} />` : tags.map(t => html`<div class="tag" key=${t.key} ref=${el => el ? els.current.set(t.key, el) : els.current.delete(t.key)}>${t.body}</div>`)}`

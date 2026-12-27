@@ -5,7 +5,7 @@ import { seedEvents } from './seed.js'
 import demo from './demo.js'
 import { locate } from '../inventory/index.js'
 import { check, depart } from '../trips/index.js'
-import { roomWork, light, canPin } from './hush.js'
+import { roomWork, light, canPin, followSelection } from './hush.js'
 
 function setup() {
   let disk
@@ -68,4 +68,20 @@ test('Reading the display never records a move. No trip or no sightings leaves a
   const none = roomWork(inv, null, null)
   assert.equal(light(none, 'studio'), light(none, 'kitchen'))
   assert.equal(canPin(null), false)
+})
+
+test('The same selected item backs out from shelf to cabinet just once', () => {
+  const { read, send } = setup()
+  const calls = [], viewer = { highlight: mark => calls.push(['highlight', mark]), focus: mark => calls.push(['focus', mark]) }
+  const shelf = locate(read().inv, 'head')
+  let last = followSelection(viewer, null, 'head', shelf)
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  const cabinet = locate(read().inv, 'head')
+  assert.equal(followSelection(null, last, 'head', cabinet), null)
+  assert.equal(followSelection(viewer, 'stand', 'head', cabinet), null)
+  assert.equal(followSelection(viewer, last, null, null), null)
+  assert.deepEqual(calls, [])
+  last = followSelection(viewer, last, 'head', cabinet)
+  followSelection(viewer, last, 'head', cabinet)
+  assert.deepEqual(calls, [['highlight', { item: 'head' }], ['focus', { item: 'head' }]])
 })

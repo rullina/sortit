@@ -125,8 +125,10 @@ button:disabled {opacity:.58}
 .top>.next,.command form.glass,.iconbtn.glass {border-radius:15px;background:#1a2929e8}
 .iconbtn.glass {flex:none}
 .iconbtn:hover,.top>.next:hover,.tag button:hover {background:#39574d}
-.top>.next {flex:none;max-width:210px;color:var(--ink)}
-.top>.next b,.top>.next small {display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.top>.next {flex:none;max-width:232px;gap:8px;padding-left:13px;color:var(--ink)}
+.top>.next>span {display:grid}
+.top>.next b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top>.next small {white-space:nowrap}
 .top>.next svg {color:var(--amber)}
 .command {min-width:220px}
 .command input {font-size:14px}
@@ -228,7 +230,7 @@ select option {background:#172824}
 .steps span {border-top-color:#5a7369}
 .steps .now {color:var(--amber)}
 .group>header {padding-block:9px}
-.top[data-tab=trips] ` .panel .group .row:has(.pip.must) {background:#f3d88b0c}
+.top[data-tab=trips] ~ .panel .group .row:has(.pip.must) {background:#f3d88b0c}
 .bagbox {background:radial-gradient(ellipse at 50% 50%,#385249,#12231f 78%)}
 .foot {background:#172622}
 .foot .btn:not(.small) {min-height:40px}
@@ -236,12 +238,12 @@ select option {background:#172824}
   .tabs button {padding-inline:9px;gap:6px}
   .top {gap:9px}
   .logo {padding-right:5px}
-  .top>.next {max-width:180px}
+  .top>.next {max-width:220px}
   .command input {font-size:13.5px}
 }
 @media (max-width:1240px) {
   .tabs button {padding-inline:7px}
-  .top>.next {max-width:150px}
+  .top>.next {max-width:215px}
   .tabs .icon {display:none}
   .logo {font-size:28px}
 }

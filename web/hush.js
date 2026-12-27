@@ -19,3 +19,14 @@ export const light = (rooms, id) => rooms.has(id) ? 1.06 : 0.25
 
 // A shelf in the log still needs a matching spot in the drawing.
 export const canPin = record => !!(record?.exact && !record.doubt)
+
+// Only widen the view when the same selection loses precision.
+export function followSelection(viewer, lastExact, item, record) {
+  if (!viewer || !item || !record?.place) return null
+  if (record.exact) return item
+  if (lastExact === item) {
+    viewer.highlight({ item })
+    viewer.focus({ item })
+  }
+  return null
+}
