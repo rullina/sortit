@@ -1,6 +1,6 @@
 # Astra integration status
 
-**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence and topic coverage as of the fourth checkpoint.
+**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence through the fifth checkpoint. The topic map retains its own cutoff.
 
 ## Fifth hourly checkpoint · 27 Dec 2026
 
