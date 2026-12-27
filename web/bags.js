@@ -44,6 +44,15 @@ export function specOf(place, BAGS) {
   }
   return spec
 }
+// A legacy shell fallback is suitable for drawing only. Never plan against a
+// larger sample in place of an explicitly malformed or unsupported bag size.
+export function plannerSpecOf(place, BAGS) {
+  const spec = specOf(place, BAGS)
+  if (place?.sizeMm != null && (!dimensions(place.sizeMm) || wrongSize(spec.id, place.sizeMm.map(v => v / 10)))) {
+    return { ...spec, invalidSize: true }
+  }
+  return spec
+}
 export const litres = s => Math.round(s.w * s.d * s.h / 1000)
 
 // Where the weight sits. parts: [{ kg, x, y, z }] in the axes of the packing solver: x to the right, y towards the back, z up

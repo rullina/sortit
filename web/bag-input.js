@@ -8,7 +8,7 @@ export function toPack(item, catalog = window.Catalog) {
   const t = geometry({ ...item, massG }, catalog)
   if (!t) return null
   const fragile = !!(item.fragile || t.fragile)
-  return { ...t, massG, fragile, needsCase: fragile && !!(item.soft || t.soft) && !t.envelopeMm }
+  return { ...t, sizeMm: item.sizeMm, massG, fragile, needsCase: fragile && !!(item.soft || t.soft) && !t.envelopeMm }
 }
 export const grams = g => Number.isSafeInteger(g) && g > 0
 

@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { grams, toPack } from './bag-input.js'
 export { toPack }
-import { kindOf, litres, specOf } from './bags.js'
+import { kindOf, litres, plannerSpecOf as specOf } from './bags.js'
 import { html, useEffect, useLayoutEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
 import { searchLane } from './bag-search.js'
 import { fit, loadOf, preview, request, status, visibility } from './bag-plan.js'
@@ -175,7 +175,7 @@ function Comparison({ items, bag: mine, bags, onPick, onClose }) {
     ${input && !!input.estimates.length && html`<small>Примерные размеры: ${input.estimates.join(', ')}.</small>`}
     ${input && !!input.protection.length && html`<small>Проверьте защиту: ${input.protection.join(', ')}. Хрупкие вещи в мягкой упаковке не сжимаем.</small>`}
     ${rows.map(r => html`<div data-bag-row=${r.state} data-bag-fit=${r.fit} class=${`note ${overLimit(r.load) ? 'hot' : r.state !== 'ready' ? 'warm' : ''}`} key=${r.id}>
-      <b>${r.name}, ${litres(r.spec)} л</b>${!r.own?.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />
+      <b>${r.name}${r.spec.invalidSize ? ' · уточните размер' : ', ' + litres(r.spec) + ' л'}</b>${!r.own?.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}<br />
       ${r.state === 'error' ? 'Не удалось примерить.' : r.state === 'timeout' ? 'Расчёт не завершён. Основной отсек не проверен.' :
         r.state === 'empty' ? 'Список пуст.' : messages[r.fit]}
       ${!!r.left?.length && html`<br />${r.state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}: ${r.left.join(', ')}.`}
