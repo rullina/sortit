@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { toPack } from './bag-input.js'
-import { fit, preview, request, status } from './bag-plan.js'
+import { fit, loadOf, preview, request, status } from './bag-plan.js'
 import { searchLane } from './bag-search.js'
 import { specOf } from './bags.js'
 
@@ -14,6 +14,10 @@ const item = { id: p.item, label: 'G01', pack: 'head', sizeMm: asset.sizeMm, mas
 const compartment = { innerMm: p.innerMm, clearOpeningMm: p.clearOpeningMm }
 const bag = (edit = {}) => ({ look: 'backpack', pockets: [{ id: p.pocket, ...compartment, ...edit }] })
 const convert = i => toPack(i, Catalog)
+test.beforeEach(t => {
+  let ticks = 0
+  t.mock.method(performance, 'now', () => ++ticks)
+})
 function run(place, items = [item]) {
   const input = request(items, convert), spec = specOf(place, Catalog.BAGS)
   const r = Solver.solve(spec, input.things, { ms: 30, seed: 7 })
@@ -93,4 +97,49 @@ test('bag and comparison searches invalidate the cached candidate when an openin
   assert.equal(await check(bag({ clearOpeningMm: p.narrowOpeningMm })), 'blocked')
   assert.equal(await check(bag({ clearOpeningMm: null })), 'unknown')
   assert.equal(await check(bag()), 'candidate')
+})
+
+test('the gross mass includes all requested copies, unplaced items and the empty bag', () => {
+  const place = { ...bag(), massG: 500, limitG: 960 }
+  const { input, plan } = run(place, [{ ...item, n: 2 }])
+  assert.equal(plan.left.length, 1)
+  assert.equal(loadOf(input, place).state, 'within')
+  assert.equal(loadOf(input, place).total, 960)
+  assert.equal(loadOf(input, { ...place, limitG: 959 }).state, 'over')
+  assert.equal(loadOf(input, { ...place, massG: null }).state, 'unknown')
+  assert.equal(loadOf(input, { ...place, limitG: -1 }).state, 'unrated')
+  const unknown = request([{ id: 'u', label: 'Unit', massG: 461 }], convert)
+  assert.equal(loadOf(unknown, place).state, 'over')
+  for (const massG of [null, '100', -1, Infinity, NaN]) {
+    const estimated = request([{ ...item, massG }], convert)
+    assert.equal(loadOf(estimated, place).state, 'unknown')
+    assert.equal(loadOf(estimated, { ...place, limitG: 600 }).state, 'estimated-over')
+  }
+})
+
+test('fragile soft items require a protected case. Unrelated clothes still fold', () => {
+  const base = { id: 'x', label: 'Unit', fragile: true, sizeMm: [80, 90, 80] }
+  for (const pack of [null, 'cam', 'stand']) assert.equal(convert({ ...base, pack }).fragile, true)
+  for (const soft of [{ ...base, soft: true }, { ...base, pack: 'sock1' }]) {
+    const result = run({}, [soft])
+    assert.equal(result.fit, 'unknown')
+    assert.deepEqual(result.plan.steps, [])
+    assert.deepEqual(result.input.protection, [base.label])
+  }
+  const protectedCase = run(bag(), [{ ...item, soft: true, fragile: true }])
+  assert.equal(protectedCase.fit, 'candidate')
+  assert.ok(!protectedCase.plan.steps[0].fold)
+  const towel = convert({ ...base, soft: true, fragile: false })
+  assert.ok(!towel.needsCase && towel.forms.length)
+})
+
+test('balance includes nested mass at the host and centres measured main cases', () => {
+  const nested = run({}, [{ id: 'a', label: 'Shoe', pack: 'shoeL', massG: 300 },
+    { id: 'b', label: 'Sock', pack: 'sock1', massG: 200 }])
+  assert.equal(nested.r.parts.nested.length, 1)
+  assert.equal(nested.plan.sits.kg, 0.5)
+  const { pocket, ...main } = item
+  const { plan, spec } = run({ innerMm: p.innerMm, clearOpeningMm: [80, 90] }, [main])
+  assert.ok(Math.abs(plan.sits.at[0] - spec.w / 2) < 1e-8)
+  assert.ok(Math.abs(plan.sits.at[1] - spec.d / 2) < 1e-8)
 })

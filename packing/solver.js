@@ -397,11 +397,11 @@
   function assign(bagSpec, things) {
     const main = [], pockets = [], nested = [], issues = []
     const room = (bagSpec.pockets || []).map(p => ({ ...p, rows: [], y: 0, kg: 0 }))
-    const hosts = things.filter(t => t.holds).map(t => ({ t, free: t.holds }))
+    const hosts = things.filter(t => t.holds && !t.needsCase).map(t => ({ t, free: t.holds }))
     const sorted = [...things].sort((a, b) => (b.pocketSize || [0, 0])[1] - (a.pocketSize || [0, 0])[1])
     for (const t of sorted) {
       const reject = reason => issues.push({ id: t.id, reason })
-      if (bagSpec.invalidPockets) { reject('unknown'); continue }
+      if (bagSpec.invalidPockets || t.needsCase) { reject('unknown'); continue }
       if ('envelopeMm' in t || measured(bagSpec) || room.some(p => measured(p) && t.pocket?.includes(p.id))) {
         const target = t.target == null ? bagSpec : room.find(p => p.id === t.target)
         const span = aperture(target)
