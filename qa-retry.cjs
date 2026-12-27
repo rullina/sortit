@@ -67,7 +67,7 @@ async function run(browser,name){
  try{
   await ctx.route('**/*',route=>{
    const u=new URL(route.request().url()),file=u.pathname==='/web/'?'/web/index.html':u.pathname
-   if(u.origin!==origin||!files.has(file)){r.blocked.push(file);return route.abort()}
+   if(u.origin!==origin||!files.has(file)){r.blocked.push(u.origin===origin?file:u.origin+file);return route.abort()}
    return route.fulfill({body:blobs.get(files.get(file)),contentType:mime[file.split('.').pop()]})
   })
   await ctx.addInitScript(provider)
@@ -102,13 +102,13 @@ async function run(browser,name){
   r.reloaded=await inspect(p);await shot('reloaded')
   const good=x=>replaced?x.label==='QA Umbrella'&&x.note==='Umbrella note'&&!x.edits.length:x.label==='QA Camera draft'&&x.other&&x.edits.length===1
   const sent=last.writes.flatMap(w=>w.edits||[]).filter(e=>e.item==='qa-reused')
-  r.checks={clean:!r.errors.length,live:good(last.live),disk:good(last.disk),reload:good(r.reloaded.disk)&&good(r.reloaded.live),generation:last.diskGen===r.received.diskGen&&r.reloaded.diskGen===r.received.diskGen,remote:sent.length===(replaced?0:1),backup:!replaced||last.prior?.label==='QA Camera',control:replaced||r.clicks===1,healthy:!last.trouble}
+  r.checks={clean:!r.errors.length,noBlockedRequests:r.blocked.length===0,live:good(last.live),disk:good(last.disk),reload:good(r.reloaded.disk)&&good(r.reloaded.live),generation:last.diskGen===r.received.diskGen&&r.reloaded.diskGen===r.received.diskGen,remote:sent.length===(replaced?0:1),backup:!replaced||last.prior?.label==='QA Camera',control:replaced||r.clicks===1,healthy:!last.trouble}
   r.pass=Object.values(r.checks).every(Boolean)
  } catch(e){r.error=e.stack;r.pass=false}
  finally{await ctx.close();save()}
 }
 async function main(){
- const browser=await require(path.dirname(pw)).chromium.launch({channel:'chrome',headless:true})
+ const browser=await require(path.dirname(pw)).chromium.launch({channel:'chrome',headless:true,chromiumSandbox:true})
  try{report.chrome=browser.version();for(const name of ['control','replace'])await run(browser,name)}
  finally{await browser.close()}
  console.log(report.cases.map(({name,clicks,checks,error})=>({name,clicks,checks,error})))
