@@ -1,6 +1,6 @@
 // Dialogs: choosing a place, adding a thing or a place, attaching a part, and everything about the file with data.
 import { KIND, kindOf, wrongSize } from '../bags.js'
-import { html, useApp, useState, useRef, Modal, Picker, Btn, Icon } from '../ui.js'
+import { html, useApp, useState, useRef, useLayoutEffect, Modal, Picker, Btn, Icon } from '../ui.js'
 import { childrenOf, within, contents, chain } from '../../inventory/index.js'
 import { newId, readBackup } from '../store.js'
 import { parseList } from '../../capture/index.js'
@@ -120,35 +120,77 @@ export function PlaceEditor({ id, parent, onClose }) {
     <div class="bar"><button class="btn main" type="submit">Сохранить</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${empty && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'place.retire', place: id }], `${was.label}: убрано`)) { onClose(); app.select({}) } }}>Убрать</${Btn}>`}</div></form></${Modal}>`
 }
 
-export function Menu({ first = null, onClose }) {
+export function Menu({ first = null, onClose: close }) {
   const app = useApp(), { store, home } = app, [step, show] = useState(first), [failure, setFailure] = useState(null), [text, setText] = useState(''), log = useRef(), plan = useRef(), n = [...app.inv.items.values()].filter(i => !i.retired).length
-  const read = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) return f.text() }
-  const restore = async e => { const t = await read(e); if (t) check(t) }, check = t => { const r = readBackup(t); setStep(r.error ? { error: r.error } : { restore: r }) }
-  const loadHome = async e => { const t = await read(e); if (!t) return; const bad = keepHome(t); if (bad) setStep({ error: 'План не подошёл. ' + bad.join('. ') }); else location.reload() }
-  const setStep = next => { setFailure(null); show(next) }
+  // A confirmation belongs to the log reviewed here, even after another tab has synced.
+  const session = useRef({ generation: store.gen, log: store.log, page: 0, request: 0 }).current
+  const { generation, page } = session, undo = store.undoable
+  const active = () => !session.closed && session.page === page
+  useLayoutEffect(() => () => { session.closed = true }, [])
+  const onClose = () => { session.closed = true; close() }
+  const setStep = next => { session.page++; setFailure(null); show(next) }
+  const ready = (durable = true) => {
+    if (!active()) return false
+    if (durable && !store.readOnly) store.sync()
+    if (!active()) return false
+    if (!store.readOnly && (!durable || store.trouble !== 'read') && generation === store.gen && session.log === store.log) return true
+    onClose()
+    app.say(store.readOnly || store.trouble === 'read' ? storageWarning : 'Записи изменились в другой вкладке. Проверьте их и повторите действие.', 'bad')
+    return false
+  }
+  // Opening another picker, leaving this page or closing the menu cancels an unfinished read.
+  const pick = input => { if (ready()) { session.request++; input.current.click() } }
+  const read = async (e, accept) => {
+    const f = e.target.files[0]; e.target.value = ''
+    if (!f || !ready()) return
+    const request = ++session.request
+    let text
+    try { text = await f.text() } catch (error) {
+      if (session.request === request && ready()) setStep({ error: String(error) })
+      return
+    }
+    if (session.request === request && ready()) accept(text)
+  }
+  const check = t => { const r = readBackup(t); setStep(r.error ? { error: r.error } : { restore: r }) }
+  const restore = e => read(e, check)
+  // Switching plans reloads the page and would discard any memory-only edits.
+  const canReload = () => {
+    if (!store.trouble) return true
+    app.say(storageWarning, 'bad')
+    return false
+  }
+  const loadHome = e => read(e, t => { if (!canReload()) return; const bad = keepHome(t); if (bad) setStep({ error: 'План не подошёл. ' + bad.join('. ') }); else location.reload() })
+  const notes = () => {
+    if (!ready(false)) return
+    onClose()
+    setTimeout(() => {
+      if (!store.readOnly && generation === store.gen) window.dispatchEvent(new CustomEvent('sortit-notes', { detail: { generation } }))
+    })
+  }
   const storageWarning = 'Браузер не даёт сохранять данные. Скачайте копию в меню.'
   const warning = failure && html`<div class="note hot" role="alert">${failure}</div>`
   const replace = events => {
+    if (!ready()) return false
     if (!store.replaceSafely(events, app.aside)) { setFailure(storageWarning); app.say(storageWarning, 'bad'); return false }
     onClose(); app.select({}); return true
   }
   const clean = () => { const only = (function walk(list) { return list.map(p => ({ ...p, in: p.in && walk(p.in) })) })(home.seed.places); if (!replace(seedEvents({ places: only, items: [], chargers: home.seed.chargers, devices: home.seed.devices }))) return; app.startRound(); app.say('Чистый список, места остались. Начнём с первого.') }
   const pics = Object.keys(step?.restore?.photos || {}).length
-  if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form">${warning}<p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" onClick=${async () => { const { events, photos } = step.restore; if (!replace(events)) return; app.say('Копия загружена'); if (photos) { const n = await unpackPhotos(photos).catch(() => 0); app.say(n === pics ? `Копия загружена, фото: ${n}` : `Копия загружена. Фото вернулось ${n} из ${pics}.`, n === pics ? 'ok' : 'bad') } }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
-  if (step === 'clean' || step === 'example') return html`<${Modal} title=${step === 'clean' ? 'Начать со своими вещами?' : 'Вернуть пример?'} onClose=${onClose}><div class="form">${warning}<p>${step === 'clean' ? `${things(n)} и поездки будут убраны, комнаты и шкафы останутся.` : 'Все нынешние записи заменит пример с выдуманными вещами.'}</p><p class="muted">Нынешние записи останутся в этом меню до следующей замены. Надёжнее ещё и сохранить копию.</p><div class="bar"><${Btn} icon="down" onClick=${() => backup(app)}>Сначала сохранить копию</${Btn}></div><div class="bar"><${Btn} kind="main" onClick=${step === 'clean' ? clean : () => { if (replace(seedEvents(home.seed))) app.say('Пример на месте') }}>${step === 'clean' ? 'Начать чисто' : 'Вернуть пример'}</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
+  if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form">${warning}<p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" onClick=${async () => { const { events, photos } = step.restore; if (!replace(events)) return; app.say('Копия загружена'); if (photos) { const restored = store.gen, n = await unpackPhotos(photos).catch(() => 0); if (store.readOnly || restored !== store.gen) return; app.say(n === pics ? `Копия загружена, фото: ${n}` : `Копия загружена. Фото вернулось ${n} из ${pics}.`, n === pics ? 'ok' : 'bad') } }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
+  if (step === 'clean' || step === 'example') return html`<${Modal} title=${step === 'clean' ? 'Начать со своими вещами?' : 'Вернуть пример?'} onClose=${onClose}><div class="form">${warning}<p>${step === 'clean' ? `${things(n)} и поездки будут убраны, комнаты и шкафы останутся.` : 'Все нынешние записи заменит пример с выдуманными вещами.'}</p><p class="muted">Нынешние записи останутся в этом меню до следующей замены. Надёжнее ещё и сохранить копию.</p><div class="bar"><${Btn} icon="down" onClick=${() => ready(false) && backup(app)}>Сначала сохранить копию</${Btn}></div><div class="bar"><${Btn} kind="main" onClick=${step === 'clean' ? clean : () => { if (replace(seedEvents(home.seed))) app.say('Пример на месте') }}>${step === 'clean' ? 'Начать чисто' : 'Вернуть пример'}</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
   if (step === 'copy') return html`<${Modal} title="Копия текстом" wide onClose=${onClose}><div class="form"><p class="muted">Скопируйте и сохраните в файл. Чтобы вернуть, вставьте сюда такой же текст.</p><textarea rows="10" aria-label="Копия данных" value=${text} onInput=${e => setText(e.target.value)} onFocus=${e => e.target.select()}></textarea><div class="bar"><${Btn} kind="main" onClick=${async () => { try { await navigator.clipboard.writeText(text); app.say('Скопировано') } catch { app.say('Скопируйте вручную: Ctrl+A, Ctrl+C в этом поле') } }}>Скопировать</${Btn}><${Btn} onClick=${() => check(text)}>Вернуть из этого текста</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`
   const old = step === 'data' && app.aside.read(), at = old && /"exported": ?"([^"]+)/.exec(old), before = at && new Date(at[1]).toLocaleString('ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), light = app.viewer?.stats().lite, Item = ({ icon, name, sub, ...p }) => html`<button class="row" ...${p}><${Icon} n=${icon} /><span><b>${name}</b><small>${sub}</small></span></button>`
   if (step === 'data' || step?.error) return html`<${Modal} title="Копия и данные" onClose=${onClose}>${step?.error && html`<div class="note hot" role="alert" style="margin-bottom:10px">${step.error}</div>`}<p class=${store.trouble ? "note hot" : "muted"} style="margin-bottom:8px">${store.trouble ? storageWarning : app.cloud && app.cloud !== 'error' ? (app.cloud === 'empty' ? 'Первая ваша запись сохранится и в этом браузере, и в вашем Claude' : 'Записи хранятся в этом браузере и в вашем Claude') : 'Записи хранятся только в этом браузере'}${store.trouble ? ' ' : ': '}${count(store.log.length, 'событие', 'события', 'событий')}, ${things(n)}.</p>
-    <${Item} icon="save" name="Скачать копию" sub=${photoCount() ? `Файл со всеми записями и фото (${photoCount()})` : 'Файл со всеми записями'} onClick=${() => backup(app)} /><${Item} icon="box" name="Вернуть из копии" sub="Файл заменит нынешние записи" onClick=${() => log.current.click()} /><${Item} icon="edit" name="Копия текстом" sub=${photoCount() ? 'Если файлы не скачиваются. Без фото' : 'Если файлы не скачиваются'} onClick=${() => { setText(store.export()); setStep('copy') }} />
+    <${Item} icon="save" name="Скачать копию" sub=${photoCount() ? `Файл со всеми записями и фото (${photoCount()})` : 'Файл со всеми записями'} onClick=${() => ready(false) && backup(app)} /><${Item} icon="box" name="Вернуть из копии" sub="Файл заменит нынешние записи" onClick=${() => pick(log)} /><${Item} icon="edit" name="Копия текстом" sub=${photoCount() ? 'Если файлы не скачиваются. Без фото' : 'Если файлы не скачиваются'} onClick=${() => { if (ready(false)) { setText(store.export()); setStep('copy') } }} />
     ${before && html`<${Item} icon="undo" name="Вернуть прежние записи" sub=${`Те, что были до замены ${before}`} onClick=${() => check(app.aside.read())} />`}
     <${Item} icon="broom" name="Начать со своими вещами" sub="Комнаты и шкафы останутся" onClick=${() => setStep('clean')} /><${Item} icon="turn" name="Вернуть пример" sub="Выдуманные вещи и поездка" onClick=${() => setStep('example')} />
-    <${Item} icon="home" name="Загрузить свой план квартиры" sub="Файл с комнатами и мебелью, только на этом компьютере" onClick=${() => plan.current.click()} />${home.own && !window.SORTIT_HOME && html`<${Item} icon="x" name="Убрать свой план" sub="Вернётся вымышленная квартира" onClick=${() => { forgetHome(); location.reload() }} />`}
+    <${Item} icon="home" name="Загрузить свой план квартиры" sub="Файл с комнатами и мебелью, только на этом компьютере" onClick=${() => pick(plan)} />${home.own && !window.SORTIT_HOME && html`<${Item} icon="x" name="Убрать свой план" sub="Вернётся вымышленная квартира" onClick=${() => { if (ready() && canReload()) { forgetHome(); location.reload() } }} />`}
     <${Item} icon="left" name="Назад" sub="Остальное меню" onClick=${() => setStep(null)} />
     <input type="file" accept=".json,application/json" hidden ref=${log} onChange=${restore} /><input type="file" accept=".json,application/json" hidden ref=${plan} onChange=${loadHome} /></${Modal}>`
   return html`<${Modal} title="Меню" onClose=${onClose}>
-    <${Item} icon="undo" name="Отменить последнее" sub=${store.undoable ? store.undoable.note || 'последняя запись' : 'в этом окне ещё ничего не менялось'} disabled=${!store.undoable} onClick=${() => { app.undo(); onClose() }} />
+    <${Item} icon="undo" name="Отменить последнее" sub=${store.undoable ? store.undoable.note || 'последняя запись' : 'в этом окне ещё ничего не менялось'} disabled=${!store.undoable} onClick=${() => { if (ready(false) && undo === store.undoable) { app.undo(); onClose() } }} />
     <${Item} icon="clock" name="Журнал" sub="Все записи по дням и квартира, какой она была" onClick=${() => { onClose(); app.startJournal() }} />
-    <${Item} icon="list" name="Вставить надиктованное" sub="Длинный текст из заметок или чата" onClick=${() => { onClose(); setTimeout(() => window.dispatchEvent(new Event('sortit-notes'))) }} /><${Item} icon="pin" name="Обойти квартиру" sub="Записать, что где лежит, место за местом" onClick=${() => { onClose(); app.startRound() }} /><${Item} icon="list" name="Бирки для печати" sub="Номера на шкафы, полки, коробки и провода" onClick=${() => askLabels(app)} />
+    <${Item} icon="list" name="Вставить надиктованное" sub="Длинный текст из заметок или чата" onClick=${notes} /><${Item} icon="pin" name="Обойти квартиру" sub="Записать, что где лежит, место за местом" onClick=${() => { onClose(); app.startRound() }} /><${Item} icon="list" name="Бирки для печати" sub="Номера на шкафы, полки, коробки и провода" onClick=${() => askLabels(app)} />
     ${app.viewer && html`<${Item} icon="sofa" name=${`Графика: ${light ? 'лёгкая' : 'полная'}`} sub=${light ? 'Тени проще, движение плавнее. Нажмите, чтобы вернуть полную' : 'Если квартира двигается рывками, включите лёгкую'} onClick=${() => { const q = light ? 'full' : 'lite'; graphics(q); app.viewer.setQuality(q); app.say(q === 'lite' ? 'Лёгкая графика включена' : 'Полная графика включена'); onClose() }} />`}
     <${Item} icon="save" name="Копия и данные" sub="Сохранить, вернуть, начать со своими вещами, свой план" onClick=${() => setStep('data')} /></${Modal}>`
 }
