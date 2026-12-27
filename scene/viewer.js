@@ -256,7 +256,8 @@ export function createViewer(host, options = {}) {
   function applyLights() { for (const [id, R] of rooms) { R.light.intensity = R.power * R.level; for (const m of lampsOf(id)) m.emissiveIntensity = m.userData.full * (0.03 + 0.97 * R.level); for (const s of R.glows) s.material.opacity = 0.85 * R.level } }
 
   // ---- drawing. While something moves: one plain frame. At rest: many frames with shifted lights add up to soft shadows
-  let dirty = true, shade = true, idle = 0, n = 0, raf = 0, dead = false, t0 = performance.now(), slow = 0
+  let dirty = true, shade = true, idle = 0, n = 0, raf = 0, dead = false, t0 = performance.now()
+  let sharp = 1, pace = 0.016, frames = 0, was = false, gap = 0, cost = 0.016 // a weak graphics card gets fewer pixels while moving and longer pauses between soft shadow samples
   const touch = () => { dirty = true }, shadows = () => { shade = true; dirty = true }
   const rt = (type, s) => new THREE.WebGLRenderTarget(4, 4, { type, samples: s, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: s !== -1 })
   const base = rt(THREE.HalfFloatType, 4), one = rt(THREE.HalfFloatType, 0); let sum = rt(THREE.FloatType, 0), sum2 = rt(THREE.FloatType, 0)
@@ -269,7 +270,7 @@ export function createViewer(host, options = {}) {
     c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(h-.5)/255.,1.);}` })
   const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(quadScene, quadCam) }
   const size = new THREE.Vector2()
-  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : 2), devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
+  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : 2) * sharp, (devicePixelRatio || 1) * sharp); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
   let moved = false // free space: the panels cover the edges, so the middle of the picture shifts
   function view(jx = 0, jy = 0) { const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight; camera.setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h) }
   controls.addEventListener('start', () => { moved = true })
@@ -288,13 +289,14 @@ export function createViewer(host, options = {}) {
   }
   function settle() { n = 0; moon.position.copy(centre).addScaledVector(MOON, 24); for (const R of rooms.values()) R.light.position.copy(R.home); shade = true }
   function tick(now) {
-    if (dead) return; raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; let busy = false
+    if (dead) return; raf = requestAnimationFrame(tick); const dt = Math.min(0.25, (now - t0) / 1000); t0 = now; let busy = false
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (controls.update()) busy = true
     cutaway(); for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true } applyLights()
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
-    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; plain(); hooks.onFrame && hooks.onFrame() }
-    else if (samples && n < samples) { idle += dt; if (idle > 0.12) { const s = performance.now(); refine(); slow = slow * 0.9 + (performance.now() - s) * 0.1 } }
+    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(); if (busy && was) { pace = pace * 0.92 + dt * 0.08; frames++ } was = busy; hooks.onFrame && hooks.onFrame() }
+    else if (frames > 24 && pace > 0.03 && sharp > 0.6 && !options.pixelRatio) { sharp *= 0.75; pace = 0.016; frames = 0; resize() } // only at rest, so a camera flight is never cut
+    else if (samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
   }
   let lastMark = null
   const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true); raf = requestAnimationFrame(tick)
@@ -306,7 +308,7 @@ export function createViewer(host, options = {}) {
     spin: k => { isoAz += k; focus(last) }, startDraft, stopDraft, rotatePick, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
-    stats: () => ({ gpu, n, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,
+    stats: () => ({ gpu, n, sharp, pace, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,
     dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); canvas.remove() }
   }
 }

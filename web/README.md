@@ -1,0 +1,33 @@
+# W01 · The site
+
+One page over one append-only log. Five tabs share the same home: Квартира, Вещи, Сборы, Провода, Порядок. The interface is Russian and made for a desktop browser.
+
+```sh
+python3 -m http.server 8123          # from the repository root
+open http://localhost:8123/web/
+```
+
+No build, no install, no account. Preact, htm, Three.js and Manrope are vendored with their licenses.
+
+## How it fits together
+
+- `store.js` keeps the log in localStorage, merges other tabs and exports a backup. Every action is an event, undo is an event too.
+- `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit.
+- `stage.js` holds the [3D home](../scene/README.md). Views say which rooms have work, and only those are lit. Without WebGL the same data shows on a flat plan.
+- `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark.
+- `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.
+
+## Your own home
+
+The example home is invented. A real one stays outside Git: put a file at `web/home/home.json` (ignored) and open `?home=home/home.json`, or load it in the menu. To collect a static copy with a real home, use `node web/pack.mjs OUT home.json` with an empty OUT outside the checkout.
+
+## Checks
+
+```sh
+node --test '{inventory,trips,capture,equipment,care,web}/*.test.js'
+SHOTS=/tmp/shots node web/check.cjs [name]   # six browser scenarios, needs Playwright
+```
+
+## Known limits
+
+Item sizes, charge times and the example things are invented. The camera path was checked with software rendering only, so speed on a real graphics card is unmeasured. A weak card gets fewer pixels automatically. One person, one log: two devices merge by event ID, and the later report wins.

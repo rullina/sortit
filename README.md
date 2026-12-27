@@ -2,7 +2,15 @@
 
 Organize a physical room, find items, pack for a trip and bring everything back. Explore the same space as a desktop 3D scene. Keep real observations separate from design experiments.
 
-**Current scope** — an illustrated research study and interactive examples. No personal records, live voice ingestion, scheduled reminders or production backend.
+**Current scope** — a working desktop site over an invented home, plus the illustrated research study. Records stay in the browser. No live voice ingestion, scheduled reminders or production backend.
+
+## The site
+
+```sh
+python3 -m http.server 8123
+```
+
+Open `http://localhost:8123/web/`. Find a thing in the 3D home, pack a trip, check it again before the way back, see what a cable feeds and put one place in order. [How it works, checks and limits](web/README.md).
 
 ## Interactive packing study
 
@@ -43,4 +51,4 @@ The HTML includes the original Three.js MIT and Manrope OFL notices. Product ill
 
 ## Data boundary
 
-Keep real scans, private media, personal documents, credentials, inventory and backup files outside this checkout. The proposed local service and SQLite store have not been deployed. The browser demo resets on reload.
+Keep real scans, private media, personal documents, credentials, inventory and backup files outside this checkout. The site keeps its log in the browser and offers a backup file. `web/home/` is ignored for a private layout. The proposed local service and SQLite store have not been deployed. The study demo resets on reload.
