@@ -7,6 +7,8 @@ import { connect } from './cloud.js'
 import { Arrange, draftEvents } from './views/arrange.js'
 import { Shoot, startPlan } from './views/shoot.js'
 import { openPhotos } from './photos.js'
+import { Journal } from './views/journal.js'
+import { until } from './journal.js'
 import { Dress } from './views/dress.js'
 import { Round } from './views/round.js'
 import { askNotes } from './views/notes.js'
@@ -23,7 +25,7 @@ import { ThingsView } from './views/things.js'
 import { TripsView, quick } from './views/trips.js'
 import { WiresView } from './views/wires.js'
 import { OrderView } from './views/order.js'
-import { pathLabel, within, locate } from '../inventory/index.js'
+import { pathLabel, project, within, locate } from '../inventory/index.js'
 import { currentLeg, check, stage, due } from '../trips/index.js'
 import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
@@ -35,9 +37,9 @@ const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
-  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [look, setLook] = useState(() => local.read('sortit.finish.v1' + suffix)), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
+  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [look, setLook] = useState(() => local.read('sortit.finish.v1' + suffix)), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
-  const { inv, trips, kits, gear, clothes, outfits, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
+  const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
   const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
   const path = (id, from = 1) => id && inv.places.get(id)?.type === 'person' ? inv.places.get(id).label : id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
@@ -64,14 +66,14 @@ function Site({ home, store, suffix, was }) {
   }
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
-  const go = t => { setTab(t); setRound(false); setDress(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
+  const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
   const app = {
-    store, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
+    store, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, startDraft: () => { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => {
       const now = viewer.draftState().changes, any = Object.keys(now).length > 0, looks = Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k])); let next = variant, nextLook = look
@@ -79,30 +81,32 @@ function Site({ home, store, suffix, was }) {
       setTryLook(null); setLook(nextLook); local.write('sortit.finish.v1' + suffix, nextLook)
       viewer.stopDraft(next); viewer.focus({ all: true }); setVariant(next); local.write('sortit.variant.v1' + suffix, next); setDraft(null); if (keep === 'variant') say(any || looks.length ? 'Вариант показан. Настоящая квартира осталась в записях.' : 'Всё снова как на самом деле')
     }, resetDraft: () => { setTryLook({}); viewer.startDraft(null) }, picture: () => savePicture(app, shoot ? shoot.title || 'Кадр' : 'Квартира'),
-    filter, showThings: f => { setFilter(f); go('things') }, quick: () => quick(app), ask, askLine: text => setAsk({ text }), startRound: () => { go('order'); setRound(true) }, startDress: () => { go('home'); setSel({}); setDress(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
+    filter, showThings: f => { setFilter(f); go('things') }, quick: () => quick(app), ask, askLine: text => setAsk({ text }), startRound: () => { go('order'); setRound(true) }, setPast, startJournal: () => { go('home'); setSel({}); setJournal(true) }, startDress: () => { go('home'); setSel({}); setDress(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
     onPick: f => { pickers.current = f }
   }
+  // a moment in the past is only drawn, everything else goes on with today
+  const old = useMemo(() => { if (!past) return null; const log = until(store.log, past), inv = project(log), l = arrange(home.layout, facts(log)); return { inv, layout: JSON.stringify(l.furniture) === JSON.stringify(layout.furniture) ? layout : l, finish: finished(home.layout, finishOf(log)) } }, [past, store.log, layout])
   // selection is always visible in the scene
   const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
   useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
   useEffect(() => {
-    const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(false); else if (dress) setDress(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
+    const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(false); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
     const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
   })
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
-  const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
+  const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
   const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
-    <${Stage} layout=${layout} finish=${skin} variant=${draft ? undefined : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
+    <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top"><div class="logo">sortit<i></i></div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
       <claude-comment></claude-comment>
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
-    ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
+    ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
     ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}

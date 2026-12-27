@@ -14,7 +14,7 @@ export function ItemCard({ id }) {
   const inTrip = trip && leg && due(trip, leg).includes(id), hist = history(inv, id), links = app.gear.links.filter(k => k.id === id || k.from.split('.')[0] === id || k.to.split('.')[0] === id), old = l?.at && now - new Date(l.at) > 14 * 864e5
   const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
-    <${Back} title=${i.label} sub=${[i.category, i.count > 1 && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
+    <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
     <${Photo} id=${id} label=${i.label} />
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
@@ -25,6 +25,7 @@ export function ItemCard({ id }) {
     ${i.fits && !host && inv.items.get(i.fits) && html`<div class="note">Снимается с вещи: <b>${inv.items.get(i.fits).label}</b>. <button class="link" onClick=${() => app.report([{ kind: 'attached', item: id, to: i.fits, source: 'tap' }])}>Закрепить</button></div>`}
     ${trip && leg && html`<${Btn} icon="bag" aria-pressed=${inTrip} onClick=${() => leg === trip.legs[0].id ? app.send([{ kind: 'trip.need', trip: trip.id, item: id, on: !inTrip }], inTrip ? `${i.label}: больше не в списке` : `${i.label}: в списке поездки`) : app.go('trips')}>${inTrip ? `Едет: ${trip.title}` : `Взять: ${trip.title}`}</${Btn}>`}
     ${loan ? html`<div class=${`note ${loan.late ? 'hot' : 'warm'}`}>${loan.dir === 'out' ? 'Вещь отдана' : 'Чужая вещь'}: <b>${loan.who}</b>${loan.due ? `, вернуть до ${new Date(loan.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}` : ''}.<div class="choice"><${Btn} class="small" onClick=${() => loan.dir === 'out' ? backHome(app, id) : giveBack(app, id) && app.select({})}>${loan.dir === 'out' ? 'Снова дома' : 'Вернули владельцу'}</${Btn}></div></div>` : html`<${Btn} icon="right" onClick=${() => askLoan(app, { item: id })}>Отдать на время</${Btn}>`}
+    <${Stock} id=${id} />
     ${wearable(i) && html`<${Wearing} item=${i} />`}
     ${!!links.length && html`<${Section} title="Подключение" aside=${html`<button class="link" onClick=${() => { app.go('wires'); app.select({ item: links[0].id }) }}>Показать</button>`}>${links.map(k => html`<p class="muted">${inv.items.get(k.from.split('.')[0])?.label} → ${inv.items.get(k.id)?.label || k.id} → ${inv.items.get(k.to.split('.')[0])?.label}</p>`)}</${Section}>`}
     <${Section} title="Сведения" aside=${html`<button class="link" onClick=${() => app.editItem(id)}>Изменить</button>`}><p class="muted">${[i.ends && `разъёмы: ${i.ends.join(' и ')}`, i.lengthM && `${num(i.lengthM)} м`, i.carries && `передаёт: ${i.carries}`, size, i.massG && (i.massG >= 1000 ? num(i.massG / 1000) + ' кг' : num(i.massG) + ' г'), i.home && `место: ${app.path(i.home)}`, i.aliases?.length && `ещё называют: ${i.aliases.join(', ')}`].filter(Boolean).join(' · ') || 'Размеры и постоянное место не указаны.'}</p>${i.note && html`<p>${i.note}</p>`}</${Section}>
@@ -59,6 +60,7 @@ export function PlaceCard({ id }) {
 }
 import { Modal, Picker } from '../ui.js'
 import { canKeep, dropPhoto, keepPhoto, photoOf, usePhotos } from '../photos.js'
+import { Stock } from './supplies.js'
 import { cleanCount, dryAt, wearable } from '../../care/clothes.js'
 import { askLoan, backHome, giveBack, loans } from './loans.js'
 function PutHere({ place, onClose }) {

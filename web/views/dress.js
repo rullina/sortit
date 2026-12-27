@@ -4,7 +4,7 @@ import { Panel } from './cards.js'
 import { newId } from '../store.js'
 import { hexOf } from '../colors.js'
 import { photoOf, usePhotos } from '../photos.js'
-import { locate } from '../../inventory/index.js'
+import { history, locate } from '../../inventory/index.js'
 import { currentLeg, due, stage, trouble } from '../../trips/index.js'
 import { cleanCount } from '../../care/clothes.js'
 import { afterwards, choice, dressable, fromHead, ME, onMe } from '../../care/outfits.js'
@@ -14,7 +14,7 @@ const SHAPE = {
   hat: 'M14 40c0-14 8-24 18-24s18 10 18 24zM11 40h42v8H11zM32 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', shirt: 'M22 10c2 5 18 5 20 0l14 7-5 14-7-2v26H20V29l-7 2-5-14z', jacket: 'M22 8c2 4 18 4 20 0l12 6 4 34-9 1-4-22v31H33V20h-2v38H19V27l-4 22-9-1 4-34z',
   pants: 'M19 8h26l5 48H37l-5-32-5 32H14z', socks: 'M14 8h14v26l-3 12c-1 5-6 9-12 8-5-1-6-6-3-9l5-6zM38 8h14v26l-3 12c-1 5-6 9-12 8-3-1-4-3-3-6l4-9z', shoes: 'M8 24h12c4 8 12 10 20 12 9 2 14 4 14 10v4H8zM8 52h46v4H8z', clothes: 'M10 18h44v12H10zM12 32h40v12H12zM10 46h44v10H10z'
 }
-export const Glyph = ({ item, s = 56 }) => photoOf(item.id) ? html`<img src=${photoOf(item.id)} alt="" style=${`width:${s}px;height:${s}px`} />` : html`<svg width=${s} height=${s} viewBox="0 0 64 64" aria-hidden="true"><path d=${SHAPE[item.look] || SHAPE.clothes} fill=${hexOf(item)} stroke="rgba(255,255,255,.6)" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd" /></svg>`
+export const Glyph = ({ item, s = 56 }) => photoOf(item.id) ? html`<img src=${photoOf(item.id)} alt="" style=${`width:${s}px;height:${s}px`} />` : html`<svg width=${s} height=${s} viewBox="0 0 64 64" aria-hidden="true"><path d=${SHAPE[item.look] || SHAPE.clothes} fill=${hexOf(item)} stroke="rgba(255,255,255,.75)" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd" /></svg>`
 const SAY = { on: 'на вас', ok: 'чистая', worn: 'ждёт стирки', wash: 'в стирке', away: 'не дома', lost: 'не нашли' }
 const status = (o, name) => { const bad = o.rows.filter(r => !['ok', 'on'].includes(r.state)); return !o.rows.length ? 'вещей больше нет' : o.rows.every(r => r.state === 'on') ? 'сейчас на вас' : !bad.length ? 'всё чистое и дома' : `${name(bad[0].id)}: ${SAY[bad[0].state]}${bad.length > 1 ? ` и ещё ${bad.length - 1}` : ''}` }
 
@@ -42,9 +42,9 @@ export function Dress({ onDone }) {
     </${Panel}>`}`
 }
 function Off({ list }) { // the evening: each thing goes to the wash or back to its place
-  const app = useApp(), { inv } = app, [to, setTo] = useState({}), dest = i => to[i.id] || (i.home || afterwards(i) === 'wash' ? afterwards(i) : 'wash')
-  const off = () => app.send(list.flatMap(i => dest(i) === 'wash' ? [{ kind: 'cloth.set', item: i.id, state: 'worn' }, ...(basket(inv) || i.home ? [{ kind: 'seen', item: i.id, place: basket(inv) || i.home, source: 'tap' }] : [])] : [{ kind: 'seen', item: i.id, place: i.home, source: 'tap' }]), `Снято: ${things(list.length)}`)
-  return html`<${Section} title="Сейчас на вас">${list.map(i => html`<div class="row worn" key=${i.id}><${Glyph} item=${i} s=${30} /><span><b>${i.label}</b></span><span class="seg" role="group" aria-label=${`Куда потом: ${i.label}`}>${[['home', 'На место', !i.home], ['wash', 'В стирку']].map(([k, t, no]) => html`<button key=${k} disabled=${no} title=${no ? 'У вещи нет постоянного места' : ''} aria-pressed=${dest(i) === k} onClick=${() => setTo({ ...to, [i.id]: k })}>${t}</button>`)}</span></div>`)}<${Btn} class="big" onClick=${off}>Снял всё это</${Btn}></${Section}>`
+  const app = useApp(), { inv } = app, [to, setTo] = useState({}), spot = i => i.home || history(inv, i.id).find(s => s.place !== ME && inv.places.has(s.place))?.place || null, dest = i => to[i.id] || (spot(i) ? afterwards(i) : 'wash')
+  const off = () => app.send(list.flatMap(i => dest(i) === 'wash' ? [{ kind: 'cloth.set', item: i.id, state: 'worn' }, ...(basket(inv) || spot(i) ? [{ kind: 'seen', item: i.id, place: basket(inv) || spot(i), source: 'tap' }] : [])] : [{ kind: 'seen', item: i.id, place: spot(i), source: 'tap' }]), `Снято: ${things(list.length)}`)
+  return html`<${Section} title="Сейчас на вас">${list.map(i => html`<div class="row worn" key=${i.id}><${Glyph} item=${i} s=${30} /><span><b>${i.label}</b></span><span class="seg" role="group" aria-label=${`Куда потом: ${i.label}`}>${[['home', 'На место', !spot(i)], ['wash', 'В стирку']].map(([k, t, no]) => html`<button key=${k} disabled=${no} title=${no ? 'У вещи нет постоянного места' : ''} aria-pressed=${dest(i) === k} onClick=${() => setTo({ ...to, [i.id]: k })}>${t}</button>`)}</span></div>`)}<${Btn} class="big" onClick=${off}>Снял всё это</${Btn}></${Section}>`
 }
 const basket = inv => [...inv.places.values()].find(p => !p.retired && /корзин.*(бель|стирк)|грязн.*бель/i.test(p.label))?.id // without a basket a worn thing is written down at its own place, marked as worn
 function Editor({ outfit, onSaved, onClose }) {

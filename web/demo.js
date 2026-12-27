@@ -52,6 +52,9 @@ export default {
     { id: 'tools', label: 'Инструменты', aliases: ['отвёртки'], category: 'Дом', look: 'tool', home: 'r03', seen: [['r03', 24 * 40]] },
     { id: 'screws', label: 'Винты 1/4 дюйма', aliases: ['винты'], category: 'Свет', look: 'small', color: 'steel', home: 'k07', count: 8, seen: [['k07', 24 * 20]] },
     { id: 'tablet', label: 'Планшет', category: 'Компьютер', look: 'tablet', home: 'chest', power: { hours: 2.5 }, seen: [['coffee', 24 * 4], ['coffee', 24 * 2], ['coffee', 26]] },
+    { id: 'wipes', label: 'Салфетки для экранов', category: 'Дом', look: 'pouch', color: 'royal', home: 'chest', count: 14, supply: { min: 5 }, sizeMm: [180, 100, 60], massG: 210, seen: [['chest', 24 * 6]] },
+    { id: 'aa', label: 'Батарейки AA', aliases: ['пальчиковые батарейки'], category: 'Дом', look: 'small', color: 'green', home: 'k07', count: 2, supply: { min: 4 }, sizeMm: [60, 50, 30], massG: 50, seen: [['k07', 24 * 9]] },
+    { id: 'tape', label: 'Изолента', category: 'Дом', look: 'small', color: 'ink', home: 'r03', count: 2, supply: { min: 0 }, sizeMm: [65, 65, 20], massG: 60, seen: [['r03', 24 * 40]] },
     { id: 'umbrella', label: 'Зонт', category: 'Дом', look: 'umbrella', home: 'shoes', seen: [['shoes', 24 * 17]] },
     { id: 'book', label: 'Книга о свете', category: 'Дом', look: 'book', home: 'chest', seen: [['nightstand', 34]] }
   ],

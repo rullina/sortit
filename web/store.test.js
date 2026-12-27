@@ -71,3 +71,11 @@ test('labels: a flag for each end, whole pages, a readable PDF', async () => {
   const raw = new TextDecoder('latin1').decode(pdf([{ bytes: new Uint8Array([255, 216, 200, 217]), w: 2, h: 3 }, { bytes: new Uint8Array(9), w: 2, h: 3 }])), table = raw.slice(raw.indexOf('xref\n')), offsets = [...table.matchAll(/(\d{10}) 00000 n/g)].map(m => +m[1])
   offsets.forEach((o, i) => assert.ok(raw.slice(o).startsWith(`${i + 1} 0 obj`))); assert.equal(+/startxref\n(\d+)/.exec(raw)[1], raw.indexOf('xref\n'))
 })
+test('the journal groups what was written together, tells it in words and shows the past', async () => {
+  const { entries, until } = await import('./journal.js'), { locate, project, pathLabel } = await import('../inventory/index.js'), T = (h, m = 0) => new Date(Date.UTC(2026, 0, 2, h, m)).toISOString()
+  const log = [{ id: '1', kind: 'place.add', place: 'h', parent: null, label: 'Дом', received: T(1) }, { id: '2', kind: 'place.add', place: 's', parent: 'h', label: 'Стол', received: T(1) }, { id: '3', kind: 'place.add', place: 'b', parent: 'h', label: 'Полка', received: T(1) }, { id: '4', kind: 'item.add', item: 'k', label: 'Ключи', received: T(2) }, { id: '5', kind: 'item.add', item: 'z', label: 'Зонт', received: T(2) },
+    { id: '6', kind: 'seen', item: 'k', place: 's', received: T(3) }, { id: '7', kind: 'seen', item: 'z', place: 's', received: T(3) }, { id: '8', kind: 'seen', item: 'k', place: 'b', received: T(5), utterance: 'ключи на полку' }, { id: '9', kind: 'seen', item: 'z', place: 'b', at: T(4), received: T(6) }, { id: 'a', kind: 'seen', item: 'z', place: 's', received: T(7) }, { id: 'v', kind: 'void', of: 'a', received: T(8) }]
+  const inv = project(log), list = entries(log, p => pathLabel(inv, p, ' · ')); assert.deepEqual(list.map(g => g.text), ['Зонт: Стол', 'Ключи: Полка', 'Зонт: Полка', 'Ключи, Зонт: Стол', 'Новые вещи: Ключи, Зонт', 'Новое место: Дом, Стол, Полка'])
+  assert.deepEqual([list[0].gone, list[1].said, list[2].late, list[3].loose, list[4].loose], [true, 'ключи на полку', true, true, false])
+  const at = (t, i) => locate(project(until(log, t)), i)?.place; assert.deepEqual([at(T(3), 'k'), at(T(4), 'z'), at(T(5), 'k'), at(T(7), 'z')], ['s', 'b', 'b', 'b'])
+})
