@@ -40,7 +40,14 @@ function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
-  const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer.stopDraft(v); viewer.focus({ all: true }); setDraft(null) }
+  // A graphics restart replaces the viewer. Restore the panel's draft before exposing its controls.
+  const activeViewer = useRef(null)
+  const ready = v => {
+    activeViewer.current = v
+    if (v && draft) { v.startDraft(draft.changes); v.pick(draft.pick) }
+    setViewer(v)
+  }
+  const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer?.stopDraft(v); viewer?.focus({ all: true }); setDraft(null) }
   const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
   const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
@@ -80,8 +87,13 @@ function Site({ home, store, suffix, was }) {
     paint, wear, tryLook, setTryLook, look, variants: options, showing: shown?.id || null, showVariant,
     // the draft starts from what is shown now; only the buttons of the panel turn it into a variant or a fact
     startDraft: () => { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) },
-    pickVariant: id => { const v = options.get(id); showVariant(id); setTryLook({ ...v?.looks }); viewer.startDraft(v?.moves || null) },
-    draftNow: () => ({ moves: viewer.draftState().changes, looks: Object.fromEntries(Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k]))) }),
+    pickVariant: id => {
+      // The switch dialog can outlive the viewer that opened it.
+      const v = options.get(id); showVariant(id); setTryLook({ ...v?.looks })
+      if (activeViewer.current) activeViewer.current.startDraft(v?.moves || null)
+      else setDraft({ changes: v?.moves || {}, clashes: {} })
+    },
+    draftNow: () => ({ moves: draft.changes, looks: Object.fromEntries(Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k]))) }),
     saveVariant: fresh => {
       const now = app.draftNow(), id = !fresh && shown ? shown.id : newId('v'), label = !fresh && shown ? shown.label : freeName(options)
       if (send({ kind: 'variant.save', variant: id, label, ...now }, `${label}: сохранён. Настоящая квартира осталась в записях.`)) { showVariant(id); return id }
@@ -106,7 +118,7 @@ function Site({ home, store, suffix, was }) {
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
   const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
-    <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
+    <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${ready} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top"><div class="logo">sortit<i></i></div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
