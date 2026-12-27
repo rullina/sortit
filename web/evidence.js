@@ -22,12 +22,17 @@ export function itemLocation(inv, item) {
   return { location: at.place, exact: at.exact }
 }
 
+function standMount(inv, id) {
+  const host = inv.hosts.get(id)?.to
+  return inv.items.get(id)?.look === 'head' && inv.items.get(host)?.look === 'stand' ? { mount: host } : {}
+}
+
 export function sceneState(inv, viewer) {
   const items = [], places = [...inv.places.values()].map(p => ({ id: p.id, parent: p.parent, look: p.look, color: p.color }))
   for (const i of inv.items.values()) {
     const at = itemLocation(inv, i.id)
     if (!at || (!at.exact && viewer?.hasSlot(at.location))) continue
-    items.push({ id: i.id, look: i.look, color: i.color, sizeMm: i.sizeMm, place: at.location })
+    items.push({ id: i.id, look: i.look, color: i.color, sizeMm: i.sizeMm, place: at.location, ...standMount(inv, i.id) })
   }
   return { items, places }
 }
@@ -35,12 +40,13 @@ export function sceneState(inv, viewer) {
 export function selectionMark(inv, sel) {
   if (!sel.item) return sel.place && apartmentPath(inv, sel.place).length ? { place: sel.place } : null
   const at = itemLocation(inv, sel.item)
-  return at && { item: sel.item, ...at }
+  return at && { item: sel.item, ...at, ...standMount(inv, sel.item) }
 }
 
 // The viewer can resolve an unmodelled pocket to an ancestor's point. Never pin it.
 export function viewerMark(viewer, mark) {
   if (!mark?.item) return mark
+  if (mark.mount && mark.exact && !viewer.at.item(mark.item)) return null
   if (viewer.at.isExact(mark.item) && (!mark.exact || !viewer.hasSlot(mark.location))) return null
   return { item: mark.item }
 }
@@ -49,10 +55,10 @@ export function viewerMark(viewer, mark) {
 // Aim the camera at the destination slot. Keep the highlight bound to the item.
 export function focusTarget(viewer, sel, last, mark, jump = false) {
   const changed = last?.item && last.item === sel.item &&
-    (last.location !== mark?.location || last.exact !== mark?.exact)
+    (last.location !== mark?.location || last.exact !== mark?.exact || last.mount !== mark?.mount)
   if (!jump && !changed) return null
   if (changed && mark?.exact && viewer.hasSlot(mark.location) && viewer.at.isExact(mark.item)) {
-    return { place: mark.location }
+    return mark.mount ? { item: mark.item, destination: true } : { place: mark.location }
   }
   return viewerMark(viewer, mark) || (!sel.item && sel.room ? { room: sel.room } : { all: true })
 }

@@ -129,29 +129,63 @@ export function createViewer(host, options = {}) {
   setEnv(0.35)
 
   // ---- things
-  const things = new Map(); let state = { items: [], places: [] }, homeOf = new Map()
+  const things = new Map(); let state = { items: [], places: [] }, homeOf = new Map(), mountPairs = []
   const placeOf = id => state.places.find(p => p.id === id)
   function slotWorld(s) { const p = V(...s.pos), m = s.F ? s.F.group.matrixWorld : new THREE.Matrix4(); return { p: p.applyMatrix4(m), ry: s.F ? s.F.group.rotation.y : 0 } }
   function appearance(a) {
-    const h = a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined
+    const h = a.o.look === 'stand' ? Math.min(1.35, a.s.h - (a.clearance || 0)) : undefined
     return { h, open: laptopOpen(a.o, a.s.h, a.k), lite }
   }
+  function mountPoint(host, position = host.group.position) {
+    const { h: height } = appearance(host.to)
+    return position.clone().add(V(0, height * host.scale, 0))
+  }
+
+  function followMount(part, host) {
+    part.group.position.copy(mountPoint(host))
+    part.group.rotation.y = host.group.rotation.y
+  }
+
   function setThings(next) {
     const hadPoint = last.item && things.has('item:' + last.item)
     state = next; const groups = new Map(), wanted = new Map()
     const add = (o, place, kind) => { if (!placement(place, slots, rooms)) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
     for (const p of next.places) if (p.look) add(p, p.parent, 'place')
-    for (const i of next.items) add(i, i.place, 'item')
+    const mounted = next.items.filter(i => i.mount)
+    for (const i of next.items) if (!i.mount) add(i, i.place, 'item')
     for (const [place, list] of groups) {
       arrange(slots.get(place)[0], list).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a))
     }
+    for (const i of mounted) {
+      const host = wanted.get('item:' + i.mount)
+      // Only a rendered stand can carry the part. Leave a disputed or conflicting mount empty.
+      if (host?.o.look !== 'stand' || host.o.place !== i.place ||
+          mounted.some(other => other !== i && other.mount === i.mount)) continue
+      const nominal = footprint({ look: 'head' })[2]
+      const clearance = THREE.MathUtils.clamp(footprint(i)[2], nominal * 0.45, nominal * 2.2)
+      if (host.s.h <= clearance) continue
+      host.clearance = clearance
+      wanted.set('item:' + i.id, { o: { ...i, kind: 'item' }, s: host.s, k: host.k })
+    }
     let changed = false; const drop = T => { stopFlight(T.group); thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
     for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
+    mountPairs = []
     for (const [key, a] of wanted) {
       const { h, open } = appearance(a)
       const sign = [a.o.look, a.o.color, a.o.sizeMm, h, open].join(); let T = things.get(key)
       if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h, open, lite })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
-      T.to = a; const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
+      changed ||= T.to?.o.mount !== a.o.mount
+      T.to = a
+      if (a.o.mount) {
+        const host = things.get('item:' + a.o.mount)
+        const goal = mountPoint(host)
+        changed ||= T.scale !== a.k || !T.group.position.equals(goal) || T.group.rotation.y !== host.group.rotation.y
+        T.scale = a.k; T.group.scale.setScalar(a.k)
+        stopFlight(T.group); followMount(T, host); T.fresh = false
+        mountPairs.push({ part: T, host })
+        continue
+      }
+      const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
       if (T.scale !== a.k || T.group.position.distanceTo(goal) > 0.001 || Math.abs(T.group.rotation.y - ry - (a.o.turn || 0)) > 0.001) changed = true
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
       if (T.fresh || calm || draft || T.group.position.distanceTo(goal) <= 0.01) {
@@ -160,7 +194,7 @@ export function createViewer(host, options = {}) {
         T.fresh = false
       } else fly(T.group, goal)
     }
-    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed)
+    homeOf = new Map(next.items.filter(i => !i.mount || !placement(i.place, slots, rooms)).map(i => [i.id, i.place])); bundle(changed)
     if (lastMark) highlight(lastMark)
     if (hadPoint && !things.has('item:' + last.item)) focus(last)
     if (cables.length) setCables(cables)
@@ -175,7 +209,9 @@ export function createViewer(host, options = {}) {
     if (detail && (changed || want !== !!bulk)) detail = updateDetail()
     if (want === !!bulk && !(want && changed)) return
     if (bulk) { bulk.children.forEach(m => m.geometry.dispose()); world.remove(bulk); bulk = null }
-    const flying = new Set(anims.map(a => a.obj)); for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
+    const flying = new Set(anims.map(a => a.obj))
+    for (const { part, host } of mountPairs) if (flying.has(host.group)) flying.add(part.group)
+    for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
     const by = new Map(); bulk = new THREE.Group()
     for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = batchKey(o); if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
     for (const { o, list } of by.values()) { const m = new THREE.Mesh(mergeGeometries(list), o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; bulk.add(m); list.forEach(g => g.dispose()) }
@@ -237,11 +273,14 @@ export function createViewer(host, options = {}) {
     }
     return null
   }
-  function whereIs(id) {
+  function whereIs(id, destination = false) {
     const T = things.get('item:' + id)
     if (!T) return spotOf(homeOf.get(id))
-    const [w, d, h] = footprint(T.to.o), foot = T.group.position.clone()
-    const height = T.to.o.look === 'stand' ? Math.min(h, T.to.s.h || h) : h
+    const [w, d, h] = footprint(T.to.o)
+    const host = T.to.o.mount && things.get('item:' + T.to.o.mount)
+    const end = destination && host && anims.find(a => a.obj === host.group)?.b
+    const foot = end ? mountPoint(host, end) : T.group.position.clone()
+    const height = T.to.o.look === 'stand' ? appearance(T.to).h : h
     return { foot, size: Math.max(w, d) * T.scale * 0.62 + 0.03,
       p: foot.clone().add(V(0, height * T.scale, 0)), ry: T.group.rotation.y, exact: true, F: T.to.s.F }
   }
@@ -338,7 +377,7 @@ export function createViewer(host, options = {}) {
   function focus(what = { all: true }, fast) {
     last = what; const top = mode === 'top', az = top ? 0 : isoAz, el = top ? 1.5 : layout.view?.el ?? 0.8
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
-    const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
+    const t = what.item ? whereIs(what.item, what.destination) : what.place ? spotOf(what.place) : null
     if (t && !t.room) {
       const s = t.size ? Math.min(0.72, Math.max(0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
       const p = t.p, face = t.F || t.inside ? t.ry : az
@@ -553,6 +592,9 @@ export function createViewer(host, options = {}) {
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
+    const movingMounts = mountPairs.length && anims.length ? new Set() : null
+    const selected = target && things.get('item:' + lastMark?.item)
+    let refreshMark = false
     for (let i = anims.length - 1; i >= 0; i--) {
       const a = anims[i]
       a.t = Math.min(1, a.t + dt / 0.8)
@@ -560,9 +602,18 @@ export function createViewer(host, options = {}) {
       a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift
       if (a.t >= 1) anims.splice(i, 1)
       shade = true; busy = true
-      if (target && (a.t >= 1 || a.obj === things.get('item:' + lastMark?.item)?.group)) highlight(lastMark)
+      movingMounts?.add(a.obj)
+      refreshMark ||= !!target && (a.t >= 1 || a.obj === selected?.group)
+      if (!anims.length && cables.length && !movingMounts) setCables(cables)
+    }
+    if (movingMounts) {
+      for (const { part, host } of mountPairs) if (movingMounts.has(host.group)) {
+        followMount(part, host)
+        refreshMark ||= part === selected
+      }
       if (!anims.length && cables.length) setCables(cables)
     }
+    if (refreshMark) highlight(lastMark)
     if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(busy); if (busy && was) keepUp(dt); was = busy; hooks.onFrame && hooks.onFrame() }
     else if (coarse) { was = false; idle += dt; if (idle > 0.09) { idle = 0; plain(); hooks.onFrame && hooks.onFrame() } }
     else if (!detail && samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
