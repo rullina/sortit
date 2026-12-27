@@ -69,3 +69,76 @@ test('dated history never creates an old check, gain or need on a newer leg', ()
   assert.deepEqual(propose('A', ...stale), { extra: [], out: stale })
   assert.deepEqual(propose('A', { ...extra, at: at(5) }).extra, [{ kind: 'trip.gain', trip: 'A', item: 'stand', leg: 'back' }])
 })
+
+// Exercise the actual report and send callbacks without starting the browser shell.
+const app = readFileSync(new URL('./app.js', import.meta.url), 'utf8')
+const bind = new Function('store', 'tripReports', 'locate', `
+  const { inv, trips } = store.view, trip = trips.get('A'), tab = 'things', say = () => {}, REASONS = {}
+  ${app.slice(app.indexOf('  const path ='), app.indexOf('  const undo ='))}
+  return events => report(events, 'Reported')
+`)
+const picker = store => bind(store, tripReports, locate)
+const swap = { kind: 'trip.edit', trip: 'A', bag: 'bag', received: at(6) }
+
+for (const leg of ['out', 'back']) {
+  const legs = leg === 'out' ? [] : [leave]
+  test(leg + ' retained picker cannot assign a shared bag, even after a sync', () => {
+    for (const synced of [false, true]) {
+      const { s, open } = run(plan('A'), ...legs)
+      const pick = picker(s), other = open()
+      assert.ok(other.send(plan('B')).saved)
+      if (synced) s.sync()
+      const n = other.log.length
+      assert.ok(pick([sight, extra]))
+      const { inv, trips } = open().view
+      assert.deepEqual(s.log.slice(n).map(e => e.kind), ['seen', 'seen'])
+      assert.equal(locate(inv, 'head').place, 'front')
+      for (const t of trips.values()) assert.equal(check(inv, t).ready, false)
+      assert.ok(s.undo())
+      assert.equal(locate(open().view.inv, 'head').place, 'cab')
+    }
+  })
+  test(leg + ' stale picker cannot follow a bag swap away and back', () => {
+    const { s, open } = run(plan('A'), ...legs)
+    const pick = picker(s), other = open()
+    assert.ok(other.send([{ ...swap, bag: 'cab' }, swap]).saved)
+    assert.ok(pick([sight]))
+    assert.equal(s.log.at(-1).kind, 'seen')
+    assert.ok(picker(s)([sight]))
+    assert.equal(s.log.at(-1).kind, 'packed')
+    assert.equal(check(s.view.inv, s.view.trips.get('A')).ready, true)
+  })
+  test(leg + ' dated observations respect the latest bag boundary before any list change', () => {
+    const { propose } = run(plan('A', 'cab'), ...legs, swap)
+    const before = [sight, extra, attachment].map(e => ({ ...e, at: at(5) }))
+    assert.deepEqual(propose('A', ...before), { extra: [], out: before })
+    for (const time of [at(6), at(7)]) {
+      const report = propose('A', { ...extra, at: time })
+      assert.equal(report.out[0].kind, 'packed')
+      assert.equal(report.extra[0].kind, leg === 'out' ? 'trip.need' : 'trip.gain')
+    }
+  })
+}
+test('replacing the log rejects a retained picker even with identical IDs', () => {
+  for (const synced of [false, true]) {
+    const { s, open } = run(plan('A'))
+    const pick = picker(s), other = open()
+    other.replace(other.log)
+    if (synced) s.sync()
+    assert.equal(pick([sight]), false)
+    assert.deepEqual(open().log, other.log)
+    assert.equal(s.undoable, null)
+  }
+})
+test('a stored millisecond cannot prove a later fractional boundary', () => {
+  const fraction = digits => at(6).replace('Z', digits + 'Z')
+  for (const boundary of [plan('A'), swap, leave]) {
+    const { propose } = run(...(boundary === swap ? [plan('A', 'cab')] : boundary === leave ? [plan('A')] : []),
+      { ...boundary, at: fraction('001') })
+    const older = { ...extra, at: at(6) }
+    assert.deepEqual(propose('A', older), { extra: [], out: [older] })
+    assert.equal(propose('A', { ...extra, at: at(7) }).out[0].kind, 'packed')
+  }
+  const { propose } = run({ ...plan('A'), at: fraction('000') })
+  assert.equal(propose('A', { ...sight, at: at(6) }).out[0].kind, 'packed')
+})
