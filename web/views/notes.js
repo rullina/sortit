@@ -17,25 +17,46 @@ function Notes({ start, onClose }) {
   const live = [...inv.items.values()].filter(i => !i.retired), spots = placeOptions(app), name = id => inv.items.get(id)?.label
   const read = useMemo(() => readNotes(text, { items: live, places: [...inv.places.values()].filter(p => p.parent), people: peopleOf(inv).map(p => p.label), wearable, now: stamp }), [text, inv, app.trip])
   // The same sentence can refer to a different item, place or leg after a reparse.
-  const fix = review.read === read ? review.fix : {}
+  // Keep declined proposals off for the rest of this dialog, including duplicates,
+  // until checked again. Never carry an approval across reviews.
+  const held = useRef(new Set()).current
+  const target = (r, item, place) => JSON.stringify([r.kind, item, place || r.event?.to || null])
+  const keys = r => [r.text, ...(r.items || []).map(item => target(r, item, r.event?.place || (r.places?.length === 1 && r.places[0])))]
+  const fix = review.read === read || (review.inv === inv && review.trip === app.trip) ? review.fix : {}
   const replaceText = value => {
     activeRows.current = null
-    setReview({})
+    // Preserve corrections to unchanged rows on append, without their approval.
+    const draft = {}
+    if (value.length > text.length && value.startsWith(text)) {
+      for (const [k, f] of Object.entries(fix)) {
+        if ('item' in f || 'place' in f || 'label' in f) draft[k] = { ...f, on: false }
+      }
+    }
+    setReview({ inv, trip: app.trip, fix: draft })
     setEdit({})
     setText(value)
   }
   const rows = read.map(r => { // what the person changed wins over what was understood
-    const k = r.id + r.text, f = fix[k] || {}, item = f.item ?? (r.items?.length === 1 ? r.items[0] : ''), place = f.place ?? (r.event ? r.event.place : r.places?.length === 1 ? r.places[0] : ''), move = r.event && r.event.kind !== 'seen', label = f.label ?? r.name
+    const k = JSON.stringify(r), f = fix[k] || {}, item = f.item ?? (r.items?.length === 1 ? r.items[0] : ''), place = f.place ?? (r.event ? r.event.place : r.places?.length === 1 ? r.places[0] : ''), move = r.event && r.event.kind !== 'seen', label = f.label ?? r.name
     // Match Command's uncertainty cues on the original sentence. Confirm a tentative row only after choosing its item and place.
     // Negation alone is expected for a clear failed search.
     const hedged = r.text.includes('?') || /(?:^|[^\p{L}\p{N}])(?:вроде|кажется|наверное?|возможно|может|похоже|вероятно|сомневаюсь|бы|ли)(?![\p{L}\p{N}])/iu.test(r.text)
     const tentative = r.kind === 'lost' ? hedged : r.kind === 'move' && (hedged || /(?:^|[^\p{L}\p{N}])не(?![\p{L}\p{N}])/iu.test(r.text))
-    const full = r.kind === 'move' ? move || !!(item && place) : r.kind === 'new' ? !!label?.trim() : !!r.ready; return { ...r, name: label, k, item, place, move, full, tentative, on: full && (f.on ?? (!tentative && (r.kind !== 'new' || !!place))) }
+    const full = r.kind === 'move' ? move || !!(item && place) : r.kind === 'new' ? !!label?.trim() : !!r.ready; return { ...r, name: label, k, item, place, move, full, tentative, on: full && (f.on ?? (!tentative && !keys(r).some(key => held.has(key)) && (r.kind !== 'new' || !!place))) }
   })
   activeRows.current = rows
   const set = (k, o) => {
     if (activeRows.current !== rows) return
     activeRows.current = null
+    const row = rows.find(r => r.k === k)
+    const targets = keys(row)
+    if (row.item) targets.push(target(row, row.item, row.place))
+    const editing = 'item' in o || 'place' in o || 'label' in o
+    if (editing) {
+      const next = target(row, o.item ?? row.item, o.place ?? row.place)
+      if (targets.some(key => held.has(key)) || held.has(next)) o = { ...o, on: false }
+    }
+    if (editing || o.on === false) targets.forEach(key => held.add(key))
     setReview({ read, fix: { ...fix, [k]: { ...fix[k], ...o } } })
   }
   const chosen = rows.filter(r => r.on), trip = chosen.find(r => r.kind === 'trip'), writes = chosen.filter(r => r.kind !== 'trip')
