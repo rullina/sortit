@@ -57,7 +57,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     return true
   }
   // Reopening the same generation does not revive its previous subscription.
-  let watch = 0
+  let watch = 0, invalidations = 0
   function unfollow() {
     watch++
     following = null
@@ -114,8 +114,8 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     }, subscribed)
   }
   // Pin the generation when scheduling. Never publish another tab's reset as our own.
-  const begin = (gen = store.gen, previous = head) => queue(async () => {
-    const active = () => gen !== inherited && (head === previous || head === gen) && currentLog(gen)
+  const begin = (gen = store.gen, previous = head, epoch = invalidations) => queue(async () => {
+    const active = () => epoch === invalidations && gen !== inherited && (head === previous || head === gen) && currentLog(gen)
     if (!active()) return
     if (head === gen) return started.write(null)
     const log = [...store.log]
@@ -132,7 +132,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     started.write(null)
     onState('saved')
     follow(gen)
-  })
+  }, () => epoch === invalidations && live())
   const waiting = () => store.gen !== head && started.read() === store.gen
   const retry = () => { if (!live() || head === undefined) return; if (waiting() || head === null && own()) begin(); else push() }
   const off = store.subscribe(source => {
@@ -146,12 +146,25 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     if (waiting()) return begin()
     if (head === null) { if (own()) begin() } else push()
   })
+  function invalidHead() {
+    // A malformed head still supersedes every earlier read and pending publication.
+    invalidations++
+    head = undefined
+    clearTimeout(timer)
+    unfollow()
+    onState('error', new Error('Invalid generation'))
+  }
   const unhead = db.doc('head/current').onSnapshot(s => {
     if (!live()) return
+    if (typeof s?.exists !== 'boolean' || !s.metadata) return invalidHead()
     if (s.metadata.fromCache && !s.exists) return // an empty cache is not an empty store
     if (!s.exists) { unfollow(); head = null; onState('empty'); if (own()) begin(); return }
-    const value = s.data(), gen = value?.gen
-    if (!supported(value) || typeof gen !== 'string' || !gen || gen.includes('/')) { onState('error', new Error('Invalid generation')); return }
+    let gen
+    try {
+      const value = s.data()
+      gen = value?.gen
+      if (!supported(value) || typeof gen !== 'string' || !gen.trim() || gen.includes('/')) return invalidHead()
+    } catch { return invalidHead() }
     head = gen; if (waiting()) begin(); else follow(head)
   }, fail)
   return () => { dead = true; clearTimeout(timer); off(); unhead(); unfollow() }
