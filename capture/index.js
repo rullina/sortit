@@ -173,3 +173,29 @@ function spoken(s) { // the name as it was said, for a thing we do not know yet
   }
   return keep.join(' ')
 }
+
+// ---- many things at once, one per line: "Зонт, прихожая", "Кабель USB-C 3 шт в коробке 08", "Кладовка, полка 02:" and things under it
+export function parseList(text, { items = [], places = [] }) {
+  const byId = new Map(places.map(p => [p.id, p])), norm = s => s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim(), known = new Map(items.map(i => [norm(i.label), i])), taken = new Map()
+  const find = said => { // a place counts only when it explains every word
+    const t = bind(words(said).filter(w => !PLACE_PREP.has(w) && !NOISE.has(w))); if (!t.length) return []
+    return placeCandidates(t, places).filter(p => { const own = new Set(); for (let q = p, n = 0; q && n < 20; q = byId.get(q.parent), n++) forms(q).flat().forEach(f => own.add(f)); return t.every(x => own.has(x)) })
+  }
+  const split = line => {
+    const explicit = line.match(/^(.+?)\s*(?:\t|;|\s[-–—]\s|:\s)\s*(.+)$/); if (explicit) return { name: explicit[1], said: explicit[2], spots: find(explicit[2]) }
+    for (let k = line.indexOf(','); k > 0; k = line.indexOf(',', k + 1)) { const said = line.slice(k + 1).trim(), spots = find(said); if (spots.length) return { name: line.slice(0, k), said, spots } }
+    for (const m of line.matchAll(/\s(?=(?:в|во|на|под|за|у|около|возле|внутри)\s)/gi)) { const said = line.slice(m.index + 1), spots = find(said); if (spots.length) return { name: line.slice(0, m.index), said, spots } }
+    return { name: line, said: '', spots: [] }
+  }
+  let head = null; const rows = []
+  for (const raw of text.split('\n')) {
+    let line = raw.replace(/^\s*(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').trim(); if (!line) continue
+    if (/:$/.test(line)) { const said = line.slice(0, -1).trim(); head = { said, spots: find(said) }; continue }
+    line = line.replace(/[.,;]+$/, ''); const at = split(line); let name = at.name, count = 1
+    name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue
+    const place = at.said ? at : head || at, label = name[0].toUpperCase() + name.slice(1), twin = known.get(norm(label)), first = taken.get(norm(label))
+    const row = { label, count: Math.max(1, count), said: place.said, place: place.spots.length === 1 ? place.spots[0].id : null, options: place.spots.length > 1 ? place.spots.map(p => p.id) : [], known: twin ? twin.id : null }
+    if (first) Object.assign(first, { ...row, count: Math.max(first.count, row.count) }); else { taken.set(norm(label), row); rows.push(row) }
+  }
+  return rows
+}

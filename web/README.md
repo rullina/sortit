@@ -12,7 +12,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 ## How it fits together
 
 - `store.js` keeps the log in localStorage, merges other tabs and exports a backup. Every action is an event, undo is an event too.
-- `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit.
+- `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit. The same module reads a pasted list, one thing per line, and shows what it understood before adding.
 - `stage.js` holds the [3D home](../scene/README.md). Views say which rooms have work, and only those are lit. Without WebGL the same data shows on a flat plan.
 - `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark.
 - `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.

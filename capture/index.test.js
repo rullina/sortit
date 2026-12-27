@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parse, stem } from './index.js'
+import { parse, parseList, stem } from './index.js'
 
 const d = JSON.parse(readFileSync(new URL('../contracts/v1/room-trip.json', import.meta.url)))
 const places = [...d.places, { id: 's01', parent: 'cab', label: 'Полка 01' }, { id: 'cab2', parent: 'room', label: 'Шкаф 02' }, { id: 't03', parent: 'cab2', label: 'Полка 03' }, { id: 'desk', parent: 'room', label: 'Стол' }]
@@ -57,4 +57,15 @@ test('"all" covers every match, the first word outweighs a description', () => {
   const list = [{ id: 'a', label: 'Кабель А' }, { id: 'b', label: 'Кабель Б' }, { id: 'c', label: 'Батарея', aliases: ['батарея кабеля'] }]
   assert.deepEqual(parse('все кабели убрал в рюкзак', { items: list, places }).map(r => [r.event.item, r.event.place]), [['a', 'bag'], ['b', 'bag']])
   assert.deepEqual(parse('кабель убрал в рюкзак', { items: list, places })[0].items.map(i => i.id), ['a', 'b'])
+})
+
+test('a pasted list becomes one row per thing', () => {
+  const r = parseList('Зонт, шкаф 01\n- Кабель жёлтый x3 на столе\n1. Петлички - шкаф 02, полка 03\nЛампа на прищепке\n\nШкаф 01, полка 01:\nБатарейки 4 шт\nКлей; гараж\nбатарейки', { items, places })
+  assert.deepEqual(r.map(x => [x.label, x.count, x.place, x.said, x.known]), [
+    ['Зонт', 1, 'cab', 'шкаф 01', null], ['Кабель жёлтый', 3, 'desk', 'на столе', null], ['Петлички', 1, 't03', 'шкаф 02, полка 03', 'mic'],
+    ['Лампа на прищепке', 1, null, '', null], ['Батарейки', 4, 's01', 'Шкаф 01, полка 01', null], ['Клей', 1, null, 'гараж', null]])
+})
+test('a list keeps a doubtful place as a question', () => {
+  const [a, b, c] = parseList('Зонт в шкафу\nЗонт красный, большой\nКоврик в синем шкафу', { items, places })
+  assert.equal(a.place, null); assert.deepEqual(a.options, ['cab', 'cab2']); assert.equal(b.label, 'Зонт красный, большой'); assert.equal(c.label, 'Коврик в синем шкафу')
 })

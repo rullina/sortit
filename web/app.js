@@ -7,7 +7,7 @@ import { connect } from './cloud.js'
 import { left, things } from './format.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
-import { Menu, PlaceDialog, ItemDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
+import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
 import { HomeView } from './views/home.js'
 import { ThingsView } from './views/things.js'
 import { TripsView } from './views/trips.js'
@@ -85,7 +85,7 @@ function Site({ home, store, suffix, was }) {
     ${draft ? html`<div class="dock"><div class="glass" style="align-items:center;gap:8px;padding:8px 10px 8px 16px"><span>${draft.pick ? html`<b>${layout.furniture.find(f => f.id === draft.pick)?.label || 'Предмет'}</b>${draft.clashes[draft.pick] ? ' упирается' : ' встаёт'}` : 'Потяните мебель мышью'}</span><${Btn} class="small" icon="turn" disabled=${!draft.pick} onClick=${() => viewer.rotatePick()}>Повернуть</${Btn}><${Btn} class="small" onClick=${app.resetDraft}>Как было</${Btn}><${Btn} class="small" onClick=${() => app.stopDraft(false)}>Отмена</${Btn}><${Btn} class="small" kind="main" disabled=${Object.keys(draft.clashes || {}).length > 0} onClick=${() => app.stopDraft(true)}>Оставить</${Btn}></div></div>`
       : viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
-    ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
+    ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
 }
 const Custom = ({ body, onClose }) => body(onClose)
