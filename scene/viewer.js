@@ -293,6 +293,7 @@ export function createViewer(host, options = {}) {
   }
   const look3 = (o, p) => { o.updateWorldMatrix(true, false); o.lookAt(p) }
   function setShoot(plan, pick) {
+    if (!plan && drag?.rig) clearPointer()
     if (!plan) { if (!shoot) return; if (through) { through = false; finder.hidden = true; controls.enabled = true } for (const r of rigs.values()) dropRig(r); rigs.clear(); guides.clear(); scene.remove(guides); shoot = null; dress(false); for (const R of rooms.values()) R.light.visible = true; shadows(); return }
     if (!shoot) scene.add(guides)
     shoot = { plan, pick }; const f = frame(plan), S = plan.subject, C = plan.cam, face = plan3(S.pos, f.eye), want = new Map([['subject', S.pose], ['cam', 'c' + C.height], ...plan.lights.map(l => [l.id, l.height + l.tone])]), here = roomAt(layout, ...S.pos)
@@ -368,19 +369,75 @@ export function createViewer(host, options = {}) {
     return null
   }
   const nearest = (F, p) => { const q = F.group.worldToLocal(p.clone()); return [...F.slots].sort((a, b) => Math.abs(a.pos[1] + 0.12 - q.y) + Math.abs(a.pos[0] - q.x) * 0.3 - Math.abs(b.pos[1] + 0.12 - q.y) - Math.abs(b.pos[0] - q.x) * 0.3)[0] }
+  let contextLost = false
+  function clearPointer() {
+    const held = drag, id = down?.id
+    drag = down = null
+    if (held) {
+      controls.enabled = !through
+      if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id)
+    }
+    return held
+  }
+  function cancelPointer(e) {
+    if (!down || (e.pointerId != null && e.pointerId !== down.id)) return
+    const held = clearPointer()
+    if (held?.F && draft) {
+      held.F.f.at = held.start
+      place(held.F); setThings(state); tint()
+    }
+  }
   canvas.addEventListener('pointerdown', e => {
-    down = [e.clientX, e.clientY]; canvas.focus({ preventScroll: true })
+    if (dead || contextLost || drag) return
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.focus({ preventScroll: true })
     if (shoot && !through && e.button === 0) { aim(e); const h = ray.intersectObjects([...rigs.values()].map(r => r.group), true)[0], id = h && h.object.userData.shoot; if (id) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); const at = id === 'subject' || id === 'cam' ? shoot.plan[id].pos : shoot.plan.lights.find(l => l.id === id).pos; drag = { rig: id, dx: at[0] - p.x, dz: at[1] - p.z }; controls.enabled = false; hooks.onShoot && hooks.onShoot(id) } }
-    if (draft && e.button === 0) { const h = hit(e), F = h && h.furniture && furniture.get(h.furniture); draft.pick = F && isObstacle(F.f) ? h.furniture : null; if (draft.pick) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); drag = { F, dx: F.f.at[0] - p.x, dz: F.f.at[1] - p.z }; controls.enabled = false } hooks.onDraft && hooks.onDraft(draftState()); touch() }
+    if (draft && e.button === 0) {
+      const h = hit(e), F = h && h.furniture && furniture.get(h.furniture)
+      draft.pick = F && isObstacle(F.f) ? h.furniture : null
+      if (draft.pick) {
+        const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p)
+        drag = { F, start: [...F.f.at], dx: F.f.at[0] - p.x, dz: F.f.at[1] - p.z }
+        controls.enabled = false
+        try { canvas.setPointerCapture?.(e.pointerId) } catch (error) {
+          clearPointer()
+          if (error.name !== 'NotFoundError') throw error
+        }
+      }
+      hooks.onDraft && hooks.onDraft(draftState()); touch()
+    }
   }, true)
   canvas.addEventListener('pointermove', e => {
+    if (dead || contextLost || (drag && down.id !== e.pointerId)) return
     if (drag && drag.rig) { aim(e); const p = V(0, 0, 0), s = v => Math.round(v * 20) / 20; if (ray.ray.intersectPlane(plane, p)) { const at = [s(p.x + drag.dx), s(p.z + drag.dz)]; if (roomAt(layout, ...at)) hooks.onShoot && hooks.onShoot(drag.rig, at) } return }
-    if (drag) { aim(e); const p = V(0, 0, 0); if (ray.ray.intersectPlane(plane, p)) { const s = v => Math.round(v * 20) / 20; drag.F.f.at = [s(p.x + drag.dx), s(p.z + drag.dz)]; place(drag.F); tint(); shadows(); touch() } return }
+    if (drag) {
+      aim(e)
+      const p = V(0, 0, 0)
+      if (!ray.ray.intersectPlane(plane, p)) return
+      const s = v => Math.round(v * 20) / 20, at = [s(p.x + drag.dx), s(p.z + drag.dz)]
+      if (at[0] === drag.F.f.at[0] && at[1] === drag.F.f.at[1]) return
+      drag.F.f.at = at; place(drag.F); setThings(state); tint()
+      return
+    }
     if (shoot && !through && !e.buttons) { aim(e); canvas.style.cursor = ray.intersectObjects([...rigs.values()].map(r => r.group), true).length ? 'move' : 'grab'; return }
     if (e.buttons || !hooks.onHover) return; const h = hit(e), key = JSON.stringify(h); if (key !== hover) { hover = key; hooks.onHover(h); canvas.style.cursor = h && (h.item || h.place || h.cable || (draft && h.furniture)) ? 'pointer' : 'grab' }
   })
-  addEventListener('pointerup', onUp); function onUp(e) { if (drag && drag.rig) { drag = null; controls.enabled = true; down = null; return } if (drag) { drag = null; controls.enabled = true; setThings(state); hooks.onDraft && hooks.onDraft(draftState()); down = null; return } if (down && e.target === canvas && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5 && !draft && !shoot) hooks.onPick && hooks.onPick(hit(e)); down = null }
+  function onUp(e) {
+    if (!down || down.id !== e.pointerId) return
+    const origin = down, held = clearPointer()
+    if (held) {
+      if (held.F && draft) { setThings(state); hooks.onDraft && hooks.onDraft(draftState()) }
+      return
+    }
+    if (e.target === canvas && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 5 && !draft && !shoot) hooks.onPick && hooks.onPick(hit(e))
+  }
+  addEventListener('pointerup', onUp)
+  addEventListener('pointercancel', cancelPointer)
+  addEventListener('blur', cancelPointer)
+  for (const type of ['pointercancel', 'lostpointercapture', 'blur']) canvas.addEventListener(type, cancelPointer)
+  canvas.addEventListener('webglcontextlost', e => { contextLost = true; cancelPointer(e) })
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false })
   canvas.addEventListener('keydown', e => {
+    if (dead || contextLost) return
     if (draft && draft.pick && (e.code === 'KeyR')) { rotatePick(); e.preventDefault(); return }
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]
     if (k) { const r = V(1, 0, 0).applyQuaternion(camera.quaternion), f = V(-r.z, 0, r.x).negate(); if (e.shiftKey) { const o = camera.position.clone().sub(controls.target).applyAxisAngle(V(0, 1, 0), -k[0] * 0.18); camera.position.copy(controls.target).add(o) } else { const m = r.multiplyScalar(k[0] * 0.5).addScaledVector(f, -k[1] * 0.5); camera.position.add(m); controls.target.add(m) } flight = null; controls.update(); touch(); e.preventDefault() }
@@ -395,10 +452,10 @@ export function createViewer(host, options = {}) {
   const draftState = () => ({ pick: draft && draft.pick, changes: changes(), clashes: clashes() })
   let tinted = []
   function tint() { tinted.forEach(m => marks.remove(m)); tinted = []; if (!draft) return; const bad = clashes(); for (const id of new Set([...Object.keys(bad), draft.pick].filter(Boolean))) { const F = furniture.get(id), [w, d, h] = sizeOf(F.f), e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.04, h + 0.04, d + 0.04)), new THREE.LineBasicMaterial({ color: bad[id] ? '#ff5b2e' : '#ffc478', depthTest: false, transparent: true })); e.position.set(F.f.at[0], h / 2, F.f.at[1]); e.rotation.y = (F.f.rot || 0) * Math.PI / 180; marks.add(e); tinted.push(e) } }
-  function rotatePick() { const F = furniture.get(draft.pick); F.f.rot = ((F.f.rot || 0) + 90) % 360; place(F); setThings(state); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
+  function rotatePick() { if (drag) return; const F = furniture.get(draft.pick); F.f.rot = ((F.f.rot || 0) + 90) % 360; place(F); setThings(state); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
   function applyVariant(v) { for (const [id, F] of furniture) { const q = v && v[id]; F.f.at = q ? [...q.at] : [...F.home.at]; F.f.rot = q ? q.rot : F.home.rot; place(F) } setThings(state); shadows(); touch() }
-  const startDraft = v => { draft = { pick: null }; applyVariant(v); hooks.onDraft && hooks.onDraft(draftState()) }
-  const stopDraft = v => { draft = null; tint(); applyVariant(v) }
+  const startDraft = v => { clearPointer(); draft = { pick: null }; applyVariant(v); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
+  const stopDraft = v => { clearPointer(); applyVariant(v); draft = null; tint(); bundle(false) }
 
   // ---- lights of rooms
   function setLights(levels) { for (const [id, R] of rooms) R.want = typeof levels === 'function' ? levels(id) : levels[id] ?? 0; if (calm) for (const R of rooms.values()) R.level = R.want; touch() }
@@ -525,7 +582,7 @@ export function createViewer(host, options = {}) {
     },
     async finish() { while (!dead && (detail || n < (samples || 0))) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
     setQuality, stats: () => ({ gpu, n, fit, lite, pace, calls, triangles, changingDetail: !!detail }), redraw: touch,
-    dispose() { dead = true; detail = null; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
+    dispose() { dead = true; clearPointer(); detail = null; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', cancelPointer); removeEventListener('blur', cancelPointer); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
   }
 }
 let able = null // asked once: every probe would hold a graphics context, and browsers allow only a few
