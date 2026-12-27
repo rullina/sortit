@@ -1,6 +1,7 @@
 'use strict'
 // node resize.cjs <synthetic repo> <new evidence directory> [chrome|msedge] [flat|3d]
 // node resize.cjs --check <synthetic repo>     (no server or browser)
+// node resize.cjs --reclassify <matching synthetic repo> <resize.json> [...] > new-report.json
 const fs = require('node:fs')
 const path = require('node:path')
 const http = require('node:http')
@@ -74,11 +75,19 @@ function inspect({tab, tabs, selectors}) {
     filter, card, checked}
 }
 
+// PR 7 web/style.css .plan2d reserves both rails and top/bottom gutters.
+// web/app.js fit() zooms all insets. The 3D stage always spans the viewport.
+function expectedStage([w,h], mode) {
+  const zoom = Math.min(1, w / 1180)
+  return mode === 'flat' ? [w - (312+32+344+32)*zoom, h - (74+70)*zoom] : [w,h]
+}
+
 function review(row, size, mode, query) {
   const notes = row.checked.filter(c=>c.issue).map(c=>c.target+' '+c.issue)
   if (row.selected!==row.tab || row.tabCount!==tabs.length || row.hash!=='#'+row.tab) notes.push('tab state')
   if (String(row.size)!==String(size)) notes.push('viewport mismatch')
-  if (!row.stage || row.stage.some((s,i)=>Math.abs(s-size[i])>2)) notes.push('stage bounds')
+  const bounds = expectedStage(size,mode)
+  if (row.stage?.length!==2 || bounds.some((s,i)=>!Number.isFinite(row.stage[i]) || Math.abs(s-row.stage[i])>2)) notes.push('stage bounds')
   if (row.renderer!==mode) notes.push('renderer changed or unavailable')
   if (!row.logStable) notes.push('log or document changed')
   if (row.tab==='things' && (row.filter!==query || !row.card?.includes(query))) notes.push('selection or filter changed')
@@ -195,13 +204,51 @@ async function run(root, out, channel='chrome', mode='flat') {
   }
 }
 
-if (process.argv[2]==='--check') {
+function reclassify(file,sha,query) {
+  const raw = fs.readFileSync(file)
+  const {sha:source,mode,channel,version,rows,errors,warnings,cleanup} = JSON.parse(raw)
+  assert.equal(source,sha,'Use the captured product revision')
+  assert.ok(['flat','3d'].includes(mode))
+  const plan = sizes.flatMap((size,i)=>[...(i ? ['retained'] : []),'home','trips','wires','order','things']
+    .map(label=>({size,tab:label==='retained'?'things':label,step:[i,size.join('x'),label].join('-')})))
+  assert.equal(rows.length,plan.length,'Incomplete capture sequence')
+  const results = rows.map((row,i)=>{
+    const {step,size,tab} = plan[i]
+    assert.equal(row.step,step)
+    assert.equal(row.tab,tab)
+    const expected = expectedStage(size,mode)
+    const notes = review(row,size,mode,query)
+    return {step,zoom:row.zoom,observed:row.stage,expected,original:row.notes,notes}
+  })
+  const originalFlags = results.filter(r=>r.original.length).length
+  const flags = results.filter(r=>r.notes.length).length
+  return {sha,mode,channel,version,inputSHA256:require('node:crypto').createHash('sha256').update(raw).digest('hex'),
+    originalFlags,flags,errors,warnings,cleanup,results}
+}
+
+if (process.argv[2]==='--reclassify') {
+  const root = fs.realpathSync(process.argv[3])
+  const {sha} = fixture(root)
+  const query = require(path.join(root,'web/demo.js')).default.items.find(i=>i.id==='head').label
+  assert.ok(query && process.argv[4])
+  const runs = process.argv.slice(4).map(file=>reclassify(file,sha,query))
+  console.log(JSON.stringify({utc:new Date().toISOString(),browser:false,runs},null,2))
+  if (runs.some(r=>r.flags || r.errors.length)) process.exitCode=1
+} else if (process.argv[2]==='--check') {
   const {sha,routes}=fixture(fs.realpathSync(process.argv[3]))
-  const sample={tab:'things',selected:'things',tabCount:5,hash:'#things',size:sizes[3],stage:[1024.4,768],renderer:'flat',logStable:true,filter:'demo',card:'demo',checked:[]}
-  const test=part=>review({...sample,...part},sizes[3],'flat','demo')
+  const sample={tab:'things',selected:'things',tabCount:5,hash:'#things',size:sizes[3],stage:[399.203125,643.0625],renderer:'flat',logStable:true,filter:'demo',card:'demo',checked:[]}
+  const test=(part,mode='flat',size=sizes[3])=>review({...sample,size,renderer:mode,...part},size,mode,'demo')
   assert.deepEqual(test({}),[])
-  assert.deepEqual(test({checked:[{target:'search',issue:'covered'}],stage:[1024,766]}),['search covered'])
-  assert.deepEqual(test({filter:'',logStable:false,stage:[1024,765]}),['stage bounds','log or document changed','selection or filter changed'])
+  assert.deepEqual(test({stage:[720,756]},'flat',sizes[0]),[])
+  assert.deepEqual(test({stage:[718,758]},'flat',sizes[0]),[])
+  assert.deepEqual(test({stage:[717,756]},'flat',sizes[0]),['stage bounds'])
+  assert.deepEqual(test({stage:[304,624]}),['stage bounds']) // unscaled insets
+  assert.deepEqual(test({stage:[1024,768]}),['stage bounds'])
+  assert.deepEqual(test({stage:[1024,768]},'3d'),[])
+  assert.deepEqual(test({stage:[1024,765]},'3d'),['stage bounds'])
+  assert.deepEqual(test({},'3d'),['stage bounds'])
+  assert.deepEqual(test({checked:[{target:'search',issue:'covered'}]}),['search covered'])
+  assert.deepEqual(test({filter:'',logStable:false,stage:null}),['stage bounds','log or document changed','selection or filter changed'])
   assert.deepEqual(test({selected:'order',renderer:'3d'}),['tab state','renderer changed or unavailable'])
-  console.log({sha,routes:routes.size,playwright:require('playwright/package.json').version,classification:'4/4',browser:false})
+  console.log({sha,routes:routes.size,playwright:require('playwright/package.json').version,classification:'12/12',browser:false})
 } else run(...process.argv.slice(2)).catch(e=>{ console.error(e); process.exitCode=2 })
