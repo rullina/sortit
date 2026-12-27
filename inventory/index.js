@@ -90,7 +90,12 @@ function apply(state, e, t) {
       state.doubts.delete(e.item); state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
       break
     }
-    case 'absent': state.doubts.set(e.item, { place: e.place, id: e.id, at: t }); break // looked there and did not find it. Not a proof of loss
+    case 'absent': {
+      // Compare at search time. A later move or a search elsewhere cannot undo a failed check.
+      const focus = locate(state, e.item)?.place
+      if (focus && within(state, focus, e.place)) state.doubts.set(e.item, { place: e.place, id: e.id, at: t })
+      break
+    }
     case 'attached': state.doubts.delete(e.item); state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
     case 'detached': state.hosts.delete(e.item); break
   }
@@ -149,14 +154,14 @@ export function locate(state, id) {
   const host = state.hosts.get(id), doubt = state.doubts.get(id) || null
   if (host) {
     const at = locate(state, host.to)
-    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt }
+    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt: doubt ?? at?.doubt ?? null }
   }
   const list = state.sightings.get(id)
   if (!list || !list.length) return null
   const last = list[list.length - 1]
   let before = null
   for (let k = list.length - 2; k >= 0 && !before; k--) if (list[k].place !== last.place) before = list[k]
-  return { place: last.place, exact: !childrenOf(state, last.place).some(p => p.type !== 'box' && p.type !== 'bag'), event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt: doubt && within(state, last.place, doubt.place) ? doubt : null }
+  return { place: last.place, exact: !childrenOf(state, last.place).some(p => p.type !== 'box' && p.type !== 'bag'), event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt }
 }
 
 export const history = (state, id) => [...(state.sightings.get(id) || [])].reverse()
