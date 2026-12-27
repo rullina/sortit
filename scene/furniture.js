@@ -31,6 +31,10 @@ export const BUILD = {
     k.box(w, t, d, [0, h - t, 0], m, { r: 0.004 }); k.box(w - 0.02, base, d - 0.05, [0, 0, -0.01], 'ink', { r: 0 })
     const lv = span(base + t, h - (h - base) / n + 0.01, n)
     lv.forEach((y, i) => { k.box(w - 2 * t, t, d - 0.02, [0, y - t, 0], m, { r: 0.003 }); if (f.shelves) label(k, -w / 2 + 0.1, y - t - 0.006 + 0.002, d / 2 - 0.008, 0.1); if (f.led !== false) k.box(w - 0.1, 0.008, 0.012, [0, (lv[i + 1] ?? h) - t - 0.012, -d / 2 + 0.03], 'strip', { r: 0 }) })
+    for (const y of lv) {
+      k.box(w - 2 * t, 0.006, 0.004, [0, y - 0.01, d / 2 - 0.009], 'walnut', { r: 0 })
+      if (f.shelves) k.box(0.014, 0.03, 0.002, [-w / 2 + 0.063, y - 0.023, d / 2 - 0.005], 'walnut', { r: 0 })
+    }
     shelves(k, f, w - 0.12, d - 0.08, lv, lv.map((y, i) => (lv[i + 1] ?? h) - y - 0.05))
   },
   wardrobe(k, f, [w, d, h]) { // left: shelves, right: rail with clothes
@@ -59,7 +63,15 @@ export const BUILD = {
     k.slot(f.place, [f.mount ? w * 0.3 : 0, h, f.mount ? 0.02 : 0], f.mount ? w * 0.36 : w - 0.14, d - 0.14, 0.6)
     if (f.mount) { // monitor, keyboard and a mat for work
       const x = -w * 0.14; k.box(0.24, 0.012, 0.18, [x, h, -d / 2 + 0.2], 'ink'); k.box(0.04, 0.2, 0.03, [x, h, -d / 2 + 0.17], 'darkmetal'); k.box(0.68, 0.4, 0.024, [x, h + 0.13, -d / 2 + 0.19], 'ink', { r: 0.01 }); k.box(0.655, 0.372, 0.004, [x, h + 0.145, -d / 2 + 0.203], 'screenon', { r: 0 })
-      k.box(0.72, 0.004, 0.32, [x, h, d / 2 - 0.22], 'navy', { r: 0.002 }); k.box(0.36, 0.014, 0.12, [x - 0.08, h + 0.004, d / 2 - 0.2], 'white', { r: 0.005 }); for (let i = 0; i < 4; i++) k.box(0.34, 0.006, 0.02, [x - 0.08, h + 0.016, d / 2 - 0.243 + i * 0.028], 'grey', { r: 0.002 }); k.box(0.055, 0.026, 0.095, [x + 0.22, h + 0.004, d / 2 - 0.2], 'white', { r: 0.012 })
+      k.box(0.72, 0.004, 0.32, [x, h, d / 2 - 0.22], 'navy', { r: 0.002 }); k.box(0.36, 0.014, 0.12, [x - 0.08, h + 0.004, d / 2 - 0.2], 'white', { r: 0.005 });
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 13; col++) {
+        const space = row === 3 && col === 4
+        if (row === 3 && col > 4 && col < 9) continue
+        const dx = 0.026 * (col - 6 + (space ? 2 : 0))
+        k.box(space ? 0.127 : 0.023, 0.006, 0.021, [x - 0.08 + dx, h + 0.017, d / 2 - 0.243 + row * 0.028], col === 0 || space ? 'navy' : 'grey', { r: 0 })
+      }
+      k.tube([[x, h + 0.17, -d / 2 + 0.17], [x + 0.12, h + 0.022, -d / 2 + 0.15], [x + 0.28, h + 0.005, -d / 2 + 0.045]], 0.003, 'ink')
+      k.box(0.055, 0.026, 0.095, [x + 0.22, h + 0.004, d / 2 - 0.2], 'white', { r: 0.012 })
     }
   },
   office(k, f, [w, d]) {
@@ -86,6 +98,10 @@ export const BUILD = {
     const s = (w - 0.42) / n; for (let i = 0; i < n; i++) { const x = -w / 2 + 0.21 + s * (i + 0.5); k.box(s - 0.012, 0.18, d - 0.26, [x, 0.32, 0.12], c, { r: 0.055 }); k.box(s - 0.03, 0.36, 0.16, [x, 0.46, -d / 2 + 0.29], c, { r: 0.07, rx: -0.16 }) }
     const p = (x, m, a) => k.box(0.4, 0.36, 0.13, [x, 0.5, -d / 2 + 0.44], m, { r: 0.06, rx: -0.3, ry: a }); p(-w / 2 + 0.42, f.pillow || 'wool', 0.3); p(w / 2 - 0.44, 'linen', -0.35)
     if (f.throw !== false) { k.box(0.5, 0.02, d * 0.72, [w * 0.2, 0.5, 0.14], 'wool', { r: 0.009 }); k.box(0.5, 0.2, 0.02, [w * 0.2, 0.31, d / 2 + 0.002], 'wool', { r: 0.009 }) }
+    if (f.throw !== false) {
+      for (const y of [0.345, 0.365]) k.box(0.49, 0.008, 0.002, [w * 0.2, y, d / 2 + 0.012], 'linen', { r: 0 })
+      for (let i = 0; i < 20; i++) k.box(0.009, 0.038, 0.003, [w * 0.2 - 0.228 + i * 0.024, 0.279, d / 2 + 0.006], 'wool', { r: 0 })
+    }
     legs(k, w, d, 0.1, 'walnut', 0.02, 0.1); k.slot(f.place, [-w * 0.05, 0.5, 0.14], w * 0.3, d * 0.4, 0.5)
   },
   armchair(k, f, s) { BUILD.sofa(k, { throw: false, ...f }, s) },
@@ -94,6 +110,8 @@ export const BUILD = {
     k.box(w, 0.22, d, [0, 0.1, 0], f.wood || 'oak', { r: 0.02 }); k.box(w + 0.04, 0.95, 0.07, [0, 0, -d / 2 + 0.035], f.head || f.wood || 'oak', { r: 0.03 }); k.box(w - 0.08, 0.2, d - 0.14, [0, 0.3, 0.02], 'linen', { r: 0.07 })
     k.box(w + 0.02, 0.13, d * 0.64, [0, 0.43, d * 0.165], 'duvet', { r: 0.06 }); k.box(w + 0.04, 0.07, d * 0.22, [0, 0.5, d * 0.34], f.color || 'sofa', { r: 0.03 }); k.box(w + 0.01, 0.06, 0.24, [0, 0.52, -d * 0.12], 'linen', { r: 0.028 })
     for (const x of [-1, 1]) { k.box(w * 0.42, 0.14, 0.4, [x * w * 0.23, 0.49, -d / 2 + 0.33], 'linen', { r: 0.065, rx: 0.18 }); k.box(w * 0.32, 0.12, 0.28, [x * w * 0.22, 0.58, -d / 2 + 0.44], f.color || 'sofa', { r: 0.055, rx: 0.5 }) }
+    for (const z of [0.28, 0.3, 0.41]) k.box(w - 0.045, 0.002, 0.012, [0, 0.57, d * z], 'linen', { r: 0 })
+    for (const x of [-0.4, -0.2, 0, 0.2, 0.4]) k.box(0.008, 0.002, d * 0.245, [w * x, 0.56, d * 0.105], 'linen', { r: 0 })
     legs(k, w, d, 0.1, 'darkmetal', 0.02, 0.08); k.slot(f.place, [0, 0.57, d * 0.24], w * 0.6, d * 0.3, 0.5)
   },
   nightstand(k, f, [w, d, h]) {
@@ -120,7 +138,15 @@ export const BUILD = {
       for (let q = 0; q < rows; q++) { k.box(s - 0.012, rh - 0.012, 0.018, [x, 0.115 + q * rh, d / 2 - 0.018], m, { r: 0.006 }); if (f.panel !== false) k.box(s - 0.12, rh - (dr ? 0.07 : 0.14), 0.008, [x, 0.115 + q * rh + (dr ? 0.03 : 0.06), d / 2 - 0.006], f.wood2 || 'cherry2', { r: 0.003 }); k.tube(dr ? [[x - 0.05, 0.115 + (q + 0.5) * rh, d / 2 + 0.018], [x + 0.05, 0.115 + (q + 0.5) * rh, d / 2 + 0.018]] : [[x + s * 0.36, h - 0.3, d / 2 + 0.014], [x + s * 0.36, h - 0.2, d / 2 + 0.014]], 0.007, f.handle || 'ceramic', { straight: true }) } }
     if (f.hob != null) { const x = f.hob * w; k.box(0.58, 0.008, 0.5, [x, h, 0], 'black', { r: 0.003 }); for (const [a, b, r] of [[-0.14, -0.11, 0.08], [0.14, -0.11, 0.1], [-0.14, 0.12, 0.1], [0.14, 0.12, 0.07]]) k.ring(r, 0.003, [x + a, h + 0.009, b], 'grey') }
     if (f.sink != null) { const x = f.sink * w; k.box(0.66, 0.008, 0.46, [x, h, 0.02], 'steel', { r: 0.003 }); for (const a of [-0.15, 0.15]) k.box(0.27, 0.004, 0.36, [x + a, h + 0.007, 0.03], 'darkmetal', { r: 0 }); k.tube([[x, h, -0.18], [x, h + 0.28, -0.18], [x, h + 0.34, -0.11], [x, h + 0.26, -0.02]], 0.012, 'chrome') }
-    if (f.clutter !== false) { const x = (f.clutterAt ?? -0.42) * w; k.cyl(0.065, 0.2, [x, h, -0.14], 'darkmetal', { top: 0.05 }); k.box(0.22, 0.13, 0.12, [x + 0.24, h, -0.17], 'oak', { r: 0.02 }) }
+    if (f.clutter !== false) {
+      const x = (f.clutterAt ?? -0.42) * w
+      for (let i = 0; i < 3; i++) {
+        const offset = (i - 1) * 0.024
+        k.tube([[x, h + 0.16, -0.14], [x + offset * 2.3, h + 0.31 + i * 0.016, -0.14 + offset]], 0.004, 'oak', { straight: true })
+        k.cyl(0.019, 0.007, [x + offset * 2.3, h + 0.31 + i * 0.016, -0.14 + offset], 'oak', { axis: 'z' })
+      }
+      for (const offset of [0.19, 0.28]) k.box(0.063, 0.003, 0.012, [x + offset, h + 0.13, -0.17], 'darkmetal', { r: 0 })
+      k.cyl(0.065, 0.2, [x, h, -0.14], 'darkmetal', { top: 0.05 }); k.box(0.22, 0.13, 0.12, [x + 0.24, h, -0.17], 'oak', { r: 0.02 }) }
     k.slot(f.place, [(f.free ?? 0.3) * w, h, 0], Math.min(0.7, w * 0.3), d - 0.16, 0.4)
   },
   upper(k, f, [w, d, h]) {
@@ -144,11 +170,19 @@ export const BUILD = {
   mirror(k, f, [w, , h]) { const y = f.y || 0.25; k.box(w, h, 0.02, [0, y, 0], f.frame || 'oak'); k.box(w - 0.06, h - 0.06, 0.004, [0, y + 0.03, 0.011], 'chrome', { r: 0 }); if (f.lamp) { k.box(w - 0.06, 0.03, 0.04, [0, y + h + 0.02, 0.02], 'lamp'); k.glow([0, y + h + 0.03, 0.06], 0.9) } },
   bath(k, f, [w, d, h]) {
     k.box(w, h * 0.3, d, [0, 0, 0], 'ceramic', { r: 0.03 }); for (const z of [-1, 1]) k.box(w, h - 0.02, 0.08, [0, 0.02, z * (d / 2 - 0.04)], 'ceramic', { r: 0.034 }); for (const x of [-1, 1]) k.box(0.1, h - 0.02, d, [x * (w / 2 - 0.05), 0.02, 0], 'ceramic', { r: 0.034 })
-    k.box(w - 0.18, 0.01, d - 0.14, [0, h * 0.62, 0], 'water', { r: 0 }); k.tube([[w / 2 - 0.05, h, 0], [w / 2 - 0.05, h + 0.14, 0], [w / 2 - 0.18, h + 0.14, 0]], 0.012, 'chrome'); for (const [i, m] of ['peach', 'teal', 'lilac'].entries()) k.cyl(0.024, 0.12 + i * 0.02, [-w / 2 + 0.12 + i * 0.07, h, -d / 2 + 0.045], m)
+    k.box(w - 0.18, 0.01, d - 0.14, [0, h * 0.62, 0], 'water', { r: 0 }); k.tube([[w / 2 - 0.05, h, 0], [w / 2 - 0.05, h + 0.14, 0], [w / 2 - 0.18, h + 0.14, 0]], 0.012, 'chrome');
+    for (const [i, m] of ['peach', 'teal', 'lilac'].entries()) {
+      const x = -w / 2 + 0.12 + i * 0.07, z = -d / 2 + 0.045, height = 0.12 + i * 0.02
+      k.cyl(0.024, height, [x, h, z], m)
+      k.cyl(0.025, 0.04, [x, h + 0.04, z], 'ceramic')
+      k.cyl(0.015, 0.02, [x, h + height, z], 'chrome')
+    }
   },
   shower(k, f, [w, d, h]) { k.box(w, 0.08, d, [0, 0, 0], 'ceramic', { r: 0.02 }); k.box(w - 0.02, h - 0.08, 0.008, [0, 0.08, d / 2 - 0.02], 'glass', { r: 0 }); k.box(0.008, h - 0.08, d - 0.02, [w / 2 - 0.02, 0.08, 0], 'glass', { r: 0 }); for (const [x, z] of [[w / 2 - 0.02, d / 2 - 0.02], [-w / 2 + 0.01, d / 2 - 0.02], [w / 2 - 0.02, -d / 2 + 0.01]]) k.cyl(0.012, h - 0.08, [x, 0.08, z], 'chrome'); k.tube([[-w / 2 + 0.05, 0.9, -d / 2 + 0.05], [-w / 2 + 0.05, h - 0.05, -d / 2 + 0.05], [-w / 2 + 0.25, h, -d / 2 + 0.2]], 0.01, 'chrome'); k.cyl(0.1, 0.015, [-w / 2 + 0.27, h - 0.03, -d / 2 + 0.22], 'chrome') },
   basin(k, f, [w, d, h]) {
     k.box(w, h - 0.1, d, [0, 0.03, 0], f.wood || 'white', { r: 0.012 }); k.box(w + 0.02, 0.05, d + 0.02, [0, h - 0.06, 0], 'ceramic', { r: 0.02 }); for (const x of [-0.25, 0.25]) k.box(w / 2 - 0.02, h - 0.2, 0.014, [x * w, 0.06, d / 2], f.wood || 'white'); k.cyl(0.16, 0.05, [0, h - 0.02, 0.02], 'ceramic', { top: 0.2 }); k.cyl(0.165, 0.004, [0, h + 0.029, 0.02], 'water')
+    for (const side of [-1, 1]) k.box(w * 0.16, 0.014, 0.018, [side * 0.17 * w, h - 0.16, d / 2 + 0.011], 'chrome')
+    k.cyl(0.018, 0.003, [0, h + 0.033, 0.02], 'chrome')
     k.tube([[0, h, -d / 2 + 0.07], [0, h + 0.15, -d / 2 + 0.07], [0, h + 0.14, -0.02]], 0.011, 'chrome'); k.slot(f.place, [-w * 0.36, h, -d * 0.16], w * 0.24, d * 0.5, 0.3)
   },
   toilet(k, f, [w, d]) { k.box(w, 0.4, 0.18, [0, 0.38, -d / 2 + 0.09], 'ceramic', { r: 0.03 }); k.cyl(0.02, 0.012, [0, 0.78, -d / 2 + 0.09], 'chrome'); k.cyl(0.12, 0.36, [0, 0, 0.02], 'ceramic', { top: 0.17 }); k.cyl(0.19, 0.05, [0, 0.36, 0.1], 'ceramic', { scale: [1, 1, 1.25] }); k.cyl(0.13, 0.006, [0, 0.41, 0.11], 'water', { scale: [1, 1, 1.25] }) },

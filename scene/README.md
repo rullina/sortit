@@ -15,3 +15,12 @@
 - **Routes.** `plan.js` finds a walk through doors on a grid and orders the rooms.
 
 `demo.html` shows the scene alone. URL options for tests: `?n=` shadow samples, `?pr=` pixel ratio, `?flat` plan without 3D. The engine choice is recorded in [DECISION.md](DECISION.md).
+
+## Evening study · Lantern
+
+- Keep the host in charge of work and selection. The warm point lights follow `setLights` with a continuous curve. Equal input means no priority. The synthetic example has different wattage proxies, lamp positions and room finishes. Neither brightness nor a click establishes inventory state. In shooting mode room intensity still follows the host linearly. Light is relative, never a lux measurement.
+- The skyline, screen art, cut edges, rug motifs, cuffs, straps, fittings and connectors are original procedural additions to this repository's kit. No third-party model, image, font or network dependency was added. Existing Three.js 0.160.1 and helpers keep [their license](vendor/THREE-LICENSE.txt).
+- Metres, +Y up, +Z front, center of footprint at base. `sizeMm` uses width, depth and height. Appearance is illustrative. The detachable head's default visual footprint is 80 × 80 × 130 mm. The separate v1 fixture has its own visual proxy and protected envelope. A shelf may scale a model down to display it. Never derive packed size or clearance from the scene.
+- One 512-pixel maximum contact map follows furniture edits. Its soft floor shading approximates contact and casts no light. Surface textures cap at 512 pixels. Small spheres, rings and cylinders use fewer segments. The accumulation targets need no depth attachments. Without float filtering use the plain frame. Without WebGL2 or float color attachments use the host's flat plan.
+- Click to select. Arrow keys pan, Shift + horizontal arrows orbit, + and − zoom. Right-button orbit does not select on release. Reduced motion disables camera flights, object arcs and light fades. A shared shelf ID resolves at cabinet level. If a pocket has no model, focus the whole bag. Cable endpoints require exact visible locations. Camera and draft changes never write events.
+- Run `node --test "scene/*.test.js"` and `python contracts/v1/check.py` from the root. In the desktop host check the head on shelf 03, a cabinet-only report, reload, one-room lighting, overhead view, a canceled desk move and fallback. Check the same path with the operating system's reduced motion setting. Compare 3D pictures only with matching pixel ratio and sample settings.

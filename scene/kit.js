@@ -11,22 +11,23 @@ const M = {
   tilewall: ['#ffffff', 0.3, { map: 'tile_white' }], tealwall: ['#ffffff', 0.3, { map: 'tile_teal' }], woodwall: ['#ffffff', 0.55, { map: 'pine' }],
   planks_oak: ['#ffffff', 0.42, { map: 'planks_oak' }], planks_walnut: ['#ffffff', 0.42, { map: 'planks_walnut' }], planks_pale: ['#ffffff', 0.45, { map: 'planks_pale' }], parquet: ['#ffffff', 0.4, { map: 'parquet' }],
   terracotta: ['#ffffff', 0.3, { map: 'terracotta' }], tile_white: ['#ffffff', 0.28, { map: 'tile_white' }], tile_grey: ['#ffffff', 0.35, { map: 'tile_grey' }], splash: ['#ffffff', 0.2, { map: 'splash' }],
-  cherry: ['#ffffff', 0.35, { map: 'cherry' }], cherry2: ['#c98f78', 0.38, { map: 'cherry' }], oak: ['#ffffff', 0.5, { map: 'oak' }], pine: ['#ffffff', 0.5, { map: 'pine' }], walnut: ['#ffffff', 0.4, { map: 'walnut' }], door: ['#a08072', 0.38, { map: 'cherry' }],
-  cut: ['#2f2e36', 0.9], slab: ['#8f8474', 0.95], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#fbf9f2', 0.12], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
-  black: ['#15161b', 0.35], darkmetal: ['#292a30', 0.42, { metal: 0.6 }], ink: ['#22252e', 0.5], screen: ['#0f1622', 0.08], glass: ['#dcecf5', 0.05, { opacity: 0.22 }], smoke: ['#4b4a52', 0.1, { opacity: 0.6 }], frost: ['#e9b45c', 0.25, { opacity: 0.8 }],
-  sky: ['#2b3f74', 0.2, { glow: 0.55, own: '#31477c' }], sage: ['#8aa872', 0.9], curtain: ['#6c8448', 0.95, { two: true }], beige: ['#dccaa8', 0.95, { two: true }], sheer: ['#f6f5f0', 0.95, { opacity: 0.5, two: true }],
+  cherry: ['#ffffff', 0.35, { map: 'cherry' }], cherry2: ['#c98f78', 0.38, { map: 'cherry' }], oak: ['#ffffff', 0.5, { map: 'oak' }], pine: ['#ffffff', 0.5, { map: 'pine' }], walnut: ['#ffffff', 0.4, { map: 'walnut' }], door: ['#ecdcce', 0.52, { map: 'cherry' }],
+  cut: ['#413440', 0.65], slab: ['#574350', 0.72], white: ['#f2f1ec', 0.42], cream: ['#efe6d0', 0.35], ceramic: ['#fbf9f2', 0.12], marble: ['#f3f1ec', 0.16], steel: ['#c4c9cd', 0.32, { metal: 1 }], chrome: ['#e4e7ea', 0.12, { metal: 1 }], brass: ['#d0aa5e', 0.28, { metal: 1 }],
+  black: ['#15161b', 0.35], darkmetal: ['#292a30', 0.42, { metal: 0.6 }], ink: ['#22252e', 0.5], screen: ['#0f1622', 0.08], glass: ['#dcecf5', 0.05, { opacity: 0.22 }], smoke: ['#4b4a52', 0.1, { opacity: 0.6 }], frost: ['#88b3c1', 0.45, { opacity: 0.62 }],
+  sky: ['#1a223d', 0.6, { glow: 0.8, own: '#ffffff', art: 'skyline' }], sage: ['#8aa872', 0.9], curtain: ['#6c8448', 0.95, { two: true }], beige: ['#dccaa8', 0.95, { two: true }], sheer: ['#f6f5f0', 0.95, { opacity: 0.5, two: true }],
   leaf: ['#3f7a3a', 0.6, { two: true }], leaf2: ['#6a9a4a', 0.6, { two: true }], trunk: ['#6b4a2e', 0.85], pot: ['#e8e2d6', 0.6], soil: ['#3a2a1e', 1], water: ['#a6d6ee', 0.06],
   orange: ['#ff5b2e', 0.5], orange2: ['#d9451f', 0.55], teal: ['#3f9c90', 0.65], royal: ['#4a68cf', 0.65], lilac: ['#a995d6', 0.65], peach: ['#f4a98d', 0.75], yellow: ['#ffc533', 0.45], grey: ['#8d93a0', 0.6], red: ['#b8433c', 0.6], card: ['#c99a63', 0.9], paperw: ['#f2ead9', 0.85], green: ['#4f8a5b', 0.7],
-  duvet: ['#e4e9f1', 0.95, { cloth: true }], linen: ['#ffffff', 0.95, { cloth: true }], sofa: ['#4f6d8c', 0.95, { cloth: true }], sofa2: ['#40597a', 0.95, { cloth: true }], navy: ['#31416f', 0.95, { cloth: true }], wool: ['#d9a15b', 1, { cloth: true }],
+  duvet: ['#e4e9f1', 0.95, { cloth: true }], linen: ['#ffffff', 0.95, { cloth: true }], sofa: ['#387b85', 0.95, { cloth: true }], sofa2: ['#245765', 0.95, { cloth: true }], navy: ['#31416f', 0.95, { cloth: true }], wool: ['#d9a15b', 1, { cloth: true }],
   rug: ['#ffffff', 1, { map: 'rug', fit: true }], rug_blue: ['#ffffff', 1, { map: 'rug_blue', fit: true }],
-  lamp: ['#fff0c8', 0.4, { lamp: 2.6 }], strip: ['#ffe2b0', 0.4, { lamp: 1.6 }], screenon: ['#5f8fe6', 0.3, { glow: 0.95 }], led: ['#7dffa1', 0.4, { glow: 1.4 }]
+  lamp: ['#ffdab0', 0.4, { lamp: 3.1 }], strip: ['#ffd19b', 0.4, { lamp: 2.5 }], screenon: ['#142030', 0.32, { glow: 0.93, own: '#ffffff', art: 'display' }], led: ['#7dffa1', 0.4, { glow: 1.4 }]
 }
 const made = new Map()
 export function material(name) { // a name from the table or any #colour
   if (made.has(name)) return made.get(name)
   const [color, roughness, o = {}] = M[name] || [name, 0.6], m = new THREE.MeshStandardMaterial({ color, roughness, metalness: o.metal || 0 })
   if (o.map) m.map = texture(o.map)
-  if (o.cloth) { m.bumpMap = texture('cloth'); m.bumpScale = 0.8 }
+  if (o.art) m.emissiveMap = texture(o.art)
+  if (o.cloth) { m.bumpMap = texture('cloth'); m.bumpScale = 0.3 }
   if (o.opacity) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false }
   if (o.two) m.side = THREE.DoubleSide
   if (o.glow || o.lamp) { m.emissive = new THREE.Color(o.own || color); m.emissiveIntensity = o.glow || o.lamp; m.userData.lamp = !!o.lamp }
@@ -67,7 +68,9 @@ export class Kit {
   add(geometry, mat, matrix) {
     let g = geometry.index ? geometry.toNonIndexed() : geometry
     if (matrix) g.applyMatrix4(matrix)
-    const scale = repeat(mat); if (scale) project(g, scale); else fitTop(g)
+    const scale = repeat(mat); if (M[mat]?.[2]?.art) fitWall(g)
+    else if (scale) project(g, scale)
+    else fitTop(g)
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k)
     if (!this.parts.has(mat)) this.parts.set(mat, [])
     this.parts.get(mat).push(g); return this
@@ -83,12 +86,13 @@ export class Kit {
     g.translate(0, h / 2, 0); return this.add(g, mat, this.at(pos, o))
   }
   cyl(r, h, pos, mat, o = {}) { // o.top = upper radius, o.axis = 'x' | 'z' lies down around pos
-    const g = shape(`c${r},${o.top ?? r},${h},${o.seg || 28}`, () => new THREE.CylinderGeometry(o.top ?? r, r, h, o.seg || 28))
+    const seg = o.seg || (Math.max(r, o.top || 0) < 0.02 ? 12 : 28)
+    const g = shape(`c${r},${o.top ?? r},${h},${seg}`, () => new THREE.CylinderGeometry(o.top ?? r, r, h, seg))
     if (o.axis === 'x') g.rotateZ(-Math.PI / 2); else if (o.axis === 'z') g.rotateX(Math.PI / 2); else g.translate(0, h / 2, 0)
     return this.add(g, mat, this.at(pos, o))
   }
-  ball(r, pos, mat, scale = [1, 1, 1]) { return this.add(shape(`s${r}`, () => new THREE.SphereGeometry(r, 24, 16)), mat, this.at(pos, { scale })) }
-  ring(r, t, pos, mat, o = {}) { const g = shape(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, 10, 40)); if (!o.up) g.rotateX(Math.PI / 2); return this.add(g, mat, this.at(pos, o)) }
+  ball(r, pos, mat, scale = [1, 1, 1]) { return this.add(shape(`s${r}`, () => new THREE.SphereGeometry(r, r < 0.04 ? 12 : 24, r < 0.04 ? 8 : 16)), mat, this.at(pos, { scale })) }
+  ring(r, t, pos, mat, o = {}) { const g = shape(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, r < 0.08 ? 6 : 10, r < 0.08 ? 24 : 40)); if (!o.up) g.rotateX(Math.PI / 2); return this.add(g, mat, this.at(pos, o)) }
   tube(points, r, mat, o = {}) {
     const v = points.map(p => new THREE.Vector3(...p)), path = o.straight ? new THREE.CurvePath() : new THREE.CatmullRomCurve3(v, !!o.closed, 'catmullrom', 0.3)
     if (o.straight) for (let k = 0; k < v.length - 1; k++) path.add(new THREE.LineCurve3(v[k], v[k + 1]))
@@ -134,5 +138,18 @@ export class Kit {
 function fitTop(g) { // stretch one picture over the whole piece, used for rugs
   g.computeBoundingBox(); const b = g.boundingBox, p = g.attributes.position, uv = new Float32Array(p.count * 2)
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - b.min.x) / (b.max.x - b.min.x); uv[i * 2 + 1] = (p.getZ(i) - b.min.z) / (b.max.z - b.min.z) }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+}
+
+function fitWall(g) {
+  g.computeBoundingBox()
+  const { min, max } = g.boundingBox, p = g.attributes.position
+  const axis = max.x - min.x > max.z - min.z ? 'x' : 'z'
+  const uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i++) {
+    const u = axis === 'x' ? p.getX(i) : p.getZ(i)
+    uv[2 * i] = (u - min[axis]) / (max[axis] - min[axis])
+    uv[2 * i + 1] = (p.getY(i) - min.y) / (max.y - min.y)
+  }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
 }
