@@ -277,7 +277,8 @@ export function createViewer(host, options = {}) {
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
     if (t && t.room) return focus({ room: t.room }, fast)
-    last = { all: true }; go(pose(cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), az, el, top ? 1.08 : 1.1), fast)
+    const far = top ? [] : tall.filter(T => T.out.dot(dirOf(az, el)) < 0).flatMap(T => cloud([layout.walls[T.i].r], T.h)) // the walls behind stand higher than the cut ones
+    last = { all: true }; go(pose([...cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), ...far], az, el, top ? 1.08 : 1.06), fast)
   }
   controls.addEventListener('start', () => { flight = null; hooks.onGrab && hooks.onGrab() }); controls.addEventListener('change', () => touch())
 
@@ -391,7 +392,7 @@ export function createViewer(host, options = {}) {
   }
   function settle() { n = 0; moon.position.copy(centre).addScaledVector(MOON, 24); for (const R of rooms.values()) R.light.position.copy(R.home); for (const r of rigs.values()) if (r.spot) r.spot.position.copy(r.home); shade = true }
   function tick(now) {
-    if (dead) return; raf = requestAnimationFrame(tick); const dt = Math.min(0.25, (now - t0) / 1000); t0 = now; let busy = false
+    if (dead) return; raf = requestAnimationFrame(tick); if (!ready) { t0 = now; return } const dt = Math.min(0.25, (now - t0) / 1000); t0 = now; let busy = false
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
@@ -401,13 +402,16 @@ export function createViewer(host, options = {}) {
     else if (samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
   }
   let lastMark = null
-  const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true); raf = requestAnimationFrame(tick)
+  const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true)
+  // the graphics driver prepares its programs in the background, meanwhile the panels already answer; a driver that never reports back is not waited for
+  let ready = false; const show = () => { if (ready || dead) return; ready = true; dirty = true; canvas.style.opacity = 1 }; canvas.style.opacity = 0; if (!calm) canvas.style.transition = 'opacity .5s'
+  setTimeout(() => { if (dead) return; renderer.setRenderTarget(base); const wait = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); wait.then(show, show); setTimeout(show, 6000) }); raf = requestAnimationFrame(tick)
   const screen = p => { const q = p.clone().project(lens()); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
   return {
     canvas, soft, layout, setThings, setLights, setRoute, setCables, zoom, roomOf, hasSlot: id => slots.has(id), highlight: w => { lastMark = w; return highlight(w) },
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
-    spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && furniture.has(id)) { draft.pick = id; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
+    spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && (!id || furniture.has(id))) { draft.pick = id || null; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
       const end = performance.now() + 8000; while (n < samples && performance.now() < end) await new Promise(r => setTimeout(r, 60))

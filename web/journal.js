@@ -7,10 +7,10 @@ import { SPOTS } from '../trips/after.js'
 
 // records that can be taken back at any time: they say something about a moment. Adding and editing is changed in its own form
 const LOOSE = new Set(['seen', 'packed', 'absent', 'attached', 'detached', 'item.retire', 'place.move', 'cloth.set', 'outfit.worn', 'charge.reading', 'charge.start', 'charge.stop', 'link.add', 'link.cut', 'link.edit', 'care.done', 'zone.checked', 'furn.edit', 'finish.set', 'trip.settle', 'trip.need', 'trip.gain', 'trip.look', 'trip.depart', 'trip.home', 'trip.close', 'buy.add', 'buy.done', 'buy.drop'])
-const ICON = { seen: 'pin', packed: 'bag', absent: 'warn', attached: 'link', detached: 'link', cloth: 'shirt', outfit: 'shirt', charge: 'bolt', charger: 'bolt', link: 'wire', setup: 'wire', care: 'broom', zone: 'check', furn: 'sofa', finish: 'sofa', trip: 'bag', kit: 'list', shoot: 'camera', buy: 'box', item: 'box', place: 'pin', device: 'edit' }
+const ICON = { seen: 'pin', packed: 'bag', absent: 'warn', attached: 'link', detached: 'link', cloth: 'shirt', outfit: 'shirt', charge: 'bolt', charger: 'bolt', link: 'wire', setup: 'wire', care: 'broom', zone: 'check', furn: 'sofa', finish: 'sofa', variant: 'sofa', trip: 'bag', kit: 'list', shoot: 'camera', buy: 'box', item: 'box', place: 'pin', device: 'edit' }
 
 export function names(log) { // every name that was ever given, also of what is gone
-  const m = new Map(); for (const e of log) { const id = { item: e.item, place: e.place, trip: e.trip, outfit: e.outfit, furn: e.furn, care: e.task, kit: e.kit, setup: e.setup, shoot: e.shoot, charger: e.charger, buy: e.buy, device: e.device }[String(e.kind).split('.')[0]]; if (id && (e.label || e.title)) m.set(id, e.label || e.title) } return m
+  const m = new Map(); for (const e of log) { const id = { item: e.item, place: e.place, trip: e.trip, outfit: e.outfit, furn: e.furn, care: e.task, kit: e.kit, setup: e.setup, shoot: e.shoot, variant: e.variant, charger: e.charger, buy: e.buy, device: e.device }[String(e.kind).split('.')[0]]; if (id && (e.label || e.title)) m.set(id, e.label || e.title) } return m
 }
 const some = (list, n = 3) => list.length <= n + 1 ? list.join(', ') : `${list.slice(0, n).join(', ')} и ещё ${list.length - n}`
 export function describe(events, name, path) {
@@ -45,8 +45,8 @@ export function describe(events, name, path) {
   if (one('buy.add')) return `Купить: ${some(by('buy.add').map(x => x.label))}`
   if (e = one('buy.done') || one('buy.drop')) return `${say(e.buy)}: ${e.kind === 'buy.done' ? 'куплено' : 'не нужно'}`
   if ((e = one('item.edit')) && e.count != null && !e.label) return `${say(e.item)}: ${e.count ? `осталось ${e.count}` : 'кончилось'}`
-  const rest = { 'item.edit': 'карточка изменена', 'place.edit': 'место изменено', 'place.move': 'место переставлено', 'place.retire': 'места больше нет', 'link.edit': 'подключение изменено', 'kit.save': 'набор сохранён', 'outfit.save': 'образ сохранён', 'outfit.drop': 'образ убран', 'setup.drop': 'схема забыта', 'care.task': 'новое дело', 'care.edit': 'дело изменено', 'care.drop': 'дело убрано', 'shoot.save': 'план съёмки', 'shoot.drop': 'план съёмки убран', 'charger.set': 'зарядные места', 'device.set': 'модель записана' }
-  e = events[0]; const id = e.item || e.link || e.place || e.trip || e.outfit || e.kit || e.setup || e.task || e.shoot || e.charger || e.device; return `${name.get(id) || ''}: ${rest[e.kind] || (String(e.kind).startsWith('trip.') ? 'поездка изменена' : 'запись')}`.replace(/^: ./, m => m[2].toUpperCase())
+  const rest = { 'item.edit': 'карточка изменена', 'place.edit': 'место изменено', 'place.move': 'место переставлено', 'place.retire': 'места больше нет', 'link.edit': 'подключение изменено', 'kit.save': 'набор сохранён', 'outfit.save': 'образ сохранён', 'outfit.drop': 'образ убран', 'setup.drop': 'схема забыта', 'care.task': 'новое дело', 'care.edit': 'дело изменено', 'care.drop': 'дело убрано', 'shoot.save': 'план съёмки', 'shoot.drop': 'план съёмки убран', 'variant.save': 'вариант квартиры сохранён', 'variant.name': 'вариант квартиры назван', 'variant.drop': 'вариант квартиры удалён', 'charger.set': 'зарядные места', 'device.set': 'модель записана' }
+  e = events[0]; const id = e.item || e.link || e.place || e.trip || e.outfit || e.kit || e.setup || e.task || e.shoot || e.variant || e.charger || e.device; return `${name.get(id) || ''}: ${rest[e.kind] || (String(e.kind).startsWith('trip.') ? 'поездка изменена' : 'запись')}`.replace(/^: ./, m => m[2].toUpperCase())
 }
 // newest first. t is when it happened, wrote is when it was written down
 export function entries(log, path) {

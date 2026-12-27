@@ -90,3 +90,5 @@ claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--in
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chips button .few{margin-left:4px;font-size:11px;color:var(--amber)}.chips button[aria-pressed=true] .few{color:inherit}
 .chips.four{flex-wrap:nowrap;gap:4px}.chips.four button{flex:auto;padding:0 8px;font-size:12.5px;white-space:nowrap}
+details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summary{cursor:pointer;color:var(--mute);font-weight:650}details.more>*+*{margin-top:12px}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.sides figure{margin:0;display:grid;gap:10px;align-content:start}.sides figure>div{min-height:170px;border-radius:14px;background:var(--soft);display:grid;place-items:center;overflow:hidden}.sides img{width:100%;display:block}.sides figcaption{display:grid;gap:4px;justify-items:start}.sides small{display:block}

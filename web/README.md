@@ -14,7 +14,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `store.js` keeps the log in localStorage, merges other tabs and exports a backup. Every action is an event, undo is an event too.
 - `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit. A thing it does not know is offered as new. The same module reads a pasted list, one thing per line, and shows what it understood before adding.
 - `stage.js` holds the [3D home](../scene/README.md). Views say which rooms have work, and only those are lit. Without WebGL the same data shows on a flat plan.
-- `views/arrange.js` is where the furniture is put as it really stands. The layout file is only the start.
+- `views/arrange.js` is where the furniture is put as it really stands. The layout file is only the start. `scene/variants.js` keeps named variants of furniture and finish. They are only drawn, and can be compared side by side as pictures.
 - `views/shoot.js` plans a shoot at home: a person, a camera, up to four lights and the picture through the lens. A saved plan is a `shoot.*` event and moves nothing. Things are written down as brought only by their own button.
 - `capture/plan.js` reads a trip told in one phrase: date, nights, stops, kits. The form shows what was understood before anything is saved.
 - `views/round.js` walks shelf by shelf through the home to write down real things. It stops and continues anywhere: progress is the `zone.checked` events.
@@ -32,7 +32,8 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `journal.js` tells the log in words. Picking an entry draws the home as it was then: the log up to that time is projected again, later corrections included. A statement about a moment can be taken back there at any time.
 - `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded. A backup file holds them, the copy as text does not.
 - `files.js` hands over the backup and the picture of the home.
-- `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
+- `bag.js` asks `packing/solver.js` for a layout in a worker. A layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
+- `bags.js` puts the measured size of a bag over a typical one of its kind, and says how heavy the bag gets and where the weight sits. Without a size the typical one is used, and the page says so.
 - `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing. A lost connection is retried every 30 seconds, and a clean start cut off halfway is finished at the next opening. The records replaced last stay in the browser and can be taken back from the menu.
 
 ## Your own home
@@ -43,7 +44,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # twenty browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # browser scenarios, needs Playwright
 ```
 
 ## Known limits
