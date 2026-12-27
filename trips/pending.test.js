@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fromFixture } from '../inventory/fixture.js'
 import { project, locate } from '../inventory/index.js'
+import { homePlacement } from './after.js'
 import { createStore, readBackup } from '../web/store.js'
 import { fold, currentLeg, check, depart, due, legsFor, openEnds, unpacking } from './index.js'
 
@@ -170,5 +171,77 @@ test('a recovered or reacquired head starts a new obligation on the next leg', (
     assert.equal(r.c.ready, false)
     assert.deepEqual(r.c.missing.map(m => [m.item, m.hostPacked]), [['head', true]])
     assert.deepEqual(pending([...leave(log, 'd2'), home, close]), [['head', 'd2']])
+  }
+})
+
+test('an overdue home row confirms only the selected unit at its named home', () => {
+  const before = [...out(), home], { inv, trip, unpack } = view(before)
+  assert.deepEqual(unpack.map(u => [u.item, u.put, u.pending]), [['stand', false, true], ['head', false, true]])
+  const place = homePlacement(inv, trip, 'stand')
+  assert.deepEqual(place, { kind: 'seen', item: 'stand', place: 's03', trip: 't', origin: 'home', source: 'tap' })
+  assert.equal(homePlacement(inv, trip, 'no-item'), null)
+  assert.equal(homePlacement(view(out()).inv, view(out()).trip, 'stand'), null)
+  assert.deepEqual(pending(before), [['stand', 'home'], ['head', 'home']])
+  const placed = [...before, { id: 'placed', ...place }]
+  assert.deepEqual(pending(placed), [['head', 'home']])
+  assert.equal(view(placed).unpack.find(u => u.item === 'stand').put, true)
+  assert.equal(homePlacement(view(placed).inv, view(placed).trip, 'stand'), null)
+  assert.deepEqual(pending([...placed, voidOf('placed')]), pending(before))
+  for (const patch of [{ home: null }, { home: 'front' }, { home: 'bag' }, { kind: 'item.retire' }]) {
+    const r = view([...before, { id: 'edit', kind: 'item.edit', item: 'stand', ...patch }])
+    assert.equal(homePlacement(r.inv, r.trip, 'stand'), null)
+  }
+  const early = view([...skipped(), home])
+  assert.equal(homePlacement(early.inv, early.trip, 'head').origin, 'd1')
+  const closed = view([...before, close])
+  assert.equal(homePlacement(closed.inv, closed.trip, 'stand'), null)
+})
+
+test('open dispositions stay visible on later stops until resolved, including after withdrawing the exception', () => {
+  for (const as of ['lost', 'lent', 'left']) {
+    const sent = [...out(['A', 'B']), pack('stand', 's1'), { id: 's', kind: 'trip.settle', trip: 't', item: 'head', leg: 's1', as }]
+    const next = [...leave(sent, 'd1'), pack('stand', 'back')], { c, ends } = view(next)
+    assert.deepEqual(next.at(-2).without, [])
+    assert.deepEqual(c.packed, ['stand'])
+    assert.deepEqual(c.settled.map(s => [s.item, s.as]), [['head', as]])
+    assert.deepEqual(ends.map(e => [e.item, e.as]), [['head', as]])
+    assert.equal(c.ready, false)
+    const clear = { id: 'clear', kind: 'trip.settle', trip: 't', item: 'head', leg: 'back', as: null }
+    const again = [...next, clear]
+    assert.deepEqual(view(again).c.missing.map(m => [m.item, m.hostPacked]), [['head', true]])
+    assert.equal(view(again).c.ready, false)
+    assert.equal(view([...again, pack('head', 'back')]).c.ready, true)
+    assert.deepEqual(view([...again, voidOf('clear')]).ends, ends)
+    const past = [...leave(next, 'd2'), home, close]
+    assert.deepEqual(view(past).ends.map(e => e.as), [as])
+    assert.deepEqual(pending([...past, clear]).map(([id]) => id), ['head'])
+    assert.deepEqual(view([...past, clear, voidOf('clear')]).ends, view(past).ends)
+  }
+})
+
+test('direct editor closure without arrival keeps unchecked units and purchases distinct from canceled plans', () => {
+  const before = [...skipped(), { kind: 'trip.gain', id: 'g', trip: 't', item: 'gift', leg: 'back' }]
+  const closed = [...before, close]
+  assert.deepEqual(pending([...initial, plan, close]), [])
+  assert.deepEqual(pending(closed), [['head', 'd1'], ['stand', 'close'], ['gift', 'close']])
+  assert.deepEqual(pending([...closed, voidOf('close')]), [['head', 'd1']])
+  assert.deepEqual(pending([...before, home, close]), [['head', 'd1'], ['stand', 'home'], ['gift', 'home']])
+  const placed = [...closed, { id: 'proof', kind: 'seen', item: 'stand', place: 'cab', trip: 't', origin: 'close' }]
+  assert.deepEqual(pending(placed), [['head', 'd1'], ['gift', 'close']])
+  assert.deepEqual(pending([...placed, voidOf('proof')]), pending(closed))
+  const lost = [...closed, { id: 's', kind: 'trip.settle', trip: 't', item: 'gift', leg: 'back', origin: 'close', as: 'lost' }]
+  assert.deepEqual(view(lost).ends.map(e => [e.item, e.as ?? 'pending']), [['head', 'pending'], ['stand', 'pending'], ['gift', 'lost']])
+  assert.deepEqual(pending([...lost, voidOf('s')]), pending(closed))
+  assert.deepEqual(view(closed).trip.departed.get('s1').took, ['stand'])
+})
+
+test('an unrecorded final departure cannot be inferred from a previous leg or a home or close action', () => {
+  const marks = [...out(), pack('stand', 'back'), pack('head', 'back')]
+  assert.equal(view(marks).c.ready, true)
+  for (const stop of [home, close]) {
+    const log = [...marks, stop]
+    assert.equal(view(log).c.ready, false)
+    assert.deepEqual(pending(log), [['stand', stop.id], ['head', stop.id]])
+    assert.equal(view([...log, voidOf(stop.id)]).c.ready, true)
   }
 })

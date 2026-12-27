@@ -56,9 +56,16 @@ export function fold(events) {
         break
       }
       case 'trip.settle': {
-        if (e.origin && e.origin !== (trip.unchecked.get(e.item)?.origin ?? trip.home?.id)) break
+        if (e.origin && e.origin !== (trip.unchecked.get(e.item)?.origin ?? trip.home?.id ?? trip.closed?.id)) break
         if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id })
-        else trip.settled.delete(e.item)
+        else {
+          const previous = trip.settled.get(e.item), d = previous && trip.departed.get(previous.leg)
+          // Withdrawing an exception after departure puts that unit back on the checklist.
+          if (d && legIndex(trip, previous.leg) > 0 && !d.took.includes(e.item) && !trip.unchecked.has(e.item)) {
+            trip.unchecked.set(e.item, { item: e.item, origin: d.id, leg: previous.leg, at: d.at, pending: true })
+          }
+          trip.settled.delete(e.item)
+        }
         break
       }
       case 'trip.look': { const s = trip.looked.get(e.leg) || new Set(); e.on === false ? s.delete(e.spot) : s.add(e.spot); trip.looked.set(e.leg, s); break }
@@ -97,6 +104,7 @@ export function due(trip, leg) {
   if (k <= 0) return [...trip.need]
   const before = trip.departed.get(trip.legs[k - 1].id), list = before ? [...before.took] : [...trip.need]
   for (const [item, p] of trip.unchecked) if (legIndex(trip, p.leg) < k && !list.includes(item)) list.push(item)
+  for (const [item, s] of trip.settled) if (SETTLE[s.as]?.open && legIndex(trip, s.leg) < k && !list.includes(item)) list.push(item)
   for (const [item, g] of trip.gained) if (legIndex(trip, g.leg) <= k && !list.includes(item)) list.push(item)
   return list
 }
@@ -127,7 +135,7 @@ function proven(inv, trip, leg, id, depth = 0) {
 // An exception can authorize leaving without claiming that every item is present.
 export function check(inv, trip, leg = currentLeg(trip)) {
   const packed = [], missing = [], settled = []
-  if (leg == null) return { leg, packed, missing, settled, ready: false }
+  if (leg == null || trip.home || trip.closed) return { leg, packed, missing, settled, ready: false }
   for (const id of due(trip, leg)) {
     const s = trip.settled.get(id)
     if (proven(inv, trip, leg, id) && (!s || after(trip, locate(inv, id).event, s.id))) packed.push(id)
@@ -161,9 +169,9 @@ export function route(inv, trip, leg, roomOf) {
 export const lastTaken = trip => [...trip.departed.values()].at(-1)?.took || []
 // Arriving without a return check leaves the previous list and purchases to verify.
 function outstanding(trip) {
-  const items = new Map(trip.unchecked), leg = currentLeg(trip)
-  if (trip.home && leg && trip.departed.size) {
-    for (const item of due(trip, leg)) if (!items.has(item)) items.set(item, { item, pending: true, origin: trip.home.id, leg, at: trip.home.at })
+  const items = new Map(trip.unchecked), leg = currentLeg(trip), stop = trip.home || trip.closed
+  if (stop && leg && trip.departed.size) {
+    for (const item of due(trip, leg)) if (!items.has(item)) items.set(item, { item, pending: true, origin: stop.id, leg, at: stop.at })
   }
   return items
 }
@@ -171,7 +179,7 @@ function outstanding(trip) {
 function found(inv, trip, item, origin) {
   const l = locate(inv, item)
   if (!l || !after(trip, l.event, origin) || doubtful(inv, trip, item, l)) return false
-  if (!trip.home && proven(inv, trip, currentLeg(trip), item)) return true
+  if (!trip.home && !trip.closed && proven(inv, trip, currentLeg(trip), item)) return true
   // A subsequent move changes location, not the explicit resolution of this earlier obligation.
   return history(inv, item).some(s => s.kind === 'seen' && s.trip === trip.id &&
     trip.evidence.origins.get(s.id) === origin && after(trip, s.id, origin))
@@ -185,7 +193,9 @@ export function unpacking(inv, trip) {
     const l = locate(inv, item), p = unresolved.get(item)
     const put = !!(l?.place && l.kind === 'seen' && !l.attached && !within(inv, l.place, trip.bag) &&
       after(trip, l.event, trip.home?.id) && !doubtful(inv, trip, item, l) && (!p || found(inv, trip, item, p.origin)))
-    return { item, home: inv.items.get(item)?.home ?? null, put, at: l?.place, pending: !!p && !put, origin: p?.origin }
+    const thing = inv.items.get(item), home = thing?.home
+    const usable = home && !thing.retired && inv.places.has(home) && !within(inv, home, trip.bag)
+    return { item, home: usable ? home : null, put, at: l?.place, pending: !!p && !put, origin: p?.origin }
   })
 }
 
