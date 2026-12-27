@@ -145,3 +145,30 @@ test('store reload, backup, second tab, undo and duplicate replay preserve the s
   assert.equal(a.merge(b.log), 0)
   assert.deepEqual(pending(readBackup(createStore(memory).export()).events), [['head', 'd1']])
 })
+test('a scoped resolution survives neutral moves, but voiding the proof or contradicting it reopens the item', () => {
+  for (const as of ['lost', 'left', 'lent', null]) {
+    const log = [...road(), home, close]
+    if (as) log.push({ id: 's', kind: 'trip.settle', item: 'head', leg: 'back', trip: 't', as })
+    const proof = { id: 'proof', kind: 'seen', item: 'head', place: 'cab', trip: 't', origin: as ? 's' : 'd1' }
+    const move = { id: 'move', kind: 'seen', item: 'head', place: 's03' }
+    assert.equal(view([...log, move]).ends.length, 1)
+    assert.deepEqual(view([...log, proof, move]).ends, [])
+    assert.equal(view([...log, proof, move, voidOf('proof')]).ends.length, 1)
+    assert.equal(view([...log, proof, absent('head', 'cab')]).ends.length, 1)
+  }
+})
+
+test('a recovered or reacquired head starts a new obligation on the next leg', () => {
+  for (const as of ['gave', 'lent']) {
+    const active = [...out(['A', 'B']), pack('stand', 's1'), { id: 's', kind: 'trip.settle', item: 'head', leg: 's1', trip: 't', as }]
+    if (as === 'lent') active.push(pack('head', 's1'))
+    const log = leave(active, 'd1')
+    if (as === 'gave') log.push({ id: 'g', kind: 'trip.gain', item: 'head', leg: 'back', trip: 't' })
+    log.push(pack('stand', 'back'))
+    const r = view(log)
+    assert.deepEqual(r.ends, [])
+    assert.equal(r.c.ready, false)
+    assert.deepEqual(r.c.missing.map(m => [m.item, m.hostPacked]), [['head', true]])
+    assert.deepEqual(pending([...leave(log, 'd2'), home, close]), [['head', 'd2']])
+  }
+})

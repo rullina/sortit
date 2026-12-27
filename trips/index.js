@@ -1,6 +1,6 @@
 // W06 · Trips and returns. Reads the shared event log plus W02 projections, never writes item records.
 // A trip has legs. Every leg starts with nothing proven: each thing has to be checked again before leaving.
-import { locate, within, partsOf, ordered } from '../inventory/index.js'
+import { locate, within, partsOf, ordered, history } from '../inventory/index.js'
 
 export const LEGS = [{ id: 'out', label: 'Туда' }, { id: 'back', label: 'Обратно' }]
 // how a due thing may legitimately not come back. open = still an obligation
@@ -39,7 +39,10 @@ export function fold(events) {
         const took = [...(e.took || [])], without = [...(e.without || [])]
         trip.departed.set(e.leg, { took, without, at: t, id: e.id, pendingVersion: e.pendingVersion })
         if (legIndex(trip, e.leg) <= 0) break // outbound omissions did not leave home
-        for (const item of took) if (e.pendingVersion === 1) trip.unchecked.delete(item)
+        for (const item of took) if (e.pendingVersion === 1) {
+          trip.unchecked.delete(item)
+          trip.settled.delete(item)
+        }
         for (const item of without) {
           if (!trip.unchecked.has(item)) trip.unchecked.set(item, { item, origin: e.id, leg: e.leg, at: t, pending: true })
           const s = trip.settled.get(item)
@@ -47,7 +50,11 @@ export function fold(events) {
         }
         break
       }
-      case 'trip.gain': trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought' }); break
+      case 'trip.gain': {
+        trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought', id: e.id })
+        trip.settled.delete(e.item) // a previous disposition does not excuse a new acquisition
+        break
+      }
       case 'trip.settle': {
         if (e.origin && e.origin !== (trip.unchecked.get(e.item)?.origin ?? trip.home?.id)) break
         if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id })
@@ -164,8 +171,10 @@ function outstanding(trip) {
 function found(inv, trip, item, origin) {
   const l = locate(inv, item)
   if (!l || !after(trip, l.event, origin) || doubtful(inv, trip, item, l)) return false
-  if (l.kind === 'seen' && !l.attached) return l.trip === trip.id && trip.evidence.origins.get(l.event) === origin
-  return !trip.home && proven(inv, trip, currentLeg(trip), item)
+  if (!trip.home && proven(inv, trip, currentLeg(trip), item)) return true
+  // A subsequent move changes location, not the explicit resolution of this earlier obligation.
+  return history(inv, item).some(s => s.kind === 'seen' && s.trip === trip.id &&
+    trip.evidence.origins.get(s.id) === origin && after(trip, s.id, origin))
 }
 
 // Only a fresh, direct placement outside the bag proves a thing was put away.
