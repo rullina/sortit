@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { dialogControls, focusDialog, focusSearchCard } from './keyboard.js'
+import { dialogControls, focusDialog, focusSearchCard, isTopDialog } from './keyboard.js'
 
 test('Search targets only the requested item card, including a second selection of the same ID', () => {
   let count = 0, modal = null
@@ -47,4 +47,17 @@ test('Dialog focus skips unavailable controls, preserves the tab cycle and falls
   nodes.length = 0
   focusDialog(root)
   assert.equal(active, root)
+})
+
+test('Only the front dialog handles initial focus, Tab and Escape', () => {
+  const layers = [], ownerDocument = { querySelectorAll: () => layers }
+  const parent = { ownerDocument }, child = { ownerDocument }
+  layers.push(parent)
+  assert.equal(isTopDialog(parent), true)
+  layers.push(child)
+  assert.equal(isTopDialog(parent), false)
+  assert.equal(isTopDialog(child), true)
+  layers.pop()
+  assert.equal(isTopDialog(parent), true)
+  assert.equal(isTopDialog(child), false)
 })

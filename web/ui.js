@@ -2,7 +2,7 @@
 import { h, render, Fragment, createContext } from 'preact'
 import { useState, useEffect, useRef, useMemo, useContext, useCallback, useLayoutEffect } from 'preact/hooks'
 import htm from 'htm'
-import { dialogControls, focusDialog } from './keyboard.js'
+import { dialogControls, focusDialog, isTopDialog } from './keyboard.js'
 export { h, render, Fragment, createContext, useState, useEffect, useRef, useMemo, useContext, useCallback, useLayoutEffect }
 export const html = htm.bind(h)
 export const App = createContext(null)
@@ -53,14 +53,14 @@ export function Modal({ title, onClose, children, wide }) {
   close.current = onClose
   useLayoutEffect(() => {
     const was = document.activeElement, root = box.current
-    focusDialog(root)
+    if (isTopDialog(root)) focusDialog(root)
     const key = e => {
-      if (e.key === 'Escape') { e.stopPropagation(); close.current() }
-      if (e.key !== 'Tab') return
+      if ((e.key !== 'Tab' && e.key !== 'Escape') || !isTopDialog(root)) return
+      if (e.key === 'Escape') { e.stopImmediatePropagation(); close.current(); return }
       const list = dialogControls(root), i = list.indexOf(document.activeElement)
-      if (i < 0 || i === (e.shiftKey ? 0 : list.length - 1)) {
+      if (i >= 0 && i === (e.shiftKey ? 0 : list.length - 1)) {
         e.preventDefault()
-        const next = (e.shiftKey ? list.at(-1) : list[0]) || root
+        const next = e.shiftKey ? list.at(-1) : list[0]
         next.focus()
       }
     }
