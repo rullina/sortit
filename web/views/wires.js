@@ -34,20 +34,59 @@ function Spare({ link }) { // what could take the place of this cable, with ever
   return html`<div class="group"><h3>Запасной</h3>${list.slice(0, 3).map(s => html`<div class="row" key=${s.id}><span><b>${name(s.id)}</b><small>${app.path(locate(inv, s.id)?.place) || 'место неизвестно'}. Разъёмы те же${s.short ? ', но короче' : ''}.${s.unknown.includes('carries') ? ' Что он передаёт, не записано: проверьте.' : ` Передаёт: ${inv.items.get(s.id).carries}.`}${s.unknown.includes('length') ? ' Длина не записана.' : ''}</small></span><${Btn} class="small" onClick=${() => { if (app.send([{ kind: 'link.cut', link: link.id }, { kind: 'link.add', link: s.id, from: link.from, to: link.to, carries: link.carries, ...(inv.items.get(s.id).lengthM ? { lengthM: inv.items.get(s.id).lengthM } : {}) }, { kind: 'seen', item: s.id, place: locate(inv, link.to.split('.')[0])?.place || locate(inv, link.id)?.place, source: 'tap' }].filter(e => e.kind !== 'seen' || e.place), `${name(s.id)}: подключён вместо «${name(link.id)}»`)) app.select({ item: s.id }) }}>Заменить</${Btn}></div>`)}</div>`
 }
 function Charging() {
-  const app = useApp(), { inv, gear, trip, now } = app, leg = trip && !trip.home ? currentLeg(trip) : null, need = leg ? new Set(due(trip, leg)) : null, all = [...inv.items.values()].filter(i => !i.retired && i.power?.hours), mine = need ? all.filter(i => need.has(i.id)) : all, other = need ? all.filter(i => !need.has(i.id)) : []
-  const level = i => levelNow(gear, i, now)
-  const left0 = trip && leg === trip.legs[0].id && trip.leaveAt ? (Date.parse(trip.leaveAt) - now) / 36e5 : 12, room = Math.max(0, left0), p = gear.chargers.length ? plan(mine.map(i => ({ id: i.id, hours: i.power.hours, level: level(i) })), gear.chargers.map(c => ({ id: c.id, channels: c.channels })), room) : null, span = Math.max(room, p?.ends || 1, 1) * 1.02, name = id => inv.items.get(id).label
-  const Row = i => { const r = gear.readings.get(i.id), l = level(i), c = gear.charging.get(i.id), st = powerState(l == null ? null : { level: l }); return html`<div class="row" key=${i.id} style="flex-wrap:wrap;row-gap:5px"><${Icon} n="bolt" s=${16} /><span><b>${i.label}</b><small>${l == null ? 'заряд неизвестен' : `${c ? 'примерно ' : ''}${Math.round(l * 100)}%`}${c ? ' · стоит на зарядке' : r ? ` · ${when(r.at, now)}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${Level} item=${i} onClose=${close} />` })}>${st === 'unknown' ? 'Указать' : 'Обновить'}</${Btn}><div class="progress ${st === 'full' ? 'full' : ''}" style="flex-basis:100%"><i style=${`width:${(l || 0) * 100}%;${st === 'low' ? 'background:var(--hot)' : ''}`}></i></div></div>` }
+  const app = useApp(), { inv, gear, trip, now } = app, leg = trip && !trip.home ? currentLeg(trip) : null
+  const need = leg ? new Set(due(trip, leg)) : null, all = [...inv.items.values()].filter(i => !i.retired && i.power)
+  const mine = need ? all.filter(i => need.has(i.id)) : all, other = need ? all.filter(i => !need.has(i.id)) : []
+  const departure = leg && leg === trip.legs[0].id && trip.leaveAt
+  const left0 = departure ? (Date.parse(trip.leaveAt) - now) / 36e5 : 12, room = Math.max(0, left0)
+  const p = plan(mine.map(i => ({ id: i.id, hours: i.power.hours, level: levelNow(gear, i) })), gear.chargers, room)
+  const span = Math.max(room, p.ends, 1) * 1.02, name = id => inv.items.get(id).label
+  const late = p.jobs.filter(j => j.status === 'late'), blocked = p.jobs.filter(j => j.status === 'no-charger'), untimed = p.jobs.filter(j => j.status === 'unknown-time')
+  const timed = p.jobs.filter(j => j.end != null)
+  const durationText = h => h < 1 / 60 ? 'меньше минуты' : hours(h)
+  const Row = i => {
+    const r = gear.readings.get(i.id), l = levelNow(gear, i), c = gear.charging.has(i.id), st = powerState(r)
+    const hasTime = Number.isFinite(i.power.hours) && i.power.hours > 0
+    const percent = l == null ? null : l === 1 ? 100 : Math.min(99.99, l * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+    return html`<div class="row" key=${i.id} style="flex-wrap:wrap;row-gap:5px"><${Icon} n="bolt" s=${16} />
+      <span><b>${i.label}</b><small>${l == null ? 'заряд неизвестен' : `последняя запись: ${c && l > 0 && l < 1 ? 'примерно ' : ''}${percent}% · ${when(r.at, now)}`}${c ? ' · стоит на зарядке' : ''}${hasTime ? '' : ' · время зарядки неизвестно'}</small></span>
+      <${Btn} class="small" kind="ghost" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${Level} item=${i} onClose=${close} />` })}>${st === 'unknown' ? 'Указать' : 'Обновить'}</${Btn}>
+      <div class="progress ${st === 'full' ? 'full' : ''}" style="flex-basis:100%"><i style=${`width:${(l || 0) * 100}%;${st === 'low' && !c ? 'background:var(--hot)' : ''}`}></i></div></div>`
+  }
   return html`<${Panel} label="Зарядка"><h2>${trip && leg ? 'Зарядить к выезду' : 'Зарядка'}</h2>
-    ${!mine.length ? html`<${Empty}>${need ? 'В этой поездке нет вещей с аккумулятором.' : 'Укажите у вещи время полной зарядки, и она появится здесь.'}</${Empty}>` : html`${p && (left0 <= 0 ? html`<div class="note hot"><b>Время выезда прошло.</b> Поправьте его в поездке.</div>` : p.ready ? html`<div class="note good"><b>Успеваем.</b> ${p.ends ? `Всё будет готово к ${clock(now + p.ends * 36e5)}${trip?.leaveAt && leg ? `, выезд ${when(trip.leaveAt, now)}` : ''}.` : 'Всё уже заряжено.'}</div>` : html`<div class="note hot"><b>Не всё успеет.</b> ${p.jobs.filter(j => j.status === 'late').map(j => `${name(j.id)}: к выезду около ${Math.round(j.reach * 100)}%`).join('. ')}${p.jobs.some(j => j.status === 'late') ? '.' : ''}</div>`)}
-      ${p && html`<${Section} title="Что за чем ставить"><div class="charge">${gear.chargers.flatMap(c => Array.from({ length: c.channels }, (_, k) => ({ c, k: k + 1 }))).map(({ c, k }) => { const jobs = p.jobs.filter(j => j.charger === c.id && j.channel === k), slim = j => (j.end - j.start) / span < 0.35; return html`<div class="track" title=${`${c.label}, гнездо ${k}`}>${jobs.map(j => html`<i class=${`${j.status === 'late' ? 'late' : j.unknown ? 'dim' : ''} ${slim(j) ? 'slim' : ''}`} style=${`left:${100 * j.start / span}%;width:${100 * (j.end - j.start) / span}%`} title=${`${name(j.id)}: ${hours(j.end - j.start)}`}>${slim(j) ? j === jobs.at(-1) && html`<span>${jobs.filter(slim).map(x => name(x.id)).join(', ')}</span>` : name(j.id)}</i>`)}${left0 > 0 && html`<u style=${`left:${100 * room / span}%`}></u>`}</div>` })}</div><small style="display:flex;justify-content:space-between"><span>сейчас</span><span>${trip?.leaveAt && leg ? `жёлтая черта: выезд ${left(trip.leaveAt, now)}` : 'ближайшие 12 часов'}</span></small></${Section}>`}
+    ${!mine.length ? html`<${Empty}>${need ? 'В этой поездке нет вещей с аккумулятором.' : 'Укажите у вещи время полной зарядки, и она появится здесь.'}</${Empty}>` : html`${left0 <= 0 ? html`<div class="note hot"><b>Время выезда прошло.</b> Поправьте его в поездке.</div>`
+        : html`<div class=${`note ${p.ready ? 'warm' : 'hot'}`}>
+          ${!!late.length && html`<b>На зарядку может не хватить времени.</b> ${late.map(j => !j.unknown && departure ? `${name(j.id)}: к выезду около ${Math.min(99, Math.floor(j.reach * 100))}%` : name(j.id)).join(', ')}. `}
+          ${!!blocked.length && html`Не указано подходящее зарядное место: ${blocked.map(j => name(j.id)).join(', ')}. `}
+          ${!!untimed.length && html`Время зарядки неизвестно: ${untimed.map(j => name(j.id)).join(', ')}. `}
+          ${p.ends > 0 && html`Время приблизительное · ${durationText(p.ends)}${p.ends >= 1 / 60 ? ` (${when(now + p.ends * 36e5, now)})` : ''}. `}
+          ${timed.some(j => gear.charging.has(j.id)) && html`Прошедшее время зарядки не учтено. `}
+          ${timed.some(j => j.unknown) && html`Заряд неизвестен, в плане заложен полный цикл. `}
+          <b>${p.ends > 0 ? 'Проверьте заряд и совместимость.' : 'Проверьте заряд.'}</b>
+        </div>`}
+      ${p.ends > 0 && left0 > 0 && html`<${Section} title="Что за чем ставить"><div class="charge">${gear.chargers.flatMap(c => Array.from({ length: c.channels }, (_, k) => ({ c, k: k + 1 }))).map(({ c, k }) => { const jobs = p.jobs.filter(j => j.charger === c.id && j.channel === k), slim = j => (j.end - j.start) / span < 0.35; return html`<div class="track" title=${`${c.label}, гнездо ${k}`}>${jobs.map(j => html`<i class=${`${j.status === 'late' ? 'late' : j.unknown ? 'dim' : ''} ${slim(j) ? 'slim' : ''}`} style=${`left:${100 * j.start / span}%;width:${100 * (j.end - j.start) / span}%`} title=${`${name(j.id)}: ${durationText(j.end - j.start)}`}>${slim(j) ? j === jobs.at(-1) && html`<span>${jobs.filter(slim).map(x => name(x.id)).join(', ')}</span>` : name(j.id)}</i>`)}${left0 > 0 && html`<u style=${`left:${100 * room / span}%`}></u>`}</div>` })}</div><small style="display:flex;justify-content:space-between"><span>сейчас</span><span>${departure ? `жёлтая черта: выезд ${left(trip.leaveAt, now)}` : 'ближайшие 12 часов'}</span></small></${Section}>`}
       <${Section} title="Уровень">${mine.map(Row)}</${Section}>`}
     ${!!other.length && html`<${Section} title="Не едут">${other.map(Row)}</${Section}>`}
     <${Section} title="Зарядные места" aside=${html`<button class="link" onClick=${() => app.setDialog({ type: 'custom', body: close => html`<${ChargerForm} onClose=${close} />` })}>Изменить</button>`}><p class="muted">${gear.chargers.map(c => `${c.label}: ${c.channels}`).join(', ') || 'Не указаны, поэтому план не построить.'}</p></${Section}></${Panel}>`
 }
 function Level({ item, onClose }) {
-  const app = useApp(), r = app.gear.readings.get(item.id), c = app.gear.charging.has(item.id), [v, setV] = useState(Math.round((r?.level ?? 0.5) * 100)), say = `${item.label}: ${v}%`
-  return html`<${Modal} title=${item.label} onClose=${onClose}><div class="form"><label>Сколько сейчас: ${v}%<input type="range" min="0" max="100" step="5" value=${v} onInput=${e => setV(+e.target.value)} /></label><div class="bar"><${Btn} kind="main" onClick=${() => { onClose(); app.send([{ kind: 'charge.reading', item: item.id, level: v / 100 }], say) }}>Записать</${Btn}><${Btn} icon="bolt" onClick=${() => { onClose(); app.send(c ? [{ kind: 'charge.reading', item: item.id, level: v / 100 }, { kind: 'charge.stop', item: item.id }] : [{ kind: 'charge.reading', item: item.id, level: v / 100 }, { kind: 'charge.start', item: item.id }], c ? `${say}, снято с зарядки` : `${say}, на зарядке`) }}>${c ? 'Снять с зарядки' : 'Поставить на зарядку'}</${Btn}></div></div></${Modal}>`
+  const app = useApp(), c = app.gear.charging.has(item.id), [v, setV] = useState(null)
+  // The first stop means no new measurement. The next is a deliberate zero.
+  const choose = e => {
+    const value = e.target.value
+    setV(value !== '' && Number.isInteger(+value) && +value >= 0 && +value <= 100 ? +value : null)
+  }
+  const valueText = v == null ? 'без нового замера' : `${v}%`
+  const save = toggle => {
+    if (!toggle && v == null) return
+    const events = v == null ? [] : [{ kind: 'charge.reading', item: item.id, level: v / 100 }]
+    if (toggle) events.push({ kind: c ? 'charge.stop' : 'charge.start', item: item.id })
+    const say = item.label + (v == null ? '' : `: ${v}%`) + (toggle ? c ? ', снято с зарядки' : ', на зарядке' : '')
+    if (app.send(events, say)) onClose()
+  }
+  return html`<${Modal} title=${item.label} onClose=${onClose}><div class="form">
+    <label>Сколько сейчас: ${valueText}<input type="range" min="-1" max="100" step="1" value=${v ?? -1} aria-valuetext=${valueText} onInput=${choose} /></label>
+    <div class="bar"><${Btn} kind="main" disabled=${v == null} onClick=${() => save(false)}>Записать</${Btn}><${Btn} icon="bolt" onClick=${() => save(true)}>${c ? 'Снять с зарядки' : 'Поставить на зарядку'}</${Btn}></div></div></${Modal}>`
 }
 function ChargerForm({ onClose }) {
   const app = useApp(), c = app.gear.chargers[0], [n, setN] = useState(c?.channels || 2)
