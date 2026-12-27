@@ -19,8 +19,9 @@ export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft }) 
       // the graphics driver may restart: build the home again
       const c = viewer.current.canvas; c.addEventListener('webglcontextlost', e => { if (viewer.current?.canvas !== c) return; e.preventDefault(); setLost(true); onReady(null) }); c.addEventListener('webglcontextrestored', () => { setLost(false); setLife(n => n + 1) }) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
     return () => { viewer.current && viewer.current.dispose(); viewer.current = null }
-  }, [layout, flat, life])
-  useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, layout, life])
+  }, [flat, life])
+  useEffect(() => { viewer.current && viewer.current.setFurniture(layout.furniture) }, [layout, life])
+  useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, life])
   useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout, life])
   useEffect(glue)
   if (flat) return html`<${Plan} layout=${layout} tags=${tags} onPick=${onPick} />`

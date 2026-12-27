@@ -90,14 +90,26 @@ export function createViewer(host, options = {}) {
   // ---- furniture
   const furniture = new Map(), slots = new Map(); let draft = null
   function place(F) { const f = F.f; F.group.position.set(f.at[0], f.z || 0, f.at[1]); F.group.rotation.y = (f.rot || 0) * Math.PI / 180; F.group.updateMatrixWorld(true) }
-  layout.furniture.forEach(f0 => {
+  function build(f0) {
     const f = { ...f0 }, make = BUILD[f.type]; if (!make) { console.warn('Unknown furniture', f.type); return }
     const k = new Kit(), room = f.room || roomAt(layout, ...f.at), R = rooms.get(room); make(k, f, sizeOf(f)); const group = k.group(room)
     for (const q of k.glows) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSprite(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.position.set(...q.pos); s.scale.setScalar(q.size); group.add(s); if (R) R.glows.push(s) }
-    group.traverse(o => { o.userData.furniture = f.id }); const F = { f, home: { at: [...f.at], rot: f.rot || 0 }, group, slots: k.slots, room }; furnG.add(group); furniture.set(f.id, F); place(F)
+    group.traverse(o => { o.userData.furniture = f.id }); const F = { f, src: JSON.stringify([f0.type, f0.size, f0.shelves, f0.place]), home: { at: [...f.at], rot: f.rot || 0 }, group, slots: k.slots, room }; furnG.add(group); furniture.set(f.id, F); place(F)
     if (f.on) { const T = tall.find(t => t.id === f.on); if (T) T.with.push(group) }
     for (const s of k.slots) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ ...s, F }) }
-  })
+  }
+  layout.furniture.forEach(build)
+  function unbuild(id) {
+    const F = furniture.get(id), R = rooms.get(F.room); furniture.delete(id); furnG.remove(F.group); F.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); if (R && o.isSprite) R.glows = R.glows.filter(s => s !== o) })
+    for (const T of tall) T.with = T.with.filter(g => g !== F.group); for (const [p, list] of slots) { const left = list.filter(s => s.F !== F); left.length ? slots.set(p, left) : slots.delete(p) }
+  }
+  function setFurniture(list) { // the real furniture changed: rebuild only what is different
+    const next = new Map(list.map(f => [f.id, f])); let touched = false
+    for (const [id, F] of [...furniture]) { const f = next.get(id); if (!f || F.src !== JSON.stringify([f.type, f.size, f.shelves, f.place])) { unbuild(id); touched = true } }
+    for (const f of list) { const F = furniture.get(f.id), rot = f.rot || 0; if (!F) { build(f); touched = true } else if (F.home.at[0] !== f.at[0] || F.home.at[1] !== f.at[1] || F.home.rot !== rot) { F.home = { at: [...f.at], rot }; F.f.at = [...f.at]; F.f.rot = rot; place(F); touched = true } if (F) F.f.label = f.label }
+    if (!touched) return; if (draft && !furniture.has(draft.pick)) draft.pick = null
+    setThings(state); if (draft) { tint(); hooks.onDraft && hooks.onDraft(draftState()) } applyLights(); shadows()
+  }
   for (const s of layout.spots || []) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ pos: [s.at[0], s.z || 0, s.at[1]], w: s.w || 0.5, d: s.d || 0.5, h: s.h || 2, F: null }) }
   setEnv(0.35)
 
@@ -305,7 +317,7 @@ export function createViewer(host, options = {}) {
     canvas, soft, layout, setThings, setLights, setRoute, setCables, zoom, roomOf, hasSlot: id => slots.has(id), highlight: w => { lastMark = w; return highlight(w) },
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
-    spin: k => { isoAz += k; focus(last) }, startDraft, stopDraft, rotatePick, applyVariant, draftState,
+    spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, rotatePick, pick: id => { if (draft && furniture.has(id)) { draft.pick = id; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
     stats: () => ({ gpu, n, sharp, pace, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,

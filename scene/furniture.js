@@ -17,7 +17,7 @@ function shelves(k, f, w, d, levels, tops) { // a slot for every numbered shelf,
 
 export const BUILD = {
   rack(k, f, [w, d, h]) {
-    const lv = f.levels || [0.08, 0.52, 0.98, 1.44], frame = f.frame || 'darkmetal'
+    const lv = f.levels || (f.shelves ? span(0.08, h - 0.36, f.shelves.length) : [0.08, 0.52, 0.98, 1.44]), frame = f.frame || 'darkmetal'
     for (const x of [-1, 1]) for (const z of [-1, 1]) k.box(0.028, h, 0.028, [x * (w / 2 - 0.014), 0, z * (d / 2 - 0.014)], frame, { r: 0.003 })
     for (const y of lv) { k.box(w - 0.01, 0.026, d - 0.01, [0, y - 0.026, 0], f.wood || 'oak', { r: 0.004 }); for (const z of [-1, 1]) k.box(w - 0.04, 0.02, 0.012, [0, y - 0.05, z * (d / 2 - 0.014)], frame, { r: 0 }) }
     for (const x of [-1, 1]) k.tube([[x * (w / 2 - 0.014), lv[0], -d / 2 + 0.014], [x * (w / 2 - 0.014), lv.at(-1), d / 2 - 0.014]], 0.004, frame, { straight: true })

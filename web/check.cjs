@@ -63,9 +63,20 @@ const TESTS = {
     await p.click('.panel.r >> text=Изменить'); await p.fill('.modal input >> nth=0', 'Ключи'); await p.click('.modal button[type=submit]'); assert.match(await t.text('.modal'), /уже есть/); await p.keyboard.press('Escape')
     await p.click('button:text-is("Списком")'); await p.fill('.modal textarea', 'Дрель, кладовка\nУдлинитель 2 шт на рабочем столе\nКлей в гараже\nключи - комод'); assert.match(await t.text('.modal'), /уже есть/); await t.shot('list'); await p.click('.modal .btn.main'); assert.equal(await t.state('x => [...x.inv.items.values()].filter(i => ["Дрель", "Удлинитель", "Клей в гараже"].includes(i.label)).length'), 3)
     await t.tab('Квартира'); await p.click('.panel.l .row:has-text("Кладовка")'); await p.click('.panel.r >> text=Новое место'); await p.fill('.modal input', 'Коробка 08'); await p.click('.modal button[type=submit]'); await t.tell('штатив настольный в коробке 08'); await t.enter(); assert.match(await t.text('.panel.r'), /Кладовка · Коробка 08/)
-    await p.click('text=Примерить мебель'); await p.click('.dock >> text=Отмена'); assert.equal(await p.evaluate(() => localStorage.getItem('sortit.variant.v1')), null)
     await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); const copy = await p.inputValue('textarea'); assert.match(copy, /Штатив настольный/); await p.click('text=Назад'); await p.click('text=Начать со своими вещами'); await p.click('text=Начать чисто'); assert.equal(await t.state('x => x.inv.items.size'), 0); assert.match(await t.text('.panel.r'), /Список пуст/); await t.shot('empty')
     await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); await p.fill('textarea', copy); await p.click('text=Вернуть из этого текста'); await p.click('text=Заменить'); assert.ok(await t.state('x => x.inv.items.size > 30'))
+    return t
+  },
+  async 'furniture can be placed, moved and removed'(b, url) {
+    const t = await open(b, url), { p } = t, variant = () => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('sortit.variant')).length), at = id => p.evaluate(i => { const s = v.screen(v.at.place(i)); return [s.x, s.y] }, id)
+    await p.click('.dock >> text=/Расставить/'); await p.click('text=Добавить мебель'); await p.selectOption('.modal select >> nth=0', 'rack'); await p.fill('.modal input >> nth=0', 'Стеллаж 09'); await p.fill('.modal input[type=number] >> nth=0', '3'); await p.click('.modal button[type=submit]')
+    await p.waitForSelector('.panel.r >> text=Стеллаж 09'); assert.equal(await t.state('x => [...x.inv.places.values()].filter(p => x.inv.places.get(p.parent)?.label === "Стеллаж 09").length'), 3); await t.shot('piece')
+    await p.click('.panel.r >> text=Повернуть'); assert.equal(await p.evaluate(() => Object.keys(v.draftState().changes).length), 1); await p.click('.panel.r >> text=Как было'); await p.click('.panel.r >> text=Готово')
+    await p.click('.dock >> text=/Расставить/'); await p.evaluate(() => v.pick('sofa')); await p.click('.panel.r >> text=Повернуть'); await p.click('.panel.r >> text=Повернуть'); await t.shot('arrange'); await p.click('button:text-is("Оставить вариантом")'); assert.equal(await variant(), 1); assert.equal(await t.state('() => sortit.log.filter(e => e.furn === "sofa").length'), 0)
+    await p.click('.dock >> text=/Вариант/'); await p.click('button:text-is("Так и стоит дома")'); assert.equal(await variant(), 0); assert.equal(await t.state('() => sortit.log.filter(e => e.furn === "sofa").length'), 1)
+    await t.tell('клей положил на стеллаж 09'); await p.keyboard.press('Escape'); await p.reload(); await p.waitForSelector('.dock'); assert.ok(await p.evaluate(() => !!v.at.place([...sortit.view.inv.places.values()].find(p => p.label === 'Стеллаж 09').id)))
+    await p.click('.dock >> text=/Расставить/'); await p.evaluate(() => v.pick(sortit.log.find(e => e.kind === 'furn.add').furn)); await p.click('.panel.r >> text=Убрать'); assert.equal(await t.state('x => [...x.inv.places.values()].filter(p => p.label === "Стеллаж 09").length'), 0); await p.click('text=Отменить'); assert.equal(await t.state('x => [...x.inv.places.values()].filter(p => p.label === "Стеллаж 09").length'), 1)
+    await p.evaluate(() => v.pick('cabinet')); assert.match(await t.text('.panel.r'), /сначала запишите/)
     return t
   },
   async 'without 3D the plan still answers'(b, url) {

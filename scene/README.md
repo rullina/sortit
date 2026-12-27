@@ -6,7 +6,8 @@
 - **Known only as precisely as reported.** An item with a shelf gets a spot on it. An item known by cabinet gets a frame around the whole cabinet and no point.
 - **Light.** `setLights` takes a level per room. The rest of the home stays dim.
 - **Soft shadows.** While something moves, one plain frame is drawn. At rest, samples with shifted lights accumulate. A slow card gets longer pauses and fewer pixels.
-- **Drafts.** Furniture moves in a draft with collision and passage checks. Leaving the draft restores the home. Item locations never change.
+- **Drafts.** Furniture moves in a draft with a collision check. Leaving the draft restores the home. A kept variant is only a picture.
+- **Facts.** `arrange.js` adds, moves, resizes and removes real pieces from `furn.*` events, which only the button «Так и стоит дома» or an explicit add writes. Things ride along with their shelf. A piece that holds something cannot be removed.
 - **Routes.** `plan.js` finds a walk through doors on a grid and orders the rooms.
 
 `demo.html` shows the scene alone. URL options for tests: `?n=` shadow samples, `?pr=` pixel ratio, `?flat` plan without 3D. The engine choice is recorded in [DECISION.md](DECISION.md).
