@@ -98,3 +98,11 @@ main .base-btn:hover{background:#314368}
 #tripWorst{font-size:11px}
 @media(max-width:820px){#shiftStats{bottom:72px;gap:5px;padding:6px 8px;flex-wrap:wrap;justify-content:center}.shiftText small{font-size:10px}.shiftText b{font-size:11px}.testing .dock{bottom:150px}.shiftBtns .snapTrip{padding:6px 10px}.testing #shiftStats{width:92%}}
 @media(max-height:720px) and (min-width:821px){#shiftStats{bottom:calc(var(--pad) + 68px)}}
+
+.clothChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.clothChoices button,#clothZoom,#clothClose{font-size:11px;padding:7px 9px;border-radius:8px;color:#8ce9dd;background:#173a47}
+.clothChoices button:hover,.clothChoices [aria-pressed=true],#clothZoom:hover,#clothClose:hover{color:#132534;background:#8ce9dd}
+#clothZoom,#clothClose{margin-left:4px;white-space:nowrap}
+#clothValue{font-variant-numeric:tabular-nums;min-width:130px}
+#clothClose svg{vertical-align:middle;width:14px;height:14px}
+@media(max-width:520px){#clothZoom,#clothClose,.shiftBtns .snapTrip{padding:6px;font-size:10px}}

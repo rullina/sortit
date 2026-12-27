@@ -4,7 +4,9 @@ Start in [the interactive report](report.html). Open the planner with #roll for 
 
 ## Current decision
 
-Rebuild contacts after each change of orientation. The 54 × 34 × 24 cm handoff fixture compares 72 layouts across six press directions and six drops. At 60 cm onto the top, all eight items move, the wash bag tips once and the longest cumulative path is 39 cm. Replaying another test starts from the original layout. Camera carry requires a secured, wrapped case. The handoff layout excludes it. A demonstration cannot predict damage.
+Rebuild contacts after each change of orientation. The 54 × 34 × 24 cm handoff fixture compares 72 layouts across six press directions and six drops. At 60 cm onto the top, all eight items move, the wash bag tips once and six loose textiles change shape and the longest cumulative path is about 40.7 cm. Replaying another test starts from the original layout. Camera carry requires a secured, wrapped case. The handoff layout excludes it. A demonstration cannot predict damage.
+
+The [garment close-up](Sortit%20Pack.html#cloth) shows the default T-shirt in its original frame. The first turn compresses the X span from 13 to about 10.6 cm. The second reduces the Y span from about 8 to 6.4 cm. These are model outputs. Compare the same placement with crumple disabled in cloth.test.cjs.
 
 ## Open experiments
 

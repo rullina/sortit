@@ -24,6 +24,10 @@ function replay(list,c,motion){
    for(let step=0;step<=steps;step++){
      const t=step/steps;
      d=o.d.slice();
+     if(m.fold){
+       m.fold.before.forEach((v,i)=>close(v,o.d[i]));
+       d=m.fold.after.map((v,i)=>o.d[i]+t*(v-o.d[i]));
+     }
      p=m.from.map((v,i)=>v+t*(m.to[i]-v));
      if(m.angle){
        const axis=m.axis.findIndex(v=>v!==0),x=(axis+1)%3,y=(axis+2)%3;

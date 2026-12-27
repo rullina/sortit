@@ -6,7 +6,7 @@ const ride=(()=>{
  const player=$('#testPlayer'),hint=$('#testLegend'),section=$('#scene');
  const num=(x,n=1)=>Number(x||0).toFixed(n).replace('.',',');
  const mass=()=>config.loadKg??20, fall=()=>config.dropCm??60;
- let choice=0,test,progress=1,raf=0,active=false,prevMode;
+ let choice=0,test,progress=1,raf=0,active=false,prevMode,focus=null,folds=[];
  const option=()=>layout.transport.options[choice];
  function worst(o){return o.tests.reduce((a,b)=>b.score>a.score?b:a)}
  const which=(face,type)=>option().tests.find(t=>t.type===type&&t.face===face);
@@ -21,10 +21,18 @@ const ride=(()=>{
   btn.innerHTML=ico(active?'pause':progress===1?'reset':'play')+(active?'Пауза':progress===1?'Повторить':progress>0?'Продолжить':'Запустить');
   $('#tripTime').value=Math.round(progress*1000);
   $('#tripStep').textContent=progress===0?'Старт':progress<.20?'Поворот':progress<.54?'Перестройка':progress<.76?(test.type==='drop'?'В полёте':'До касания'):test.type==='drop'?(progress<.86?'Удар':'После удара'):'Сжатие';
+  if(focus){
+    const cursor=progress*folds.length,i=Math.max(0,Math.ceil(cursor)-1);
+    const {before,after,axis}=folds[i].fold;
+    const r=cursor-i,s=r*r*(3-2*r);
+    const span=before[axis]+(after[axis]-before[axis])*s;
+    $('#tripStep').textContent=Math.round(progress*100)+'%';
+    $('#clothValue').textContent='XYZ'[axis]+' · '+num(before[axis])+' → '+dims(num(span));
+  }
   for(const b of $$('.snapTrip'))b.setAttribute('aria-pressed',String(Math.abs(progress-Number(b.dataset.p))<.01))
  }
  function paint(){
-  studio.stress(test,progress);updatePlayer()
+  studio.stress(test,progress,focus);updatePlayer()
  }
  function run(){
   if(active){pause();return}
@@ -39,7 +47,7 @@ const ride=(()=>{
   raf=requestAnimationFrame(tick)
  }
  function select(t,play=true){
-   pause();test=t;
+   pause();test=t;focus=null;hint.hidden=false;
    const o=option(),obj=t.target?nameOf(t.target):'Укладка',a=t.type==='drop',max=worst(o);
    $('#title').textContent=acts[t.type]+' · '+label[t.face];
    $('#size').innerHTML=ico('back')+'К укладке';$('#size').dataset.do='tripBack';
@@ -49,8 +57,23 @@ const ride=(()=>{
    const m=t.motion,flipped=[...new Set(m.moves.filter(r=>r.angle).map(r=>nameOf(r.id)))],movers=[...new Set(m.moves.map(r=>nameOf(r.id)))];
    const summary=flipped.length?'Поворот на 90° · '+flipped.join(', '):movers.length?'Сдвиг · '+movers.slice(0,2).join(', ')+(movers.length>2?' и ещё '+(movers.length-2):''):'Положение сохраняется';
    $('#shiftStats').innerHTML='<div class="shiftText"><b>'+summary+'</b><small>'+(m.moved?'Сместилось '+m.moved+' из '+o.list.length+' · наибольший путь '+num(m.maxTravelCm)+' см':'Нет свободного хода в этом направлении')+'</small></div><div class="shiftBtns">'+[['До',0],['После поворота',.54],[a?'Удар':'Сжатие',a?.84:1]].map(([n,v])=>'<button data-trip="seek" class="snapTrip" data-p="'+v+'">'+n+'</button>').join('')+'</div>';
+   const fabrics=[...new Set(m.moves.filter(e=>e.fold).map(e=>e.id))].sort((a,b)=>Number(b==='tee')-Number(a==='tee'));
+   if(fabrics.length){
+     $('#tripSummary').insertAdjacentHTML('beforeend','<div class="clothChoices">'+fabrics.map(id=>
+       '<button data-trip="cloth" data-id="'+id+'">'+nameOf(id)+' ↗</button>').join('')+'</div>');
+     $('.shiftBtns').insertAdjacentHTML('beforeend','<button id="clothZoom" data-trip="cloth" data-id="'+fabrics[0]+'">'+nameOf(fabrics[0])+' ↗</button>');
+   }
    progress=1;paint();
    if(play&&!matchMedia('(prefers-reduced-motion: reduce)').matches)run()
+ }
+ function inspect(id){
+   pause();
+   hint.hidden=true;focus=id;folds=test.motion.moves.filter(e=>e.fold&&e.id===id);
+   const phases=Array.from({length:folds.length+1},(_,i)=>'<button data-trip="seek" class="snapTrip" data-p="'+(i/folds.length)+'">'+Math.round(100*i/folds.length)+'%</button>');
+   $('#shiftStats').innerHTML='<div class="shiftText"><b>'+nameOf(id)+'</b><small id="clothValue"></small></div><div class="shiftBtns">'+phases.join('')+'<button data-trip="unfocus" id="clothClose">'+ico('back')+faces[test.face]+'</button></div>';
+   for(const b of $$('.clothChoices button'))b.setAttribute('aria-pressed',String(b.dataset.id===id));
+   progress=1;paint();
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)run()
  }
  function outline(o){
   const colors={cam:'#77e1c4',tee:'#ffc26e',jeans:'#7897df',sweat:'#83c9bc',pouch:'#e99375',bottle:'#80bede',stripe:'#e3dece',socks:'#f3b3aa',towel:'#9dbaf1',book:'#cea3df'};
@@ -121,6 +144,8 @@ const ride=(()=>{
     case 'drop':case 'press':select(which(b.dataset.face,b.dataset.trip));break;
     case 'worst':select(worst(option()));break;
     case 'seek':pause();progress=Number(b.dataset.p);paint();break;
+    case 'cloth':inspect(b.dataset.id);break;
+    case 'unfocus':select(test,false);progress=.54;paint();break;
     case 'roll':select(option().tests.find(t=>t.type==='drop'&&t.face==='top'));break;
     case 'play':run();break;case 'about':about();break
    }
@@ -128,6 +153,9 @@ const ride=(()=>{
  $('#packTab').onclick=()=>{if(busy)return;if(details==='stress')close();else if(details!=='list')back()};
  $('#testTab').onclick=open;
  $('#size').addEventListener('click',e=>{if(details==='stress'){e.stopPropagation();close()}});
- if(['#tests','#roll'].includes(location.hash))requestAnimationFrame(()=>{open();if(location.hash==='#roll')$('#tripRoll')?.click()});
+ if(['#tests','#roll','#cloth'].includes(location.hash))requestAnimationFrame(()=>{
+   open();if(location.hash!=='#tests')$('#tripRoll')?.click();
+   if(location.hash==='#cloth')$('#clothZoom')?.click()
+ });
  return {close,pause,open}
 })();
