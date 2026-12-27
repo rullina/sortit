@@ -1,6 +1,6 @@
 // Things lent and borrowed, including their returns in the same inventory log.
 import { html, useApp, useState, useMemo, Modal, Btn, Section, More, Picker } from '../ui.js'
-import { locate } from '../../inventory/index.js'
+import { chain, locate } from '../../inventory/index.js'
 import { placeOptions } from './dialogs.js'
 import { when } from '../format.js'
 import { peopleOf, loans, loanNames, nameKey, lendEvents, borrowEvents, loanContext, currentLoanContext, checkLoanContext, returnEvents, loanHistory } from '../loan-history.js'
@@ -12,8 +12,12 @@ const deadline = l => l.due ? ', ' + (l.late ? 'срок был' : 'до') + ' '
 const destinations = app => placeOptions(app, p => p.type !== 'person')
 const changed = 'Записи изменились. Проверьте их и повторите действие.'
 
+function focusWarning(form) {
+  const doc = form?.ownerDocument
+  if (doc && doc.activeElement === doc.body) form.querySelector('button')?.focus({ preventScroll: true })
+}
 const staleDialog = onClose => html`<${Modal} title="Отдано и чужое" onClose=${onClose}>
-  <form class="form" onSubmit=${e => e.preventDefault()}>
+  <form class="form" ref=${focusWarning} onSubmit=${e => e.preventDefault()}>
     <p class="note hot" role="alert">${changed}</p>
     <${Btn} onClick=${onClose}>Закрыть</${Btn}>
   </form>
@@ -102,9 +106,12 @@ export function backHome(app, id, start = loanContext(app)) {
 function ReturnPlace({ id, start, onClose }) {
   const app = useApp(), { inv } = app, i = inv.items.get(id)
   if (!currentLoanContext(app.store, start)) return staleDialog(onClose)
+  const loan = loans(inv, app.now).find(l => l.item === id)
+  if (!i || loan?.dir !== 'out') return staleDialog(onClose)
+  const identity = loanNames(inv)(i) + ' · ' + loan.who + deadline(loan)
   const roots = [...inv.places.values()].filter(p => !p.parent && p.type === 'home')
   const pick = p => { if (recordReturn(app, id, p.id, start)) onClose() }
-  return html`<${Modal} title=${'Где теперь лежит: ' + (i?.label || 'Вещь') + '?'} onClose=${onClose}>
+  return html`<${Modal} title=${'Где теперь лежит: ' + identity + '?'} onClose=${onClose}>
     ${roots.map(p => html`<${Btn} icon="home" onClick=${() => pick(p)}>Дома · ${p.label}</${Btn}>`)}
     <${Picker} options=${destinations(app)} onPick=${pick} placeholder="Комната, шкаф, полка или коробка" autofocus=${false} />
   </${Modal}>`
@@ -142,6 +149,19 @@ function LoanRow({ id, label, sub, on, act, select }) {
   </div>`
 }
 
+// A held Space must not activate a revised return through a reused button.
+// Include the observing event even when successive borrowers have the same name.
+function returnKey(inv, generation, item, loan, destination) {
+  const events = [], visited = new Set()
+  for (let id = item.id; id; id = inv.hosts.get(id)?.to) {
+    if (visited.has(id)) return null
+    visited.add(id)
+    events.push([id, inv.items.get(id)?.label, inv.hosts.get(id)?.id, inv.sightings.get(id)?.at(-1)?.id])
+  }
+  const path = destination && chain(inv, item.home).map(place => place.id)
+  return JSON.stringify([generation, loan.dir, loan.who, loan.due, events, path, destination])
+}
+
 export function Loans({ always }) {
   const app = useApp(), { inv, now } = app, list = loans(inv, now), [history, setHistory] = useState(false)
   const [limit, setLimit] = useState(6)
@@ -152,7 +172,7 @@ export function Loans({ always }) {
       // A new loan may sort below the first page. Wait for modal focus restoration.
       const saved = app.store.view.inv
       const position = loans(saved, now).findIndex(l => l.item === id)
-      if (position >= limit) setLimit(position + 1)
+      setLimit(shown => Math.max(shown, position + 1))
       requestAnimationFrame(() => {
         if (saved !== app.store.view.inv || !opener.isConnected || opener.ownerDocument.activeElement !== opener) return
         const rows = opener.closest('section').querySelectorAll('[data-loan]')
@@ -174,15 +194,19 @@ export function Loans({ always }) {
     const home = inv.places.get(i.home)
     const expected = loanContext(app)
     const info = i.label + ' · ' + sub
-    const destination = home && home.type !== 'person' && 'Дома · ' + app.path(home.id)
-    const act = out ? html`<span style="display:grid;gap:5px">
+    const destination = out && home && home.type !== 'person' && 'Дома · ' + app.path(home.id)
+    const key = returnKey(inv, expected.generation, i, l, destination)
+    const act = !key ? null : out ? html`<span key=${key} style="display:grid;gap:5px">
       ${destination && html`<${Btn} class="small" kind=${kind} aria-label=${destination + ' · ' + info} style="white-space:normal;height:auto;min-height:32px;padding:6px;overflow-wrap:anywhere" onClick=${() => recordReturn(app, i.id, home.id, expected)}>${destination}</${Btn}>`}
       <button type="button" class="link" style="min-height:28px;text-align:center" aria-label=${'Где теперь лежит · ' + info} onClick=${() => backHome(app, i.id, expected)}>Где теперь лежит</button>
-    </span>` : html`<${Btn} class="small" kind=${kind} aria-label=${'Вернули · ' + info} onClick=${() => giveBack(app, i.id, expected)}>Вернули</${Btn}>`
+    </span>` : html`<${Btn} key=${key} class="small" kind=${kind} aria-label=${'Вернули · ' + info} onClick=${() => giveBack(app, i.id, expected)}>Вернули</${Btn}>`
     return html`<${LoanRow} key=${i.id} id=${i.id} label=${i.label} on=${l.late} sub=${sub} act=${act} select=${() => app.select({ item: i.id }, true)} />`
   }
   return html`<${Section} title="Отдано и чужое" aside=${html`<button class="link" onClick=${add}>Записать</button>`}>
-    <div style="overflow-wrap:anywhere"><${More} key=${limit} n=${limit} list=${list} row=${row} /></div>
+    <div style="overflow-wrap:anywhere">
+      ${list.slice(0, limit).map(row)}
+      ${list.length > limit && html`<button class="link" onClick=${() => setLimit(shown => shown + 20)}>Ещё ${list.length - limit}</button>`}
+    </div>
     ${!list.length && html`<p class="muted">Отдано: 0, чужих нет.</p>`}
     <button class="link" aria-expanded=${history} onClick=${() => setHistory(!history)}>История</button>
     ${history && html`<${History} display=${display} />`}
