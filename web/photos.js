@@ -59,7 +59,7 @@ export function openPhotos(home, store = window.sortit) {
       scope.db?.close()
       for (const id of scope.urls.keys()) forget(scope, id)
     }
-    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map(), imports: new Set(), importVersion: 0, incomplete: 0 }
+    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map(), edits: new Map(), writes: new Map(), imports: new Set(), version: 0, incomplete: 0 }
     scope.ready = load(scope)
     tell()
   }
@@ -86,11 +86,35 @@ async function shrink(file) { // drawing it again also drops the place and time 
   const img = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, SIDE / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); img.close()
   return new Promise((yes, no) => c.toBlob(b => b ? yes(b) : no(new Error('empty')), 'image/jpeg', 0.82))
 }
+// Reserve before decoding. A newer choice or removal cancels an older decode
+// even if the newer attempt fails. Neither failure may erase the last saved image.
+function reserve(s, id) {
+  const event = owner(s, id)
+  if (!event || s.store.readOnly) return
+  const edit = { id, event }
+  s.edits.set(id, edit)
+  return edit
+}
+const latest = (s, edit) => edit && s.edits.get(edit.id) === edit && owner(s, edit.id) === edit.event
+
 // A successful request can still be rolled back. Change the thumbnail only on commit.
-async function write(s, id, event, blob, active) {
+async function write(s, edit, blob, active) {
+  if (!latest(s, edit)) return unavailable
+  // Wait only for an already submitted transaction, never for an older decode.
+  const prior = s.writes.get(edit.id)
+  if (prior) await prior
+  if (!latest(s, edit)) return unavailable
+  const task = commit(s, edit, blob, active)
+  s.writes.set(edit.id, task)
+  try { return await task } finally {
+    if (s.writes.get(edit.id) === task) s.writes.delete(edit.id)
+  }
+}
+async function commit(s, edit, blob, active) {
   // A storage event can arrive after a delayed picker or image decode.
   if (active && (!active() || s.store.sync() || s.store.trouble === 'read' || !active())) return unavailable
-  if (!event || owner(s, id) !== event || !s.db || s.store.readOnly) return unavailable
+  if (!latest(s, edit) || !s.db || s.store.readOnly) return unavailable
+  const { id, event } = edit
   try {
     await new Promise((yes, no) => {
       const tx = s.db.transaction('photos', 'readwrite'), box = tx.objectStore('photos')
@@ -101,27 +125,31 @@ async function write(s, id, event, blob, active) {
     })
   } catch { return full }
   if (owner(s, id) !== event) return unavailable
-  show(s, id, event, blob); tell(); return null
+  s.version++
+  show(s, id, event, blob); tell()
+  return latest(s, edit) ? null : unavailable
 }
 export async function keepPhoto(id, file, active) {
-  const s = scope, event = owner(s, id)
-  if (!event || s.store.readOnly) return unavailable
+  return save(scope, reserve(scope, id), file, active)
+}
+async function save(s, edit, file, active) {
+  if (!latest(s, edit)) return unavailable
   await s.ready
-  if (!current(s) || !s.db || s.store.readOnly) return unavailable
+  if (!latest(s, edit) || !s.db || s.store.readOnly) return unavailable
   let blob
   try { blob = await shrink(file) } catch { return 'Это не картинка, или браузер не умеет её открыть.' }
-  return write(s, id, event, blob, active)
+  return write(s, edit, blob, active)
 }
 export async function dropPhoto(id, active) {
   const s = scope
-  return write(s, id, owner(s, id), null, active)
+  return write(s, reserve(s, id), null, active)
 }
 export async function packPhotos(onIncomplete) {
   const s = scope, incomplete = s.incomplete
   await s.ready
   // The restored log is visible while its pictures are still decoding.
   while (current(s) && s.imports.size) await Promise.all(s.imports)
-  const version = s.importVersion
+  const version = s.version
   if (!current(s) || s.failedRead) throw new Error('Photo read interrupted')
   if (incomplete !== s.incomplete) onIncomplete?.()
   if (!s.db) return {}
@@ -136,7 +164,7 @@ export async function packPhotos(onIncomplete) {
     if (owner(s, key[2]) !== key[3]) throw new Error('Photo owner changed')
     out.set(key[2], value)
   }
-  if (!current(s) || version !== s.importVersion) throw new Error('Photos changed during backup')
+  if (!current(s) || version !== s.version) throw new Error('Photos changed during backup')
   return Object.fromEntries(out)
 }
 export const isPhoto = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)
@@ -144,7 +172,7 @@ export async function unpackPhotos(all) {
   const s = scope
   if (!current(s)) return 0
   const task = restore(s, all)
-  s.importVersion++
+  s.version++
   s.imports.add(task)
   try {
     const n = await task
@@ -155,14 +183,16 @@ export async function unpackPhotos(all) {
 async function restore(s, all) {
   let n = 0
   if (Array.isArray(all)) return n
-  for (const [id, value] of Object.entries(all || {})) {
+  // A user can change the last item while the first picture is still decoding.
+  const pending = Object.entries(all || {}).map(([id, value]) => [reserve(s, id), value])
+  for (const [edit, value] of pending) {
     if (!current(s) || s.store.readOnly) break
-    if (!owner(s, id) || !isPhoto(value)) continue
+    if (!latest(s, edit) || !isPhoto(value)) continue
     const [head, body] = value.split(',')
     let raw
     try { raw = atob(body) } catch { continue }
     const bytes = Uint8Array.from(raw, c => c.charCodeAt(0))
-    if (!await keepPhoto(id, new Blob([bytes], { type: head.slice(5, head.indexOf(';')) }))) n++
+    if (!await save(s, edit, new Blob([bytes], { type: head.slice(5, head.indexOf(';')) }))) n++
   }
   return n
 }
