@@ -4,6 +4,21 @@
 
 HQ reported [draft PR 8](https://github.com/rullina/sortit/pull/8) at checkpoint `2102ce0` against the PR 7 branch. Later local changes require a separate HQ delivery decision.
 
+## First hourly checkpoint · 14:13 UTC
+
+**Keep the release on hold.** Integration remains documentation only. The first four candidate revisions each received three independent reviews. All four remain on hold. A successful isolated test does not clear inherited failures.
+
+| Area | Evidence | Remaining check |
+| --- | --- | --- |
+| Matched engine trial | 64 valid runs from two balanced blocks of 32. Each block included eight runs per engine. For Three.js 0.160.1, Babylon.js 7.54.3, PlayCanvas 2.8.0 and OGL 1.0.11, the median across runs was 13.3 ms for frame p50 and 13.5 ms for frame p95 in both blocks. All 192 captures matched within each pose. | Pre-lit rendering on a shared RTX 3060 desktop, with 90–100% CPU samples around the blocks. Startup varied. No product speed winner. Keep the current viewer. |
+| Practical engine trial | 11G prepared an independent studio and four isolated adapters. | Pending. Measure live materials, camera interruption, picking through transparent surfaces, resize, context recovery and disabled WebGL independently. No practical ranking yet. |
+| Packing | 08 reproduced null gene in 2 of 3 baseline bag checks and found ten controlled crashes and six omissions. Candidate `8c1ba14` passed 11 tests, 19 conservation cases and cancellation. | Module gate only. Hold on cached timeout, unmeasured sizes and zero-step playback. |
+| Data safety | Isolated `d93611d` passed 19 store and cloud tests plus five synthetic provider controls. It forwards the storage event value. Guarded foreign replacement requires `f0278e3` or a compatible store. | Browser checks pending. The two-tab candidate `b6c150a` passes 14 cases, including a case that demonstrates loss when both tabs close immediately. Retest quota, fresh reopen, generation changes and photo isolation. |
+| Travel | The 12-item joint journey survived four reloads per mode. With WebGL truly disabled the bag emitted 28 renderer errors. The panel reproduced unchecked loss and credited a contradicted head on both legs. | Require an explicit finding, preserve pending obligations, retest final unpack and keep the console clean. |
+| Input and equipment | The panel found a same-destination retraction that still produced a move proposal and a cable match based on unknown signals. | Test both consumers and reject ambiguous writes or unverified compatibility. Preserve unknown charge readings through preparation. |
+
+03D has three native design authors covering ten topics through shared variants. 04 has two scene trials under review. Geometry counts alone cannot establish runtime speed. 04P adds three object authors. 08 retains broad browser retests and 08R covers extended QA. Integration launched eleven distinct native workers, including a separate server-free file launch experiment. File-origin persistence and fallback remain unverified. No change to production packaging.
+
 ## Blocking evidence
 
 | Baseline finding | Required follow-up |
@@ -51,9 +66,9 @@ This additional track shares 02's engine measurements without duplicating its to
 | 11B | Port map | 04 mapped dependencies and fallback boundaries. |
 | 11C | Independent methodology | 09 challenged pre-lit scenes and host-side picking. |
 | 11D | Visual and accessibility parity | Assigned to 03. |
-| 11E | Matched measurements | 02 launched four adapters. No validated ranking. |
-| 11F | Primary-source challenge | Queued behind 01 household research. |
-| 11G | Supplemental lab | Preparing a matched route with live materials and picking. |
+| 11E | Matched measurements | 64 valid matched runs. No engine selection. |
+| 11F | Primary-source challenge | 01 launched a separate picking and live-path review. |
+| 11G | Supplemental lab | Isolated studio prepared. Practical evidence pending. |
 
 Test opaque and transparent picking, live light and shadow costs, resize, camera interruption, context recovery and disabled WebGL. Record engine and host behavior separately. Require at least five matched trials and a gain of at least 20% clear of noise before claiming a speed win. Equal pictures alone leave the choice open.
 
@@ -69,11 +84,11 @@ Test opaque and transparent picking, live light and shadow costs, resize, camera
 
 **Other consumers.** Check charge estimates across equipment, preparation and the UI. Elapsed time cannot establish measured full charge. Require one explicit choice among ambiguous purchases or spare cables. Candidate evidence and reviews remain separate from owner acceptance.
 
-## Dispatch snapshot · 27 Dec 2026 at 14:03 UTC
+## Dispatch snapshot · 27 Dec 2026 at 14:13 UTC
 
-The ten original departments launched seven desktop chats and three native desk workers. Supplemental teams share existing topics. 02R owns the experiment backlog. 03D covers design alternatives. 08R covers extended QA. 09P recorded six launches across five reviewer topics, including one replacement. 11A and 11G cover engine sources and the supplemental lab. Cross-cutting reliability and review assignments do not add topic IDs.
+The ten original departments launched seven desktop chats and three native desk workers. Supplemental teams share existing topics. 02R owns the experiment backlog. 03D covers design alternatives. 08R covers extended QA. 04P contributes objects. 09P recorded twelve native starts, including replacements and further reviews. 10H owns the separate offline report. 11A and 11G cover engine sources and the supplemental lab. Cross-cutting reliability and review assignments do not add topic IDs.
 
-Launch records and department reports confirm 1 desktop and 45 native topic launches, 23 queued and 31 assigned without a confirmed separate topic launch. Counts describe topic coverage, not total agents. A launch includes interrupted work. Cross-cutting workers may contribute without a dedicated topic launch. Dispatch does not imply completion or approval.
+Launch records and department reports confirm 1 desktop and 62 native topic launches, 10 queued and 27 assigned without a confirmed separate topic launch. Counts describe topic coverage, not total agents. Native means a worker was explicitly mapped to the topic. One worker may cover several topics. Interrupted starts count once per topic. Cross-cutting workers may contribute without a dedicated topic launch. Dispatch does not imply completion or approval.
 
 ### 01 · Research · desktop chat
 
@@ -88,7 +103,7 @@ Launch records and department reports confirm 1 desktop and 45 native topic laun
 | 01.7 | Official care manuals | Native |  |
 | 01.8 | Cables and charging | Native |  |
 | 01.9 | User complaints | Native |  |
-| 01.10 | Independent fact-checking | Queued |  |
+| 01.10 | Independent fact-checking | Native |  |
 
 ### 02 · Engines and experiments · desktop chat
 
@@ -99,41 +114,41 @@ Launch records and department reports confirm 1 desktop and 45 native topic laun
 | 02.3 | PlayCanvas | Native |  |
 | 02.4 | Fourth engine | Native | OGL trial pinned |
 | 02.5 | Fair measurements | Assigned | Smoke images matched, timing review pending |
-| 02.6 | Soft items | Queued | 02R backlog |
-| 02.7 | Local photo recognition | Queued | 02R backlog |
-| 02.8 | Offline phrase intent | Queued | 02R backlog |
-| 02.9 | Rapid floorplan creation | Queued | 02R backlog |
-| 02.10 | Twenty tiny prototypes | Queued | 02R backlog |
+| 02.6 | Soft items | Native | 02R trial |
+| 02.7 | Local photo recognition | Native | 02R trial |
+| 02.8 | Offline phrase intent | Native | 02R trial |
+| 02.9 | Rapid floorplan creation | Native | 02R trial |
+| 02.10 | Twenty tiny prototypes | Native | 02R trial |
 
 ### 03 · Design studio · native worker
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 03.1 | Evening light | Assigned |  |
-| 03.2 | Finishes | Assigned |  |
-| 03.3 | Home | Assigned |  |
-| 03.4 | Navigation and search | Assigned |  |
-| 03.5 | Item card | Assigned |  |
-| 03.6 | Packing screens | Assigned |  |
-| 03.7 | Type, colors and icons | Assigned |  |
-| 03.8 | Motion | Assigned |  |
-| 03.9 | Empty and error states | Assigned |  |
-| 03.10 | Visual system | Assigned |  |
+| 03.1 | Evening light | Assigned | 03D shared design trials |
+| 03.2 | Finishes | Assigned | 03D shared design trials |
+| 03.3 | Home | Assigned | 03D shared design trials |
+| 03.4 | Navigation and search | Assigned | 03D shared design trials |
+| 03.5 | Item card | Assigned | 03D shared design trials |
+| 03.6 | Packing screens | Assigned | 03D shared design trials |
+| 03.7 | Type, colors and icons | Assigned | 03D shared design trials |
+| 03.8 | Motion | Assigned | 03D shared design trials |
+| 03.9 | Empty and error states | Assigned | 03D shared design trials |
+| 03.10 | Visual system | Assigned | 03D shared design trials |
 
 ### 04 · 3D studio · native worker
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 04.1 | Furniture | Assigned |  |
-| 04.2 | Kitchen and bath | Assigned |  |
-| 04.3 | Clothing | Assigned |  |
-| 04.4 | Bags | Assigned |  |
-| 04.5 | Photography gear | Assigned |  |
-| 04.6 | Computers and cables | Assigned |  |
-| 04.7 | Small objects | Assigned |  |
-| 04.8 | Camera controls | Assigned |  |
-| 04.9 | Picking and moving | Assigned |  |
-| 04.10 | Weak hardware | Assigned |  |
+| 04.1 | Furniture | Assigned | Lantern and Atelier, browser review pending |
+| 04.2 | Kitchen and bath | Assigned | Lantern and Atelier, browser review pending |
+| 04.3 | Clothing | Native | Lantern and Atelier, browser review pending |
+| 04.4 | Bags | Native | Lantern and Atelier, browser review pending |
+| 04.5 | Photography gear | Native | Lantern and Atelier, browser review pending |
+| 04.6 | Computers and cables | Native | Lantern and Atelier, browser review pending |
+| 04.7 | Small objects | Assigned | Lantern and Atelier, browser review pending |
+| 04.8 | Camera controls | Assigned | Lantern and Atelier, browser review pending |
+| 04.9 | Picking and moving | Assigned | Lantern and Atelier, browser review pending |
+| 04.10 | Weak hardware | Assigned | Lantern and Atelier, browser review pending |
 
 ### 05 · Inventory and recovery · desktop chat
 
@@ -189,26 +204,26 @@ Launch records and department reports confirm 1 desktop and 45 native topic laun
 | 08.3 | Loss and recovery | Native | Quota and two-tab failures reproduced |
 | 08.4 | Old records and backups | Native |  |
 | 08.5 | 600 items and one year | Native |  |
-| 08.6 | Speed and memory | Queued |  |
-| 08.7 | Browsers and sizes | Queued |  |
+| 08.6 | Speed and memory | Native |  |
+| 08.7 | Browsers and sizes | Native |  |
 | 08.8 | Accessibility | Queued |  |
-| 08.9 | Interrupted and malformed input | Queued |  |
+| 08.9 | Interrupted and malformed input | Native |  |
 | 08.10 | Retest fixes | Native |  |
 
 ### 09 · Independent jury · native worker
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 09.1 | First use | Native |  |
-| 09.2 | Late for a flight | Native |  |
-| 09.3 | Low energy | Native |  |
-| 09.4 | Film day | Native |  |
-| 09.5 | Month away | Queued |  |
-| 09.6 | Similar cables | Queued |  |
-| 09.7 | Critical designer | Queued |  |
-| 09.8 | Skeptical user | Native |  |
-| 09.9 | Alternative comparison | Queued |  |
-| 09.10 | Independent panel | Assigned | 09P active, first reviews on hold |
+| 09.1 | First use | Native | Panel role, vote requires evidence |
+| 09.2 | Late for a flight | Native | Panel role, vote requires evidence |
+| 09.3 | Low energy | Native | Panel role, vote requires evidence |
+| 09.4 | Film day | Native | Panel role, vote requires evidence |
+| 09.5 | Month away | Native | Panel role, vote requires evidence |
+| 09.6 | Similar cables | Native | Panel role, vote requires evidence |
+| 09.7 | Critical designer | Native | Panel role, vote requires evidence |
+| 09.8 | Skeptical user | Native | Panel role, vote requires evidence |
+| 09.9 | Alternative comparison | Native | Panel role, vote requires evidence |
+| 09.10 | Independent panel | Assigned | Three judgments per initial pin, all held |
 
 ### 10 · Integration · desktop chat
 
@@ -219,7 +234,7 @@ Launch records and department reports confirm 1 desktop and 45 native topic laun
 | 10.3 | Code review | Native | Solver consumer review |
 | 10.4 | Simplification | Native | Minimal change review |
 | 10.5 | Privacy | Native | Storage and photo risk audit |
-| 10.6 | Visual consistency | Native | Follow-up needed |
+| 10.6 | Visual consistency | Native | Visual hold and parity checks |
 | 10.7 | Documentation | Native | Follow-up needed |
 | 10.8 | Gallery | Native | Baseline gallery |
 | 10.9 | Status and decisions | Native | Launch audit |
