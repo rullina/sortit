@@ -131,5 +131,46 @@ function checkState(scene, s, pose, task, coarse, selected) {
   }
 }
 
+function validateSentinel(sample, first, afterReload = false) {
+  if (sample.initial === 'unsupported') {
+    assert.equal(first.initial, 'unsupported', 'Lost access to the existing sentinel')
+    return
+  }
+  assert.equal(first.initial, 'seeded')
+  assert.equal(sample.initial, afterReload ? 'present' : 'seeded')
+  assert.equal(sample.preserved, true, 'The synthetic test key changed')
+}
+
+function expectedDenial(message) {
+  return /^(?:Error: )?(?:Three\.js requires WebGL 2 with float color targets\.|WebGL not supported|Babylon requires WebGL 2)$/.test(message)
+}
+
+function verifyShadows(scene, info, gl) {
+  const { three, babylon } = info
+  const sizes = {}
+  for (const name of engines) {
+    const software = /swiftshader|llvmpipe|software/i.test(gl[name].renderer)
+    sizes[name] = { moon: software ? 1024 : 2048, cube: software ? 256 : 512 }
+    assert.equal(info[name].maps, scene.maps.length)
+  }
+  assert.match(three.shadows, /^PCFSoft\b/)
+  const casters = scene.lights.filter(l => l.castShadow && l.one > 0)
+  assert.equal(casters.length, 7)
+  assert.equal(babylon.shadows.length, 7)
+  assert.equal(three.shadowSizes.length, 7)
+  for (const [i, light] of casters.entries()) {
+    const key = light.room ? 'cube' : 'moon'
+    const t = sizes.three[key]
+    assert.deepEqual(three.shadowSizes[i], [t, t])
+    const b = babylon.shadows.find(x => x.name === (light.room || 'moon'))
+    assert.ok(b, 'Missing Babylon shadow for ' + (light.room || 'moon'))
+    assert.equal(b.cube, !!light.room)
+    assert.equal(b.size, sizes.babylon[key], b.name + ' shadow size ' + b.size)
+    if (b.cube) assert.equal(b.filter, 2)
+    else assert.ok([2, 6].includes(b.filter), 'Unknown moon filter ' + b.filter)
+  }
+  return babylon.shadows.find(b => !b.cube).filter === 6 ? 'PCF' : 'Poisson fallback'
+}
+
 module.exports = { engines, start, end, GiB, guard, anchors, project, landmarks, projectionError,
-  lightGrid, difference, checkLight, checkState }
+  lightGrid, difference, checkLight, checkState, validateSentinel, expectedDenial, verifyShadows }

@@ -7,6 +7,7 @@ const { pathToFileURL } = require('node:url')
 const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const { guard, end, engines, landmarks, projectionError, lightGrid, difference, checkLight, checkState } = require('./checks.cjs')
+const { validateSentinel, expectedDenial, verifyShadows } = require('./checks.cjs')
 const instrument = require('./instrument.cjs')
 const root = path.resolve(__dirname, '../../../../../evidence/11R')
 const pack = path.join(root, 'Apartment')
@@ -16,6 +17,7 @@ const url = pathToFileURL(path.join(pack, 'index.html')).href
 const stamp = () => new Date().toISOString()
 const started = Date.now()
 const report = { started: stamp(), checks: [], errors: [], console: [], files: [], frames: {} }
+report.expectedNoWebGL = []
 const folder = path.join(out, report.started.replaceAll(':', '-'))
 const save = () => fs.writeFileSync(path.join(folder, 'run.json'), JSON.stringify(report, null, 2))
 const error = (where, message) => {
@@ -38,7 +40,7 @@ const scene = JSON.parse(fs.readFileSync(path.join(root, 'fixture/scene.json')))
 const wide = { width: 1440, height: 900 }
 const small = { width: 1280, height: 720 }
 const stop = end - 60000
-let page, browser, deadline, closing
+let page, browser, deadline, closing, denyingGL = false
 function shutdown() {
   if (!closing) closing = (async () => {
     if (browser) await browser.close()
@@ -73,7 +75,7 @@ async function frame(label, pose, task = 'one', coarse = false, selected = null)
     }
     return { stamp: new Date().toISOString(), view: [innerWidth, innerHeight, devicePixelRatio],
       scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
-      boxes, gl: window.captureAudit(), snapshot: viewer11R.snapshot(),
+      boxes, gl: window.captureAudit(), snapshot: viewer11R.snapshot(), sentinel: window.captureSentinel(),
       location: $('location').textContent, levels: $('levels').textContent, spoken: $('spoken').textContent }
   })
   report.frames[label] = state
@@ -81,7 +83,17 @@ async function frame(label, pose, task = 'one', coarse = false, selected = null)
   save()
   const { snapshot: s, gl, boxes, view } = state
   console.log(stamp(), label, s.error || s.frame?.width)
+  check(label + ' storage', () => validateSentinel(state.sentinel, report.frames.overview.sentinel, label === 'reload'))
   assert.ok(s.ready && !s.error, s.error || 'Viewer unavailable')
+  if (['overview', 'reload'].includes(label)) {
+    const { three, babylon } = s.engines
+    state.shadows = { three: { sizes: three.shadowSizes, filter: three.shadows },
+      babylon: babylon.shadows, allocationCounts: { three: gl.three?.allocations, babylon: gl.babylon?.allocations } }
+    console.log(label, 'sentinel', state.sentinel, 'shadows', JSON.stringify(state.shadows))
+    check(label + ' shadows and maps', () => {
+      state.shadows.moonFilter = verifyShadows(scene, s.engines, gl)
+    })
+  }
   check(label + ' state', () => checkState(scene, s, pose, task, coarse, selected))
   check(label + ' UI', () => {
     assert.equal(state.location, coarse ? 'Cabinet 01 only' : 'Cabinet 01 · Shelf 03')
@@ -142,7 +154,7 @@ async function frame(label, pose, task = 'one', coarse = false, selected = null)
       }
     })
   }
-  if (['overview', 'zero'].includes(label)) {
+  if (['overview', 'zero', 'one-again', 'zero-again'].includes(label)) {
     check(label + ' screen samples', () => { state.light = lightGrid(scene, png, boxes) })
   }
   save()
@@ -158,7 +170,13 @@ async function inspect(engine) {
 
 async function fallback() {
   // Simulate disabled WebGL on the same tab and disposable profile.
-  await page.evaluate(() => { window.name = '11R-no-webgl' })
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function(type, ...rest) {
+      return /webgl/i.test(type) ? null : get.call(this, type, ...rest)
+    }
+  })
+  denyingGL = true
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => window.viewer11R?.snapshot().error, null, { timeout: 15000 })
   const fallbackState = async label => {
@@ -166,11 +184,15 @@ async function fallback() {
       snapshot: viewer11R.snapshot(), status: document.querySelector('#status').innerText,
       detail: document.querySelector('#detail').innerText, text: document.querySelector('#readout').innerText,
       retry: !!document.querySelector('#retry').offsetWidth, gl: window.captureAudit(),
+      sentinel: window.captureSentinel(),
       hidden: [...document.querySelectorAll('canvas')].every(c => getComputedStyle(c).visibility === 'hidden')
     }))
     report.frames[label] = data
     await page.screenshot({ path: path.join(folder, label + '.png') })
+    check(label + ' storage', () => validateSentinel(data.sentinel, report.frames.overview.sentinel, true))
     check(label, () => {
+      assert.ok(expectedDenial(data.snapshot.error), data.snapshot.error)
+      report.expectedNoWebGL.push([stamp(), label, data.snapshot.error])
       assert.equal(data.status, '3D comparison unavailable')
       assert.ok(data.hidden && data.retry && !data.snapshot.ready)
       assert.deepEqual(data.gl, {})
@@ -198,6 +220,8 @@ async function journey() {
   for (const e of engines) await inspect(e)
   await page.click('#coarse')
   await frame('coarse', 'coarse', 'one', true)
+  await page.keyboard.press('1')
+  await frame('overview-coarse', 'overview', 'one', true)
   await page.keyboard.press('2')
   await frame('studio-coarse', 'studio', 'one', true)
   await page.keyboard.press('3')
@@ -214,6 +238,20 @@ async function journey() {
     assert.deepEqual(one.boxes[e], zero.boxes[e])
     const result = report.lighting[e] = difference(one.light[e], zero.light[e])
     checkLight(result)
+  })
+  await page.keyboard.press('l')
+  const again = await frame('one-again', 'overview')
+  await page.keyboard.press('l')
+  const dim = await frame('zero-again', 'overview', 'zero')
+  report.repeatLighting = {}
+  for (const e of engines) check('repeat zero → one → zero ' + e, () => {
+    assert.deepEqual(zero.boxes[e], again.boxes[e])
+    assert.deepEqual(zero.boxes[e], dim.boxes[e])
+    const rise = difference(again.light[e], zero.light[e])
+    const fall = difference(again.light[e], dim.light[e])
+    report.repeatLighting[e] = { rise, fall, drift: difference(dim.light[e], zero.light[e]) }
+    checkLight(rise)
+    checkLight(fall)
   })
   await page.keyboard.press('l')
   await page.click('#studio')
@@ -267,7 +305,7 @@ async function run() {
     report.chrome = browser.version()
     const context = await browser.newContext({ viewport: wide, deviceScaleFactor: 1, offline: true,
       reducedMotion: 'reduce', serviceWorkers: 'block', acceptDownloads: false })
-    await context.addInitScript(instrument)
+    await context.addInitScript(instrument, url)
     context.on('request', r => {
       if (!local(r.url())) error('blocked request', r.resourceType())
       else if (r.url().startsWith('file:')) report.files.push(r.url().slice(url.lastIndexOf('/') + 1))
@@ -281,7 +319,8 @@ async function run() {
     page.on('websocket', () => error('network', 'WebSocket'))
     page.on('console', m => {
       report.console.push([stamp(), m.type(), m.text()])
-      if (m.type() === 'error' || m.text().startsWith('11R audit ')) error('console', m.text())
+      if (denyingGL && expectedDenial(m.text())) report.expectedNoWebGL.push([stamp(), 'console', m.text()])
+      else if (m.type() === 'error' || m.text().startsWith('11R audit ')) error('console', m.text())
     })
     await journey()
     report.finishedJourney = true
