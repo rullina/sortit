@@ -76,6 +76,17 @@ const TESTS = {
     await p.click('text=/Выехать раньше/'); await p.click('.modal button:text-is("Выехать")'); assert.match(await t.text('.panel.l'), /Перед выездом: Саше/); await p.click('[aria-label^="Уложить: Кроссовки"]'); await t.shot('stop'); await p.click('text=Едем дальше'); assert.match(await t.text('.panel.l'), /Перед выездом: студию/)
     return t
   },
+  async 'a shoot planned at home'(b, url) {
+    const t = await open(b, url), { p } = t, n = await p.evaluate(() => sortit.log.length), was = await t.where('cam'); await p.click('text=Съёмка дома'); await p.waitForSelector('.shot canvas'); await p.waitForTimeout(1200)
+    assert.match(await t.text('.panel.r'), /Кадр чистый/); assert.match(await t.text('.panel.r'), /Камера А[^]*Шкаф 01 · Полка 02/); await t.shot('shoot')
+    assert.ok(await p.evaluate(() => { const c = document.querySelector('.shot canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / d.length * 4 / 3 > 25 }), 'the preview shows a picture')
+    const at = await p.evaluate(() => { const c = v.rigs().cam; return v.screen({ clone: () => c.clone() }) }), before = await p.evaluate(() => v.rigs().cam.toArray()); await p.mouse.move(at.x, at.y); await p.mouse.down(); await p.mouse.move(at.x + 60, at.y + 25, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300)
+    assert.notDeepEqual(await p.evaluate(() => v.rigs().cam.toArray()), before, 'the camera is dragged'); await p.click('text=85 мм'); assert.match(await t.text('.panel.r'), /85 мм, до героя/)
+    await p.click('.shot'); await p.waitForSelector('.finder:not([hidden])'); await t.shot('shoot-frame'); await p.keyboard.press('Escape'); await p.waitForSelector('.shot canvas'); assert.equal(await p.evaluate(() => sortit.log.length), n, 'a plan writes nothing by itself')
+    await p.click('text=Сохранить план'); await p.fill('.modal input', 'Говорящая голова'); await p.click('.modal >> text=Сохранить >> nth=-1'); assert.deepEqual(await t.where('cam'), was, 'the real camera stays on its shelf')
+    await p.click('.row.act:has-text("Камера А") >> text=Принёс'); assert.equal((await t.where('cam')).place, 'studio'); await p.click('text=Закрыть'); await p.click('.panel.r >> text=Говорящая голова'); assert.match(await t.text('.panel.r h2'), /Говорящая голова/)
+    await p.click('text=Удалить план'); assert.doesNotMatch(await t.text('.panel.r'), /Говорящая голова/); await p.click('.toast >> text=Отменить'); assert.match(await t.text('.panel.r'), /Говорящая голова/); return t
+  },
   async 'furniture can be placed, moved and removed'(b, url) {
     const t = await open(b, url), { p } = t, variant = () => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('sortit.variant')).length), at = id => p.evaluate(i => { const s = v.screen(v.at.place(i)); return [s.x, s.y] }, id)
     await p.click('.dock >> text=/Расставить/'); await p.click('text=Добавить мебель'); await p.selectOption('.modal select >> nth=0', 'rack'); await p.fill('.modal input >> nth=0', 'Стеллаж 09'); await p.fill('.modal input[type=number] >> nth=0', '3'); await p.click('.modal button[type=submit]')

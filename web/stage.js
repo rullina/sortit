@@ -10,12 +10,12 @@ export function sceneState(inv) { // what the scene is allowed to know: a thing 
   for (const i of inv.items.values()) { if (i.retired) continue; const l = locate(inv, i.id); if (l && l.place) items.push({ id: i.id, look: i.look, color: i.color, sizeMm: i.sizeMm, place: l.place }) }
   return { items, places }
 }
-export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft }) {
-  const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [life, setLife] = useState(0), [flat, setFlat] = useState(() => !canDraw() || new URLSearchParams(location.search).has('flat')), [lost, setLost] = useState(false), { inv } = useApp(), live = useRef({}); live.current = { tags, onPick, onDraft }
+export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft, onShoot }) {
+  const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [life, setLife] = useState(0), [flat, setFlat] = useState(() => !canDraw() || new URLSearchParams(location.search).has('flat')), [lost, setLost] = useState(false), { inv } = useApp(), live = useRef({}); live.current = { tags, onPick, onDraft, onShoot }
   const glue = () => { const v = viewer.current; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
   useEffect(() => {
     if (flat) { onReady(null); return }
-    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d) }); window.v = viewer.current; onReady(viewer.current)
+    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d), onShoot: (id, at) => live.current.onShoot(id, at) }); window.v = viewer.current; onReady(viewer.current)
       // the graphics driver may restart: build the home again
       const c = viewer.current.canvas; c.addEventListener('webglcontextlost', e => { if (viewer.current?.canvas !== c) return; e.preventDefault(); setLost(true); onReady(null) }); c.addEventListener('webglcontextrestored', () => { setLost(false); setLife(n => n + 1) }) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
     return () => { viewer.current && viewer.current.dispose(); viewer.current = null }

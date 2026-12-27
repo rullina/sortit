@@ -7,6 +7,8 @@ import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
 import { glowSprite } from './textures.js'
 import { roomAt, bounds, middle, collision, isObstacle } from './plan.js'
+import { frame, SENSOR } from './shoot.js'
+import { person, cameraRig, lightRig, TONES } from './rigs.js'
 
 export const TALL = 2.5, LOW = 1.12
 const V = (x, y, z) => new THREE.Vector3(x, y, z), ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
@@ -73,6 +75,7 @@ export function createViewer(host, options = {}) {
     }
     put(x, len, 0, top); if (len > x) cap(x, len, top)
   }
+  let lowG = null; const leaves = []
   { const low = new Kit()
     layout.walls.forEach((w, i) => {
       const h = w.h ?? LOW
@@ -83,9 +86,9 @@ export function createViewer(host, options = {}) {
     })
     for (const d of layout.doors || []) { // hinge, closed direction, opening angle
       const k = new Kit(), h = LOW - 0.03, w = d.w || 0.8; k.box(w, h, 0.04, [w / 2, 0.01, 0], d.mat || 'door', { r: 0.006 }); if (d.glass !== false) k.box(w - 0.2, h * 0.5, 0.046, [w / 2, h * 0.44, 0], 'frost', { r: 0.004 }); for (const z of [-1, 1]) k.cyl(0.011, 0.1, [w - 0.09, h * 0.4, z * 0.045], 'brass', { axis: 'x' })
-      const g = k.group(); g.position.set(d.at[0], 0, d.at[1]); g.rotation.y = ({ e: 0, n: 90, w: 180, s: 270 }[d.dir] + (d.open || 0)) * Math.PI / 180; wallsG.add(g)
+      const g = k.group(); g.position.set(d.at[0], 0, d.at[1]); g.rotation.y = ({ e: 0, n: 90, w: 180, s: 270 }[d.dir] + (d.open || 0)) * Math.PI / 180; wallsG.add(g); leaves.push(g)
     }
-    wallsG.add(low.group()) }
+    lowG = low.group(); wallsG.add(lowG) }
 
   // ---- furniture
   const furniture = new Map(), slots = new Map(); let draft = null
@@ -192,6 +195,40 @@ export function createViewer(host, options = {}) {
     shadows(); touch()
   }
 
+  // ---- a planned shoot: the person, the camera and the lights are only a drawing, the real things stay where they are
+  let shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
+  const plan3 = (p, y) => V(p[0], y, p[1])
+  function innerWalls() { // indoors walls are full height, with a ceiling: the camera must not look over them
+    const k = new Kit(), H = Math.max(TALL, ...layout.walls.map(w => w.h || 0)); layout.walls.forEach(w => { if ((w.h ?? LOW) <= LOW + 0.01) wallPiece(k, w, H) }); for (const { r: [a, b, c, d] } of layout.gaps || []) k.box(c - a, H - 2.05, d - b, [(a + c) / 2, 2.05, (b + d) / 2], 'plaster', { r: 0 })
+    const g = k.group(), c = new Kit(); layout.rooms.forEach(r => r.rects.forEach(([a, b, e, d]) => c.box(e - a + 0.24, 0.04, d - b + 0.24, [(a + e) / 2, H, (b + d) / 2], 'white', { r: 0 }))); const top = c.group(); top.traverse(o => { o.castShadow = false }); g.add(top); g.visible = false; wallsG.add(g); setEnv(0.35); return g
+  }
+  function dress(on) { // the home as the shooting camera sees it, and back
+    inner ||= innerWalls(); inner.visible = on; lowG.visible = !on; marks.visible = !on; guides.visible = !on; const c = rigs.get('cam'); if (c) c.group.visible = !on
+    for (const g of leaves) g.scale.y = on ? 2.03 / (LOW - 0.03) : 1
+    for (const T of tall) { const up = on ? 1 : T.up; T.full.visible = up > 0; T.cut.visible = up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * up); for (const g of T.with) g.visible = up > 0.6 }
+  }
+  const look3 = (o, p) => { o.updateWorldMatrix(true, false); o.lookAt(p) }
+  function setShoot(plan, pick) {
+    if (!plan) { if (!shoot) return; if (through) { through = false; finder.hidden = true; controls.enabled = true } for (const r of rigs.values()) dropRig(r); rigs.clear(); guides.clear(); scene.remove(guides); shoot = null; dress(false); for (const R of rooms.values()) R.light.visible = true; shadows(); return }
+    if (!shoot) scene.add(guides)
+    shoot = { plan, pick }; const f = frame(plan), S = plan.subject, C = plan.cam, face = plan3(S.pos, f.eye), want = new Map([['subject', S.pose], ['cam', 'c' + C.height], ...plan.lights.map(l => [l.id, l.height + l.tone])]), here = roomAt(layout, ...S.pos)
+    for (const [id, r] of rigs) if (want.get(id) !== r.key) { dropRig(r); rigs.delete(id) }
+    for (const [id, key] of want) if (!rigs.has(id)) { const l = plan.lights.find(q => q.id === id), group = id === 'subject' ? person(S.pose) : id === 'cam' ? cameraRig(C.height) : lightRig(l.height, l.tone), r = { id, key, group }; group.traverse(o => { o.userData.shoot = id; if (o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); scene.add(group); rigs.set(id, r)
+      if (l) { const s = new THREE.SpotLight(TONES[l.tone] || TONES.day, 1, 9, 0.86, 0.85, 1.9); s.castShadow = plan.lights.indexOf(l) < 3; s.shadow.mapSize.set(soft ? 512 : 1024, soft ? 512 : 1024); s.shadow.bias = -0.002; s.shadow.normalBias = 0.02; s.shadow.radius = 4; s.shadow.camera.near = 0.15; s.shadow.autoUpdate = false; scene.add(s, s.target); r.spot = s } }
+    const s = rigs.get('subject').group, c = rigs.get('cam').group; s.position.copy(plan3(S.pos, 0)); s.rotation.y = Math.atan2(C.pos[0] - S.pos[0], C.pos[1] - S.pos[1]); c.position.copy(plan3(C.pos, 0)); look3(c.userData.top, plan3(S.pos, f.aim))
+    for (const l of plan.lights) { const r = rigs.get(l.id), g = r.group; g.position.copy(plan3(l.pos, 0)); look3(g.userData.top, face); const n = face.clone().sub(plan3(l.pos, l.height)).normalize(); r.home = plan3(l.pos, l.height).addScaledVector(n, 0.06); r.spot.position.copy(r.home); r.spot.target.position.copy(face); r.spot.target.updateMatrixWorld(); r.spot.intensity = 15 * l.power; g.userData.face.material.emissiveIntensity = 0.5 + 2.4 * l.power }
+    eye.position.copy(plan3(C.pos, C.height)); eye.lookAt(plan3(S.pos, f.aim)); eye.updateMatrixWorld()
+    guides.clear(); const ray3 = (pts, color, o) => { const q = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: o, depthTest: false })); q.renderOrder = 6; guides.add(q) }
+    const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => V(x * f.w / 2, y * f.h / 2, -f.dist).applyMatrix4(eye.matrixWorld)), sheet = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]), new THREE.MeshBasicMaterial({ color: '#ffc478', transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })); guides.add(sheet)
+    ray3(q.flatMap((p, i) => [eye.position, p, p, q[(i + 1) % 4]]), '#ffc478', 0.8); for (const l of plan.lights) ray3([rigs.get(l.id).home, face], TONES[l.tone] || TONES.day, 0.35)
+    const at = pick === 'subject' ? S.pos : pick === 'cam' ? C.pos : plan.lights.find(l => l.id === pick)?.pos; if (at) { const m = new THREE.Mesh(new THREE.RingGeometry(0.33, 0.36, 48), new THREE.MeshBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false })); m.rotation.x = -Math.PI / 2; m.position.copy(plan3(at, 0.01)); m.renderOrder = 6; guides.add(m) }
+    for (const [id, R] of rooms) R.light.visible = id === here // the other rooms are dark, and their shadow maps are free for the lamps
+    if (through) dress(true); shadows()
+  }
+  function dropRig(r) { scene.remove(r.group); r.group.traverse(o => o.geometry && o.geometry.dispose()); if (r.spot) { scene.remove(r.spot, r.spot.target); r.spot.dispose() } }
+  function setThrough(on) { if (!shoot || through === on) return; through = on; finder.hidden = !on; controls.enabled = !on; flight = null; dress(on); shadows() }
+  const spots = () => [...rigs.values()].map(r => r.spot).filter(Boolean)
+
   // ---- camera
   let inset = [0, 0, 0, 0], flight = null, mode = 'iso', isoAz = layout.view?.az ?? -0.52
   const dirOf = (az, el) => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
@@ -236,13 +273,16 @@ export function createViewer(host, options = {}) {
   const nearest = (F, p) => { const q = F.group.worldToLocal(p.clone()); return [...F.slots].sort((a, b) => Math.abs(a.pos[1] + 0.12 - q.y) + Math.abs(a.pos[0] - q.x) * 0.3 - Math.abs(b.pos[1] + 0.12 - q.y) - Math.abs(b.pos[0] - q.x) * 0.3)[0] }
   canvas.addEventListener('pointerdown', e => {
     down = [e.clientX, e.clientY]; canvas.focus({ preventScroll: true })
+    if (shoot && !through && e.button === 0) { aim(e); const h = ray.intersectObjects([...rigs.values()].map(r => r.group), true)[0], id = h && h.object.userData.shoot; if (id) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); const at = id === 'subject' || id === 'cam' ? shoot.plan[id].pos : shoot.plan.lights.find(l => l.id === id).pos; drag = { rig: id, dx: at[0] - p.x, dz: at[1] - p.z }; controls.enabled = false; hooks.onShoot && hooks.onShoot(id) } }
     if (draft && e.button === 0) { const h = hit(e), F = h && h.furniture && furniture.get(h.furniture); draft.pick = F && isObstacle(F.f) ? h.furniture : null; if (draft.pick) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); drag = { F, dx: F.f.at[0] - p.x, dz: F.f.at[1] - p.z }; controls.enabled = false } hooks.onDraft && hooks.onDraft(draftState()); touch() }
   }, true)
   canvas.addEventListener('pointermove', e => {
+    if (drag && drag.rig) { aim(e); const p = V(0, 0, 0), s = v => Math.round(v * 20) / 20; if (ray.ray.intersectPlane(plane, p)) { const at = [s(p.x + drag.dx), s(p.z + drag.dz)]; if (roomAt(layout, ...at)) hooks.onShoot && hooks.onShoot(drag.rig, at) } return }
     if (drag) { aim(e); const p = V(0, 0, 0); if (ray.ray.intersectPlane(plane, p)) { const s = v => Math.round(v * 20) / 20; drag.F.f.at = [s(p.x + drag.dx), s(p.z + drag.dz)]; place(drag.F); tint(); shadows(); touch() } return }
+    if (shoot && !through && !e.buttons) { aim(e); canvas.style.cursor = ray.intersectObjects([...rigs.values()].map(r => r.group), true).length ? 'move' : 'grab'; return }
     if (e.buttons || !hooks.onHover) return; const h = hit(e), key = JSON.stringify(h); if (key !== hover) { hover = key; hooks.onHover(h); canvas.style.cursor = h && (h.item || h.place || h.cable || (draft && h.furniture)) ? 'pointer' : 'grab' }
   })
-  addEventListener('pointerup', onUp); function onUp(e) { if (drag) { drag = null; controls.enabled = true; setThings(state); hooks.onDraft && hooks.onDraft(draftState()); down = null; return } if (down && e.target === canvas && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5 && !draft) hooks.onPick && hooks.onPick(hit(e)); down = null }
+  addEventListener('pointerup', onUp); function onUp(e) { if (drag && drag.rig) { drag = null; controls.enabled = true; down = null; return } if (drag) { drag = null; controls.enabled = true; setThings(state); hooks.onDraft && hooks.onDraft(draftState()); down = null; return } if (down && e.target === canvas && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5 && !draft && !shoot) hooks.onPick && hooks.onPick(hit(e)); down = null }
   canvas.addEventListener('keydown', e => {
     if (draft && draft.pick && (e.code === 'KeyR')) { rotatePick(); e.preventDefault(); return }
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]
@@ -284,27 +324,40 @@ export function createViewer(host, options = {}) {
   const size = new THREE.Vector2()
   function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : 2) * sharp, (devicePixelRatio || 1) * sharp); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
   let moved = false // free space: the panels cover the edges, so the middle of the picture shifts
-  function view(jx = 0, jy = 0) { const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight; camera.setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h) }
+  const lens = () => through ? eye : camera
+  function view(jx = 0, jy = 0) {
+    const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight
+    if (through) { const W = Math.max(80, Math.min(w - l - r - 48, (h - t - b - 48) * 16 / 9)), H = W * 9 / 16; eye.aspect = w / h; eye.fov = 2 * Math.atan(SENSOR[1] / 2 / shoot.plan.cam.lens * h / H) * 180 / Math.PI; Object.assign(finder.style, { width: W + 'px', height: H + 'px', left: (w + l - r - W) / 2 + 'px', top: (h + t - b - H) / 2 + 'px' }) }
+    lens().setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h)
+  }
+  const small = new THREE.WebGLRenderTarget(640, 360, { type: THREE.HalfFloatType, samples: 4 })
+  function drawPreview() { // the same scene through the planned camera, copied into a small picture of the panel
+    const W = Math.min(640, size.x, Math.floor(size.y * 16 / 9)), H = Math.round(W * 9 / 16), c = preview.getContext('2d'), pr = renderer.getPixelRatio(); if (preview.width !== W || preview.height !== H) { preview.width = W; preview.height = H }
+    eye.clearViewOffset(); eye.aspect = 16 / 9; eye.fov = 2 * Math.atan(SENSOR[1] / 2 / shoot.plan.cam.lens) * 180 / Math.PI; eye.updateProjectionMatrix(); dress(true); once(); renderer.setRenderTarget(small); renderer.render(scene, eye)
+    outMat.uniforms.a.value = small.texture; outMat.uniforms.k.value = 0; renderer.setViewport(0, 0, W / pr, H / pr); pass(outMat, null); renderer.setViewport(0, 0, size.x / pr, size.y / pr); outMat.uniforms.a.value = base.texture
+    c.drawImage(canvas, 0, size.y - H, W, H, 0, 0, W, H); dress(false); stale = false; shade = true
+  }
   controls.addEventListener('start', () => { moved = true })
   function cutaway() { const d = camera.position.clone().sub(controls.target).setY(0).normalize(), flat = camera.position.clone().sub(controls.target).normalize().y > 0.95; for (const T of tall) T.want = flat || d.dot(T.out) > -0.05 ? 0 : 1 }
-  const once = () => { for (const l of [moon, ...[...rooms.values()].map(R => R.light)]) l.shadow.needsUpdate = true }
-  const ambient = () => { let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
-  function plain() { const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 0.85 * k; if (shade) { once(); shade = false } view(); renderer.setRenderTarget(base); renderer.render(scene, camera); outMat.uniforms.k.value = 0; pass(outMat, null) }
+  const once = () => { for (const l of [moon, ...[...rooms.values()].map(R => R.light), ...spots()]) l.shadow.needsUpdate = true }
+  const ambient = () => { let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return shoot ? 0.62 : 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
+  function plain() { const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 0.85 * k * (shoot ? 0.5 : 1); if (shoot && preview && !through && (shade || stale)) drawPreview(); if (shade) { once(); shade = false } view(); renderer.setRenderTarget(base); renderer.render(scene, lens()); outMat.uniforms.k.value = 0; pass(outMat, null) }
   const lit = () => [...rooms.values()].filter(R => R.level > 0.02)
   function refine() { // one more sample
     if (n === 0) { renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear() } n++
     const u = HALTON(n, 2), q = HALTON(n, 3), el = Math.asin(0.2 + 0.8 * u), az = q * 6.2832; dome.position.copy(centre).addScaledVector(dirOf(az, el), 24); dome.shadow.needsUpdate = true; dome.intensity = 1.05 * ambient(); hemi.intensity = 0.1 * ambient()
     moon.position.copy(centre).addScaledVector(MOON.clone().add(V((HALTON(n, 5) - 0.5) * 0.16, 0, (HALTON(n, 7) - 0.5) * 0.16)).normalize(), 24); moon.shadow.needsUpdate = true
     const on = lit(); on.forEach((R, i) => { if (on.length < 3 || (i + n) % 3 === 0 || n < 3) { const a = HALTON(n + i * 7, 5) * 6.2832, s = Math.sqrt(HALTON(n + i * 7, 3)) * 0.24; R.light.position.copy(R.home).add(V(Math.cos(a) * s, (HALTON(n + i, 7) - 0.5) * 0.2, Math.sin(a) * s)); R.light.shadow.needsUpdate = true } })
-    view(HALTON(n, 2) - 0.5, HALTON(n, 3) - 0.5); renderer.setRenderTarget(one); renderer.render(scene, camera); addMat.uniforms.a.value = sum.texture; addMat.uniforms.b.value = one.texture; pass(addMat, sum2); [sum, sum2] = [sum2, sum]
+    for (const [i, r] of [...rigs.values()].filter(r => r.spot).entries()) { const a = HALTON(n + i * 5, 5), b = HALTON(n + i * 5, 3); r.spot.position.copy(r.home).add(V((a - 0.5) * 0.5, (b - 0.5) * 0.36, 0).applyQuaternion(r.group.userData.top.quaternion)); r.spot.shadow.needsUpdate = true }
+    view(HALTON(n, 2) - 0.5, HALTON(n, 3) - 0.5); renderer.setRenderTarget(one); renderer.render(scene, lens()); addMat.uniforms.a.value = sum.texture; addMat.uniforms.b.value = one.texture; pass(addMat, sum2); [sum, sum2] = [sum2, sum]
     outMat.uniforms.b.value = sum.texture; outMat.uniforms.n.value = n; outMat.uniforms.k.value = Math.min(1, Math.max(0, (n - 6) / 18)); if (n > 6) pass(outMat, null); view()
   }
-  function settle() { n = 0; moon.position.copy(centre).addScaledVector(MOON, 24); for (const R of rooms.values()) R.light.position.copy(R.home); shade = true }
+  function settle() { n = 0; moon.position.copy(centre).addScaledVector(MOON, 24); for (const R of rooms.values()) R.light.position.copy(R.home); for (const r of rigs.values()) if (r.spot) r.spot.position.copy(r.home); shade = true }
   function tick(now) {
     if (dead) return; raf = requestAnimationFrame(tick); const dt = Math.min(0.25, (now - t0) / 1000); t0 = now; let busy = false
-    if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (controls.update()) busy = true
-    cutaway(); for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
-    for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true } applyLights()
+    if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
+    if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
+    for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
     if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(); if (busy && was) { pace = pace * 0.92 + dt * 0.08; frames++ } was = busy; hooks.onFrame && hooks.onFrame() }
     else if (frames > 24 && pace > 0.03 && sharp > 0.6 && !options.pixelRatio) { sharp *= 0.75; pace = 0.016; frames = 0; resize() } // only at rest, so a camera flight is never cut
@@ -312,16 +365,16 @@ export function createViewer(host, options = {}) {
   }
   let lastMark = null
   const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true); raf = requestAnimationFrame(tick)
-  const screen = p => { const q = p.clone().project(camera); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
+  const screen = p => { const q = p.clone().project(lens()); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
   return {
     canvas, soft, layout, setThings, setLights, setRoute, setCables, zoom, roomOf, hasSlot: id => slots.has(id), highlight: w => { lastMark = w; return highlight(w) },
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
-    spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, rotatePick, pick: id => { if (draft && furniture.has(id)) { draft.pick = id; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
+    spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && furniture.has(id)) { draft.pick = id; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
     stats: () => ({ gpu, n, sharp, pace, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,
-    dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); canvas.remove() }
+    dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
   }
 }
 let able = null // asked once: every probe would hold a graphics context, and browsers allow only a few
