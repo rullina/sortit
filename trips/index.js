@@ -63,7 +63,13 @@ export function fold(events) {
         if (e.legs && e.legs.length > 1 && !trip.departed.size) trip.legs = e.legs
         break
       case 'trip.qty': if (e.n > 1) trip.qty[e.item] = Math.round(e.n); else delete trip.qty[e.item]; break
-      case 'trip.wear': e.on === false ? trip.wear.delete(e.item) : trip.wear.add(e.item); break
+      case 'trip.wear':
+        if (e.on === false) {
+          trip.wear.delete(e.item)
+          trip.wearOff ??= new Map()
+          trip.wearOff.set(e.item, evidence.order.get(e.id).rank)
+        } else trip.wear.add(e.item)
+        break
       case 'trip.need': trip.need = e.on === false ? trip.need.filter(i => i !== e.item) : [...new Set([...trip.need, e.item])]; break
       case 'trip.depart': {
         if (trip.departed.has(e.leg)) break
@@ -195,7 +201,7 @@ function proven(inv, trip, leg, id, requireTrip = false) {
   const start = k ? trip.departed.get(trip.legs[k - 1].id)?.id : trip.planId
   if (!order.has(start)) return false
   const visited = new Set()
-  let staleBag = false
+  let staleBag = false, oldestWearProof = Infinity
   while (!visited.has(id)) {
     visited.add(id)
     const link = inv.hosts.get(id), mark = link || locate(inv, id)
@@ -207,6 +213,10 @@ function proven(inv, trip, leg, id, requireTrip = false) {
     if (!legacy && !after(trip, event, start)) return false
     if (doubtful(inv, trip, id, event, mark.place)) return false
     if (trip.bagChanged && !after(trip, event, trip.bagChanged)) staleBag = true
+    // Cancelling wear invalidates older self and attachment checks below this host.
+    // A direct bag check still stands. Checking the host alone cannot recheck its parts.
+    if (link || mark.place === 'me') oldestWearProof = Math.min(oldestWearProof, order.get(event).rank)
+    if (trip.wearOff?.has(id) && trip.wearOff.get(id) > oldestWearProof) return false
     if (link) { id = link.to; continue }
     if (mark.kind !== 'packed' || (detached.has(id) && !after(trip, event, detached.get(id)))) return false
     if (mark.place === 'me') return inv.places.get('me')?.type === 'person'
