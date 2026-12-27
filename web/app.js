@@ -29,7 +29,7 @@ import { OrderView } from './views/order.js'
 import { pathLabel, project, within, locate } from '../inventory/index.js'
 import { currentLeg, check, stage, due } from '../trips/index.js'
 import { showItemPin } from './orbit.js'
-import { StorageNotice, TripGuide } from './orbit-guide.js'
+import { StorageNotice } from './orbit-guide.js'
 import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
@@ -119,7 +119,6 @@ function Site({ home, store, suffix, was }) {
       <claude-comment></claude-comment>
       <${StorageNotice} />
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
-    ${tab === 'trips' && trip && !draft && !shoot && !round && !journal && !dress && html`<${TripGuide} />`}
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}

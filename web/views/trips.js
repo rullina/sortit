@@ -1,6 +1,7 @@
 // One trip from the list to the empty bag: pack, leave, check again before coming back, put away.
 import { html, useApp, useEffect, useMemo, useState, Icon, Btn, Section, Empty, Modal, Picker } from '../ui.js'
 import { Panel } from './cards.js'
+import { TripGuide } from '../orbit-guide.js'
 import { BagView, Compare } from '../bag.js'
 import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
@@ -72,6 +73,7 @@ function Trip({ trip }) {
       <header style="display:flex;gap:8px;align-items:flex-start"><span class="grow"><h2>${trip.title}</h2><small>${st === 'pack' ? trip.leaveAt ? `${when(trip.leaveAt, now)} · ${left(trip.leaveAt, now)}` : 'время выезда не задано' : st === 'unpack' ? 'вы дома' : `выехали ${when([...trip.departed.values()].at(-1).at, now)}`}</small></span><button class="mini" aria-label="Изменить поездку" onClick=${() => plan(app, trip)}><${Icon} n="edit" s=${16} /></button><button class="mini" aria-label="Новая поездка" onClick=${() => plan(app)}><${Icon} n="plus" s=${16} /></button></header>
       ${app.open.length > 1 && html`<div class="chips">${app.open.map(t => html`<button aria-pressed=${t.id === trip.id} onClick=${() => app.setTripId(t.id)}>${t.title}</button>`)}</div>`}
       <div class="steps" style=${`grid-template-columns:repeat(${steps.length},1fr)`}>${steps.map((s, i) => html`<span title=${s} class=${i === at ? 'now' : i < at ? 'past' : ''}>${s}</span>`)}</div>
+      <${TripGuide} />
       <${Quiet} trip=${trip} />
       ${st === 'pack' && html`<${NextStep} trip=${trip} />`}
       ${st === 'pack' && !!metres && html`<small>По квартире ${num(metres, 0)} м в этом порядке.</small>`}

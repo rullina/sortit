@@ -3,7 +3,7 @@ import { html, useApp, useEffect, useState, useMemo, Icon, Btn, Section, Empty, 
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
 import { contents, childrenOf, locate, within } from '../../inventory/index.js'
 import { orbitWork, selectionPlace, neighborhood } from '../orbit.js'
-import { glyph } from '../orbit-guide.js'
+import { glyph, RoomLens } from '../orbit-guide.js'
 import { stage } from '../../trips/index.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
@@ -104,8 +104,9 @@ function Overview({ work }) {
     <${Back} /><${Departure} work=${work} />
     <div class="orbit-home">
     <div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
+    ${live.length > 0 && html`<${RoomLens} mode="find" title="Найти по комнатам" />`}
     ${!live.length && html`<div class="note orbit-empty"><${Icon} n="orbit" s=${34} /><b>Список пуст.</b>
-      Выберите комнату слева или на плане. Откройте место и нажмите «Положить сюда».
+      <${RoomLens} mode="find" title="Первая вещь в комнате" empty />
       <p>Можно сразу <button class="link" onClick=${() => app.editItem(null)}>добавить вещь</button>,
       <button class="link" onClick=${app.startRound}>обойти квартиру</button> или вставить
       <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</p>
