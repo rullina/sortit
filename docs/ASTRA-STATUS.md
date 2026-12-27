@@ -1,6 +1,8 @@
 # Astra integration status
 
-**Hold for regression fixes and independent review.** Initial planning snapshot for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. No integration candidate selected, assembled or accepted at this checkpoint.
+**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. No integration candidate selected, assembled or accepted at this checkpoint.
+
+HQ reported [draft PR 8](https://github.com/rullina/sortit/pull/8) at checkpoint `2102ce0` against the PR 7 branch. Later local changes require a separate HQ delivery decision.
 
 ## Blocking evidence
 
@@ -41,7 +43,7 @@ The isolated staging baseline passed 19 store and cloud tests. In a full desktop
 
 ## Department 11 · Engine research
 
-This additional track shares 02's engine measurements. It adds one research chat and no duplicate topic IDs. Keep the production engine unchanged while evidence is incomplete.
+This additional track shares 02's engine measurements without duplicating its topic IDs. Keep the production engine unchanged while evidence is incomplete.
 
 | Group | Assignment | State at this checkpoint |
 | --- | --- | --- |
@@ -51,14 +53,27 @@ This additional track shares 02's engine measurements. It adds one research chat
 | 11D | Visual and accessibility parity | Assigned to 03. |
 | 11E | Matched measurements | 02 launched four adapters. No validated ranking. |
 | 11F | Primary-source challenge | Queued behind 01 household research. |
+| 11G | Supplemental lab | Preparing a matched route with live materials and picking. |
 
 Test opaque and transparent picking, live light and shadow costs, resize, camera interruption, context recovery and disabled WebGL. Record engine and host behavior separately. Require at least five matched trials and a gain of at least 20% clear of noise before claiming a speed win. Equal pictures alone leave the choice open.
 
-## Dispatch snapshot · 27 Dec 2026 at 13:52 UTC
+## Release gates added after the initial checkpoint
 
-Seven desktop chats and three native desk workers cover the ten departments. All ten desks opened. Engine research uses the original 02 IDs. Later research assignments and shared recovery support do not expand the 100 topics.
+**Unchecked departures.** On intermediate and return legs, [Leave](../web/views/trips.js) currently writes a loss settlement for each unchecked item. [Trip replay](../trips/index.js) can then report ready. In a three-leg replay, simply removing those settlements omitted the head at the next stop. An unrecognized settlement reason also let readiness pass. Neither change is sufficient.
 
-The launch register and department reports confirm 1 desktop and 19 native topic launches, 25 queued, 5 deferred and 50 assigned without a confirmed separate topic launch. Counts describe topic coverage, not total agents. Evidence may exist before a worker launch is logged. Dispatch does not imply completion or approval.
+06 owns a backward-compatible trip change. Keep the frozen outbound snapshot and distinguish an unchecked departure from an explicit loss. Preserve outstanding units through the next stop, home, reload and backup. Require an explicit resolution for each item. Cancel writes nothing. Undo restores the previous obligation. Keep prior records intact, including explicit losses, and avoid guessing historical intent. 05 checks journal wording and contradictory location evidence. 08 must test G01 separately from the stand, including a failed search in the last pocket or bag and an unrelated cabinet control.
+
+**Solver and adapters.** A synthetic clock matrix covered 13 deadline points with 0, 3 and 31 items. The base failed 22 of 39 cases. Isolated candidate `8c1ba14` passed all 39, including item accounting, nested hosts and exhausted budgets. The independent panel reproduced a cached timeout in the web adapter. Require fresh attempts, cancellation and honest incomplete results before selection.
+
+**Storage and photos.** Independent store probes on `f0278e3` confirmed rejection of failed recovery writes, failed replacement and stale generation or contents. A disappeared primary log and a synthetic future version still need review. Verify the storage event payload reaches the same-generation union repair. Reject stale actions after another tab replaces the active generation. Test simultaneous closure separately.
+
+**Other consumers.** Check charge estimates across equipment, preparation and the UI. Elapsed time cannot establish measured full charge. Require one explicit choice among ambiguous purchases or spare cables. Candidate evidence and reviews remain separate from owner acceptance.
+
+## Dispatch snapshot · 27 Dec 2026 at 14:03 UTC
+
+The ten original departments launched seven desktop chats and three native desk workers. Supplemental teams share existing topics. 02R owns the experiment backlog. 03D covers design alternatives. 08R covers extended QA. 09P recorded six launches across five reviewer topics, including one replacement. 11A and 11G cover engine sources and the supplemental lab. Cross-cutting reliability and review assignments do not add topic IDs.
+
+Launch records and department reports confirm 1 desktop and 45 native topic launches, 23 queued and 31 assigned without a confirmed separate topic launch. Counts describe topic coverage, not total agents. A launch includes interrupted work. Cross-cutting workers may contribute without a dedicated topic launch. Dispatch does not imply completion or approval.
 
 ### 01 · Research · desktop chat
 
@@ -67,12 +82,12 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 | 01.1 | Household inventory apps | Native |  |
 | 01.2 | Professional warehouse practices | Native |  |
 | 01.3 | Travel and field checklists | Native |  |
-| 01.4 | Abandonment | Queued |  |
-| 01.5 | Game and city-builder interfaces | Queued |  |
-| 01.6 | Packing and fragility | Queued |  |
-| 01.7 | Official care manuals | Queued |  |
-| 01.8 | Cables and charging | Queued |  |
-| 01.9 | User complaints | Queued |  |
+| 01.4 | Abandonment | Native |  |
+| 01.5 | Game and city-builder interfaces | Native |  |
+| 01.6 | Packing and fragility | Native |  |
+| 01.7 | Official care manuals | Native |  |
+| 01.8 | Cables and charging | Native |  |
+| 01.9 | User complaints | Native |  |
 | 01.10 | Independent fact-checking | Queued |  |
 
 ### 02 · Engines and experiments · desktop chat
@@ -82,13 +97,13 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 | 02.1 | Three.js | Native |  |
 | 02.2 | Babylon.js | Native |  |
 | 02.3 | PlayCanvas | Native |  |
-| 02.4 | Fourth engine | Native | OGL comparison launched |
-| 02.5 | Fair measurements | Queued | Criteria frozen, comparison pending |
-| 02.6 | Soft items | Deferred |  |
-| 02.7 | Local photo recognition | Deferred |  |
-| 02.8 | Offline phrase intent | Deferred |  |
-| 02.9 | Rapid floorplan creation | Deferred |  |
-| 02.10 | Twenty tiny prototypes | Deferred |  |
+| 02.4 | Fourth engine | Native | OGL trial pinned |
+| 02.5 | Fair measurements | Assigned | Smoke images matched, timing review pending |
+| 02.6 | Soft items | Queued | 02R backlog |
+| 02.7 | Local photo recognition | Queued | 02R backlog |
+| 02.8 | Offline phrase intent | Queued | 02R backlog |
+| 02.9 | Rapid floorplan creation | Queued | 02R backlog |
+| 02.10 | Twenty tiny prototypes | Queued | 02R backlog |
 
 ### 03 · Design studio · native worker
 
@@ -124,13 +139,13 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 05.1 | Single phrase | Native |  |
+| 05.1 | Single phrase | Native | Phrase candidate for QA |
 | 05.2 | Paste list | Queued |  |
 | 05.3 | Shelf walk | Queued |  |
 | 05.4 | Local photos | Native |  |
-| 05.5 | Search | Native |  |
+| 05.5 | Search | Native | Explicit choice candidate held for QA |
 | 05.6 | Corrections and undo | Queued | Separate recovery work in progress |
-| 05.7 | Uncertain and stale locations | Queued |  |
+| 05.7 | Uncertain and stale locations | Native |  |
 | 05.8 | Loans | Queued |  |
 | 05.9 | Journal and past state | Queued |  |
 | 05.10 | Place labels | Queued |  |
@@ -143,9 +158,9 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 | 06.2 | Kits and lists | Assigned |  |
 | 06.3 | Route by room | Assigned |  |
 | 06.4 | Quick exit | Assigned |  |
-| 06.5 | Departure gate | Assigned |  |
+| 06.5 | Departure gate | Native | Unchecked departures and contradictory reports block readiness |
 | 06.6 | Return and unpack | Assigned |  |
-| 06.7 | Five solvers | Assigned | Short-budget defect under investigation |
+| 06.7 | Five solvers | Assigned | Budget fix under review, web cache still unsafe |
 | 06.8 | Folding and compression | Assigned |  |
 | 06.9 | Mass, balance and protection | Assigned |  |
 | 06.10 | Stepwise 3D | Assigned |  |
@@ -154,46 +169,46 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 07.1 | Cable diagram | Queued |  |
-| 07.2 | Compatibility | Native |  |
-| 07.3 | Charge deadline | Native |  |
-| 07.4 | After a break | Queued |  |
-| 07.5 | Cleaning | Queued |  |
+| 07.1 | Cable diagram | Native | Interrupted, follow-up pending |
+| 07.2 | Compatibility | Native | Cable candidate needs browser retest |
+| 07.3 | Charge deadline | Native | Charge consumer still overstates certainty |
+| 07.4 | After a break | Native |  |
+| 07.5 | Cleaning | Native |  |
 | 07.6 | Laundry | Queued |  |
 | 07.7 | Outfits | Queued |  |
-| 07.8 | Stock and purchases | Queued |  |
-| 07.9 | Furniture layouts | Native |  |
+| 07.8 | Stock and purchases | Native |  |
+| 07.9 | Furniture layouts | Native | Layout trial needs browser retest |
 | 07.10 | Home shoot plan | Queued |  |
 
 ### 08 · Independent QA · desktop chat
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 08.1 | Logic and data | Assigned | Module log available |
-| 08.2 | Browser journeys | Assigned |  |
-| 08.3 | Loss and recovery | Assigned | Quota and two-tab failures reproduced |
-| 08.4 | Old records and backups | Assigned |  |
-| 08.5 | 600 items and one year | Assigned |  |
-| 08.6 | Speed and memory | Assigned |  |
-| 08.7 | Browsers and sizes | Assigned |  |
-| 08.8 | Accessibility | Assigned |  |
-| 08.9 | Interrupted and malformed input | Assigned |  |
-| 08.10 | Retest fixes | Assigned |  |
+| 08.1 | Logic and data | Native | 118 module tests passed |
+| 08.2 | Browser journeys | Native | Joint state passed, disabled WebGL logs errors |
+| 08.3 | Loss and recovery | Native | Quota and two-tab failures reproduced |
+| 08.4 | Old records and backups | Native |  |
+| 08.5 | 600 items and one year | Native |  |
+| 08.6 | Speed and memory | Queued |  |
+| 08.7 | Browsers and sizes | Queued |  |
+| 08.8 | Accessibility | Queued |  |
+| 08.9 | Interrupted and malformed input | Queued |  |
+| 08.10 | Retest fixes | Native |  |
 
 ### 09 · Independent jury · native worker
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 09.1 | First use | Assigned |  |
-| 09.2 | Late for a flight | Assigned |  |
-| 09.3 | Low energy | Assigned |  |
-| 09.4 | Film day | Assigned |  |
-| 09.5 | Month away | Assigned |  |
-| 09.6 | Similar cables | Assigned |  |
-| 09.7 | Critical designer | Assigned |  |
-| 09.8 | Skeptical user | Assigned |  |
-| 09.9 | Alternative comparison | Assigned |  |
-| 09.10 | Independent panel | Assigned | Rubric frozen, panel pending |
+| 09.1 | First use | Native |  |
+| 09.2 | Late for a flight | Native |  |
+| 09.3 | Low energy | Native |  |
+| 09.4 | Film day | Native |  |
+| 09.5 | Month away | Queued |  |
+| 09.6 | Similar cables | Queued |  |
+| 09.7 | Critical designer | Queued |  |
+| 09.8 | Skeptical user | Native |  |
+| 09.9 | Alternative comparison | Queued |  |
+| 09.10 | Independent panel | Assigned | 09P active, first reviews on hold |
 
 ### 10 · Integration · desktop chat
 
@@ -201,11 +216,11 @@ The launch register and department reports confirm 1 desktop and 19 native topic
 | --- | --- | --- | --- |
 | 10.1 | Contracts | Native | Interface map and failure probe |
 | 10.2 | Sole integration | Desktop | Initial status and shared rules |
-| 10.3 | Code review | Native |  |
-| 10.4 | Simplification | Native |  |
-| 10.5 | Privacy | Native |  |
-| 10.6 | Visual consistency | Queued |  |
-| 10.7 | Documentation | Queued |  |
+| 10.3 | Code review | Native | Solver consumer review |
+| 10.4 | Simplification | Native | Minimal change review |
+| 10.5 | Privacy | Native | Storage and photo risk audit |
+| 10.6 | Visual consistency | Native | Follow-up needed |
+| 10.7 | Documentation | Native | Follow-up needed |
 | 10.8 | Gallery | Native | Baseline gallery |
 | 10.9 | Status and decisions | Native | Launch audit |
-| 10.10 | Final acceptance | Queued | No approval |
+| 10.10 | Final acceptance | Native | Readiness review only, no approval |
