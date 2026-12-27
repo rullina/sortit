@@ -69,11 +69,14 @@
     const c = [0, 1, 2].map(k => p.c[t[k]] * t[k + 3]), h = [0, 1, 2].map(k => p.h[t[k]])
     return { c, h, axis: p.axis == null ? null : t.indexOf(p.axis) }
   }
-  function raster(prims, turn) {
+  function raster(prims, turn, sampleMesh = false) {
     const ps = prims.map(p => turnPrim(p, turn))
     const lo = [0, 1, 2].map(k => Math.min(...ps.map(p => p.c[k] - p.h[k])))
     const hi = [0, 1, 2].map(k => Math.max(...ps.map(p => p.c[k] + p.h[k])))
-    const w = Math.max(1, Math.ceil(hi[0] - lo[0] - 0.15)), d = Math.max(1, Math.ceil(hi[1] - lo[1] - 0.15))
+    // Only the unedited multi-part catalogue models contain overlapping seam
+    // allowances baked into shipped presets. Never subtract them from real sizes.
+    const cellsAcross = axis => Math.max(1, Math.ceil(hi[axis] - lo[axis] - (sampleMesh ? 0.15 : 1e-9)))
+    const w = cellsAcross(0), d = cellsAcross(1)
     const mx = (hi[0] + lo[0]) / 2, my = (hi[1] + lo[1]) / 2
     const bot = new Float32Array(w * d).fill(1e9), top = new Float32Array(w * d).fill(-1)
     for (let y = 0; y < d; y++) for (let x = 0; x < w; x++) for (const p of ps) {
@@ -114,7 +117,8 @@
         })
       } else {
         const seen = new Set()
-        it.shapes = (t.lay || ['up']).flatMap(k => TURNS[k]).map(turn => raster(t.prims, turn)).filter(s => {
+        const sampleMesh = t.prims.length > 1 && !t.sizeMm && t.scale?.every(v => v === 1)
+        it.shapes = (t.lay || ['up']).flatMap(k => TURNS[k]).map(turn => raster(t.prims, turn, sampleMesh)).filter(s => {
           const key = s.w + 'x' + s.d + ':' + Array.from(s.bot, (v, i) => v.toFixed(1) + '/' + s.top[i].toFixed(1)).join()
           return !seen.has(key) && seen.add(key)
         })
@@ -275,6 +279,8 @@
   // exact resting place of one candidate; strict = refuse overflow and unstable footing
   function settle(bag, h, owner, items, it, c, p, strict) {
     const { W, ceil } = bag, s = it.shapes[c.si], n = s.w * s.d
+    if (!Number.isInteger(c.x0) || !Number.isInteger(c.y0) || c.x0 < 0 || c.y0 < 0 ||
+        c.x0 + s.w > W || c.y0 + s.d > bag.D) return null
     if (bag.span) {
       const [x, y, z] = s.size
       if (c.x0 * 10 + x > bag.span[0] || c.y0 * 10 + y > bag.span[1] || z > bag.span[2]) return null
@@ -401,7 +407,7 @@
     const sorted = [...things].sort((a, b) => (b.pocketSize || [0, 0])[1] - (a.pocketSize || [0, 0])[1])
     for (const t of sorted) {
       const reject = reason => issues.push({ id: t.id, reason })
-      if (bagSpec.invalidPockets || t.needsCase) { reject('unknown'); continue }
+      if (bagSpec.invalidSize || bagSpec.invalidPockets || t.needsCase) { reject('unknown'); continue }
       if ('envelopeMm' in t || measured(bagSpec) || room.some(p => measured(p) && t.pocket?.includes(p.id))) {
         const target = t.target == null ? bagSpec : room.find(p => p.id === t.target)
         const span = aperture(target)

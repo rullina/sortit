@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { toPack } from './bag-input.js'
 import { fit, loadOf, preview, request, status } from './bag-plan.js'
 import { searchLane } from './bag-search.js'
-import { specOf } from './bags.js'
+import { plannerSpecOf as specOf } from './bags.js'
 
 const require = createRequire(import.meta.url)
 const { packing: p, asset } = require('../contracts/v1/room-trip.json')
@@ -14,6 +14,30 @@ const item = { id: p.item, label: 'G01', pack: 'head', sizeMm: asset.sizeMm, mas
 const compartment = { innerMm: p.innerMm, clearOpeningMm: p.clearOpeningMm }
 const bag = (edit = {}) => ({ look: 'backpack', pockets: [{ id: p.pocket, ...compartment, ...edit }] })
 const convert = i => toPack(i, Catalog)
+test('06L raw 201 mm prism cannot use a 200 mm grid, including replay', () => {
+  const spec = { w: 20, d: 10, h: 10, corner: 0, rbx: 0, rby: 0, rtx: 0, rty: 0 }
+  const box = w => ({ id: 'box', kg: 0.02, lay: ['up'], prims: [{ c: [0, 0, 0], h: [w / 20, 5, 5] }] })
+  const trial = w => Solver.solve(spec, [box(w)], { ms: 30, seed: 7 })
+  const exact = trial(200)
+  assert.equal(exact.plan.length, 1)
+  assert.deepEqual(trial(201).left, ['box'])
+  const replay = Solver.replay(Solver.makeBag(spec), Solver.prepare([box(201)]), exact.plan, 0)
+  assert.deepEqual(replay.placed, [])
+})
+
+test('ordinary bag sizes and protected dimensions never round down a 201 mm item to 200', () => {
+  const place = { look: 'backpack', sizeMm: [200, 100, 250] }
+  const box = { id: 'box', label: 'Box', sizeMm: [201, 50, 201] }
+  assert.equal(run(place, [{ ...box, sizeMm: [200, 50, 200] }]).fit, 'estimate')
+  assert.equal(run(place, [box]).fit, 'partial')
+  const measured = { innerMm: [200, 100, 100], clearOpeningMm: [200, 100] }
+  const fixed = { ...box, rotation: 'fixed', envelopeMm: [201, 100, 100] }
+  assert.equal(run({ sizeMm: measured.innerMm }, [{ ...box, sizeMm: fixed.envelopeMm }]).fit, 'unknown')
+  assert.equal(run({ sizeMm: [200, null, 250] }, [box]).fit, 'unknown')
+  assert.equal(run(measured, [fixed]).fit, 'blocked')
+  assert.equal(run(measured, [box]).fit, 'unknown')
+  assert.equal(run(measured, [{ ...fixed, envelopeMm: [200, 100, 100] }]).fit, 'candidate')
+})
 test.beforeEach(t => {
   let ticks = 0
   t.mock.method(performance, 'now', () => ++ticks)
