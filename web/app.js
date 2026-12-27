@@ -160,12 +160,11 @@ function Site({ home, store, suffix, was }) {
   const pins = [...tags, ...(mark?.exact || mark?.place ? [{ key: 'pin', at: v => pinPoint(v, mark), body: html`<div class="pinned">${mark.item ? drawn.items.get(mark.item).label : drawn.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${ready} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top" data-view=${overview ? 'overview' : homeView ? 'selection' : tab}>${store.readOnly ? html`<button class="btn soft small" style="height:46px;flex:none;text-align:center" aria-label="Только просмотр" title=${readerNotice()} onClick=${() => setDialog({ type: "menu" })}><span><span>Только просмотр</span>${snapshot && html`<br /><small>${snapshot.short}</small>`}</span></button>` : html`<div class="logo">sortit<i></i></div>`}
-      <div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32">
+    <header class="top" data-view=${overview ? 'overview' : homeView ? 'selection' : tab}>${store.readOnly ? html`<button class="btn soft small" style="height:46px;flex:none;text-align:center" aria-label="Только просмотр" title=${readerNotice()} onClick=${() => setDialog({ type: "menu" })}><span><span>Только просмотр</span>${snapshot && html`<br /><small>${snapshot.short}</small>`}</span></button>` : html`<div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32">
         <path d="M16 1 31 9 16 17 1 9Z" fill="#ffe2a1"/>
         <path d="M1 12 14.5 19V31L1 24Z" fill="#ed9952"/>
         <path d="m17.5 19 13.5-7v12l-5 2.6v-7.2l-4 2.2v7.1L17.5 31Z" fill="#ffc16e"/>
-      </svg>sortit</div>
+      </svg>sortit</div>`}
       <nav class="tabs glass" role="tablist" onKeyDown=${moveTab} aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
