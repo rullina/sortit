@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-mode="loading">
+<meta charset="utf-8">
+<title>Sortit • Evening studio • Recovery lab</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#101725;color:#ecf1f6;margin:0;font:16px/1.5 'Segoe UI',sans-serif}
+main{width:1252px;margin:36px auto}header,article,nav,form{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;margin-bottom:16px}header strong{font-size:22px}
+aside{width:280px;padding:8px 0 8px 20px}small{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#9ab2bd}
+h1{font-size:26px;font-weight:500;line-height:1.2;margin:10px 0}p{color:#c5d5e1;margin:10px 0 20px}
+canvas{width:960px;height:540px;display:block}a,button,input{font:inherit;color:inherit;background:#1c2c3c;border:1px solid #34465a;border-radius:7px;padding:8px 14px;text-decoration:none}
+input{min-width:0;width:155px}button,a{cursor:pointer}a[aria-current],button[aria-pressed=true]{color:#17212b;background:#f5bd79}
+button:hover,a:hover{border-color:#ffd29c}hr{border:0;border-top:1px solid #34465a;margin:26px 0}nav{margin-top:15px}
+#status{color:#85d5cb}#why{color:#f7c47d}#controls{gap:7px}#controls a{padding:7px 11px}
+figure{margin:0;position:relative;flex:none;background:#172536}
+figcaption{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;padding:48px;text-align:center}
+figcaption strong{font-size:28px}#message{max-width:560px}#retry{color:#17212b;background:#f5bd79}
+html:not([data-mode=ready]) canvas{visibility:hidden}
+html[data-mode=ready] figcaption,[hidden]{display:none}
+button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #9de8dd;outline-offset:2px}
+#views{display:flex;gap:12px}#tour{margin-left:auto}
+</style>
+<main>
+<header><strong>Sortit &nbsp; / &nbsp; Evening studio</strong><small id="status" role="status">Loading</small></header>
+<article><figure><canvas width="960" height="540" aria-label="Synthetic room"></canvas>
+<figcaption><small>Recovery lab · Synthetic scene</small><strong id="notice">Opening replay</strong>
+<p id="message" role="status">Reading the local fixture.</p><button id="retry" hidden>Retry 3D</button></figcaption></figure>
+<aside><small>Detachable head · G01</small><h1 id="where"></h1><p id="why"></p>
+<small>Replay observation</small><nav id="controls"></nav><hr>
+<form hidden><input aria-label="Find stable ID" placeholder="head" value="head"><button>Find</button></form>
+<p id="result" role="status"></p>
+<small>Read-only fixture</small><p>Viewing a location never confirms a move.</p></aside></article>
+<nav aria-label="Camera"><span id="views"></span><button id="tour" hidden>Play route</button></nav>
+</main><script type="module" src="/host.js"></script>
+</html>
