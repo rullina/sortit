@@ -185,9 +185,11 @@ export function createViewer(host, options = {}) {
   const dirOf = (az, el) => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
   function pose(points, az, el, pad = 1.08) { // distance at which all points fit the free part of the canvas
     const d = dirOf(az, el), c = points.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / points.length), cam = camera.clone(); cam.position.copy(c).add(d.clone().multiplyScalar(20)); cam.lookAt(c); cam.updateMatrixWorld()
-    const inv = cam.matrixWorldInverse, t = Math.tan(camera.fov * Math.PI / 360), q = points.map(p => p.clone().applyMatrix4(inv)); let xs = q.map(p => p.x), ys = q.map(p => p.y); const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2
-    const right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion); c.addScaledVector(right, cx).addScaledVector(up, cy); let D = 2.4; const fx = Math.max(0.3, 1 - (inset[1] + inset[3]) / Math.max(1, host.clientWidth)), fy = Math.max(0.3, 1 - (inset[0] + inset[2]) / Math.max(1, host.clientHeight))
-    for (const p of q) D = Math.max(D, (Math.abs(p.x - cx) / (t * camera.aspect * fx) + p.z + 20) * pad, (Math.abs(p.y - cy) / (t * fy) + p.z + 20) * pad)
+    const inv = cam.matrixWorldInverse, t = Math.tan(camera.fov * Math.PI / 360), q = points.map(p => p.clone().applyMatrix4(inv))
+    const fx = Math.max(0.3, 1 - (inset[1] + inset[3]) / Math.max(1, host.clientWidth)), fy = Math.max(0.3, 1 - (inset[0] + inset[2]) / Math.max(1, host.clientHeight))
+    const span = (k, s) => { const hi = Math.max(...q.map(p => p[k] + (p.z + 20) * s)), lo = Math.min(...q.map(p => p[k] - (p.z + 20) * s)); return [(hi + lo) / 2, (hi - lo) / 2 / s] } // nearer points look wider, so both edges are measured in perspective
+    const [cx, dx] = span('x', t * camera.aspect * fx), [cy, dy] = span('y', t * fy), D = Math.max(2.4, dx * pad, dy * pad)
+    c.addScaledVector(V(1, 0, 0).applyQuaternion(cam.quaternion), cx).addScaledVector(V(0, 1, 0).applyQuaternion(cam.quaternion), cy)
     const k = d.y > 0.05 ? c.y / d.y : 0; return { at: c.clone().addScaledVector(d, D), to: c.clone().addScaledVector(d, -k) } // the target sits on the floor so that panning feels right
   }
   const cloud = (rects, h) => rects.flatMap(([a, b, c, d]) => [a, c].flatMap(x => [b, d].flatMap(z => [V(x, 0, z), V(x, h, z)])))
@@ -201,7 +203,7 @@ export function createViewer(host, options = {}) {
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
     if (t && t.room) return focus({ room: t.room }, fast)
-    last = { all: true }; go(pose(cloud([box], 0.6), az, el, top ? 1.07 : 1.03), fast)
+    last = { all: true }; go(pose(cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), az, el, top ? 1.08 : 1.1), fast)
   }
   controls.addEventListener('start', () => { flight = null; hooks.onGrab && hooks.onGrab() }); controls.addEventListener('change', () => touch())
 

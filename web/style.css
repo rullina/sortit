@@ -53,3 +53,4 @@ input[type=range]{accent-color:var(--amber);height:24px}
 .plan2d{position:absolute;inset:74px calc(var(--right) + 32px) 70px calc(var(--left) + 32px)}.plan2d svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:1330px){.dock{gap:6px}.dock button{padding:0 8px;min-width:32px}.dock .long{display:none}}
+.command form input:focus-visible{outline:0}

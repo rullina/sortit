@@ -156,8 +156,13 @@ export function parse(text, ctx) {
     if (s.verb === 'detach' && !where.length && !s.home) return { ...base, status: found.length === 1 ? 'ready' : 'pending', ask: 'item', items: found, places: [], event: found.length === 1 ? { kind: 'detached', item: found[0].id } : null }
     const spots = s.home ? (found.length === 1 && found[0].home ? places.filter(p => p.id === found[0].home) : []) : where
     const ok = found.length === 1 && spots.length === 1
-    return { ...base, status: ok ? 'ready' : 'pending', ask: found.length > 1 ? 'item' : 'place', items: found, places: spots, event: ok ? { kind: 'seen', item: found[0].id, place: spots[0].id } : null }
+    return { ...base, status: ok ? 'ready' : 'pending', ask: found.length > 1 ? 'item' : 'place', items: found, places: spots, missing: s.place.length && !where.length ? spokenPlace(s) : '', event: ok ? { kind: 'seen', item: found[0].id, place: spots[0].id } : null }
   }
+}
+function spokenPlace(s) { // the place as it was said, when nothing in the flat has such a name
+  const out = []; let on = false
+  for (const w of words(s.text)) { if (PLACE_PREP.has(w)) on = true; else if (verbOf(w) || OTHER_PREP.has(w)) on = false; else if (on && !NOISE.has(w)) out.push(w) }
+  return out.join(' ')
 }
 function spoken(s) { // the name as it was said, for a thing we do not know yet
   const keep = []; let skip = false
