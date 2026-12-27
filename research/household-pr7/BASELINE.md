@@ -20,7 +20,8 @@ Follow trips/index.test.js:8–22 with fromFixture, prefix through obs4 for out 
 | Not found in cab | no applicable doubt, ready true | Keep ready |
 | Fresh packed at front | doubt false, ready true | Keep ready |
 
-The problem is the conflict, not proof of physical loss. inventory/index.js:148–159 restricts doubt to relevant containment for a direct sighting. trips/index.js:69–77 ignores that doubt, while trouble at 137–141 uses it. Check explicit exceptions separately and preserve historic snapshots. Test a doubtful host and a doubtful attached part independently. Do not let an unrelated search create a conflict via attachment inheritance. Those attachment cases remain unverified here.
+The problem is the conflict, not proof of physical loss. inventory/index.js:148–159 restricts doubt to relevant containment for a direct sighting. trips/index.js:69–77 ignores that doubt, while trouble at 137–141 uses it. Check explicit exceptions separately and preserve historic snapshots. Test a doubtful host and a doubtful attached part independently. Do not let an unrelated search create a conflict via attachment inheritance.
+**Attachment correction, 13:55 UTC.** Replayed obs2, accepted attached(head, stand, out), packed(stand, bag, out), then absent. For an attached head, absent at cab, front or bag sets head doubt true in all three cases. For a missing stand only bag sets stand doubt true and the attached head still has no own doubt. All six cases still return ready and take both. A blanket test on the head's doubt alone would wrongly reopen a cabinet search and miss a contradicted host. Check the effective location against the reported place at each attachment link, then require a valid chain. Front is a narrower search than the whole bag. These are synthetic module outcomes, not a UI claim. See attachment.log and [the discrepancy review rationale](1.2.md).
 
 ### B. Old picture in a fresh backup
 
@@ -38,6 +39,8 @@ Use web/store.test.js:12–21 memory adapter. Save the demo seed, readBackup(sto
 | Throwing | undefined | write | s03 / cab / cab |
 
 web/store.js:18,38–40 and web/views/dialogs.js:95. This is a module fault injection. The dialog success path is a source observation. The ordinary send test catches persistence failure, but replace discards save status and changes generation before durable success. Test staging the write before swapping views, handling a failed recovery copy separately, and preventing photo import on failed replacement. Require a visible failure, retry or local export, original history intact and no false success. Keep the proven ordinary send path. [HTML storage failure](https://html.spec.whatwg.org/multipage/webstorage.html#the-storage-interface). [MDN storage policy](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) describes best effort and notes eviction can be rare. This experiment measures no real-world incidence.
+
+**Independent browser evidence.** Desk 08 ran the inverse location change in disposable Chrome on PR7. HQ/workers/08/03/quota-import.json and repeat/quota-import.json show the imported cabinet after a quota failure, a success notification and the previous shelf on reopening. The old durable generation survived. An ordinary edit instead showed a temporary-storage warning. This corroborates the replacement-specific problem. Desk 08 owns those receipts and retests.
 
 ## Which packing work is live
 
