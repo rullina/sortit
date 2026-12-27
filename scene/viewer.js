@@ -141,15 +141,19 @@ export function createViewer(host, options = {}) {
     for (const [place, list] of groups) {
       arrange(slots.get(place)[0], list).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a))
     }
-    let changed = false; const drop = T => { thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
+    let changed = false; const drop = T => { stopFlight(T.group); thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
     for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
     for (const [key, a] of wanted) {
-      const sign = [a.o.look, a.o.color, a.o.sizeMm].join(); let T = things.get(key)
+      const sign = [a.o.look, a.o.color, a.o.sizeMm, a.o.look === 'stand' && a.s.h].join(); let T = things.get(key)
       if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h: a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
       T.to = a; const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
       if (T.scale !== a.k || T.group.position.distanceTo(goal) > 0.001 || Math.abs(T.group.rotation.y - ry - (a.o.turn || 0)) > 0.001) changed = true
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
-      if (T.fresh || calm) { T.group.position.copy(goal); T.fresh = false } else if (T.group.position.distanceTo(goal) > 0.01) fly(T.group, goal)
+      if (T.fresh || calm || draft || T.group.position.distanceTo(goal) <= 0.01) {
+        stopFlight(T.group)
+        T.group.position.copy(goal)
+        T.fresh = false
+      } else fly(T.group, goal)
     }
     homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed)
     if (lastMark) highlight(lastMark)
@@ -201,7 +205,14 @@ export function createViewer(host, options = {}) {
     }
     return null
   }
-  function whereIs(id) { const T = things.get('item:' + id); if (T) return { foot: T.group.position.clone(), size: Math.max(...footprint(state.items.find(i => i.id === id)).slice(0, 2)) * T.scale * 0.62 + 0.03, p: V(T.to ? T.group.position.x : 0, T.group.position.y + footprint(state.items.find(i => i.id === id))[2] * T.scale, T.group.position.z), ry: T.group.rotation.y, exact: true, F: T.to.s.F }; const pl = homeOf.get(id); return pl ? spotOf(pl) : null }
+  function whereIs(id) {
+    const T = things.get('item:' + id)
+    if (!T) return spotOf(homeOf.get(id))
+    const [w, d, h] = footprint(T.to.o), foot = T.group.position.clone()
+    const height = T.to.o.look === 'stand' ? Math.min(h, T.to.s.h || h) : h
+    return { foot, size: Math.max(w, d) * T.scale * 0.62 + 0.03,
+      p: foot.clone().add(V(0, height * T.scale, 0)), ry: T.group.rotation.y, exact: true, F: T.to.s.F }
+  }
   function roomOf(place) { for (let p = place, n = 0; p && n < 20; n++) { if (rooms.has(p)) return p; const s = slots.get(p); if (s && s[0].F && s[0].F.room) return s[0].F.room; if (s) { const r = roomAt(layout, s[0].pos[0], s[0].pos[2]); if (r) return r } p = (placeOf(p) || {}).parent } return null }
 
   // ---- marks: search beam, soft frame around a cabinet, route, cables
@@ -283,7 +294,11 @@ export function createViewer(host, options = {}) {
     const k = d.y > 0.05 ? c.y / d.y : 0; return { at: c.clone().addScaledVector(d, D), to: c.clone().addScaledVector(d, -k) } // the target sits on the floor so that panning feels right
   }
   const cloud = (rects, h) => rects.flatMap(([a, b, c, d]) => [a, c].flatMap(x => [b, d].flatMap(z => [V(x, 0, z), V(x, h, z)])))
-  function fly(obj, goal) { anims.push({ obj, a: obj.position.clone(), b: goal.clone(), t: 0, lift: 0.35 }) }
+  function stopFlight(obj) {
+    const i = anims.findIndex(a => a.obj === obj)
+    if (i >= 0) anims.splice(i, 1)
+  }
+  function fly(obj, goal) { stopFlight(obj); anims.push({ obj, a: obj.position.clone(), b: goal.clone(), t: 0, lift: 0.35 }) }
   const anims = []
   function go(p, fast) { if (calm || fast) { camera.position.copy(p.at); controls.target.copy(p.to); camera.lookAt(p.to); controls.update(); flight = null } else flight = { a: camera.position.clone(), b: p.at, c: controls.target.clone(), d: p.to, t: 0 }; touch() }
   let last = { all: true }
@@ -291,7 +306,15 @@ export function createViewer(host, options = {}) {
     last = what; const top = mode === 'top', az = top ? 0 : isoAz, el = top ? 1.5 : layout.view?.el ?? 0.8
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
-    if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : focusElevation(t)), fast) }
+    if (t && !t.room) {
+      const s = t.size ? Math.min(0.72, Math.max(0.33, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
+      const p = t.p, face = t.F ? t.ry : az
+      const delta = Math.atan2(Math.sin(az - face), Math.cos(az - face))
+      const a = top ? 0 : face + (Math.abs(delta) < 0.9 ? delta * 0.6 : 0.42 * Math.sign(delta || 1))
+      const low = Math.min(p.y - s * 0.5, t.foot ? t.foot.y - 0.12 : p.y)
+      const points = [p.x - s, p.x + s].flatMap(x => [p.z - s, p.z + s].flatMap(z => [V(x, low, z), V(x, p.y + s * 0.6, z)]))
+      return go(pose(points, a, top ? 1.5 : focusElevation(t)), fast)
+    }
     if (t && t.room) return focus({ room: t.room }, fast)
     const far = top ? [] : tall.filter(T => T.out.dot(dirOf(az, el)) < 0).flatMap(T => cloud([layout.walls[T.i].r], T.h)) // the walls behind stand higher than the cut ones
     last = { all: true }; go(pose([...cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), ...far], az, el, top ? 1.08 : 1.06), fast)

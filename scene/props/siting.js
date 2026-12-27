@@ -16,7 +16,9 @@ export function linkPoint(spot) {
 }
 
 export function focusElevation(t) {
+  if (t.F?.f.shelves) return t.exact ? 0.29 : 0.36
   if (!t.exact) return 0.5
+  if (t.foot && t.p?.y - t.foot.y > 0.8) return 0.88
   if (t.foot && t.F?.f.type === 'desk' && t.size < 0.17) return 1.45
   return 0.62
 }
