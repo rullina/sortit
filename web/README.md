@@ -23,6 +23,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `views/notes.js` takes a text dictated elsewhere and pasted here. Every line shows what was understood and can be changed or left out before anything is written.
 - `views/prepare.js` shows the way to the door by the clock: charging, laundry, cables, collecting, the last round, and trips that want the same thing or bag. The rules are in `trips/prepare.js`, all times are estimates.
 - `views/dress.js` answers what to put on. `care/outfits.js` keeps outfits, says which are clean and at hand, and offers another thing of the same kind. In the evening each thing goes back or to the wash. Of a counted thing, such as socks, only one becomes worn.
+- `views/after.js` has the look around before leaving a stop, a welcome after a pause of five days, and the question about a trip whose time has passed. The rules are in `trips/after.js`. Silence is never read as an answer.
 - `views/supplies.js` is the list to buy. `care/supplies.js` reads the amounts of a thing from the log, estimates when it runs out from the pace of use, and hears phrases such as «кончились салфетки».
 - `care/clothes.js` keeps clean, worn and washing apart from where a thing lies. `care/howto.js` holds ready chores with a technique and its source.
 - `views/setups.js` lays a cable straight or along the walls, estimates the length and what lies where people walk, and remembers setups. A trip that takes a connected device away writes the cables down as pulled out, and at home the same setup is put together step by step.
@@ -41,7 +42,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # eighteen browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # nineteen browser scenarios, needs Playwright
 ```
 
 ## Known limits

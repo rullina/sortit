@@ -7,6 +7,7 @@ import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
 import { Loans } from './loans.js'
 import { NextStep } from './prepare.js'
+import { Back } from './after.js'
 import { things, count, when, left } from '../format.js'
 
 export function HomeView() {
@@ -34,9 +35,9 @@ function Overview() {
   const apart = live.filter(i => i.critical && i.fits && inv.items.get(i.fits) && !inv.items.get(i.fits).retired && !locate(inv, i.id)?.attached && locate(inv, i.id)?.place !== locate(inv, i.fits)?.place), doubts = live.filter(i => locate(inv, i.id)?.doubt), old = live.filter(i => { const l = locate(inv, i.id); return !l || !l.at || now - new Date(l.at) > 14 * 864e5 })
   const low = trip && c ? trip.need.filter(id => inv.items.get(id)?.power && ['low', 'partial'].includes(powerState(gear.readings.get(id))) && !gear.charging.has(id)) : []
   return html`<${Panel} label="Обзор">
-    <${Start} /><div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
+    <${Back} /><${Start} /><div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
     ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
-    <div class="two"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div><button class="link" style="justify-self:start;align-self:flex-start" onClick=${app.startJournal}>Журнал: что и когда записано</button>
+    <div class="pair"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div><button class="link" style="justify-self:start;align-self:flex-start" onClick=${app.startJournal}>Журнал: что и когда записано</button>
     ${c && (c.missing.length > 0 ? html`<${Section} title=${trip.title} aside=${html`<button class="link" onClick=${() => app.go('trips')}>Собрать</button>`}><p>${st === 'pack' ? `Осталось взять: ${things(c.missing.length)}${trip.leaveAt ? `, выезд ${left(trip.leaveAt, now)}` : ''}.` : `Обратно ещё не проверено: ${things(c.missing.length)}.`}</p><div class="progress"><i style=${`width:${100 * c.packed.length / Math.max(1, c.packed.length + c.missing.length)}%`}></i></div>${st === 'pack' && html`<${NextStep} trip=${trip} />`}</${Section}>` : html`<div class="note good"><b>${trip.title}:</b> всё в рюкзаке.</div>`)}
     ${!!apart.length && html`<${Section} title="Хранится отдельно"><${More} list=${apart} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`} /></${Section}>`}
     ${!!low.length && !trip.leaveAt && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}

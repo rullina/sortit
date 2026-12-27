@@ -3,9 +3,10 @@ import { ordered } from '../inventory/index.js'
 import { SETTLE } from '../trips/index.js'
 import { STATES } from '../care/clothes.js'
 import { count, things } from './format.js'
+import { SPOTS } from '../trips/after.js'
 
 // records that can be taken back at any time: they say something about a moment. Adding and editing is changed in its own form
-const LOOSE = new Set(['seen', 'packed', 'absent', 'attached', 'detached', 'item.retire', 'place.move', 'cloth.set', 'outfit.worn', 'charge.reading', 'charge.start', 'charge.stop', 'link.add', 'link.cut', 'link.edit', 'care.done', 'zone.checked', 'furn.edit', 'finish.set', 'trip.settle', 'trip.need', 'trip.gain', 'trip.depart', 'trip.home', 'trip.close', 'buy.add', 'buy.done', 'buy.drop'])
+const LOOSE = new Set(['seen', 'packed', 'absent', 'attached', 'detached', 'item.retire', 'place.move', 'cloth.set', 'outfit.worn', 'charge.reading', 'charge.start', 'charge.stop', 'link.add', 'link.cut', 'link.edit', 'care.done', 'zone.checked', 'furn.edit', 'finish.set', 'trip.settle', 'trip.need', 'trip.gain', 'trip.look', 'trip.depart', 'trip.home', 'trip.close', 'buy.add', 'buy.done', 'buy.drop'])
 const ICON = { seen: 'pin', packed: 'bag', absent: 'warn', attached: 'link', detached: 'link', cloth: 'shirt', outfit: 'shirt', charge: 'bolt', charger: 'bolt', link: 'wire', setup: 'wire', care: 'broom', zone: 'check', furn: 'sofa', finish: 'sofa', trip: 'bag', kit: 'list', shoot: 'camera', buy: 'box', item: 'box', place: 'pin', device: 'edit' }
 
 export function names(log) { // every name that was ever given, also of what is gone
@@ -18,6 +19,7 @@ export function describe(events, name, path) {
   if (e = one('trip.depart')) return `${say(e.trip)}: ${e.leg === 'out' ? 'выезд' : e.leg === 'back' ? 'домой' : 'дальше'}, с собой ${things((e.took || []).length)}${e.without?.length ? `, без ${count(e.without.length, 'вещи', 'вещей', 'вещей')}` : ''}`
   if (e = one('trip.home')) return `${say(e.trip)}: дома`
   if (e = one('trip.close')) return `${say(e.trip)}: закрыта`
+  if (e = one('trip.look')) return `${SPOTS.find(s => s.id === e.spot)?.label || 'Место'}: ${e.on === false ? 'посмотреть ещё раз' : 'осмотрено'}`
   if (e = one('trip.settle')) return `${say(e.item)}: ${e.as ? SETTLE[e.as]?.label.toLowerCase() || 'отмечено' : 'снова в списке'}`
   if (e = one('trip.gain')) return `Появилось в поездке: ${items(by('trip.gain'))}`
   if (e = one('setup.save')) return `Схема «${e.label}», ${count((e.links || []).length, 'провод', 'провода', 'проводов')}`

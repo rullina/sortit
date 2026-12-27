@@ -15,7 +15,7 @@ export function fold(events) {
     if (voided.has(e.id) || done.has(e.id) || !String(e.kind).startsWith('trip.')) continue
     done.add(e.id)
     if (e.kind === 'trip.plan') {
-      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), home: null, closed: null, planned: t })
+      if (!trips.has(e.trip)) trips.set(e.trip, { id: e.trip, title: e.title, leaveAt: e.leaveAt ?? null, bag: e.bag ?? null, legs: e.legs && e.legs.length > 1 ? e.legs : LEGS, need: [...new Set(e.need || [])], nights: e.nights || 0, qty: { ...e.qty }, wear: new Set(e.wear || []), departed: new Map(), gained: new Map(), settled: new Map(), looked: new Map(), home: null, closed: null, planned: t, example: e.source === 'example' })
       continue
     }
     const trip = trips.get(e.trip); if (!trip) continue
@@ -27,6 +27,7 @@ export function fold(events) {
       case 'trip.depart': trip.departed.set(e.leg, { took: [...(e.took || [])], without: [...(e.without || [])], at: t, id: e.id }); break
       case 'trip.gain': trip.gained.set(e.item, { leg: e.leg, at: t, how: e.how || 'bought' }); break
       case 'trip.settle': if (e.as) trip.settled.set(e.item, { as: e.as, at: t, leg: e.leg, note: e.note, id: e.id }); else trip.settled.delete(e.item); break
+      case 'trip.look': { const s = trip.looked.get(e.leg) || new Set(); e.on === false ? s.delete(e.spot) : s.add(e.spot); trip.looked.set(e.leg, s); break }
       case 'trip.home': trip.home = { at: t, id: e.id }; break
       case 'trip.close': trip.closed = { at: t, id: e.id }; break
     }
@@ -108,9 +109,11 @@ export function route(inv, trip, leg, roomOf) {
   return stops
 }
 
+// what the bag held when it was last checked. The way back may have gone unchecked, then it is the list of the way there
+export const lastTaken = trip => [...trip.departed.values()].at(-1)?.took || []
 // After coming home: what is still in the bag and where each thing lives.
 export function unpacking(inv, trip) {
-  const last = trip.departed.get(trip.legs.at(-1).id), took = last ? last.took : []
+  const took = lastTaken(trip)
   return took.map(id => {
     const l = locate(inv, id), inBag = !!(l && l.place && trip.bag && (l.kind === 'packed' || within(inv, l.place, trip.bag)))
     return { item: id, home: inv.items.get(id)?.home ?? null, put: !inBag, at: l && l.place }
