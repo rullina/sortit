@@ -2,10 +2,12 @@
 // The browser copy stays the first one: the site works the same without this file.
 //   head/current                { gen }            which log is the current one
 //   gens/<gen>/parts/<part>     { events: [...] }  the start of the log in pieces, then one growing piece per browser
-const PIECE = 200, FULL = 120000
-export async function connect(store, db, { device, onState = () => {}, onForeign = () => {} }) {
-  const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false
-  const fail = e => { dead = e && e.code === 'revoked' || e && e.code === 'not_granted'; onState('error', e) }
+const PIECE = 200, FULL = 120000 // events in a base piece; characters in a growing one, documents of the store are capped
+const nothing = { read: () => null, write: () => {} }
+// started keeps the name of a log that was begun on purpose and has not reached the store yet, so a closed page does not bring the old one back
+export async function connect(store, db, { device, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
+  const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false, timer = 0
+  const fail = e => { dead = e && e.code === 'revoked' || e && e.code === 'not_granted'; onState('error', e); clearTimeout(timer); if (!dead) { timer = setTimeout(retry, again); timer.unref?.() } }
   const parts = gen => db.collection(`gens/${gen}/parts`), queue = f => { busy = busy.then(f).catch(fail); return busy }
   function follow(gen) { // listen to all pieces of one log
     if (following === gen) return; stop && stop(); following = gen; docs = new Map(); sure = false
@@ -19,21 +21,25 @@ export async function connect(store, db, { device, onState = () => {}, onForeign
     if (dead || !sure || following !== store.gen) return
     queue(async () => {
       if (following !== store.gen) return; let n = 0; while (docs.has(`${device}-${n + 1}`)) n++
-      const mine = `${device}-${n}`, there = new Set([...docs].filter(([id]) => id !== mine).flatMap(([, l]) => l.map(e => e.id))), events = store.log.filter(e => !there.has(e.id)), had = docs.get(mine) || []
-      if (events.length === had.length) return onState('saved'); const fresh = JSON.stringify(had).length > FULL, body = fresh ? events.filter(e => !had.some(h => h.id === e.id)) : events, id = fresh ? `${device}-${n + 1}` : mine
-      onState('saving'); await parts(store.gen).doc(id).set({ events: body }); docs.set(id, body); onState('saved')
+      const mine = `${device}-${n}`, there = new Set([...docs.values()].flat().map(e => e.id)), gen = store.gen, rest = store.log.filter(e => !there.has(e.id)); let body = [...docs.get(mine) || []], size = JSON.stringify(body).length
+      if (!rest.length) return onState('saved'); onState('saving')
+      const write = async () => { const id = `${device}-${n}`; await parts(gen).doc(id).set({ events: body }); if (following === gen) docs.set(id, body) }
+      for (const [i, e] of rest.entries()) { if (size > FULL) { if (i) await write(); n++; body = []; size = 0 } body.push(e); size += JSON.stringify(e).length }
+      await write(); onState('saved')
     })
   }
   const begin = () => queue(async () => { // the first real record, or a deliberate fresh start
-    const gen = store.gen, log = [...store.log]; if (head === gen) return; onState('saving')
+    const gen = store.gen, log = [...store.log]; if (head === gen) return started.write(null); started.write(gen); onState('saving')
     for (let i = 0; i * PIECE < log.length || i === 0; i++) await parts(gen).doc(`base-${String(i).padStart(4, '0')}`).set({ events: log.slice(i * PIECE, (i + 1) * PIECE) })
-    await db.doc('head/current').set({ gen }); head = gen; onState('saved'); follow(gen)
+    await db.doc('head/current').set({ gen }); head = gen; if (store.gen === gen) started.write(null); onState('saved'); if (store.gen === gen) follow(gen)
   })
-  const off = store.subscribe(() => { if (dead || head === undefined) return; if (store.gen !== lastGen) { lastGen = store.gen; begin(); return } if (head === null) { if (own()) begin() } else push() })
+  const waiting = () => store.gen !== head && started.read() === store.gen
+  const retry = () => { if (dead || head === undefined) return; if (waiting() || head === null && own()) begin(); else push() }
+  const off = store.subscribe(() => { if (dead || head === undefined) return; if (store.gen !== lastGen) { lastGen = store.gen; begin(); return } if (waiting()) return begin(); if (head === null) { if (own()) begin() } else push() })
   const unhead = db.doc('head/current').onSnapshot(s => {
     if (s.metadata.fromCache && !s.exists) return // an empty cache is not an empty store
     if (!s.exists) { head = null; onState('empty'); if (own()) begin(); return }
-    head = s.data().gen; follow(head)
+    head = s.data().gen; if (waiting()) begin(); else follow(head)
   }, fail)
-  return () => { off(); unhead(); stop && stop() }
+  return () => { clearTimeout(timer); off(); unhead(); stop && stop() }
 }

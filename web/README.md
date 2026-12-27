@@ -33,7 +33,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded. A backup file holds them, the copy as text does not.
 - `files.js` hands over the backup and the picture of the home.
 - `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
-- `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.
+- `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing. A lost connection is retried every 30 seconds, and a clean start cut off halfway is finished at the next opening. The records replaced last stay in the browser and can be taken back from the menu.
 
 ## Your own home
 

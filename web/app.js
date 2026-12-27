@@ -73,7 +73,7 @@ function Site({ home, store, suffix, was }) {
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
   const app = {
-    store, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
+    store, aside, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, startDraft: () => { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => {
       const now = viewer.draftState().changes, any = Object.keys(now).length > 0, looks = Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k])); let next = variant, nextLook = look
@@ -125,6 +125,8 @@ const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : 
 const store = createStore({ read: () => localStorage.getItem(KEY + suffix), write: v => localStorage.setItem(KEY + suffix, v) })
 if (store.fresh) { try { const raw = localStorage.getItem(KEY + suffix); if (raw) localStorage.setItem(KEY + suffix + '.broken', raw) } catch { /* nothing to rescue */ } }
 if (store.fresh) store.replace(seedEvents(home.seed))
+// the records that were just replaced: a clean start, a copy and the second copy can all be taken back once
+const aside = { read: () => local.read(KEY + suffix + '.here'), put(text) { try { localStorage.setItem(KEY + suffix + '.here', JSON.stringify(text)); return true } catch { return false } }, keep: () => store.log.some(e => !String(e.id).startsWith('seed-')) && aside.put(store.export()) }
 window.sortit = store; openPhotos(home.layout.id || 'home')
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
@@ -135,5 +137,5 @@ if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else sta
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
 if (self.claude?.use) (async () => {
   const db = await self.claude.use('db').catch(() => null); if (!db) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
-  await connect(store, db, { device, onForeign: text => local.write(KEY + suffix + '.here', text), onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. В этом браузере всё записано.', 'bad') } } })
+  await connect(store, db, { device, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: text => { if (aside.put(text)) status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. В этом браузере всё записано.', 'bad') } } })
 })()
