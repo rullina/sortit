@@ -3,7 +3,7 @@ import { KIND, kindOf, wrongSize } from '../bags.js'
 import { html, useApp, useState, useRef, useMemo, Modal, Picker, Btn, Icon } from '../ui.js'
 import { childrenOf, within, contents, chain } from '../../inventory/index.js'
 import { newId, readBackup } from '../store.js'
-import { editPaste, pasteRows, reviewPaste, pasteEvents } from '../paste.js'
+import { editPaste, pasteRows, reviewPaste, submitPaste } from '../paste.js'
 import { keepHome, forgetHome } from '../home.js'
 import { seedEvents } from '../seed.js'
 import { saveFile } from '../files.js'
@@ -59,14 +59,16 @@ export function ListDialog({ onClose }) {
   const read = text => setDraft(editPaste(draft, text, inv))
   const set = (line, patch) => setDraft({ ...draft, reset: false, picks: { ...picks, [line]: { ...picks[line], ...patch } } })
   const rows = useMemo(() => pasteRows(text, inv), [text, inv])
-  const review = reviewPaste(rows, picks), { preview, ready, fresh, moved, skipped } = review
+  const stale = draft.changed || draft.inv !== inv
+  const review = reviewPaste(rows, stale ? {} : picks), { preview, ready, fresh, moved, skipped } = review
   const all = useMemo(() => placeOptions(app, p => p.type !== 'person'), [inv])
   const cats = [...new Set([...inv.items.values()].map(i => i.category).filter(Boolean))].sort()
-  const stale = draft.inv !== inv
   const add = () => {
-    if (!ready || stale || app.store.view.inv !== inv) return
+    if (!ready || stale) return
     const note = [fresh && `Добавлено: ${things(fresh)}`, moved && `место записано: ${things(moved)}`].filter(Boolean).join(', ')
-    if (app.send(pasteEvents(review, cat), note)) onClose()
+    const result = submitPaste(app, draft, review, cat, note)
+    if (result === 'stale') setDraft({ ...draft, picks: {}, changed: true })
+    if (result === 'sent') onClose()
   }
   const line = r => {
     const name = `${r.line}. ${r.label}${r.count > 1 ? ' × ' + r.count : ''}`

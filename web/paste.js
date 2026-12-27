@@ -5,6 +5,14 @@ import { newId } from './store.js'
 
 const norm = s => s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim()
 
+// Recover the literal item name before parseList interprets a model suffix
+// as a quantity. Only the place span reported by that parser may be removed.
+function literalName(line, said) {
+  const raw = line.replace(/^(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').replace(/[.,;]+$/, '').trim()
+  const name = said && raw.endsWith(said) ? raw.slice(0, -said.length).replace(/\s*[,;:\t–—-]?\s*$/, '') : raw
+  return name.replace(/[.,;]+$/, '').trim()
+}
+
 // Parse each source line separately. The shared parser combines equal names
 // across lines and chooses a single existing ID, both unsafe in this dialog.
 export function pasteRows(text, inv) {
@@ -25,7 +33,13 @@ export function pasteRows(text, inv) {
     if (!line) continue
     if (line.endsWith(':')) { header = uncertain(line.slice(0, -1)) ? '' : line; continue }
     const [row] = parseList(line, { places })
-    const invalid = !row || !Number.isSafeInteger(row.count) || /(?:[xх×]\s*0+|(?<!\d)0+\s*шт\.?)\s*(?:[,;\t]|$)|^0+\s/i.test(line)
+    const literal = literalName(line, row?.said)
+    const zero = /[xх×]\s*0+(?!\d)|(?<!\d)0+\s*шт|^0+(?:\s|$)/i.test(literal)
+    const exact = matches.has(norm(literal))
+    // Do not turn a new model code (Camera X3, RX100, Box3) into stock.
+    // A separate lowercase x3 or multiplication sign still denotes quantity.
+    const model = !exact && /(?:[XХ]|\S[xх])\d+$/.test(literal)
+    const invalid = !row || !Number.isSafeInteger(row.count) || zero || model
     if (invalid || uncertain(line)) {
       rows.push({ line: index + 1, label: line, blocked: true, matches: [] })
       continue
@@ -33,11 +47,15 @@ export function pasteRows(text, inv) {
     // An unresolved inline description must never fall back to a header.
     const inline = /,|\s(?:в|во|на|под|за|у|около|возле|внутри)\s/i.test(line)
     const [proposal] = header && !row.said && !inline ? parseList(header + '\n' + line, { places }) : [row]
-    const choices = (matches.get(norm(row.label)) || []).map(item => {
+    // A literal known name wins over a different counted name, even when
+    // both exist. Keep the default Skip until an ID is explicitly selected.
+    const label = exact ? literal : proposal.label
+    const quantity = exact ? 1 : proposal.count
+    const choices = (matches.get(norm(label)) || []).map(item => {
       const last = locate(inv, item.id), count = item.count ?? 1
-      return { id: item.id, count, last: last?.doubt ? null : last?.place, disabled: !!last?.attached || count !== row.count }
+      return { id: item.id, count, last: last?.doubt ? null : last?.place, disabled: !!last?.attached || count !== quantity }
     })
-    rows.push({ ...proposal, line: index + 1, matches: choices })
+    rows.push({ ...proposal, label, count: quantity, line: index + 1, matches: choices })
   }
   return rows
 }
@@ -84,4 +102,13 @@ export function pasteEvents({ preview, ready }, category) {
     if (r.place) events.push({ kind: 'seen', item, place: r.place, source: 'tap' })
     return events
   })
+}
+
+// Another tab can write before its storage event reaches this dialog.
+// Refresh the view before sending. Never replay an old choice on new data.
+export function submitPaste(app, draft, review, category, note) {
+  if (!review.ready) return 'rejected'
+  app.store.sync()
+  if (app.store.view.inv !== draft.inv) return 'stale'
+  return app.send(pasteEvents(review, category), note) ? 'sent' : 'rejected'
 }

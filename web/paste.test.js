@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { pasteRows, reviewPaste, pasteEvents, editPaste } from './paste.js'
+import { pasteRows, reviewPaste, pasteEvents, editPaste, submitPaste } from './paste.js'
 import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import { locate } from '../inventory/index.js'
@@ -118,4 +118,99 @@ test('a rejected batch has no partial additions, and a failed write has no saved
   assert.equal(result.saved, false)
   assert.equal(createStore(disk).log.length, start)
   assert.equal(store.undo().ids.length, 2)
+})
+
+test('an exact model suffix cannot be silently converted to a quantity', () => {
+  const { store, cab } = fixture()
+  assert.ok(store.send([
+    { kind: 'item.add', item: 'model', label: 'Camera X3' },
+    { kind: 'seen', item: 'model', place: 'cab' },
+    { kind: 'item.add', item: 'camera', label: 'Camera', count: 3 }
+  ]).ok)
+  const { inv } = store.view
+  for (const line of ['Camera X3; Shelf', 'camera x3', '1. Camera X3, ' + cab, 'Camera X3. - ' + cab]) {
+    const rows = pasteRows(line, inv)
+    assert.deepEqual(events(reviewPaste(rows, {})), [], line)
+    assert.deepEqual(events(reviewPaste(rows, { 1: { target: 'id:camera', place: 's03' } })), [], line)
+    assert.deepEqual(events(reviewPaste(rows, { 1: { target: 'id:model', place: 's03' } })),
+      [{ kind: 'seen', item: 'model', place: 's03', source: 'tap' }], line)
+  }
+})
+
+test('zero suffixes with punctuation cannot become fresh items or observations', () => {
+  const { review } = fixture()
+  for (const line of ['Head x0.; Shelf', 'Head X00, Shelf', 'Head ×0. - Shelf', 'Head x0.\tShelf', '- 0 Head']) {
+    assert.deepEqual(events(review(line)), [], line)
+    assert.deepEqual(events(review(line, { 1: { target: 'new', place: 's03' } })), [], line)
+  }
+  const list = review('Head x0.; Shelf\nCord x10\nCord x2')
+  assert.deepEqual(events(list).map(e => [e.label, e.count]), [['Cord', 10], ['Cord', 2]])
+})
+
+test('a disk change before notification blocks stale submission and refresh clears old picks', () => {
+  const { inv, store, disk, cab, review } = fixture(['a'])
+  const draft = { inv, text: 'Tripod; ' + cab, picks: { 1: { target: 'id:a', place: 's03' } } }
+  const selected = review(draft.text, draft.picks)
+  assert.ok(selected.ready)
+  const other = createStore(disk)
+  assert.ok(other.send({ kind: 'item.add', item: 'b', label: 'Tripod' }).saved)
+  const expected = disk.data
+  assert.equal(store.view.inv, inv)
+  let sends = 0
+  const app = { store, send(batch) { sends++; return store.send(batch).ok } }
+  assert.equal(submitPaste(app, draft, selected, '', 'paste'), 'stale')
+  assert.equal(sends, 0)
+  assert.equal(disk.data, expected)
+  assert.notEqual(store.view.inv, inv)
+  const refresh = editPaste(draft, draft.text, store.view.inv)
+  assert.deepEqual(refresh.picks, {})
+  const rows = pasteRows(refresh.text, refresh.inv)
+  assert.deepEqual(rows[0].matches.map(i => i.id), ['a', 'b'])
+  assert.equal(submitPaste(app, refresh, reviewPaste(rows, refresh.picks), '', 'paste'), 'rejected')
+  assert.equal(sends, 0)
+  const revised = reviewPaste(rows, { 1: { target: 'id:b' } })
+  assert.equal(submitPaste(app, refresh, revised, '', 'paste'), 'sent')
+  assert.equal(sends, 1)
+  assert.equal(locate(createStore(disk).view.inv, 'b').place, 'cab')
+  assert.equal(locate(createStore(disk).view.inv, 'a'), null)
+  assert.equal(submitPaste(app, refresh, revised, '', 'paste'), 'stale')
+  assert.equal(sends, 1)
+})
+
+test('repairing a misspelling rechecks identity and cannot carry the old row choice', () => {
+  const { inv, cab, review } = fixture(['a', 'b'])
+  const draft = { inv, text: 'Tripodd; ' + cab + '\nTripod', picks: { 1: { target: 'new', place: 's03' }, 2: { target: 'id:a', place: 's03' } } }
+  const corrected = editPaste(draft, 'Tripod; ' + cab + '\nTripod', inv)
+  assert.deepEqual(corrected.picks, {})
+  const revised = review(corrected.text, corrected.picks)
+  assert.equal(revised.skipped, 2)
+  assert.deepEqual(events(revised), [])
+})
+
+test('a peer loan or a replacement reusing the same item ID forces a fresh review', () => {
+  for (const replace of [false, true]) {
+    const { inv, store, disk, cab, review } = fixture(['a'])
+    const draft = { inv, text: 'Tripod; ' + cab, picks: { 1: { target: 'id:a' } } }
+    const selected = review(draft.text, draft.picks)
+    assert.ok(selected.ready)
+    const peer = createStore(disk)
+    if (replace) peer.replace([...peer.log])
+    assert.ok(peer.send([
+      { kind: 'place.add', place: 'alex', type: 'person', label: 'Alex' },
+      { kind: 'seen', item: 'a', place: 'alex' }
+    ]).saved)
+    const saved = disk.data
+    assert.equal(submitPaste({ store, send: () => assert.fail('stale send') }, draft, selected, '', 'paste'), 'stale')
+    assert.equal(disk.data, saved)
+    assert.equal(locate(store.view.inv, 'a').place, 'alex')
+    assert.equal(locate(createStore(disk).view.inv, 'a').place, 'alex')
+    assert.deepEqual(editPaste(draft, draft.text, store.view.inv).picks, {})
+  }
+})
+
+test('unknown model-like codes require review while explicit quantities remain distinct', () => {
+  const { review } = fixture()
+  const list = review('Camera X3; Shelf\nRX100\nBox3\nCord x3\nCord ×2')
+  assert.equal(list.skipped, 3)
+  assert.deepEqual(events(list).map(e => [e.label, e.count]), [['Cord', 3], ['Cord', 2]])
 })
