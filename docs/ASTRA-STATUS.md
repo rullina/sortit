@@ -1,8 +1,30 @@
 # Astra integration status
 
-**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence and topic coverage as of the second checkpoint.
+**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence and topic coverage as of the third checkpoint.
 
-## Second hourly checkpoint · 27 Dec 2026
+## Third hourly checkpoint · 27 Dec 2026
+
+**Keep the release on hold.** HQ verified the previous docs-only [draft PR 8](https://github.com/rullina/sortit/pull/8) at `87779d3` against the unchanged PR 7 base. No product module has been selected or added to integration. All results below refer to separate local revisions and synthetic inputs.
+
+At 15:38 UTC HQ counted at least 296 distinct native launches, including 283 under worker chats and 13 at HQ. All 19 desktop worker chats reached ten or more. HQ observed 229 nested completion events. Restarts and follow-ups add no launches. All 19 chats were checked after the 15:10 interruption. The 15:19 interruption affected 18 desks. HQ confirmed fresh actions on 17 and reawakened 07. After the 15:59 reset, HQ observed fresh actions on all 17 unfinished chats. Desk 10 resumed its topic audit and migration investigation. The topic table counts coverage separately from staffing, completion and approval.
+
+| Area | Evidence since the last checkpoint | Required before acceptance |
+| --- | --- | --- |
+| Recovery | App and provider `380b4ae` with store `ecf78a7` passed 25/25 original, 12/12 extended and 23/23 peer checks. The overlapping publication checks passed 24/24 safety, 8/8 metadata and 2/3 diagnostics. | Retain the failing manual retry. A direct write with a reused item ID can change the replacement item. Check real dialogs, old backups and delayed callbacks. No live provider was tested. |
+| Two tabs | The 08R undo and editor suite passed 8/15 with `9919f5d` and `148145f`, 10/15 after replacing the app with `380b4ae`, and 13/15 after also replacing the store with `ecf78a7`. Selecting only the dialog source from `c8c4311` for the last replay gave 15/15. | Desk 05 reproduced the three-source result. Verify the same paths in the UI. Guard every delayed action. A stale removal after a second-tab loan and a write between validation and submission remain distinct risks. |
+| Startup | Serial migration passed six startup controls. On `9919f5d` and `148145f`, 08R passed 33 additional serial cases but reproduced duplicate saved layouts in all three overlapping starts. | In a separate unguarded experiment a final recheck passed 36/36, yet a peer edit after the check was overwritten for all three layout shapes. Reject the recheck as a substitute for a writer lock. |
+| Single writer | In the `9b44f73` browser trial the second tab refused edits and kept its snapshot until explicit reload. The first immediate reopen could still report a busy writer. The separate `b183964` prototype adds a dated snapshot and click-only raw recovery. It passed 14 existing and 16 additional Node checks and built with generator `81240e8`. | Test natural lock release, unavailable locks, damaged input, exact recovery text, disabled photo and provider paths, and file and served launch. QA found four backup or photo failures on guarded 9b44f73. An older writer can ignore the lock. Reconsider this design if it prevents normal offline work. A snapshot excludes photos and later edits. |
+| Trip evidence | The original `753ce1e` failed 7/37 scoped cases. After a gift and reacquisition, checking only the stand could falsely permit departure. Later moves could reopen settled findings. `a98035b` and later `d71d175` passed 37/37. QA reproduced 205 callback records for the latter. Paired replay still passed only 76/79 on the earlier suite. Desk 06 reports four moved-host cases passing at baaee0d, pending independent replay. | Keep both suites frozen. Resolve the legacy direct-sighting and early-close expectations, attached-child veto, return and undo cases. Require explicit evidence before resolving an unchecked unit. Never infer loss from an unanswered check. |
+| Packing | QA reproduced a false fit for a 201 mm cube in a 200 mm case. `0dec8b3` passed 30/30 targeted checks. `5a57061` separately passed 151/151. The 06L study froze 4,200 calls. A separate 2,400-call trial found an additional possible fit. | Verify the zero-placement case independently. Freeze an unseen holdout before evaluating the improvement. Keep trial and original results separate. |
+| Offline delivery | Rehearsal `c34e3a3` combines the one-file builder and bag fallback correction. All 150 Node tests passed in 273 seconds. The wrapper misread the footer and stopped. A separate check completed all three packing presets. | Preserve the incomplete wrapper receipt. Repeat the file launch with WebGL disabled, verify zero console errors and confirm persistence through restart. The earlier 14 console errors remain on record. |
+| Browser QA | The prior stock run remains at 9/22. A later smoke run passed one scenario and 15/15 assertions. The isolated `fefeb7f` runner matches all 22 scenario bodies and 184 assertion sites. | Run full serial GPU QA and verify the final footer, errors and renderer. After selection, add one module per cycle and repeat the full checks after each. Stop on failure. |
+| Design and engine | Three judges preferred Lantern for a retest. Department 11G recorded eight trials and 244/244 browser assertions across four builds. A cabinet check bypassed native picking. | Preserve the separate 64 matched measurements and practical trial. Check actual picking, rear framing and hint conflicts. No speed ranking, adoption or engine change follows from these checks. |
+
+The independent dispatch audit confirmed five design authors sharing ten topics. Fifty distinct trials remain unverified. Scene work includes shared furniture and kitchen authorship. The 04L browser closed cleanly at 15:42:51 UTC with partial results. Real weak-device performance, pointer and keyboard moves, and physical compression still need evidence. The separate 5a57061 fold test compared positive and zero simulated reduction and excluded protected items.
+
+10D prepares illustrated choices, 10G the final gallery and 10H a one-page report. 10Q owns the separate serial runner. 11R supplements the engine work. Use portable evidence and independent reviewers. Earlier failures remain part of the record.
+
+## Second hourly checkpoint · historical snapshot on 27 Dec 2026
 
 HQ confirmed the docs-only [draft PR 8](https://github.com/rullina/sortit/pull/8) checkpoint `5aa4769` against PR 7. HQ verified 19 Astra High desktop worker chats across four sections. From 190 confirmed native starts at 14:52 UTC, the minimum reached 230 at 15:03 UTC, with 152 observed nested completion events. Thirteen chats reached at least ten launches. Restarts are excluded. Recovered workers resumed from saved evidence. No product change has entered integration. The following evidence supersedes earlier results only for the listed revisions.
 
@@ -99,11 +121,11 @@ Test opaque and transparent picking, live light and shadow costs, resize, camera
 
 **Other consumers.** Check charge estimates across equipment, preparation and the UI. Elapsed time cannot establish measured full charge. Require one explicit choice among ambiguous purchases or spare cables. Candidate evidence and reviews remain separate from owner acceptance.
 
-## Topic coverage · 27 Dec 2026 at 15:05 UTC
+## Topic coverage · 27 Dec 2026 at 16:00 UTC
 
-The ten original departments began with seven desktop chats and three native desk workers. The table tracks **topics**. 78 topics map to native workers, 1 to a desktop worker, 20 have a team assignment without an individually confirmed topic launch and the queue contains 1. A worker can cover several topics. An interrupted start still counts once. Dispatch does not imply a running process, a completed test or approval.
+The ten original departments began with seven desktop chats and three native desk workers. The table tracks **topics**. 99 topics map to native workers, 1 to the desktop assembler. No topic remains unassigned or queued. One worker can cover several topics. Native includes shared assignments with a named worker. It does not establish a separate trial for every row. An interrupted start still counts once. Dispatch does not imply a running process, a completed test or approval.
 
-Supplemental teams share the original scope. 02R covers experiments, 03D design, 04P objects, 05U inventory interactions, 06E evidence, 06L packing trials, 08R extended QA and 09P independent review. 10G owns the final gallery and 10H the separate one-page report. Engine groups 11A–G remain separate. Desk 10 recorded 15 distinct native starts, including cross-cutting reliability, packaging, dispatch review, trip conflict and writer-lock work. Resuming a worker adds no new start.
+Supplemental teams share the original scope. 02R covers experiments, 03D design, 04P objects, 05U inventory interactions, 06E evidence, 06L packing trials, 08R extended QA and 09P independent review. 10G owns the final gallery and 10H the separate one-page report. Engine groups 11A–G remain separate. Desk 10 recorded 17 distinct native starts, including cross-cutting reliability, packaging, dispatch review, trip conflict, stale editor review, gate review and writer-lock work. Resuming a worker adds no new start.
 
 ### 01 · Research · desktop chat
 
@@ -128,7 +150,7 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | 02.2 | Babylon.js | Native |  |
 | 02.3 | PlayCanvas | Native |  |
 | 02.4 | Fourth engine | Native | OGL trial pinned |
-| 02.5 | Fair measurements | Assigned | 64 matched runs and eight fault cases, review pending |
+| 02.5 | Fair measurements | Native | 64 matched runs reviewed. Guarded host still needs browser tests |
 | 02.6 | Soft items | Native | 02R trial |
 | 02.7 | Local photo recognition | Native | 02R trial |
 | 02.8 | Offline phrase intent | Native | 02R trial |
@@ -139,46 +161,46 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 03.1 | Evening light | Assigned | Shared Hush, Folio and Loom trials |
-| 03.2 | Finishes | Assigned | 03D shared design trials |
-| 03.3 | Home | Assigned | 03D shared design trials |
-| 03.4 | Navigation and search | Assigned | 03D shared design trials |
-| 03.5 | Item card | Assigned | 03D shared design trials |
-| 03.6 | Packing screens | Assigned | 03D shared design trials |
-| 03.7 | Type, colors and icons | Assigned | 03D shared design trials |
-| 03.8 | Motion | Assigned | 03D shared design trials |
-| 03.9 | Empty and error states | Assigned | 03D shared design trials |
-| 03.10 | Visual system | Assigned | 03D shared design trials |
+| 03.1 | Evening light | Native | Focus and five 03D lighting treatments. Scene ownership stays with 04 |
+| 03.2 | Finishes | Native | Five finish treatments documented. Visual choice open |
+| 03.3 | Home | Native | Focus 95cea37 passed G01 in 3D and flat mode |
+| 03.4 | Navigation and search | Native | Focus keyboard checks passed. Stale search highlights remain under review |
+| 03.5 | Item card | Native | Shared item evidence. Dispute replay 20/21 alone and 21/21 with 1aaf600 |
+| 03.6 | Packing screens | Native | Shared checklist. Stand alone left the head outstanding in Focus |
+| 03.7 | Type, colors and icons | Native | Corrected badges checked at three widths. Contrast evidence is partial |
+| 03.8 | Motion | Native | Several designs share motion. Focus used reduced motion |
+| 03.9 | Empty and error states | Native | Shared failure handling. Focus exercised quota failure and empty state |
+| 03.10 | Visual system | Native | Five designs cover ten topics. Distinct options per topic remain unverified |
 
 ### 04 · 3D studio · native worker
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
-| 04.1 | Furniture | Assigned | Lantern and Atelier, browser review pending |
-| 04.2 | Kitchen and bath | Assigned | Lantern and Atelier, browser review pending |
+| 04.1 | Furniture | Native | Shared scene author for Lantern and Atelier. Inlay lead added furniture |
+| 04.2 | Kitchen and bath | Native | Shared scene work. Inlay kitchen and bath need companion Kit and layout edits |
 | 04.3 | Clothing | Native | Lantern and Atelier, browser review pending |
 | 04.4 | Bags | Native | Lantern and Atelier, browser review pending |
 | 04.5 | Photography gear | Native | Camera placement probe |
 | 04.6 | Computers and cables | Native | Signal candidate |
 | 04.7 | Small objects | Native | Daily props, geometry checks only |
-| 04.8 | Camera controls | Assigned | Lantern and Atelier, browser review pending |
-| 04.9 | Picking and moving | Assigned | Lantern and Atelier, browser review pending |
-| 04.10 | Weak hardware | Assigned | Lantern and Atelier, browser review pending |
+| 04.8 | Camera controls | Native | Final cabinet transition passed. Complete final journey pending |
+| 04.9 | Picking and moving | Native | Inlay CPU checks hit 114/114 centers. Eight offset misses remain |
+| 04.10 | Weak hardware | Native | Geometry and fallback checks only. No weak-device speed verdict |
 
 ### 05 · Inventory and recovery · desktop chat
 
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
 | 05.1 | Single phrase | Native | Phrase candidate for QA |
-| 05.2 | Paste list | Native | 05U paste trials |
+| 05.2 | Paste list | Native | 39851b8 paste guard awaiting browser checks |
 | 05.3 | Shelf walk | Native | 05U shelf pass |
 | 05.4 | Local photos | Native |  |
 | 05.5 | Search | Native | Explicit choice candidate held for QA |
 | 05.6 | Corrections and undo | Native | Correction and undo review |
 | 05.7 | Uncertain and stale locations | Native | Check host warnings with 06 |
-| 05.8 | Loans | Native | Loan return must not invent a shelf |
+| 05.8 | Loans | Native | 1debb2c passed 57 loan checks. Concurrent writes remain a risk |
 | 05.9 | Journal and past state | Native | Journal review |
-| 05.10 | Place labels | Queued | 05U assignment |
+| 05.10 | Place labels | Native | 3e2780d blocked stale label downloads on cancel and replacement. Browser check pending |
 
 ### 06 · Travel and packing · desktop chat
 
@@ -186,14 +208,14 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | --- | --- | --- | --- |
 | 06.1 | Trip from a phrase | Native | Editable phrase proposal 06529b5 |
 | 06.2 | Kits and lists | Native | Check proposed kits without automatic packing |
-| 06.3 | Route by room | Assigned |  |
-| 06.4 | Quick exit | Assigned |  |
-| 06.5 | Departure gate | Native | Pending evidence contract confirmed, UI and conflict hold |
-| 06.6 | Return and unpack | Native | Early return, legacy sighting and undo checks |
+| 06.3 | Route by room | Native | 996f87f showed cabinet only and excluded absent head from walk |
+| 06.4 | Quick exit | Native | 996f87f reused trip. Cancel wrote nothing. Console check failed |
+| 06.5 | Departure gate | Native | Moving a disputed attachment's host can still clear readiness incorrectly |
+| 06.6 | Return and unpack | Native | d71d175 paired replay 76/79. Three expectations disputed |
 | 06.7 | Five solvers | Native | Five 06L trials, no production ranking |
-| 06.8 | Folding and compression | Assigned |  |
-| 06.9 | Mass, balance and protection | Native | 44cc663 needs independent load checks |
-| 06.10 | Stepwise 3D | Native | 4414b29 retry and fallback under test |
+| 06.8 | Folding and compression | Native | 5a57061 passed two modeled fold tests. Physical compression unverified |
+| 06.9 | Mass, balance and protection | Native | 0dec8b3 exact opening and mass checks passed on synthetic cases |
+| 06.10 | Stepwise 3D | Native | 4414b29 retry showed player. Comparison retry and nested playback unverified |
 
 ### 07 · Home and equipment · desktop chat
 
@@ -203,7 +225,7 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | 07.2 | Compatibility | Native | Cable candidate needs browser retest |
 | 07.3 | Charge deadline | Native | Separate observed and predicted charge |
 | 07.4 | After a break | Native |  |
-| 07.5 | Cleaning | Native | Cleaning preview timed out |
+| 07.5 | Cleaning | Native | New task modal failed on base and cleaning variant. Separate binding fix |
 | 07.6 | Laundry | Native | Laundry work launched |
 | 07.7 | Outfits | Native | Outfit images retained, process result missing |
 | 07.8 | Stock and purchases | Native |  |
@@ -218,10 +240,10 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | 08.2 | Browser journeys | Native | Latest 9/22 under contention, rerun required |
 | 08.3 | Loss and recovery | Native | Immediate tab closure lost one write |
 | 08.4 | Old records and backups | Native |  |
-| 08.5 | 600 items and one year | Native |  |
+| 08.5 | 600 items and one year | Native | 600 items and 365 days passed round trip |
 | 08.6 | Speed and memory | Native |  |
-| 08.7 | Browsers and sizes | Native |  |
-| 08.8 | Accessibility | Native | Keyboard and modal isolation runner prepared |
+| 08.7 | Browsers and sizes | Native | Chrome and Edge flat checks 29/29 each after classifier correction |
+| 08.8 | Accessibility | Native | Covered menu commands wrote data. Numeric search selected the wrong item |
 | 08.9 | Interrupted and malformed input | Native |  |
 | 08.10 | Retest fixes | Native | Recheck provider and guarded store |
 
@@ -238,7 +260,7 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | 09.7 | Critical designer | Native | Panel role, vote requires evidence |
 | 09.8 | Skeptical user | Native | Panel role, vote requires evidence |
 | 09.9 | Alternative comparison | Native | Panel role, vote requires evidence |
-| 09.10 | Independent panel | Assigned | Three judgments per initial pin, all held |
+| 09.10 | Independent panel | Native | Three independent ballots recorded for 5952116. Unknown scores preserved |
 
 ### 10 · Integration · desktop chat
 
