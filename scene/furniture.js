@@ -1,3 +1,4 @@
+import { pull, hob, mixer, kettle, vessel } from './props/water.js'
 import { casework, nightstand } from './props/joinery.js'
 // Furniture and fittings. Each builder draws into a Kit: x to the right, y up, front towards +z, origin on the floor.
 // f.size = [width, depth, height] overrides the default. Slots tell the scene where the things of a place stand.
@@ -112,10 +113,10 @@ export const BUILD = {
     const m = f.wood || 'cherry', n = Math.max(2, Math.round(w / 0.5)), s = w / n
     k.box(w, 0.1, d - 0.08, [0, 0, -0.03], 'ink', { r: 0 }); k.box(w, h - 0.14, d - 0.02, [0, 0.1, -0.01], m, { r: 0.003 }); k.box(w + 0.02, 0.04, d + 0.03, [0, h - 0.04, 0.012], f.top || 'cream', { r: 0.012 })
     for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * s, dr = i === (f.drawers ?? 1), rows = dr ? 3 : 1, rh = (h - 0.16) / rows
-      for (let q = 0; q < rows; q++) { k.box(s - 0.012, rh - 0.012, 0.018, [x, 0.115 + q * rh, d / 2 - 0.018], m, { r: 0.006 }); if (f.panel !== false) k.box(s - 0.12, rh - (dr ? 0.07 : 0.14), 0.008, [x, 0.115 + q * rh + (dr ? 0.03 : 0.06), d / 2 - 0.006], f.wood2 || 'cherry2', { r: 0.003 }); k.tube(dr ? [[x - 0.05, 0.115 + (q + 0.5) * rh, d / 2 + 0.018], [x + 0.05, 0.115 + (q + 0.5) * rh, d / 2 + 0.018]] : [[x + s * 0.36, h - 0.3, d / 2 + 0.014], [x + s * 0.36, h - 0.2, d / 2 + 0.014]], 0.007, f.handle || 'ceramic', { straight: true }) } }
-    if (f.hob != null) { const x = f.hob * w; k.box(0.58, 0.008, 0.5, [x, h, 0], 'black', { r: 0.003 }); for (const [a, b, r] of [[-0.14, -0.11, 0.08], [0.14, -0.11, 0.1], [-0.14, 0.12, 0.1], [0.14, 0.12, 0.07]]) k.ring(r, 0.003, [x + a, h + 0.009, b], 'grey') }
-    if (f.sink != null) { const x = f.sink * w; k.box(0.66, 0.008, 0.46, [x, h, 0.02], 'steel', { r: 0.003 }); for (const a of [-0.15, 0.15]) k.box(0.27, 0.004, 0.36, [x + a, h + 0.007, 0.03], 'darkmetal', { r: 0 }); k.tube([[x, h, -0.18], [x, h + 0.28, -0.18], [x, h + 0.34, -0.11], [x, h + 0.26, -0.02]], 0.012, 'chrome') }
-    if (f.clutter !== false) { const x = (f.clutterAt ?? -0.42) * w; k.cyl(0.065, 0.2, [x, h, -0.14], 'darkmetal', { top: 0.05 }); k.box(0.22, 0.13, 0.12, [x + 0.24, h, -0.17], 'oak', { r: 0.02 }) }
+      for (let q = 0; q < rows; q++) { k.box(s - 0.012, rh - 0.012, 0.018, [x, 0.115 + q * rh, d / 2 - 0.018], m, { r: 0.006 }); if (f.panel !== false) k.box(s - 0.12, rh - (dr ? 0.07 : 0.14), 0.008, [x, 0.115 + q * rh + (dr ? 0.03 : 0.06), d / 2 - 0.006], f.wood2 || 'cherry2', { r: 0.003 }); pull(k, f.handle || 'ceramic', dr ? x : x + s * 0.36, dr ? 0.115 + (q + 0.5) * rh : h - 0.25, d / 2 + 0.018, dr) } }
+    if (f.hob != null) hob(k, f.hob * w, h)
+    if (f.sink != null) { const x = f.sink * w; k.box(0.66, 0.008, 0.46, [x, h, 0.02], 'steel', { r: 0.003 }); for (const a of [-0.15, 0.15]) k.box(0.27, 0.004, 0.36, [x + a, h + 0.007, 0.03], 'darkmetal', { r: 0 }); mixer(k, x, h, -0.18, 0.32) }
+    if (f.clutter !== false) kettle(k, f, w, d, h)
     k.slot(f.place, [(f.free ?? 0.3) * w, h, 0], Math.min(0.7, w * 0.3), d - 0.16, 0.4)
   },
   upper(k, f, [w, d, h]) {
@@ -143,8 +144,9 @@ export const BUILD = {
   },
   shower(k, f, [w, d, h]) { k.box(w, 0.08, d, [0, 0, 0], 'ceramic', { r: 0.02 }); k.box(w - 0.02, h - 0.08, 0.008, [0, 0.08, d / 2 - 0.02], 'glass', { r: 0 }); k.box(0.008, h - 0.08, d - 0.02, [w / 2 - 0.02, 0.08, 0], 'glass', { r: 0 }); for (const [x, z] of [[w / 2 - 0.02, d / 2 - 0.02], [-w / 2 + 0.01, d / 2 - 0.02], [w / 2 - 0.02, -d / 2 + 0.01]]) k.cyl(0.012, h - 0.08, [x, 0.08, z], 'chrome'); k.tube([[-w / 2 + 0.05, 0.9, -d / 2 + 0.05], [-w / 2 + 0.05, h - 0.05, -d / 2 + 0.05], [-w / 2 + 0.25, h, -d / 2 + 0.2]], 0.01, 'chrome'); k.cyl(0.1, 0.015, [-w / 2 + 0.27, h - 0.03, -d / 2 + 0.22], 'chrome') },
   basin(k, f, [w, d, h]) {
-    k.box(w, h - 0.1, d, [0, 0.03, 0], f.wood || 'white', { r: 0.012 }); k.box(w + 0.02, 0.05, d + 0.02, [0, h - 0.06, 0], 'ceramic', { r: 0.02 }); for (const x of [-0.25, 0.25]) k.box(w / 2 - 0.02, h - 0.2, 0.014, [x * w, 0.06, d / 2], f.wood || 'white'); k.cyl(0.16, 0.05, [0, h - 0.02, 0.02], 'ceramic', { top: 0.2 }); k.cyl(0.165, 0.004, [0, h + 0.029, 0.02], 'water')
-    k.tube([[0, h, -d / 2 + 0.07], [0, h + 0.15, -d / 2 + 0.07], [0, h + 0.14, -0.02]], 0.011, 'chrome'); k.slot(f.place, [-w * 0.36, h, -d * 0.16], w * 0.24, d * 0.5, 0.3)
+    k.box(w, h - 0.1, d, [0, 0.03, 0], f.wood || 'white', { r: 0.012 }); k.box(w + 0.02, 0.05, d + 0.02, [0, h - 0.06, 0], 'ceramic', { r: 0.02 }); for (const x of [-0.25, 0.25]) k.box(w / 2 - 0.02, h - 0.2, 0.014, [x * w, 0.06, d / 2], f.wood || 'white')
+    vessel(k, w, d, h)
+    k.slot(f.place, [-w * 0.36, h, -d * 0.16], w * 0.24, d * 0.5, 0.3)
   },
   toilet(k, f, [w, d]) { k.box(w, 0.4, 0.18, [0, 0.38, -d / 2 + 0.09], 'ceramic', { r: 0.03 }); k.cyl(0.02, 0.012, [0, 0.78, -d / 2 + 0.09], 'chrome'); k.cyl(0.12, 0.36, [0, 0, 0.02], 'ceramic', { top: 0.17 }); k.cyl(0.19, 0.05, [0, 0.36, 0.1], 'ceramic', { scale: [1, 1, 1.25] }); k.cyl(0.13, 0.006, [0, 0.41, 0.11], 'water', { scale: [1, 1, 1.25] }) },
   washer(k, f, [w, d, h]) { k.box(w, h, d, [0, 0, 0], 'white', { r: 0.016 }); k.ring(0.17, 0.022, [0, h * 0.46, d / 2 + 0.005], 'chrome', { up: true }); k.cyl(0.155, 0.02, [0, h * 0.46, d / 2 + 0.004], 'smoke', { axis: 'z' }); k.box(w - 0.04, 0.09, 0.008, [0, h - 0.12, d / 2], 'cream'); k.cyl(0.024, 0.02, [w * 0.05, h - 0.075, d / 2 + 0.012], 'chrome', { axis: 'z' }); k.box(0.09, 0.03, 0.004, [w * 0.3, h - 0.09, d / 2 + 0.005], 'screenon', { r: 0 }); k.box(0.3, 0.05, 0.22, [-0.08, h, 0], 'duvet', { r: 0.024 }); k.box(0.28, 0.05, 0.21, [-0.08, h + 0.05, 0], 'peach', { r: 0.024 }); k.slot(f.place, [w * 0.3, h, 0], w * 0.3, d * 0.6, 0.4) },
