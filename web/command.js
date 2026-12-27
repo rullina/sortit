@@ -16,12 +16,22 @@ import { guess } from './guess.js'
 import { askNotes } from './views/notes.js'
 
 const norm = s => s.toLowerCase().replaceAll('ё', 'е')
+// The parser drops some qualifiers. Hold the whole report before a choice
+// on one clause can commit another, or a denied move can suggest a loss.
+const doubt = /(?:^|[^\p{L}\p{N}])(?:вроде|кажется|наверное?|возможно|может|похоже|вероятно|сомневаюсь|бы|ли|не)(?![\p{L}\p{N}])/iu
+function readReport(text, ctx) {
+  const proposals = parse(text, ctx)
+  const report = proposals.some(p => p.status !== 'find' && (p.places?.length ||
+    p.status === 'negated' && /(?:^|\s)(?:в|во|на|под|за|у|около|возле|внутрь|внутри|домой)(?:\s|$)/i.test(text)))
+  return report && doubt.test(text) ? [{ status: 'negated', items: [] }] : proposals
+}
+
 export function Command() {
   const app = useApp(), { inv } = app, [text, setText] = useState(''), [open, setOpen] = useState(false), input = useRef(), box = useRef()
   const items = [...inv.items.values()].filter(i => !i.retired), places = [...inv.places.values()].filter(p => p.parent)
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.current.focus() } }; const out = e => { if (!box.current.contains(e.target)) setOpen(false) }; addEventListener('keydown', k); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out) } }, [])
   useEffect(() => { if (app.ask) { setText(app.ask.text); setOpen(true); input.current.focus() } }, [app.ask])
-  const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }, read = text.trim() ? parse(said.at == null ? text : said.rest, { items, places }) : [], bare = read.length === 1 && !read[0].verb && !read[0].places?.length && !['find', 'future', 'negated'].includes(read[0].status) || read.length === 0
+  const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }, read = text.trim() ? readReport(said.at == null ? text : said.rest, { items, places }) : [], bare = read.length === 1 && !read[0].verb && !read[0].places?.length && !['find', 'future', 'negated'].includes(read[0].status) || read.length === 0
   const q = norm(text.trim()), named = bare && q.length > 1 ? { items: items.filter(i => norm([i.label, i.category, ...(i.aliases || [])].join(' ')).includes(q)).slice(0, 7), places: places.filter(p => norm(p.label).includes(q)).slice(0, 5) } : null
   const listing = named && (named.items.length || named.places.length) ? named : bare && read[0]?.items?.length ? { items: read[0].items, places: [] } : null
   const close = () => { setText(''); setOpen(false); input.current.blur() }
