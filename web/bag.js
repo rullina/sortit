@@ -29,8 +29,8 @@ function solve(bag, things, ms) {
   const key = JSON.stringify([bag.id, things.map(t => [t.id, t.size, t.kg])]); if (cache.has(key)) return Promise.resolve(cache.get(key))
   if (worker) worker.terminate()
   if (slowLane) return here(bag, things, ms, key)
-  return new Promise((ok, no) => { try { worker = new Worker(src('solver.js')) } catch { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } let heard = false; worker.onerror = e => { e.preventDefault(); worker.terminate(); worker = null; if (!heard) { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } ms < 9000 ? solve(bag, things, ms * 3).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
-    worker.onmessage = e => { heard = true; if (e.data.result) { cache.set(key, e.data.result); worker.terminate(); worker = null; ok(e.data.result) } }; worker.postMessage({ job: 1, bag, things: JSON.parse(JSON.stringify(things)), options: { ms, seed: 7 } }) })
+  return new Promise((ok, no) => { try { worker = new Worker(src('solver.js')) } catch { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } const mine = worker; let heard = false; mine.onerror = e => { e.preventDefault(); if (worker !== mine) return; mine.terminate(); worker = null; if (!heard) { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } ms < 9000 ? solve(bag, things, ms * 3).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
+    mine.onmessage = e => { heard = true; if (worker === mine && e.data.result) { cache.set(key, e.data.result); mine.terminate(); worker = null; ok(e.data.result) } }; mine.postMessage({ job: 1, bag, things: JSON.parse(JSON.stringify(things)), options: { ms, seed: 7 } }) })
 }
 const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
 
