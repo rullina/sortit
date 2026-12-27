@@ -27,9 +27,9 @@ export default {
     { id: 'batt', label: 'Аккумуляторы, 4 шт.', aliases: ['батарейки камеры', 'аккумуляторы'], category: 'Питание', look: 'battery', home: 'dock', pack: 'batt', critical: true, count: 4, power: { hours: 3 }, seen: [['dock', 3]] },
     { id: 'charger', label: 'Зарядка 65 Вт', aliases: ['зарядка', 'блок питания'], category: 'Питание', look: 'charger', home: 'dock', pack: 'charger', seen: [['dock', 24]] },
     { id: 'bank', label: 'Павербанк', category: 'Питание', look: 'bank', home: 'keyrail', pack: 'bank', power: { hours: 4 }, seen: [['keyrail', 30]] },
-    { id: 'c01', label: 'Кабель К01', aliases: ['чёрный кабель', 'кабель камеры'], category: 'Кабели', look: 'cable', color: 'ink', home: 'desk', note: 'HDMI, 1,5 м. Камера → захват.', sizeMm: [150, 150, 35], massG: 90, seen: [['desk', 24 * 6]] },
-    { id: 'c02', label: 'Кабель К02', aliases: ['чёрный кабель', 'кабель захвата'], category: 'Кабели', look: 'cable', color: 'ink', home: 'desk', note: 'USB-C, 1 м, видео и данные. Захват → ноутбук.', sizeMm: [150, 150, 30], massG: 60, seen: [['desk', 24 * 6]] },
-    { id: 'c04', label: 'Кабель К04', aliases: ['жёлтый кабель', 'запасной usb-c', 'запасной кабель'], category: 'Кабели', look: 'cable', color: 'yellow', home: 'k07', note: 'USB-C, 2 м. Видео не проверено.', sizeMm: [150, 150, 40], massG: 80, seen: [['k07', 24 * 20]] },
+    { id: 'c01', label: 'Кабель К01', aliases: ['чёрный кабель', 'кабель камеры'], category: 'Кабели', look: 'cable', color: 'ink', home: 'desk', ends: ['HDMI', 'HDMI'], lengthM: 1.5, carries: 'видео', note: 'Камера → захват.', sizeMm: [150, 150, 35], massG: 90, seen: [['desk', 24 * 6]] },
+    { id: 'c02', label: 'Кабель К02', aliases: ['чёрный кабель', 'кабель захвата'], category: 'Кабели', look: 'cable', color: 'ink', home: 'desk', ends: ['USB-C', 'USB-C'], lengthM: 1, carries: 'видео и данные', note: 'Захват → ноутбук.', sizeMm: [150, 150, 30], massG: 60, seen: [['desk', 24 * 6]] },
+    { id: 'c04', label: 'Кабель К04', aliases: ['жёлтый кабель', 'запасной usb-c', 'запасной кабель'], category: 'Кабели', look: 'cable', color: 'yellow', home: 'k07', ends: ['USB-C', 'USB-C'], lengthM: 2, note: 'Видео не проверено.', sizeMm: [150, 150, 40], massG: 80, seen: [['k07', 24 * 20]] },
     { id: 'capture', label: 'Карта захвата', aliases: ['захват'], category: 'Съёмка', look: 'hub', home: 'desk', sizeMm: [110, 60, 24], massG: 120, seen: [['desk', 24 * 6]] },
     { id: 'lap', label: 'Ноутбук', category: 'Компьютер', look: 'laptop', home: 'desk', pack: 'lap', critical: true, power: { hours: 2 }, seen: [['ktable', 40], ['desk', 6]] },
     { id: 'phones', label: 'Наушники', category: 'Звук', look: 'phones', home: 'chest', pack: 'phones', seen: [['chest', 20]] },
@@ -55,12 +55,13 @@ export default {
   ],
   readings: [{ item: 'batt', level: 0.35, ago: 3 }, { item: 'cam', level: 0.9, ago: 14 }, { item: 'light2', level: 0.2, ago: 3 }, { item: 'lap', level: 0.7, ago: 6 }],
   charging: [{ item: 'batt', channel: 1, ago: 3 }, { item: 'light2', channel: 2, ago: 3 }],
+  clothes: [{ item: 'tee2', state: 'worn', ago: 26 }, { item: 'socks', state: 'worn', n: 2, ago: 26 }],
   chargers: [{ id: 'dock', label: 'Зарядная станция', channels: 3 }],
   care: [
     { task: 'reset', label: 'Вернуть вещи со столов', zone: 'studio', days: 1, minutes: 2, how: 'Только то, что лежит не дома.', done: 30 },
-    { task: 'touch', label: 'Протереть ручки и выключатели', zone: 'hall', days: 3, minutes: 5, how: 'Чуть влажной салфеткой.', done: 24 * 5 },
+    { task: 'touch', label: 'Протереть ручки и выключатели', zone: 'hall', days: 3, minutes: 5, how: 'Чуть влажной салфеткой.', howto: 'touch', done: 24 * 5 },
     { task: 'floor', label: 'Пол в студии и прихожей', zone: 'studio', days: 7, minutes: 20, how: 'Сначала сухая уборка, потом влажная.', done: 24 * 6 },
-    { task: 'cables', label: 'Проверить провода у стола', zone: 'desk', days: 28, minutes: 10, how: 'Перегибы, натяжение, пыль на разъёмах.', done: 24 * 31 }
+    { task: 'cables', label: 'Проверить провода у стола', zone: 'desk', days: 28, minutes: 10, how: 'Перегибы, натяжение, пыль на разъёмах.', howto: 'gear', done: 24 * 31 }
   ],
   devices: [{ id: 'treadmill', label: 'Беговая дорожка', furniture: 'treadmill', model: null, manual: null }],
   zones: [{ zone: 'cab', ago: 14 }],

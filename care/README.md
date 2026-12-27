@@ -5,4 +5,7 @@
 - `homeHints` offers another home after three equal reports. It never edits a home.
 - `service` prescribes nothing until model and manual are known.
 
-Intervals come from the owner or a manual, this module has no defaults. Run `node --test 'care/*.test.js'`.
+- `clothes.js` records clean, worn and washing (`cloth.set`). Silence means unknown.
+- `howto.js` offers ready chores. Their intervals are starting points to edit, each names its source or says there is none.
+
+`index.js` has no default intervals: they come from the owner, a manual or a chosen ready chore. Run `node --test 'care/*.test.js'`.

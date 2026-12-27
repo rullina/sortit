@@ -30,3 +30,7 @@ test('links and readings come from the log, undo included', () => {
   const log = [...q.links.map(l => ({ id: 'l' + l.id, kind: 'link.add', link: l.id, from: l.from, to: l.to })), { id: 'cut', kind: 'link.cut', link: 'c02' }, { id: 'r', kind: 'charge.reading', item: 'a', level: 0.3 }]
   assert.equal(fold(log).links.length, 1); assert.equal(fold([...log, { id: 'v', kind: 'void', of: 'cut' }]).links.length, 2); assert.equal(powerState(fold(log).readings.get('a')), 'low')
 })
+test('a spare has the same ends, is free, and says what is not known about it', async () => {
+  const { spares } = await import('./index.js'), items = [{ id: 'a', ends: ['USB-C', 'USB-C'], lengthM: 1 }, { id: 'b', ends: ['USB-C', 'USB-C'], lengthM: 2 }, { id: 'c', ends: ['USB-C', 'USB-C'], lengthM: 0.5, carries: 'видео' }, { id: 'd', ends: ['HDMI', 'USB-C'] }, { id: 'e', ends: ['USB-C', 'USB-C'] }, { id: 'f' }]
+  const r = spares([{ id: 'a', from: 'x.1', to: 'y.1' }, { id: 'e', from: 'p.1', to: 'q.1' }], items, 'a'); assert.deepEqual(r, [{ id: 'b', short: false, unknown: ['carries'] }, { id: 'c', short: true, unknown: [] }]); assert.equal(spares([], items, 'f'), null)
+})

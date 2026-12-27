@@ -6,6 +6,7 @@ import { check, currentLeg, stage } from '../../trips/index.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
 import { Loans } from './loans.js'
+import { NextStep } from './prepare.js'
 import { things, count, when, left } from '../format.js'
 
 export function HomeView() {
@@ -36,9 +37,9 @@ function Overview() {
     <${Start} /><div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
     ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
     <${Btn} icon="right" onClick=${app.quick}>Выхожу сейчас</${Btn}>
-    ${c && (c.missing.length > 0 ? html`<${Section} title=${trip.title} aside=${html`<button class="link" onClick=${() => app.go('trips')}>Собрать</button>`}><p>${st === 'pack' ? `Осталось взять: ${things(c.missing.length)}${trip.leaveAt ? `, выезд ${left(trip.leaveAt, now)}` : ''}.` : `Обратно ещё не проверено: ${things(c.missing.length)}.`}</p><div class="progress"><i style=${`width:${100 * c.packed.length / Math.max(1, c.packed.length + c.missing.length)}%`}></i></div></${Section}>` : html`<div class="note good"><b>${trip.title}:</b> всё в рюкзаке.</div>`)}
+    ${c && (c.missing.length > 0 ? html`<${Section} title=${trip.title} aside=${html`<button class="link" onClick=${() => app.go('trips')}>Собрать</button>`}><p>${st === 'pack' ? `Осталось взять: ${things(c.missing.length)}${trip.leaveAt ? `, выезд ${left(trip.leaveAt, now)}` : ''}.` : `Обратно ещё не проверено: ${things(c.missing.length)}.`}</p><div class="progress"><i style=${`width:${100 * c.packed.length / Math.max(1, c.packed.length + c.missing.length)}%`}></i></div>${st === 'pack' && html`<${NextStep} trip=${trip} />`}</${Section}>` : html`<div class="note good"><b>${trip.title}:</b> всё в рюкзаке.</div>`)}
     ${!!apart.length && html`<${Section} title="Хранится отдельно">${apart.map(i => html`<${ItemRow} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`)}</${Section}>`}
-    ${!!low.length && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}
+    ${!!low.length && !trip.leaveAt && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}
     ${!!doubts.length && html`<${Section} title="Искали и не нашли">${doubts.map(i => html`<${ItemRow} id=${i.id} sub=${`не там: ${app.path(locate(inv, i.id).doubt.place)}`} />`)}</${Section}>`}
     ${!!app.plans.size && app.viewer && html`<${Section} title="Планы съёмки">${[...app.plans.values()].map(s => html`<button class="row" key=${s.id} onClick=${() => app.startShoot(s.id)}><${Icon} n="camera" s=${16} /><span><b>${s.title}</b></span></button>`)}</${Section}>`}
     <${Loans} />

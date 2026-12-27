@@ -1,0 +1,40 @@
+// What to start and when, counted backwards from the moment of leaving. Times are estimates and are named so.
+import { check, stage } from './index.js'
+import { locate } from '../inventory/index.js'
+
+export const TIMES = { pick: 1.5, last: 10, unplug: 3 } // minutes: one thing, the last round, one cable
+const H = 36e5, M = 6e4
+// charge: result of equipment.plan for the needed batteries. on: ids already standing on a charger. wash: { dirty: [ids], washing: [[id, ready at]], hours }
+export function prepare(inv, trip, { now, charge = null, on = new Set(), wash = { dirty: [], washing: [], hours: 12 }, links = [], late = () => false }) {
+  if (!trip.leaveAt || stage(trip) !== 'pack') return null
+  const leave = Date.parse(trip.leaveAt), c = check(inv, trip), missing = c.missing.map(m => m.item), tail = c.missing.filter(late).map(m => m.item), first = missing.filter(id => !tail.includes(id)), steps = []
+  const add = (id, by, items, more) => steps.push({ id, by, items, late: by < now, ...more }), min = n => Math.ceil(n) * M
+  const lastAt = leave - Math.max(TIMES.last, tail.length * TIMES.pick) * M
+  const plugged = links.filter(l => { const [a, b] = [l.from, l.to].map(p => p.split('.')[0]); return [a, b, l.id].some(id => missing.includes(id)) && locate(inv, a)?.place === locate(inv, b)?.place })
+  const pickAt = lastAt - min(first.length * TIMES.pick), plugAt = pickAt - min(plugged.length * TIMES.unplug)
+  if (charge) {
+    const jobs = charge.jobs.filter(j => j.status === 'in-time' || j.status === 'late'), idle = jobs.filter(j => !on.has(j.id) && missing.includes(j.id)), short = jobs.filter(j => j.status === 'late'), unknown = charge.jobs.filter(j => j.unknown).map(j => j.id)
+    if (idle.length) add('charge', Math.min(...idle.map(j => now + Math.max(0, leave - now - charge.ends * H) + j.start * H)), idle.map(j => j.id), { unknown: unknown.filter(id => idle.some(j => j.id === id)), short: [] })
+    if (short.length) add('short', now, short.map(j => j.id), { short: short.map(j => ({ id: j.id, reach: j.reach })), late: true })
+  }
+  if (wash.dirty.length) add('wash', pickAt - wash.hours * H, wash.dirty)
+  const wet = wash.washing.filter(([, at]) => at > pickAt); if (wet.length) add('wet', now, wet.map(x => x[0]), { late: true })
+  if (plugged.length) add('unplug', plugAt, plugged.map(l => l.id))
+  if (first.length) add('pick', pickAt, first, { minutes: Math.ceil(first.length * TIMES.pick) })
+  if (tail.length) add('last', lastAt, tail)
+  steps.sort((a, b) => a.by - b.by)
+  return { leave, steps, next: steps[0] || null, late: steps.some(s => s.late), done: !steps.length }
+}
+
+// ---- two trips that want the same thing at the same time
+export const span = trip => { if (!trip.leaveAt) return null; const from = Date.parse(trip.leaveAt); return [from, from + (trip.nights ? trip.nights * 24 : 12) * H] }
+export function conflicts(trip, trips) {
+  const mine = span(trip), out = []; if (!mine) return out
+  for (const t of trips) {
+    if (t.id === trip.id || t.closed || t.home) continue
+    const other = span(t), gone = t.departed.size > 0; if (!other || !gone && (other[0] >= mine[1] || mine[0] >= other[1]) || gone && other[1] <= mine[0]) continue
+    const items = trip.need.filter(id => (gone ? [...t.departed.values()].at(-1).took : t.need).includes(id)), bag = !!trip.bag && trip.bag === t.bag
+    if (items.length || bag) out.push({ trip: t.id, title: t.title, items, bag, gone })
+  }
+  return out
+}

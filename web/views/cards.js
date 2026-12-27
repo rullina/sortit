@@ -1,7 +1,7 @@
 // Cards on the right: one thing, one place, one room.
 import { html, useApp, useEffect, useRef, useState, Icon, Btn, Section, Empty } from '../ui.js'
 import { locate, history, contents, childrenOf, partsOf, attachedTo, atHome, chain } from '../../inventory/index.js'
-import { when, things, num, count } from '../format.js'
+import { when, things, num, count, lower } from '../format.js'
 import { currentLeg, due } from '../../trips/index.js'
 
 export const Panel = ({ side = 'r', wide, label, children, foot }) => html`<aside class=${`panel glass ${side} ${wide ? 'wide' : ''}`} aria-label=${label}><div class="scroll">${children}</div>${foot && html`<div class="foot">${foot}</div>`}</aside>`
@@ -25,10 +25,17 @@ export function ItemCard({ id }) {
     ${i.fits && !host && inv.items.get(i.fits) && html`<div class="note">Снимается с вещи: <b>${inv.items.get(i.fits).label}</b>. <button class="link" onClick=${() => app.report([{ kind: 'attached', item: id, to: i.fits, source: 'tap' }])}>Закрепить</button></div>`}
     ${trip && leg && html`<${Btn} icon="bag" aria-pressed=${inTrip} onClick=${() => leg === trip.legs[0].id ? app.send([{ kind: 'trip.need', trip: trip.id, item: id, on: !inTrip }], inTrip ? `${i.label}: больше не в списке` : `${i.label}: в списке поездки`) : app.go('trips')}>${inTrip ? `Едет: ${trip.title}` : `Взять: ${trip.title}`}</${Btn}>`}
     ${loan ? html`<div class=${`note ${loan.late ? 'hot' : 'warm'}`}>${loan.dir === 'out' ? 'Вещь отдана' : 'Чужая вещь'}: <b>${loan.who}</b>${loan.due ? `, вернуть до ${new Date(loan.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}` : ''}.<div class="choice"><${Btn} class="small" onClick=${() => loan.dir === 'out' ? backHome(app, id) : giveBack(app, id) && app.select({})}>${loan.dir === 'out' ? 'Снова дома' : 'Вернули владельцу'}</${Btn}></div></div>` : html`<${Btn} icon="right" onClick=${() => askLoan(app, { item: id })}>Отдать на время</${Btn}>`}
+    ${wearable(i) && html`<${Wearing} item=${i} />`}
     ${!!links.length && html`<${Section} title="Подключение" aside=${html`<button class="link" onClick=${() => { app.go('wires'); app.select({ item: links[0].id }) }}>Показать</button>`}>${links.map(k => html`<p class="muted">${inv.items.get(k.from.split('.')[0])?.label} → ${inv.items.get(k.id)?.label || k.id} → ${inv.items.get(k.to.split('.')[0])?.label}</p>`)}</${Section}>`}
-    <${Section} title="Сведения" aside=${html`<button class="link" onClick=${() => app.editItem(id)}>Изменить</button>`}><p class="muted">${[size, i.massG && (i.massG >= 1000 ? num(i.massG / 1000) + ' кг' : num(i.massG) + ' г'), i.home && `место: ${app.path(i.home)}`, i.aliases?.length && `ещё называют: ${i.aliases.join(', ')}`].filter(Boolean).join(' · ') || 'Размеры и постоянное место не указаны.'}</p>${i.note && html`<p>${i.note}</p>`}</${Section}>
+    <${Section} title="Сведения" aside=${html`<button class="link" onClick=${() => app.editItem(id)}>Изменить</button>`}><p class="muted">${[i.ends && `разъёмы: ${i.ends.join(' и ')}`, i.lengthM && `${num(i.lengthM)} м`, i.carries && `передаёт: ${i.carries}`, size, i.massG && (i.massG >= 1000 ? num(i.massG / 1000) + ' кг' : num(i.massG) + ' г'), i.home && `место: ${app.path(i.home)}`, i.aliases?.length && `ещё называют: ${i.aliases.join(', ')}`].filter(Boolean).join(' · ') || 'Размеры и постоянное место не указаны.'}</p>${i.note && html`<p>${i.note}</p>`}</${Section}>
     ${!!hist.length && html`<${Section} title="История" aside=${hist.length > 4 && html`<button class="link" onClick=${() => setAll(!all)}>${all ? 'Короче' : `Все ${hist.length}`}</button>`}><ul class="hist">${hist.slice(0, all ? 99 : 4).map(s => html`<li key=${s.id}><span>${app.path(s.place) || 'место убрано'}<br /><small>${when(s.timed ? s.at : null, now)}${s.kind === 'packed' ? ' · в сумку' : ''}</small></span></li>`)}</ul></${Section}>`}
   </${Panel}>`
+}
+function Wearing({ item }) { // clean, worn or in the wash; a counted thing says how many
+  const app = useApp(), s = app.clothes.get(item.id), all = item.count || 1, clean = cleanCount(app.clothes, item), put = (state, text) => app.send([{ kind: 'cloth.set', item: item.id, state }], `${item.label}: ${text}`), dirty = n => app.send([n > 0 ? { kind: 'cloth.set', item: item.id, state: 'worn', n } : { kind: 'cloth.set', item: item.id, state: 'clean' }], `${item.label}: чистых ${all - n}`)
+  return html`<${Section} title="Чистота"><div class="wearing">${[['clean', 'Чистое'], ['worn', 'В стирку'], ['wash', 'Стирается']].map(([k, t]) => html`<button key=${k} aria-pressed=${s?.state === k} onClick=${() => put(k, lower(t))}>${t}</button>`)}</div>
+    ${all > 1 && s?.state !== 'wash' && html`<div class="bar" style="align-items:center"><small class="grow">Чистых ${clean} из ${all}</small><${Btn} class="small" aria-label="Надел одну" disabled=${!clean} onClick=${() => dirty(all - clean + 1)}>Минус</${Btn}><${Btn} class="small" aria-label="Одна снова чистая" disabled=${clean === all} onClick=${() => dirty(all - clean - 1)}>Плюс</${Btn}></div>`}
+    ${s ? html`<small>${s.state === 'wash' ? `Высохнет примерно ${when(dryAt(s), app.now)}` : `Записано ${when(s.at, app.now)}`}</small>` : html`<small>Пока не отмечали.</small>`}</${Section}>`
 }
 function Photo({ id, label }) { // pick, drop or paste a picture
   const app = useApp(), file = useRef(), [over, setOver] = useState(false), url = photoOf(id); usePhotos()
@@ -52,6 +59,7 @@ export function PlaceCard({ id }) {
 }
 import { Modal, Picker } from '../ui.js'
 import { canKeep, dropPhoto, keepPhoto, photoOf, usePhotos } from '../photos.js'
+import { cleanCount, dryAt, wearable } from '../../care/clothes.js'
 import { askLoan, backHome, giveBack, loans } from './loans.js'
 function PutHere({ place, onClose }) {
   const app = useApp(), { inv } = app, options = [...inv.items.values()].filter(i => !i.retired && locate(inv, i.id)?.place !== place).map(i => ({ id: i.id, label: i.label, hint: app.path(locate(inv, i.id)?.place) || 'место неизвестно' }))

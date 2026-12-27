@@ -14,6 +14,7 @@ export function seedEvents(seed, now = Date.now()) {
   for (const r of seed.readings || []) push({ kind: 'charge.reading', item: r.item, level: r.level, at: at(r.ago) })
   for (const c of seed.charging || []) push({ kind: 'charge.start', item: c.item, channel: c.channel, at: at(c.ago) })
   for (const { done, ...t } of seed.care || []) { push({ kind: 'care.task', ...t }); if (done != null) push({ kind: 'care.done', task: t.task, at: at(done) }) }
+  for (const { ago, ...c } of seed.clothes || []) push({ kind: 'cloth.set', ...c, at: at(ago) })
   for (const z of seed.zones || []) push({ kind: 'zone.checked', zone: z.zone, at: at(z.ago) })
   for (const k of seed.kits || []) push({ kind: 'kit.save', ...k })
   if (seed.trip) push({ kind: 'trip.plan', ...seed.trip, leaveAt: nextTime(now, seed.trip.leave || '18:00'), leave: undefined, at: at(20) })

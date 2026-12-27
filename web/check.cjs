@@ -10,7 +10,7 @@ async function open(browser, url) {
   const t = {
     p, errors, tab: n => p.click(`[role=tab]:has-text("${n}")`), text: s => p.locator(s).allInnerTexts().then(a => a.join('\n')), shot: n => shots && p.screenshot({ path: path.join(shots, n + '.png') }),
     async tell(s) { await p.fill('#command', s); await p.waitForTimeout(60) }, enter: () => p.press('#command', 'Enter'),
-    state: f => p.evaluate(`(async () => { const L = await import('../inventory/index.js'), T = await import('../trips/index.js'), { inv, trips, gear, care } = sortit.view; return (${f})({ L, T, inv, trips, gear, care, trip: [...trips.values()][0] }) })()`), where: id => t.state(`x => { const l = x.L.locate(x.inv, ${JSON.stringify(id)}); return l && { place: l.place, exact: l.exact, kind: l.kind, leg: l.leg, via: l.via } }`).then(o => JSON.parse(JSON.stringify(o)))
+    state: f => p.evaluate(`(async () => { const L = await import('../inventory/index.js'), T = await import('../trips/index.js'), { inv, trips, gear, care, clothes } = sortit.view; return (${f})({ L, T, inv, trips, gear, care, clothes, trip: [...trips.values()][0] }) })()`), where: id => t.state(`x => { const l = x.L.locate(x.inv, ${JSON.stringify(id)}); return l && { place: l.place, exact: l.exact, kind: l.kind, leg: l.leg, via: l.via } }`).then(o => JSON.parse(JSON.stringify(o)))
   }
   return t
 }
@@ -95,6 +95,15 @@ const TESTS = {
     await p.click('button:has-text("Вариант квартиры")'); await p.click('button:text-is("Так и стоит дома")'); assert.deepEqual(await p.evaluate(() => { const e = sortit.log.at(-1); return [e.kind, e.room, e.wall, e.floor] }), ['finish.set', 'studio', '#34466b', 'parquet'])
     const [file] = await Promise.all([p.waitForEvent('download'), p.click('[aria-label="Сохранить картинку"]')]); assert.match(file.suggestedFilename(), /Квартира\.png/); const png = await file.path(); assert.ok(fs.statSync(png).size > 20000)
     await t.tell('Где зонт?'); await t.enter(); await p.setInputFiles('.photo input', png); await p.waitForSelector('.photo img'); await p.reload(); await t.tab('Вещи'); await p.waitForSelector('.named img'); await p.click('.line:has-text("Зонт")'); await p.click('[aria-label="Убрать фото"]'); await p.waitForSelector('.photo .add'); return t
+  },
+  async 'the plan by the clock, clean clothes and a spare cable'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Сборы'); await p.click('.row.next'); assert.match(await t.text('.modal'), /Поставить на зарядку[^]*Отсоединить провода[^]*Собрать по комнатам[^]*Выезд/); await t.shot('schedule'); await p.click('.modal >> text=Поставлено'); assert.equal(/Поставить на зарядку/.test(await t.text('.modal')), false); await p.keyboard.press('Escape')
+    await t.tell('белая футболка грязная'); assert.match(await t.text('.answers'), /Футболка белая:[^]*ждёт стирки/); await t.enter(); assert.equal(await t.state('x => x.clothes.get("tee").state'), 'worn'); assert.equal((await t.where('tee')).place, 'w02')
+    await p.evaluate(() => sortit.send([{ kind: 'trip.edit', trip: 'demo-trip', leaveAt: new Date(Date.now() + 2 * 36e5).toISOString() }, { kind: 'trip.plan', trip: 'x2', title: 'Ужин', bag: 'bag', need: ['keys'], leaveAt: new Date(Date.now() + 5 * 36e5).toISOString() }, { kind: 'cloth.set', item: 'tee2', state: 'clean' }]))
+    assert.match(await t.text('.panel.l'), /В это же время: Ужин[^]*Ключи/); await p.click('.instead >> text=Футболка синяя'); assert.ok(await t.state('x => x.trips.get("demo-trip").need.includes("tee2")'))
+    await t.tab('Порядок'); await p.click('text=Запустил стирку'); assert.match(await t.text('.panel.r'), /Стирается и сохнет:[^]*Футболка белая/); await p.click('text=Сухое, разложил'); assert.equal(await t.state('x => x.clothes.get("tee").state'), 'clean'); await p.click('text=Как делать >> nth=0'); assert.match(await t.text('.panel.l'), /Источник: CDC/)
+    await p.click('text=Новое дело'); await p.click('.modal .chips >> text=Протереть экраны'); await p.click('.modal button[type=submit]'); assert.ok(await t.state('x => [...x.care.tasks.values()].some(t => t.howto === "screens")'))
+    await t.tab('Провода'); await p.click('.row:has-text("Кабель К02")'); assert.match(await t.text('.panel.l'), /Запасной[^]*Кабель К04[^]*Что он передаёт, не записано/); await p.click('text=Заменить'); assert.deepEqual(await t.state('x => x.gear.links.map(l => l.id).sort()'), ['c01', 'c04']); return t
   },
   async 'a shoot planned at home'(b, url) {
     const t = await open(b, url), { p } = t, n = await p.evaluate(() => sortit.log.length), was = await t.where('cam'); await p.click('text=Съёмка дома'); await p.waitForSelector('.shot canvas'); await p.waitForTimeout(1200)

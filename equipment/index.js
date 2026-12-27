@@ -43,7 +43,16 @@ export function impact(links, id) {
   return { known: links.some(l => l.id === id), lost, safe: !lost.length }
 }
 
+// ---- spares: another cable with the same two ends that nothing uses. What was never written down is said, not assumed
+export function spares(links, items, id) {
+  const l = links.find(x => x.id === id), me = items.find(i => i.id === id), key = e => [...e].sort().join('|'); if (!me?.ends) return null
+  const need = l?.lengthM ?? me.lengthM ?? null
+  return items.filter(i => i.id !== id && !i.retired && i.ends && key(i.ends) === key(me.ends) && !links.some(x => x.id === i.id)).map(i => ({ id: i.id, short: need != null && i.lengthM != null && i.lengthM < need, unknown: [i.lengthM == null && need != null && 'length', !i.carries && 'carries'].filter(Boolean) })).sort((a, b) => a.short - b.short || a.unknown.length - b.unknown.length)
+}
+
 // ---- power
+// a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate
+export function levelNow(gear, item, now) { const r = gear.readings.get(item.id), c = gear.charging.get(item.id); if (!r) return null; const from = c && Math.max(Date.parse(c.at), Date.parse(r.at)); return c ? Math.min(1, r.level + (now - from) / 36e5 / item.power.hours) : r.level }
 // batteries: { id, hours (empty to full), level (0..1 or null when nobody looked) }
 // chargers: { id, channels, fits?: [battery ids] }. Longest job first onto the channel that frees up first.
 export function plan(batteries, chargers, hoursLeft) {

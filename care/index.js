@@ -6,8 +6,8 @@ export function fold(events) {
   const tasks = new Map(), done = new Map(), devices = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
   for (const { e, t } of ordered(events)) {
     if (voided.has(e.id)) continue
-    if (e.kind === 'care.task') tasks.set(e.task, { id: e.task, label: e.label, zone: e.zone ?? null, days: e.days ?? null, minutes: e.minutes ?? null, item: e.item ?? null, how: e.how, basis: e.basis ?? null, since: t })
-    if (e.kind === 'care.edit' && tasks.has(e.task)) for (const k of ['label', 'zone', 'days', 'minutes', 'how']) if (e[k] !== undefined) tasks.get(e.task)[k] = e[k]
+    if (e.kind === 'care.task') tasks.set(e.task, { id: e.task, label: e.label, zone: e.zone ?? null, days: e.days ?? null, minutes: e.minutes ?? null, item: e.item ?? null, how: e.how, howto: e.howto ?? null, basis: e.basis ?? null, since: t })
+    if (e.kind === 'care.edit' && tasks.has(e.task)) for (const k of ['label', 'zone', 'days', 'minutes', 'how', 'howto']) if (e[k] !== undefined) tasks.get(e.task)[k] = e[k]
     if (e.kind === 'care.drop') tasks.delete(e.task)
     if (e.kind === 'care.done') done.set(e.task, t)
     if (e.kind === 'zone.checked') done.set('zone:' + e.zone, t)
