@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Phrase desk · Sortit 02.8</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./ui.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">Sortit &nbsp; / &nbsp; Study 02.8</div>
+      <h1>Phrase desk</h1>
+      <p>Which moves are clear enough to propose?</p>
+    </div>
+    <svg viewBox="0 0 320 128" width="320" height="128" aria-hidden="true">
+      <defs><radialGradient id="light"><stop stop-color="#ffc77b" stop-opacity=".48"/><stop offset="1" stop-color="#ffae59" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="180" cy="83" rx="134" ry="77" fill="url(#light)"/>
+      <path d="M11 117H310" stroke="#af8466" stroke-width="2"/>
+      <path d="m158 47 -45 68 h130 l-47 -68" fill="#ffe3a1" opacity=".09"/>
+      <path d="M253 113 280 44 193 17 183 34" stroke="#b88065" fill="none" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="280" cy="44" r="7" fill="#f6cea0"/>
+      <path d="M235 110h36l6 6h-48Z" fill="#d79279"/>
+      <circle cx="177" cy="46" r="11" fill="#fff0b3"/>
+      <path d="m146 48 25-26a9 9 0 0 1 14 0l24 26Z" fill="#dc8264"/>
+      <path d="M146 48h63" stroke="#ffc57b" stroke-width="3"/>
+      <path d="M39 82h65v34H39z" fill="#b17555"/><path d="M35 78h74v9H35z" fill="#da9766"/><path d="M61 95h21v8H61z" fill="#f1d8a9"/>
+      <path d="M131 109h76v7h-76z" fill="#d88267"/><path d="M139 99h62v10h-62z" fill="#f8d29f"/>
+      <path d="m146 93 38-13" stroke="#8eada2" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <span class="badge">Offline &nbsp; · &nbsp; Preview only</span>
+  </header>
+  <section class="editor">
+    <div class="toolbar">
+      <label for="phrase">Synthetic phrase <kbd>/</kbd></label>
+      <label class="switch"><input type="checkbox" id="second"> Add cabinet 02</label>
+      <button id="undo">Undo</button><button id="reset">Reset</button>
+    </div>
+    <textarea id="phrase" rows="2" lang="ru" spellcheck="false" autocomplete="off" aria-describedby="hint"></textarea>
+    <div class="samples"><div id="examples"></div><select id="more" aria-label="All synthetic examples"></select></div>
+    <p id="hint">Edit a Russian sample. Use one line up to 160 characters. Separate moves with a period. No saves, microphone or uploads.</p>
+  </section>
+  <div class="pair" aria-live="polite" aria-atomic="true">
+    <section><div class="eyebrow">Current &nbsp; / &nbsp; Capture</div><div id="current"></div></section>
+    <section class="trial"><div class="eyebrow">Trial &nbsp; / &nbsp; Explicit moves</div><div id="trial"></div></section>
+  </div>
+  <details>
+    <summary>Challenge results <span id="counts"></span></summary>
+    <p>Both readers see the same 40 hand-labeled phrases. A batch must match each observation in order. “Held” includes uncertain, quoted and dated text by policy. These counts measure proposal readiness, never a save.</p>
+    <div class="pair" id="metrics"></div>
+    <p>The sample set deliberately stresses weak spots. The trial misses shared verbs and some statements of current location. The live comparison covers the command parser, outside the rest of the app.</p>
+  </details>
+  <footer>Last sighting before the example &nbsp; · &nbsp; Head on shelf 03 &nbsp; / &nbsp; Cabinet 01 &nbsp; · &nbsp; Trip checks stay unchanged.</footer>
+</main>
+</body>
+</html>
