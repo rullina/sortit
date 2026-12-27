@@ -20,9 +20,9 @@ const places = [
   ['a', 'cab', 'Shelf 03'], ['other', 'studio', 'Cabinet 02'], ['b', 'other', 'Shelf 03']
 ]
 
-function dialog(value, existing = true) {
+function dialog(value, existing = true, layout = places) {
   const store = createStore({ read() { return this.log }, write(log) { this.log = log } })
-  const seed = places.map(([place, parent, label]) => ({ kind: 'place.add', place, parent, label }))
+  const seed = layout.map(([place, parent, label]) => ({ kind: 'place.add', place, parent, label }))
   if (existing) seed.push({ kind: 'item.add', item: id, label: 'Tripod' },
     { kind: 'seen', item: id, place: 'a' }, { kind: 'item.add', item: 'unknown', label: 'Tripod' })
   assert.ok(store.send(seed).saved)
@@ -113,4 +113,34 @@ test('one paste and one save still add four independent records with two sightin
   assert.deepEqual(added.map(e => e.count), [1, 1, 3, 1])
   assert.ok(added.every(e => e.home === null))
   assert.deepEqual(ui.events().filter(e => e.kind === 'seen').map(e => e.place), ['cab', 'a'])
+})
+
+test('identical paths require explicit place IDs and keep the same order after reversal', () => {
+  const right = 'shelf-' + 'Z'.repeat(78)
+  const leftBranch = places.slice(2, 4)
+  const rightBranch = [['other', 'studio', 'Cabinet 01'], [right, 'other', 'Shelf 03']]
+  for (const branches of [[leftBranch, rightBranch], [rightBranch, leftBranch]]) {
+    const layout = [...places.slice(0, 2), ...branches.flat()]
+    for (const mode of ['existing', 'fresh', 'new']) {
+      const ui = dialog('Tripod; Cabinet 01, Shelf 03', mode !== 'fresh', layout)
+      const index = mode === 'fresh' ? 0 : 1
+      if (index) ui.choose(0, mode === 'existing' ? 'id:' + id : 'new')
+      const options = () => nodes(ui.selectors()[index].children).filter(n => ['a', right].includes(n.props.value))
+      assert.equal(ui.selectors()[index].value, '')
+      assert.deepEqual(options().map(n => n.props.value), ['a', right])
+      for (const option of options()) assert.ok(text(option).endsWith('ID ' + option.props.value))
+      const description = k => text(ui.current().find(n => n.props.id === ui.selectors()[k]['aria-describedby']))
+      if (mode === 'existing') {
+        assert.ok(ui.button().disabled)
+        assert.ok(description(0).endsWith('Shelf 03 · ID a'))
+        assert.ok(text(nodes(ui.selectors()[0].children).find(n => n.props.value === 'id:' + id)).includes('ID a'))
+      }
+      ui.choose(index, right)
+      assert.ok(description(index).endsWith('Shelf 03 · ID ' + right))
+      assert.ok(text(options()[1]).endsWith('ID ' + right))
+      assert.deepEqual(ui.events(), [])
+      ui.button().onClick()
+      assert.deepEqual(ui.events().filter(e => e.kind === 'seen').map(e => e.place), [right])
+    }
+  }
 })

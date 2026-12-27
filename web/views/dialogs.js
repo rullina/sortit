@@ -58,10 +58,26 @@ export function ListDialog({ onClose }) {
   const [draft, setDraft] = useState({ inv, text: '', picks: {} }), { text, picks } = draft
   const read = text => setDraft(editPaste(draft, text, inv))
   const set = (line, patch) => setDraft({ ...draft, reset: false, picks: { ...picks, [line]: { ...picks[line], ...patch } } })
-  const rows = useMemo(() => pasteRows(text, inv), [text, inv])
+  const { all, collisions } = useMemo(() => {
+    const groups = new Map(), collisions = new Map()
+    for (const p of inv.places.values()) {
+      const key = app.path(p.id).normalize().toLowerCase().replace(/\s+/g, ' ').trim()
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(p.id)
+    }
+    for (const ids of groups.values()) if (ids.length > 1) {
+      ids.sort()
+      for (const id of ids) collisions.set(id, ids)
+    }
+    const all = placeOptions(app, p => p.type !== 'person')
+    all.sort((a, b) => (a.hint + a.label).localeCompare(b.hint + b.label, 'ru') || a.id.localeCompare(b.id))
+    return { all, collisions }
+  }, [inv])
+  // Even a unique parser hit can share its entire visible path with a peer.
+  const rows = useMemo(() => pasteRows(text, inv).map(row => collisions.has(row.place)
+    ? { ...row, place: null, options: collisions.get(row.place) } : row), [text, inv])
   const stale = draft.changed || draft.inv !== inv
   const review = reviewPaste(rows, stale ? {} : picks), { preview, ready, fresh, moved, skipped } = review
-  const all = useMemo(() => placeOptions(app, p => p.type !== 'person'), [inv])
   const cats = [...new Set([...inv.items.values()].map(i => i.category).filter(Boolean))].sort()
   const add = () => {
     if (!ready || stale) return
@@ -76,16 +92,19 @@ export function ListDialog({ onClose }) {
     const options = r.options.length ? [...all].sort((a, b) => r.options.includes(b.id) - r.options.includes(a.id)) : all
     const known = r.matches.length > 0, source = r.matches.find(i => i.id === r.item)
     const from = `paste-from-${r.line}`, to = `paste-to-${r.line}`
-    const path = id => app.path(id) || 'Не указано'
-    const place = html`<select aria-label=${`${known ? 'Куда' : 'Место'}: ${name}`} aria-describedby=${source && to}
+    const mark = id => collisions.has(id) ? ' · ID ' + id : ''
+    const path = id => id ? app.path(id) + mark(id) : 'Не указано'
+    const describe = source || (r.target && collisions.has(r.place))
+    const place = html`<select aria-label=${`${known ? 'Куда' : 'Место'}: ${name}`} aria-describedby=${describe ? to : undefined}
       disabled=${!r.target} value=${r.place} onChange=${e => set(r.line, { place: e.target.value })}>
       <option value="">${r.item ? 'Где?' : 'Место потом'}</option>
-      ${options.map(o => html`<option value=${o.id}>${source && r.place === o.id ? o.label : (o.hint ? o.hint + ' · ' : '') + o.label}</option>`)}
+      ${options.map(o => html`<option value=${o.id}>${source && r.place === o.id ? o.label : (o.hint ? o.hint + ' · ' : '') + o.label}${mark(o.id)}</option>`)}
     </select>`
+    const destination = html`<div id=${to} aria-live="polite" aria-atomic="true">${describe && html`<small>Записать место</small><br />${r.place ? path(r.place) : 'выберите место'}`}</div>`
     const warning = !r.place && r.said && picks[r.line]?.place == null && html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>`
     if (!known) return html`<div class="line" key=${r.line}>
       <div style="overflow-wrap:anywhere"><label class="tick"><input type="checkbox" checked=${!!r.target} onChange=${e => set(r.line, { target: e.target.checked ? 'new' : '' })} /><b>${name}</b></label>${warning}</div>
-      ${place}</div>`
+      <div style="overflow-wrap:anywhere">${place}${destination}</div></div>`
     // Native selects are single-line. Keep both complete paths in wrapping
     // text beside the controls and associate each one with its own selector.
     return html`<div class="line" key=${r.line} style="align-items:start;overflow-wrap:anywhere">
@@ -93,14 +112,14 @@ export function ListDialog({ onClose }) {
         <b>${name}</b> <small>уже есть</small>
         <select aria-label=${`Вещь: ${name}`} aria-describedby=${source && from} value=${r.target} onChange=${e => set(r.line, { target: e.target.value })}>
           <option value="">Пропустить</option><option value="new">Новая вещь</option>
-          ${r.matches.map(i => html`<option value=${'id:' + i.id} disabled=${i.disabled || (i.id !== r.item && review.used.has(i.id))}>${i.id === r.item ? inv.places.get(i.last)?.label || 'Не указано' : path(i.last) + ' · ' + i.id}${i.count > 1 ? ' × ' + i.count : ''}</option>`)}
+          ${r.matches.map(i => html`<option value=${'id:' + i.id} disabled=${i.disabled || (i.id !== r.item && review.used.has(i.id))}>${i.id === r.item ? (inv.places.get(i.last)?.label || 'Не указано') + mark(i.last) : path(i.last) + ' · ' + i.id}${i.count > 1 ? ' × ' + i.count : ''}</option>`)}
         </select>
         <div id=${from} aria-live="polite" aria-atomic="true">${source && html`<small>По записям · ${source.id}</small><br />${path(source.last)}`}</div>
       </div>
       <div>
         <b>Куда</b>
         ${place}
-        <div id=${to} aria-live="polite" aria-atomic="true">${source && html`<small>Записать место</small><br />${r.place ? path(r.place) : 'выберите место'}`}</div>
+        ${destination}
         ${warning}
       </div></div>`
   }
