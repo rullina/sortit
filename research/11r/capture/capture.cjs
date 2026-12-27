@@ -39,6 +39,7 @@ const local = u => u.startsWith(pathToFileURL(pack + path.sep).href) || /^(data|
 const scene = JSON.parse(fs.readFileSync(path.join(root, 'fixture/scene.json')))
 const wide = { width: 1440, height: 900 }
 const small = { width: 1280, height: 720 }
+const rubric = { width: 1366, height: 768 }
 const stop = end - 60000
 let page, browser, deadline, closing, denyingGL = false
 function shutdown() {
@@ -265,6 +266,12 @@ async function journey() {
   await page.keyboard.press('l')
   await page.keyboard.press('r')
   await frame('reset-small', 'overview')
+  if (Date.now() < stop - 120000) {
+    await page.setViewportSize(rubric)
+    await frame('overview-1366', 'overview')
+    await page.click('#exact')
+    await frame('exact-1366', 'exact')
+  } else report.skipped = '1366×768 optional captures skipped to allow reload and denial checks'
   await page.setViewportSize(wide)
   await page.click('#coarse')
   await ready()
