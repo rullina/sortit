@@ -183,7 +183,8 @@ const store = await createGuardedStore({
   write: text => localStorage.setItem(key, text)
 }, key, { onRelease: () => onRelease?.() })
 // Only an absent primary is a new home. Leave unreadable bytes in place.
-if (!store.readOnly && store.fresh && !absent) await store.releaseWriter()
+const hadWriter = !store.readOnly, unreadable = store.fresh && !absent
+if (hadWriter && unreadable) await store.releaseWriter()
 if (!store.readOnly && store.fresh) store.replace(seedEvents(home.seed))
 if (!store.readOnly && !store.trouble) { // the one unnamed variant of an earlier version becomes the first named one
   const moves = local.read('sortit.variant.v1' + suffix), looks = local.read('sortit.finish.v1' + suffix)
@@ -204,22 +205,25 @@ const start = was => {
     const date = new Date()
     snapshot = { stamp: date.toLocaleString('ru'), copy: store.log.length ? store.export({ exported: date.toISOString() }) : null }
   }
+  const notice = unreadable ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
   render(html`<main style="height:100%;overflow:auto;padding:24px">
     <div class="glass form" style="max-width:680px;margin:4vh auto;padding:24px">
       <h2>sortit</h2>
-      <p class="note warm" role="alert">${REASONS[store.lockReason]}</p>
+      <p class="note warm" role="alert">${notice}</p>
       ${snapshot.copy ? html`<p>Текст на ${snapshot.stamp} без фото и более поздних изменений. Сохраните его в отдельный файл.</p>
         <textarea rows="8" readOnly aria-label="Копия данных" value=${snapshot.copy} onFocus=${e => e.target.select()}></textarea>` : html`<p>Записи не загружены.</p>`}
       <button class="btn main" onClick=${() => location.reload()}>Обновить страницу</button>
     </div>
   </main>`, root)
 }
+const photoWrites = !store.readOnly && !store.trouble && typeof AbortController === 'function' ? new AbortController() : null
 onRelease = () => {
+  photoWrites?.abort()
   try { stopProvider?.() } catch { /* the reader must still replace the editor */ }
   start()
 }
 window.sortit = store
-if (!store.readOnly && !store.trouble) openPhotos(home.layout.id || 'home')
+if (photoWrites) openPhotos(home.layout.id || 'home', photoWrites.signal)
 const hot = self.claude?.hot
 if (!store.readOnly && hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
