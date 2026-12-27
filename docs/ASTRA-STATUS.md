@@ -1,6 +1,20 @@
 # Astra integration status
 
-**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence through the seventh checkpoint. The topic map retains its own cutoff.
+**Closed. Release remains on hold.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence through owner closeout. The topic map retains its own cutoff.
+
+## Owner closeout · 27 Dec 2026
+
+**Assembly is closed. Release remains on hold.** The owner accepted the tested scope for inclusion in PR 7. The product stops at `0c905411343607f929913cab16021dd15300027e` after three independently scoped commits. Stage 3 and later stayed in rehearsal. The PR 7 base and all 100 topic rows are unchanged. The latest verified staffing audit at 20:02 UTC counted at least 557 distinct native starts across 26 worker chats and HQ, comprising 541 nested starts and 16 HQ starts. It observed 497 nested completion events. Follow-ups are excluded.
+
+| Local stage | Evidence | Retained findings |
+| --- | --- | --- |
+| Credits `774c797` | 130 product and six verifier checks, three presets, eight transport checks, three builder checks, and 22/22 browser scenarios with 206/206 assertions. Both formats exposed the notices and reopened the exact 165-event fixture. | Disabled Undo left initial keyboard focus outside the menu. The inherited trip readiness fault remains. |
+| Solver deadline `0e92509` | 140 product and six verifier checks, three presets, eight transport checks, three builder checks, and 22/22 browser scenarios with 206/206 assertions. All 24 completed solver inputs conserved items. | A normal oversized item and a forced timeout each crashed playback on an empty plan. A retry reused an expired result. One standalone run returned Escape to Hall. The unchanged repeat restored Menu but still entered with focus outside the dialog. The served run restored Menu. |
+| Modal correction `0c90541` | A fresh audited run passed 140 product and six verifier checks, three presets and eight transport checks. Both package builds matched 70 embedded modules and 83 served files. Final direct verification passed all 140 tests on 35 files, three presets and eight transport checks. Hardware passed 22/22 scenarios and 206/206 assertions in 95.786 seconds, with 21 NVIDIA Direct3D11 cases and one flat case. At 21:18:46 UTC, strict served and standalone checks both focused enabled Journal on entry, restored the exact Menu opener on Escape, exposed the notices and reopened the 165-event fixture. | The initial verifier stopped at 4/6 after two loopback fetch failures. All six subsequently passed on the same unchanged snapshot. The failed receipt and prior intermittent Menu focus failure are retained. |
+
+Supplemental checks on both formats passed fast keyboard and pointer entry, Tab wrapping, keyboard Escape and real Menu-to-label replacement. Backdrop dismissal lost focus to the page body. Slash moved focus to background Command, and Tab failed to restore dialog focus. In the served simulation, replacing a synthetic child control also lost focus. Simulated stacked Escape restored both openers. The supplemental checks retained the exact fixture log.
+
+Release holds include packing playback, shared-profile storage and trip readiness. Separate trials reproduced lost writes in a shared profile, incomplete provider snapshots, denied Undo reporting success and unconfirmed travel evidence counting as readiness. Room recovery, evening Focus and single-writer changes remained in rehearsal.
 
 ## Seventh hourly checkpoint · 27 Dec 2026 at 20:10 UTC
 
