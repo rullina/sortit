@@ -19,7 +19,7 @@ import { freeName, variantsOf } from '../scene/variants.js'
 import { savePicture } from './files.js'
 import { left, things } from './format.js'
 import { Stage } from './stage.js'
-import { selectionMark, viewerMark, pinPoint } from './evidence.js'
+import { selectionMark, viewerMark, focusTarget, pinPoint } from './evidence.js'
 import { Command } from './command.js'
 import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
 import { HomeView } from './views/home.js'
@@ -103,10 +103,9 @@ function Site({ home, store, suffix, was }) {
     if (jump) jumpTo.current = null
     previous.current = follow && viewer ? mark : null
     if (!viewer) return
-    const target = viewerMark(viewer, mark)
-    viewer.highlight(target)
-    const changed = last?.item && last.item === sel.item && (last.location !== mark?.location || last.exact !== mark?.exact)
-    if (follow && (jump || changed)) viewer.focus(target || (!sel.item && sel.room ? { room: sel.room } : { all: true }))
+    viewer.highlight(viewerMark(viewer, mark))
+    const aim = follow && focusTarget(viewer, sel, last, mark, jump)
+    if (aim) viewer.focus(aim)
   }, [viewer, drawn, sel, tab, follow, variant, layout])
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
   useEffect(() => {

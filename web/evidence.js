@@ -45,6 +45,18 @@ export function viewerMark(viewer, mark) {
   return { item: mark.item }
 }
 
+// A moving item's mesh still sits at its old position when setThings returns.
+// Aim the camera at the destination slot. Keep the highlight bound to the item.
+export function focusTarget(viewer, sel, last, mark, jump = false) {
+  const changed = last?.item && last.item === sel.item &&
+    (last.location !== mark?.location || last.exact !== mark?.exact)
+  if (!jump && !changed) return null
+  if (changed && mark?.exact && viewer.hasSlot(mark.location) && viewer.at.isExact(mark.item)) {
+    return { place: mark.location }
+  }
+  return viewerMark(viewer, mark) || (!sel.item && sel.room ? { room: sel.room } : { all: true })
+}
+
 export function pinPoint(viewer, mark) {
   if (!mark?.item) return mark?.place ? viewer.at.place(mark.place) : null
   return mark.exact && viewer.hasSlot(mark.location) && viewer.at.isExact(mark.item) ? viewer.at.item(mark.item) : null

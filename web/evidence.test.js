@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { project, locate } from '../inventory/index.js'
-import { sceneState, selectionMark, viewerMark, pinPoint, flatPlaces, nearFurniture } from './evidence.js'
+import { sceneState, selectionMark, viewerMark, focusTarget, pinPoint, flatPlaces, nearFurniture } from './evidence.js'
 
 const place = (place, parent, type) => ({ kind: 'place.add', label: place, place, parent, type })
 const seen = (item, place) => ({ kind: 'seen', item, place })
@@ -54,6 +54,31 @@ test('a viewer point at a parent or a coarse slot cannot supply item precision',
   const inv = fixture(seen('head', 'cab')), custom = { ...viewer, hasSlot: () => true }
   assert.equal(sceneState(inv, custom).items.length, 0)
   assert.equal(viewerMark(custom, selectionMark(inv, sel)), null)
+})
+
+test('automatic focus uses the destination slot while the moving item keeps its highlight', () => {
+  const v = { ...viewer, hasSlot: id => ['s03', 'corner'].includes(id) }
+  const start = selectionMark(fixture(shelf), sel)
+  const end = selectionMark(fixture(shelf, place('corner', 'room', 'surface'), seen('head', 'corner')), sel)
+  assert.deepEqual(focusTarget(v, sel, null, start, true), sel)
+  assert.deepEqual(focusTarget(v, sel, start, end), { place: 'corner' })
+  assert.deepEqual(focusTarget(v, sel, end, start), { place: 's03' })
+  assert.deepEqual(viewerMark(v, end), sel)
+  assert.equal(pinPoint(v, end), 'head')
+  assert.deepEqual(focusTarget(viewer, sel, start, end), { all: true })
+})
+
+test('automatic focus leaves unrelated updates and replacement selections alone', () => {
+  const start = selectionMark(fixture(shelf), sel)
+  const inv = fixture(shelf, seen('stand', 's03')), other = { item: 'stand' }
+  const next = selectionMark(inv, other)
+  assert.equal(focusTarget(viewer, sel, start, selectionMark(inv, sel)), null)
+  assert.equal(focusTarget(viewer, {}, start, null), null)
+  assert.equal(focusTarget(viewer, other, start, next), null)
+  assert.deepEqual(focusTarget(viewer, other, start, next, true), other)
+  assert.deepEqual(focusTarget(viewer, sel, start, null), { all: true })
+  const cabinet = selectionMark(fixture(shelf, seen('head', 'cab')), sel)
+  assert.deepEqual(focusTarget({ ...viewer, at: { isExact: () => false } }, sel, start, cabinet), sel)
 })
 
 test('direct and inherited disputes leave history intact and hide current targets', () => {
