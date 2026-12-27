@@ -101,9 +101,21 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
-    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); if (r.reason === 'unreadable-log') undoStack.push(last); return r.ok ? last : null },
+    undo() {
+      const last = undoStack.at(-1), before = {}
+      if (!last || this.sync(true, before) === false || this.readOnly || last !== undoStack.at(-1)) return null
+      const voids = last.ids.map(of => ({ id: newId('e'), received: now(), kind: 'void', of }))
+      const { events: next, receipts } = appendAll(log, voids)
+      if (receipts.some(r => r.status !== 'accepted')) return null
+      // Verify the whole primary including Previous. Only a confirmed refusal is retryable.
+      if (!save(next, gen, before, prior)) {
+        if (unverified) undoStack = []
+        return null
+      }
+      log = next; undoStack.pop(); changed(); return last
+    },
     // another tab may have written meanwhile: keep the union, by id
-    sync(tell = true) { const saved = load(); if (saved === undefined) return false; if (!saved) return; prior = saved.sortitPriorV1; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
+    sync(tell = true, snapshot) { const saved = load(snapshot); if (saved === undefined) return false; if (!saved) return; prior = saved.sortitPriorV1; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g'), keep) {
       // Check before touching either the recovery slot or the primary.
       if (!Array.isArray(events) || load() === undefined) return false
