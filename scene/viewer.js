@@ -151,7 +151,7 @@ export function createViewer(host, options = {}) {
 
   // ---- marks: search beam, soft frame around a cabinet, route, cables
   const spot = new THREE.PointLight('#ffd9a8', 0, 2.4, 1.8); scene.add(spot)
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.2, 3.4, 40, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float h;uniform float k;void main(){gl_FragColor=vec4(1.,.76,.42,1.)*pow(1.-h,1.3)*1.5*k;}' })); beam.visible = false; marks.add(beam)
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.2, 3.4, 40, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying float h;void main(){h=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float h;uniform float k;void main(){gl_FragColor=vec4(1.,.76,.42,1.)*pow(1.-h,1.3)*smoothstep(0.,.2,h)*1.1*k;}' })); beam.visible = false; marks.add(beam)
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), new THREE.MeshBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 5; marks.add(ring)
   let frame3 = null, target = null, routeG = null, cablesG = null, cables = []
   function highlight(what) { // { item } or { place } or null
@@ -174,7 +174,9 @@ export function createViewer(host, options = {}) {
       const a = whereIs(c.from), b = whereIs(c.to); if (!a || !b) return
       const p = a.p.clone(), q = b.p.clone(); p.y = Math.max(0.03, p.y - 0.06); q.y = Math.max(0.03, q.y - 0.06); const s = (i - (cables.length - 1) / 2) * 0.05, d = q.clone().sub(p).setY(0), L = d.length(); d.normalize(); const n = V(-d.z, 0, d.x).multiplyScalar(s + 0.04)
       const near = L < 0.9 && Math.abs(p.y - q.y) < 0.25, pts = near ? [p, p.clone().lerp(q, 0.3).add(n).setY(Math.min(p.y, q.y) + 0.01), p.clone().lerp(q, 0.7).add(n).setY(Math.min(p.y, q.y) + 0.01), q] : [p, p.clone().addScaledVector(d, 0.16).add(n).setY(p.y * 0.55), p.clone().addScaledVector(d, Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -0.16).add(n).setY(q.y * 0.55), q]
-      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 60, c.hot ? 0.017 : 0.011, 8), new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.5, emissive: c.color, emissiveIntensity: c.hot ? 0.9 : 0.35, transparent: !!c.dim, opacity: c.dim ? 0.25 : 1 })); m.userData.cable = c.id; m.castShadow = !c.dim; cablesG.add(m) }); marks.add(cablesG) }
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), 60, c.hot ? 0.017 : 0.011, 8), new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.5, emissive: c.color, emissiveIntensity: c.hot ? 0.9 : 0.35, transparent: !!c.dim, opacity: c.dim ? 0.25 : 1 })); m.userData.cable = c.id; m.castShadow = !c.dim; cablesG.add(m)
+      if (!c.dim) { const g = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: c.hot ? 0.5 : 0.22, depthTest: false, depthWrite: false })); g.renderOrder = 4; g.userData.cable = c.id; cablesG.add(g) } }) // seen through furniture, or half of every cable would be lost behind it
+     ; marks.add(cablesG) }
     shadows(); touch()
   }
 
@@ -199,7 +201,7 @@ export function createViewer(host, options = {}) {
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
     if (t && t.room) return focus({ room: t.room }, fast)
-    last = { all: true }; go(pose(cloud([box], 0.6), az, el, 0.98), fast)
+    last = { all: true }; go(pose(cloud([box], 0.6), az, el, top ? 1.07 : 1.03), fast)
   }
   controls.addEventListener('start', () => { flight = null; hooks.onGrab && hooks.onGrab() }); controls.addEventListener('change', () => touch())
 
@@ -289,7 +291,7 @@ export function createViewer(host, options = {}) {
     cutaway(); for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true } applyLights()
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
-    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 4) / 5)); dirty = false; idle = 0; plain(); hooks.onFrame && hooks.onFrame() }
+    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; plain(); hooks.onFrame && hooks.onFrame() }
     else if (samples && n < samples) { idle += dt; if (idle > 0.12) { const s = performance.now(); refine(); slow = slow * 0.9 + (performance.now() - s) * 0.1 } }
   }
   let lastMark = null
@@ -306,4 +308,5 @@ export function createViewer(host, options = {}) {
     dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); canvas.remove() }
   }
 }
-export const canDraw = () => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2') } catch { return false } }
+let able = null // asked once: every probe would hold a graphics context, and browsers allow only a few
+export const canDraw = () => { if (able === null) { try { const g = document.createElement('canvas').getContext('webgl2'); able = !!g; g && g.getExtension('WEBGL_lose_context')?.loseContext() } catch { able = false } } return able }

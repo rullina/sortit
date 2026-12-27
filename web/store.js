@@ -10,14 +10,15 @@ export const newId = p => `${p}-${Date.now().toString(36)}${(counter++).toString
 
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
-  let log = [], view = null, trouble = null, undoStack = []; const listeners = new Set()
-  const load = () => { try { const raw = storage.read(); const data = raw ? JSON.parse(raw) : null; return data && Array.isArray(data.events) ? data.events : null } catch (e) { trouble = 'read'; return null } }
-  const save = () => { try { storage.write(JSON.stringify({ format: 'sortit-log', version: 1, events: log })); trouble = null; return true } catch { trouble = 'write'; return false } }
+  let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
+  const load = () => { try { const raw = storage.read(); const data = raw ? JSON.parse(raw) : null; return data && Array.isArray(data.events) ? data : null } catch (e) { trouble = 'read'; return null } }
+  const save = () => { try { storage.write(JSON.stringify({ format: 'sortit-log', version: 1, gen, events: log })); trouble = null; return true } catch { trouble = 'write'; return false } }
   const changed = () => { view = null; for (const f of listeners) f() }
-  const first = load(); if (first) log = first
+  const first = load(); if (first) { log = first.events; gen = first.gen || gen }
   const store = {
     fresh: !first,
-    get log() { return log }, get trouble() { return trouble },
+    // gen names one life of the log: starting over or restoring a copy begins a new one
+    get log() { return log }, get gen() { return gen }, get trouble() { return trouble },
     get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log) } },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
@@ -32,8 +33,10 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     get undoable() { return undoStack.at(-1) || null },
     undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); return r.ok ? last : null },
     // another tab may have written meanwhile: keep the union, by id
-    sync(tell = true) { const other = load(); if (!other) return; const have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { log = [...other, ...log.filter(e => !other.some(o => o.id === e.id))]; view = null; if (tell) changed() } },
-    replace(events) { log = events; undoStack = []; save(); changed() },
+    sync(tell = true) { const saved = load(); if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { log = [...other, ...log.filter(e => !other.some(o => o.id === e.id))]; view = null; if (tell) changed() } },
+    replace(events, as = newId('g')) { log = events; gen = as; undoStack = []; save(); changed() },
+    // events that reached another copy of the same log. Nothing is lost and nothing is written twice
+    merge(events) { const have = new Set(log.map(e => e.id)), extra = events.filter(e => e && e.id && !have.has(e.id)); if (!extra.length) return 0; const t = e => e.at || e.received || ''; log = [...log, ...extra].map((e, i) => [e, i]).sort((a, b) => t(a[0]) < t(b[0]) ? -1 : t(a[0]) > t(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]); save(); changed(); return extra.length },
     export: () => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log }, null, 1)
   }
   return store

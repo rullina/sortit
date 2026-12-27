@@ -5,6 +5,8 @@ import { problems } from '../scene/plan.js'
 const KEY = 'sortit.home.v1'
 export async function openHome() {
   if (window.SORTIT_HOME) return { ...window.SORTIT_HOME, own: true }
+  const file = new URLSearchParams(location.search).get('home') // ?home=home/my.json, a file next to the page that Git ignores
+  if (file && /^[\w./-]+$/.test(file) && !file.startsWith('/')) { try { const d = await (await fetch(file)).json(); if (!problems(d.layout).length) return { seed: bareSeed(d.layout), ...d, own: true } } catch (e) { console.warn('Не удалось открыть план', e) } }
   try { const own = JSON.parse(localStorage.getItem(KEY)); if (own && !problems(own.layout).length) return { ...own, own: true } } catch { /* no storage or an old file: show the example */ }
   const layout = window.SORTIT_FILES?.layout || await (await fetch(new URL('../scene/layouts/demo.json', import.meta.url))).json()
   return { layout, seed: demo, own: false }

@@ -11,19 +11,22 @@ export function sceneState(inv) { // what the scene is allowed to know: a thing 
   return { items, places }
 }
 export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft }) {
-  const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [flat, setFlat] = useState(!canDraw() || new URLSearchParams(location.search).has('flat')), { inv } = useApp(), live = useRef({}); live.current = { tags, onPick, onDraft }
+  const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [life, setLife] = useState(0), [flat, setFlat] = useState(() => !canDraw() || new URLSearchParams(location.search).has('flat')), [lost, setLost] = useState(false), { inv } = useApp(), live = useRef({}); live.current = { tags, onPick, onDraft }
   const glue = () => { const v = viewer.current; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
   useEffect(() => {
     if (flat) { onReady(null); return }
-    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d) }); window.v = viewer.current; onReady(viewer.current) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
+    try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d) }); window.v = viewer.current; onReady(viewer.current)
+      // the graphics driver may restart: build the home again
+      const c = viewer.current.canvas; c.addEventListener('webglcontextlost', e => { if (viewer.current?.canvas !== c) return; e.preventDefault(); setLost(true); onReady(null) }); c.addEventListener('webglcontextrestored', () => { setLost(false); setLife(n => n + 1) }) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }
     return () => { viewer.current && viewer.current.dispose(); viewer.current = null }
-  }, [layout, flat])
-  useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, layout])
-  useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout])
+  }, [layout, flat, life])
+  useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, layout, life])
+  useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout, life])
   useEffect(glue)
   if (flat) return html`<${Plan} layout=${layout} tags=${tags} onPick=${onPick} />`
-  return html`<div class="stage" ref=${host}></div>${tags.map(t => html`<div class="tag" key=${t.key} ref=${el => el ? els.current.set(t.key, el) : els.current.delete(t.key)}>${t.body}</div>`)}`
+  return html`<div class="stage" ref=${host} style=${lost ? 'visibility:hidden' : ''}></div>${lost ? html`<${Plan} layout=${layout} onPick=${onPick} />` : tags.map(t => html`<div class="tag" key=${t.key} ref=${el => el ? els.current.set(t.key, el) : els.current.delete(t.key)}>${t.body}</div>`)}`
 }
+// also shown while the graphics driver is restarting
 function Plan({ layout, onPick }) {
   const { sel, inv } = useApp(), b = bounds(layout.rooms.flatMap(r => r.rects)), l = sel.item && locate(inv, sel.item), at = l ? l.place : sel.place, near = new Set(); for (let p = inv.places.get(at); p; p = inv.places.get(p.parent)) near.add(p.id)
   const mine = f => [f.place, ...(f.shelves || []), f.rail].some(p => p && near.has(p))

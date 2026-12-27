@@ -18,12 +18,19 @@ export function toPack(item) { // sizes come from the item when it has them, oth
   const c = custom({ id: item.id, name: item.label, size: cm.map(v => Math.max(0.5, v)), kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
   const v = c.size[0] * c.size[1] * c.size[2]; return { ...c, volume: v, min: v * (c.minShare || 1) }
 }
-const cache = new Map(); let worker = null
+const cache = new Map(); let worker = null, slowLane = false
+// where a page may not start workers, the same search runs here in short slices
+async function here(bag, things, ms, key) {
+  const run = window.Solver.search(bag, things, { ms, seed: 7 }); let s = run.next()
+  while (!s.done) { const t = performance.now(); while (!s.done && performance.now() - t < 14) s = run.next(); await new Promise(r => setTimeout(r)) }
+  const r = window.Solver.finish(s.value); cache.set(key, r); return r
+}
 function solve(bag, things, ms) {
   const key = JSON.stringify([bag.id, things.map(t => [t.id, t.size, t.kg])]); if (cache.has(key)) return Promise.resolve(cache.get(key))
   if (worker) worker.terminate()
-  return new Promise((ok, no) => { worker = new Worker(src('solver.js')); worker.onerror = e => { e.preventDefault(); worker.terminate(); worker = null; ms < 9000 ? solve(bag, things, ms * 3).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
-    worker.onmessage = e => { if (e.data.result) { cache.set(key, e.data.result); worker.terminate(); worker = null; ok(e.data.result) } }; worker.postMessage({ job: 1, bag, things: JSON.parse(JSON.stringify(things)), options: { ms, seed: 7 } }) })
+  if (slowLane) return here(bag, things, ms, key)
+  return new Promise((ok, no) => { try { worker = new Worker(src('solver.js')) } catch { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } let heard = false; worker.onerror = e => { e.preventDefault(); worker.terminate(); worker = null; if (!heard) { slowLane = true; return here(bag, things, ms * 2, key).then(ok, no) } ms < 9000 ? solve(bag, things, ms * 3).then(ok, no) : no(e) } // a busy computer may need more time for the first layout
+    worker.onmessage = e => { heard = true; if (e.data.result) { cache.set(key, e.data.result); worker.terminate(); worker = null; ok(e.data.result) } }; worker.postMessage({ job: 1, bag, things: JSON.parse(JSON.stringify(things)), options: { ms, seed: 7 } }) })
 }
 const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
 

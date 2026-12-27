@@ -98,7 +98,7 @@ function weaveOver(g, S, r) { for (let i = 0; i < 26000; i++) { g.fillStyle = `r
 const RECIPES = {
   planks_oak: [planks('#d3a56f', '#bd8c58'), 1.5], planks_walnut: [planks('#ab7a55', '#8f613f'), 1.5], planks_pale: [planks('#dcc09a', '#cbab82'), 1.5],
   parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#d8e0e4', '#aebac4', 6, 4), 1.0], tile_teal: [tiles('#6fa8a4', '#4c7f7e', 8, 4, 0.12), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
-  cherry: [wood('#9e5228', '#5e2a14'), 0.9], oak: [wood('#cca06c', '#8f683f'), 0.9], pine: [wood('#dcb17a', '#b1824c'), 0.9], walnut: [wood('#6e4630', '#3e2416'), 0.9],
+  cherry: [wood('#93603c', '#5c361e'), 0.9], oak: [wood('#cca06c', '#8f683f'), 0.9], pine: [wood('#dcb17a', '#b1824c'), 0.9], walnut: [wood('#6e4630', '#3e2416'), 0.9],
   plaster: [paper('#ece5d6', '#f6f1e6', '#d8cdb9', 2600, 3), 1.4], pink: [paper('#e29d8a', '#f3c0b2', '#c97d6c', 4200, 3), 1.1], blue: [paper('#d3dff0', '#f4f8ff', '#b2c4e2', 1200, 4), 1.2], sagewall: [paper('#b9c6ac', '#d2dcc8', '#9aab8c', 2600, 3), 1.2],
   rug: [carpet('#e6d9c4', '#c98a62', '#6f7fa8'), 1], rug_blue: [carpet('#38508c', '#e3b56b', '#9fb4e8'), 1], cloth: [weave('#ffffff'), 0.35]
 }

@@ -128,7 +128,7 @@ export function chain(state, id) { // from the place up to the root
 export const within = (state, id, ancestor) => chain(state, id).some(p => p.id === ancestor)
 
 // Last known location. It is a focus for a search, never a proof that the thing is there.
-// exact = the place has no numbered parts that the report left open.
+// exact = the place has no numbered parts that the report left open. A box or a bag standing there is not such a part.
 export function locate(state, id) {
   const host = state.hosts.get(id), doubt = state.doubts.get(id) || null
   if (host) {
@@ -140,7 +140,7 @@ export function locate(state, id) {
   const last = list[list.length - 1]
   let before = null
   for (let k = list.length - 2; k >= 0 && !before; k--) if (list[k].place !== last.place) before = list[k]
-  return { place: last.place, exact: !childrenOf(state, last.place).length, event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt: doubt && within(state, last.place, doubt.place) ? doubt : null }
+  return { place: last.place, exact: !childrenOf(state, last.place).some(p => p.type !== 'box' && p.type !== 'bag'), event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt: doubt && within(state, last.place, doubt.place) ? doubt : null }
 }
 
 export const history = (state, id) => [...(state.sightings.get(id) || [])].reverse()
