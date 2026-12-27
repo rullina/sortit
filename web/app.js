@@ -1,6 +1,6 @@
 // The whole site: one log, five views of it, one 3D home behind them.
-import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn } from './ui.js'
-import { createStore, newId, KEY } from './store.js'
+import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn, Modal, useApp } from './ui.js'
+import { createGuardedStore, newId, KEY } from './store.js'
 import { seedEvents } from './seed.js'
 import { openHome } from './home.js'
 import { connect } from './cloud.js'
@@ -32,15 +32,18 @@ import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
 const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
-const REASONS = { 'generation-changed': 'Записи изменились в другой вкладке. Проверьте их и повторите действие.', cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
+const REASONS = {
+  'writer-busy': 'Только просмотр. Закройте другую вкладку с этой квартирой и обновите страницу для записи.',
+  'writer-unavailable': 'Только просмотр. Браузер не дал доступ для записи.',
+  'generation-changed': 'Записи изменились в другой вкладке. Проверьте их и повторите действие.', cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
 const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
 
 const status = { cloud: null, tell: (...args) => { status.pending = args } }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
-  Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; if (status.pending) { say(...status.pending); status.pending = null } const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
-  const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer.stopDraft(v); viewer.focus({ all: true }); setDraft(null) }
+  Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; if (status.pending) { say(...status.pending); status.pending = null } const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => !store.readOnly && e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
+  const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); if (!store.readOnly) local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer.stopDraft(v); viewer.focus({ all: true }); setDraft(null) }
   const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
   const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
@@ -66,7 +69,7 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { const u = store.undo(); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => { if (store.readOnly) return say(REASONS[store.lockReason], 'bad'); const u = store.undo(); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
@@ -107,7 +110,7 @@ function Site({ home, store, suffix, was }) {
   const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top"><div class="logo">sortit<i></i></div>
+    <header class="top">${store.readOnly ? html`<button class="btn soft small" title=${REASONS[store.lockReason]} onClick=${() => setDialog({ type: "menu" })}>Только просмотр</button>` : html`<div class="logo">sortit<i></i></div>`}
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
@@ -116,10 +119,22 @@ function Site({ home, store, suffix, was }) {
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
-    ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
+    ${dialog && html`<${{ menu: store.readOnly ? ReaderMenu : Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
 }
 const movePiece = (s, id, at) => { if (!at) return s.pick === id ? s : { ...s, pick: id }; const p = s.plan; return { ...s, pick: id, dirty: true, plan: id === 'subject' || id === 'cam' ? { ...p, [id]: { ...p[id], pos: at } } : { ...p, lights: p.lights.map(l => l.id === id ? { ...l, pos: at } : l) } } }
+// The normal menu also changes the home outside the log. Readers get a local snapshot only.
+function ReaderMenu({ onClose }) {
+  const app = useApp(), { store } = app
+  return html`<${Modal} title="Только просмотр" onClose=${onClose}>
+    <div class="form"><p class="note warm">${REASONS[store.lockReason]}</p>
+      ${store.fresh ? html`<p role="alert">Записи не загружены. Показан начальный список.</p>` : html`
+        <p>Копия текстом на момент открытия, без фото. Сохраните в файл вручную.</p>
+        <textarea rows="8" readOnly aria-label="Копия данных" value=${store.export()} onFocus=${e => e.target.select()}></textarea>
+        <${Btn} onClick=${() => { onClose(); app.startJournal() }}>Журнал</${Btn}>`}
+      <${Btn} onClick=${() => location.reload()}>Обновить страницу</${Btn}>
+    </div></${Modal}>`
+}
 const Custom = ({ body, onClose }) => body(onClose)
 function Dock({ app }) {
   const { viewer, tab, variant } = app, [mode, setMode] = useState(viewer.mode), change = m => { viewer.setMode(m); setMode(m) }
@@ -130,17 +145,20 @@ function Dock({ app }) {
 
 const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
 const key = KEY + suffix
-function openLog() {
-  let raw
-  const store = createStore({
-    read: () => (raw = localStorage.getItem(key)),
+async function openLog() {
+  let raw, blocked = false
+  const store = await createGuardedStore({
+    read() {
+      if (blocked) throw new Error('Unreadable log')
+      return raw = localStorage.getItem(key)
+    },
     write(text) {
       if (raw === null && localStorage.getItem(key) !== null) throw new Error('Log appeared during startup')
       localStorage.setItem(key, text)
       raw = text
     }
-  })
-  if (raw === null) return store
+  }, key)
+  if (store.readOnly || raw === null) return store
   if (!store.fresh && store.log.every(e => e?.id && e.kind)) {
     try { if (store.view) return store } catch { /* legacy stores project on first use */ }
   }
@@ -148,12 +166,13 @@ function openLog() {
   try {
     if (raw != null && localStorage.getItem(key + '.broken') === null) localStorage.setItem(key + '.broken', raw)
   } catch { /* the original remains untouched */ }
-  const blocked = () => { throw new Error('Unreadable log') }
-  return createStore({ read: blocked, write: blocked })
+  blocked = true
+  return store
 }
-const store = openLog()
+const store = await openLog()
+// The guarded factory accepts seed events in a fresh reader in memory only.
 if (store.fresh) store.replace(seedEvents(home.seed))
-if (!store.trouble) { // migrate both halves together, only after a durable receipt
+if (!store.readOnly && !store.trouble) { // migrate both halves together, only after a durable receipt
   const variant = 'sortit.variant.v1' + suffix, finish = 'sortit.finish.v1' + suffix
   try {
     const moves = JSON.parse(localStorage.getItem(variant)), looks = JSON.parse(localStorage.getItem(finish))
@@ -167,7 +186,8 @@ if (!store.trouble) { // migrate both halves together, only after a durable rece
     }
   } catch { /* keep both original keys for recovery */ }
 }
-if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
+if (store.readOnly) status.tell(REASONS[store.lockReason] + (store.fresh ? ' Записи не загружены. Показан начальный список.' : ''), 'bad')
+else if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
 // One recovery copy. Never overwrite it if the previous value cannot be read for rollback.
 const here = key + '.here'
 let recoveryReadable = true
@@ -185,6 +205,7 @@ const aside = {
     return undefined
   },
   put(text) {
+    if (store.readOnly) return false
     try {
       if (text == null) localStorage.removeItem(here)
       else localStorage.setItem(here, JSON.stringify(text))
@@ -192,6 +213,7 @@ const aside = {
     } catch { return false }
   },
   keep() {
+    if (store.readOnly) return false
     if (!store.log.some(e => !String(e.id).startsWith('seed-'))) return true
     if (!recoveryReadable) return false
     try {
@@ -200,7 +222,8 @@ const aside = {
     } catch { return false }
   }
 }
-window.sortit = store; openPhotos(home.layout.id || 'home', store)
+window.sortit = store
+if (!store.readOnly && !store.trouble) openPhotos(home.layout.id || 'home', store)
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
 fit(); addEventListener('resize', fit)
@@ -208,7 +231,7 @@ const start = was => render(html`<${Site} home=${home} store=${store} suffix=${s
 if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
-if (!store.trouble && self.claude?.use) (async () => {
-  const db = await self.claude.use('db').catch(() => null); if (!db) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
+if (!store.readOnly && !store.trouble && self.claude?.use) (async () => {
+  const db = await self.claude.use('db').catch(() => null); if (!db || store.readOnly || store.trouble) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
   await connect(store, db, { device, aside, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: () => { status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. Скачайте копию в меню.', 'bad') } } })
 })()
