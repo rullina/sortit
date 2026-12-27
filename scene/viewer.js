@@ -310,7 +310,7 @@ export function createViewer(host, options = {}) {
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) {
       const s = t.size ? Math.min(0.72, Math.max(0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
-      const p = t.p, face = t.F ? t.ry : az
+      const p = t.p, face = t.F || t.inside ? t.ry : az
       const delta = Math.atan2(Math.sin(az - face), Math.cos(az - face))
       const a = top ? 0 : face + (Math.abs(delta) < 0.9 ? delta * 0.6 : 0.42 * Math.sign(delta || 1))
       const low = Math.min(p.y - s * 0.5, t.foot ? t.foot.y - 0.12 : p.y)

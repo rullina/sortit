@@ -22,6 +22,7 @@ export function focusElevation(t) {
   if (t.F?.f.shelves) return t.exact ? 0.29 : 0.36
   if (!t.exact) return 0.5
   if (t.foot && t.F?.f.type === 'keyrail') return 0.96
+  if (!t.foot && t.F?.f.type === 'desk') return 1.25
   if (t.foot && t.F?.f.type === 'desk' && t.size < 0.17) return 1.45
   return 0.62
 }

@@ -21,9 +21,10 @@ test('a schematic connection needs a visible body at both ends', () => {
   assert.ok(y > 0.74 && y < 0.76)
 })
 
-test('look over the laptop only for small exact desk objects', () => {
+test('look over the lid for the desk surface and small exact desk objects', () => {
   const target = { exact: true, foot: {}, F: { f: { type: 'desk' } }, size: 0.12 }
   assert.equal(focusElevation(target), 1.45)
+  assert.equal(focusElevation({ ...target, foot: undefined }), 1.25)
   assert.equal(focusElevation({ ...target, size: 0.23 }), 0.62)
   assert.equal(focusElevation({ ...target, exact: false }), 0.5)
   assert.equal(focusElevation({ ...target, F: undefined }), 0.62)
