@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { project, pathLabel } from '../inventory/index.js'
+import { project, locate, pathLabel } from '../inventory/index.js'
 import { check, fold } from '../trips/index.js'
 import { collection } from './folio.js'
 import { recent, evidence, locationNote, reconcile, folioTally } from './folio-interaction.js'
@@ -60,6 +60,34 @@ test('Direct and host disputes, people and bag observations never assign room wo
     assert.equal(rooms.get('studio')?.length, collection(app).rooms.get('studio'))
   }
   assert.deepEqual(evidence(sample(absent('head', 'front')).inv, 'head'), { kind: 'exact', place: 's03' })
+})
+
+test('A moved bag follows the inventory dispute even after a change of custody', () => {
+  for (const type of ['room', 'person']) {
+    const { inv, app, rooms, other } = sample(
+      { kind: 'place.add', place: 'destination', label: 'destination', type },
+      see('head', 'front'), absent('head', 'studio'), { kind: 'place.move', place: 'bag', to: 'destination' })
+    assert.equal(recent(inv)[0].id, 'head')
+    assert.ok(!rooms.get('studio')?.includes('head'))
+    const fact = evidence(inv, 'head')
+    // Stock replay rechecks containment. The paired inventory preserves the original dispute.
+    if (locate(inv, 'head').doubt) {
+      assert.deepEqual(fact, { kind: 'disputed' })
+      assert.deepEqual(other.get('disputed'), ['head'])
+      assert.doesNotMatch(locationNote(app, fact), /destination|studio|bag|front/)
+    } else {
+      assert.deepEqual(other.get(type === 'room' ? 'bag' : 'person'), ['head'])
+    }
+  }
+})
+
+test('A disputed part never inherits its host’s new custodian as a target', () => {
+  const { inv, app, other } = sample(see('stand', 'front'), attach, absent('head', 'bag'), see('stand', 'box'))
+  const fact = evidence(inv, 'head')
+  assert.deepEqual(fact, { kind: 'disputed' })
+  assert.doesNotMatch(locationNote(app, fact), /owner|box|bag|front/)
+  assert.deepEqual(other.get('disputed'), ['head'])
+  assert.deepEqual(other.get('person'), ['stand'])
 })
 
 test('The stand never confirms its head. The return leg has no home-room suggestions.', () => {

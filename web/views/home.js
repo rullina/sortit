@@ -14,7 +14,8 @@ import { Back } from './after.js'
 import { things, when, left } from '../format.js'
 
 export function HomeView() {
-  const app = useApp(), { inv, sel, viewer, layout } = app, room = sel.room || app.roomOf(sel.place || (sel.item && locate(inv, sel.item)?.place))
+  const app = useApp(), { inv, sel, viewer, layout } = app, at = sel.place || (sel.item && evidence(inv, sel.item).place)
+  const room = sel.room || app.roomOf(at)
   const work = useMemo(() => collection(app), [inv, app.trip, layout])
   useEffect(() => { viewer?.setLights(work.level) }, [viewer, work])
   useEffect(() => {
@@ -24,10 +25,10 @@ export function HomeView() {
         onClick=${() => app.select({ room: r.id }, true)}>${label}${n && html`<b aria-label=${'К сбору: ' + n}>${n}</b>`}</button>` }
     }))
   }, [room, sel.room, inv, work, app.roomTagsMissing])
-  return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} />`}`
+  return html`<${Rooms} room=${room} at=${at} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} />`}`
 }
-function Rooms({ room, work }) {
-  const app = useApp(), { inv, layout, sel } = app, at = sel.place || (sel.item && locate(inv, sel.item)?.place)
+function Rooms({ room, at, work }) {
+  const app = useApp(), { inv, layout, sel } = app
   const Place = (p, depth) => { const n = contents(inv, p.id, true).length, kids = childrenOf(inv, p.id), open = at && within(inv, at, p.id) && kids.length; return html`<button key=${p.id} class=${`row ${sel.place === p.id ? 'on' : ''}`} style=${`min-height:36px;padding-left:${14 + depth * 16}px`} onClick=${() => app.select({ place: p.id }, true)}><${Icon} n=${p.type === 'bag' ? 'bag' : p.type === 'box' ? 'box' : 'pin'} s=${15} /><span>${p.label}</span><span class="n">${n || ''}</span></button>${open ? kids.map(k => Place(k, depth + 1)) : ''}` }
   return html`<${Panel} side="l" label="Комнаты">
     <nav class=${`folio-index ${sel.item || sel.place || sel.room ? 'detail' : ''}`} aria-label="Комнаты">
@@ -89,7 +90,7 @@ function Overview() {
     <${Start} />
     ${!!apart.length && html`<${Section} title="Хранится отдельно"><${More} list=${apart} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`} /></${Section}>`}
     ${!!low.length && !trip.leaveAt && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}
-    ${!!doubts.length && html`<${Section} title="Искали и не нашли"><${More} list=${doubts} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`не там: ${app.path(locate(inv, i.id).doubt.place)}`} />`} /></${Section}>`}
+    ${!!doubts.length && html`<${Section} title="Место под вопросом"><${More} list=${doubts} row=${i => html`<button class="row" key=${i.id} onClick=${() => uncovered() && app.select({ item: i.id })}><span class="dot"></span><span><b>${i.label}</b></span></button>`} /></${Section}>`}
     ${!!app.plans.size && app.viewer && html`<${Section} title="Планы съёмки">${[...app.plans.values()].map(s => html`<button class="row" key=${s.id} onClick=${() => app.startShoot(s.id)}><${Icon} n="camera" s=${16} /><span><b>${s.title}</b></span></button>`)}</${Section}>`}
     <${Loans} />
     <${Section} title="Не на своём месте">${away.length ? html`<${More} list=${away} row=${id => html`<${ItemRow} key=${id} id=${id} sub=${app.path(locate(inv, id).place)} act=${html`<${Btn} class="small" kind="ghost" title=${`Вернуть сюда: ${app.path(inv.items.get(id).home)}`} onClick=${() => app.report([{ kind: 'seen', item: id, place: inv.items.get(id).home, source: 'tap' }])}>На место</${Btn}>`} />`} />` : html`<${Empty}>Пока нет таких записей.</${Empty}>`}</${Section}>

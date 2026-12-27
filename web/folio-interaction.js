@@ -1,4 +1,4 @@
-import { chain, within } from '../inventory/index.js'
+import { chain, locate, within } from '../inventory/index.js'
 import { SETTLE } from '../trips/index.js'
 import { known } from './folio.js'
 import { when } from './format.js'
@@ -24,9 +24,15 @@ export function evidence(inv, id) {
     seen.add(key)
     const item = inv.items.get(key), host = inv.hosts.get(key)
     if (!item || item.retired) break
-    const last = inv.sightings.get(key)?.at(-1), doubt = inv.doubts.get(key)
-    if (doubt && (host || !last || within(inv, last.place, doubt.place))) return { kind: 'disputed' }
-    if (!host && last && chain(inv, last.place).some(p => p.type === 'person')) return { kind: 'person' }
+    // Only resolve the terminal item. A host cycle must never reach recursive locate.
+    if (host) {
+      if (inv.doubts.has(key)) return { kind: 'disputed' }
+      continue
+    }
+    const last = locate(inv, key)
+    // A move changes containment, not where the earlier search happened.
+    if (last?.doubt) return { kind: 'disputed' }
+    if (last && chain(inv, last.place).some(p => p.type === 'person')) return { kind: 'person' }
   }
   return { kind: 'unknown' }
 }
