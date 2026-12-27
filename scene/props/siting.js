@@ -17,6 +17,8 @@ export function linkPoint(spot) {
 
 export function focusElevation(t) {
   if (t.foot && t.p?.y - t.foot.y > 0.8) return 0.88
+  // Look over cut walls when a small item stands near a floor-level partition.
+  if (t.exact && !t.F && t.foot?.y < 0.3) return 1.05
   // Clear the bed and the cut wall in front of a low wardrobe shelf.
   if (t.F?.f.type === 'wardrobe' && t.foot?.y < 0.3) return 0.45
   if (t.F?.f.shelves) return t.exact ? 0.29 : 0.36

@@ -55,3 +55,14 @@ test('close the display lid only when the open model exceeds free height', () =>
   assert.equal(laptopOpen({ ...item, sizeMm: [300, 220, 30] }, 0.25, 1), false)
   assert.equal(laptopOpen({ look: 'head' }, 0.05, 1), undefined)
 })
+
+test('a low freestanding item clears the storage partition without changing shelf or coarse focus', () => {
+  const t = { exact: true, foot: { y: 0 }, p: { y: 0.13 } }
+  const angle = focusElevation(t)
+  const clearRun = (8.8325 - 8.42) / Math.sin(0.5)
+  assert.ok(clearRun * Math.tan(angle) > 1.12)
+  assert.equal(focusElevation({ ...t, p: { y: 1.35 } }), 0.88)
+  assert.equal(focusElevation({ ...t, F: { f: { shelves: ['s03'] } } }), 0.29)
+  assert.equal(focusElevation({ exact: false }), 0.5)
+  assert.equal(focusElevation({ exact: true }), 0.62)
+})
