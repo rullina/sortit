@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortit • Loose items lab</title><style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,FONTDATA);font-weight:200 800}
+*{box-sizing:border-box}body{margin:0;background:#0b1227;color:#f5f7fc;font:550 15px/1.5 Manrope,system-ui,sans-serif;--gold:#ffbd61;--aqua:#74e3cf;--line:#d5e6ff24;--faint:#b0bfdb}
+button,input{cursor:pointer;font:inherit;color:inherit}button{padding:9px 13px;border-radius:11px;border:1px solid var(--line);background:#1b2946;font-weight:750;font-size:13px}button:hover{border-color:var(--gold)}button[aria-pressed=true],#play{background:var(--gold);color:#111a2d;border-color:transparent}
+header,.line,nav,.steps,.playback,.stat{display:flex;align-items:center;gap:10px}header{height:74px;padding:0 3%;justify-content:space-between;border-bottom:1px solid var(--line)}
+header strong{font-size:28px;letter-spacing:-1.6px}header b{color:var(--gold)}.kicker{font-size:11px;letter-spacing:1.7px;color:var(--gold);font-weight:800;text-transform:uppercase}
+main{display:grid;grid-template-columns:minmax(0,1fr) 354px;height:calc(100dvh - 74px)}
+aside{background:#111c35;padding:28px 24px;overflow:auto;border-left:1px solid var(--line)}
+.stage{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 48% 48%,#293d64,#0d162c 76%);position:relative;overflow:hidden}
+.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#bbd3ff1c 1px,transparent 1px) 0 0/24px 24px;pointer-events:none}
+.line,.stat{justify-content:space-between}.stage>.line{padding:22px 26px 0;z-index:1}.stat{padding:14px 0}.stat strong{font-size:28px;color:var(--aqua);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+small,.hint,p{color:var(--faint);font-size:13px}.hint{font-size:12px}
+h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-1px;margin:6px 0;line-height:1.2}h2{font-size:16px;margin:18px 0 10px}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
+footer{position:relative;padding:6px 26px 25px}.steps{margin:0 auto 12px;justify-content:center}.steps button{padding:7px 15px}.playback{border:1px solid var(--line);background:#111b32e6;padding:10px 14px;border-radius:17px;gap:16px}#play{min-width:100px}output{font-variant-numeric:tabular-nums;font-size:13px}input{accent-color:var(--gold);width:100%;min-width:40px}
+nav{gap:5px;flex-wrap:wrap}nav button{flex:1;white-space:nowrap}.section{padding-bottom:18px;border-bottom:1px solid var(--line)}
+#chart{display:block;width:100%;height:70px;background:#0d162c;border-radius:11px;margin-bottom:8px}
+#message{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);padding:14px 20px;background:#101932;border-radius:15px;z-index:3}
+#mode{font-size:16px;font-weight:800}.caption{margin-top:18px}.caption p{margin-top:8px}.caption strong{color:var(--gold)}
+@media(max-width:940px){header{height:auto;flex-wrap:wrap;padding:10px 14px}main{display:block;height:auto}.stage{height:72dvh;min-height:480px}aside{border-left:none;padding:24px 5%}.stage>.line{padding:16px 14px 0}footer{padding:5px 12px 16px}.steps button,button{font-size:12px;padding:7px 9px}header nav{width:100%;order:3}.hint{font-size:11px}#play{min-width:78px}.playback{gap:8px}.steps{gap:5px}#mode{font-size:14px}}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:560px){.stage>.line>.line{gap:4px;flex-wrap:wrap;justify-content:flex-end}.stage>.line button{padding:6px 9px;font-size:11px}.stage>.line .hint{display:none}.steps{flex-wrap:wrap}}
+</style></head>
+<body><header><strong>sortit<b>•</b></strong><nav id="kits">
+<button data-kit="release">Loose kit</button><button data-kit="handoff">Packed bag</button><button data-kit="personal">Camera</button><button data-kit="probe">One shirt</button>
+</nav><span class="kicker">W07 &nbsp; / &nbsp; Physics lab</span></header>
+<main><div class="stage"><div class="line"><div><div id="mode"></div><span class="hint">Drag to orbit · Scroll to zoom</span></div><div class="line"><button id="particles" aria-pressed="false">Particles</button><button id="shell">Hide bag</button><button id="reset">Reset view</button></div></div>
+<canvas id="scene" aria-label="3D bag and loose clothing"></canvas><span id="message">Computing motion…</span>
+<footer><div class="steps"><button id="start">Before</button><button id="first">First fall</button><button id="middle">Mid-turn</button><button id="end">End</button><button id="slow" aria-pressed="true">Slow motion</button></div>
+<div class="playback"><button id="play">▶ Play</button><input type="range" aria-label="Simulation time" min="0" max="165" value="0" id="time"><output id="clock">0.00s</output></div></footer></div>
+<aside><section class="section"><div class="kicker">Gravity & contact</div><h1 id="title"></h1><p id="intro"></p></section>
+<section class="section"><h2>Turn the bag</h2><nav id="turn"><button data-angle="0">Release</button><button data-angle="-90">↶ 90°</button><button data-angle="90">90° ↷</button><button data-angle="180">180°</button></nav>
+<h2>Turn duration</h2><nav id="duration"><button data-sec=".6">0.6 s</button><button data-sec="1.2">1.2 s</button><button data-sec="1.8">1.8 s</button></nav>
+<h2>Surface grip</h2><nav id="grip"><button data-grip=".18">Slippery</button><button data-grip=".55">Regular</button><button data-grip=".78">High</button></nav></section>
+<section class="section"><div class="stat"><div><b>Orange shirt</b><br><small>Centre above support</small></div><strong id="height"></strong></div>
+<svg id="chart" viewBox="0 0 300 70" preserveAspectRatio="none"><path id="curve" fill="none" stroke="#74e3cf" stroke-width="2"/><circle id="point" fill="#ffbd61" r="4"/></svg>
+<p id="reading"></p></section>
+<div class="caption"><strong>Gravity &amp; folds</strong><p>Folded shirts, denim, towels and sweatshirts can open along their creases. Rolled items stay bundled. The graph tracks vertical distance to the lowest point of the bag.</p><p>Contact checks sample particles and garment surfaces. Friction and stiffness are estimates. This replay cannot predict damage.</p></div>
+</aside></main>
+<!--SCRIPTS-->
+</body></html>

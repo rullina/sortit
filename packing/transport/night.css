@@ -106,3 +106,13 @@ main .base-btn:hover{background:#314368}
 #clothValue{font-variant-numeric:tabular-nums;min-width:130px}
 #clothClose svg{vertical-align:middle;width:14px;height:14px}
 @media(max-width:520px){#clothZoom,#clothClose,.shiftBtns .snapTrip{padding:6px;font-size:10px}}
+
+#pileLab{white-space:nowrap;text-decoration:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;color:#92f4e6;background:#173a47}
+#pileLab:hover{color:#09172b;background:#8ee4d7}
+.pileNote{padding:9px 12px;border:1px solid #34506a;background:#152e40;border-radius:12px;font-size:12px;color:#88ead9;display:grid;gap:2px;grid-template-columns:1fr auto;margin:9px 0}
+.pileNote small{grid-column:1/-1;font-size:11px}
+.turns{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.turns a{flex:1;text-align:center;text-decoration:none;padding:6px 0;background:#24465b;color:white;border-radius:6px}
+.turns a.peakTurn,.turns a:hover{background:#88ead9;color:#12213b}
+@media(max-width:920px){#pileLab{font-size:11px;padding:7px 9px}}
+@media(max-width:710px){#pileLab{position:absolute;top:64px;right:8px;z-index:9}}

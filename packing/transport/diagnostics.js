@@ -82,12 +82,13 @@ const ride=(()=>{
  function draw(keep=false){
    const tr=layout.transport,o=option(),best=tr.options[0],anyCam=!!o.wrapped;
    const tag=(t)=>'<button class="tripCell" data-trip="'+t.type+'" data-face="'+t.face+'" title="'+acts[t.type]+' · '+faces[t.face]+'" aria-label="'+acts[t.type]+' · '+faces[t.face]+' · '+num(t.score)+'"><i style="width:'+Math.round(100*t.score/Math.max(.001,o.score))+'%"></i><span>'+num(t.score)+'</span></button>';
+   showPileLink(o);
    const y=rail.scrollTop;
    rail.innerHTML='<div class="between"><h2>Сравнение</h2><button class="text" data-trip="about">'+ico('info')+' Как считаем</button></div>'+
     '<p class="tripLead">'+tr.count+' '+pluralPlan(tr.count)+' · по 12 проверок. Чем меньше индекс, тем ниже расчётная нагрузка.</p>'+
     '<div id="pickTrip">'+tr.options.map((v,i)=>'<button data-trip="choice" data-index="'+i+'" aria-pressed="'+(i===choice)+'">'+outline(v)+'<span>'+(i?'Вариант '+(i+1):'Выбран')+'</span><b>'+num(v.score)+'</b></button>').join('')+'</div>'+
     '<div class="tripMessage">'+(choice?'Предпросмотр · '+(o.score>best.score+.05?'индекс выше на '+num(o.score-best.score):'тот же индекс')+'. ':'')+(anyCam?'Камера в кейсе со свитшотом. Только личная переноска.':config.active.includes('cam')?'Камера вне сумки. '+(config.handling==='personal'?'Проверьте условия защиты.':'<button data-trip="personal">Пример с камерой '+ico('arrow')+'</button>'):'В расчёте только вещи в сумке.')+'</div>'+
-    '<div id="tripInput"><label>Груз, кг<input id="tripKg" type="number" min="1" max="35" step="1" value="'+mass()+'"></label><label>Падение, см<input id="tripCm" type="number" min="5" max="150" step="1" value="'+fall()+'"></label><button class="primary" data-trip="calc">Пересчитать</button></div>'+
+    pileLine(tr,o)+'<div id="tripInput"><label>Груз, кг<input id="tripKg" type="number" min="1" max="35" step="1" value="'+mass()+'"></label><label>Падение, см<input id="tripCm" type="number" min="5" max="150" step="1" value="'+fall()+'"></label><button class="primary" data-trip="calc">Пересчитать</button></div>'+
     '<div class="tripMatrix"><b>Грань</b><b>Сжатие</b><b>Падение</b>'+Object.entries(faces).map(([k,name])=>'<span>'+name+'</span>'+tag(which(k,'press'))+tag(which(k,'drop'))).join('')+'</div>'+
     '<div class="tripLinks"><button data-trip="worst" id="tripWorst"></button><button data-trip="roll" id="tripRoll">Переворот</button></div><div id="tripSummary"></div>'+
     '<p class="tripFine">Штриховка показывает нагрузку. Деформация условная. Индекс не предсказывает поломку.</p>'+
@@ -117,9 +118,9 @@ const ride=(()=>{
    for(const x of [kg,cm]){x.required=true;if(!x.reportValidity())return}
    pause();busy=true;rail.inert=true;$('#veil').hidden=false;
    const next={...config,loadKg:+kg.value,dropCm:+cm.value,handling:personal?'personal':config.handling};
-   requestAnimationFrame(()=>setTimeout(()=>{
+   requestAnimationFrame(()=>setTimeout(async()=>{
      try{
-       const result=plan(next);
+       const result=await rankedPlan(next);
        if(!result.list.length){notify('Вариант с вещами не найден');return}
        layout=result;config=next;step=result.list.length;choice=0;draw();
        if(personal&&!layout.wrapped)notify('Кейс не удалось разместить с нужной защитой')
@@ -153,9 +154,10 @@ const ride=(()=>{
  $('#packTab').onclick=()=>{if(busy)return;if(details==='stress')close();else if(details!=='list')back()};
  $('#testTab').onclick=open;
  $('#size').addEventListener('click',e=>{if(details==='stress'){e.stopPropagation();close()}});
- if(['#tests','#roll','#cloth'].includes(location.hash))requestAnimationFrame(()=>{
+ function deepLink(){if(['#tests','#roll','#cloth'].includes(location.hash))requestAnimationFrame(()=>{
    open();if(location.hash!=='#tests')$('#tripRoll')?.click();
    if(location.hash==='#cloth')$('#clothZoom')?.click()
  });
- return {close,pause,open}
+ }
+ return {close,pause,open,deepLink}
 })();
