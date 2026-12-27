@@ -1,5 +1,5 @@
 // One log for the whole site. Every module reads its own projection of it, nothing else is stored about belongings.
-import { appendAll, project } from '../inventory/index.js'
+import { appendAll, ordered, project } from '../inventory/index.js'
 import { fold as foldTrips, foldKits } from '../trips/index.js'
 import { fold as foldGear } from '../equipment/index.js'
 import { fold as foldCare } from '../care/index.js'
@@ -62,7 +62,23 @@ function hasDependents(log, events) {
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
   let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
-  let primary = null, undoReason = null
+  let primary = null, undoReason = null, undoInvalidations = 0
+  // A memory-only undo is provisional. Recheck whole groups when other records
+  // arrive. Restoring one group can reveal a dependency on another.
+  const pendingVoids = []
+  function reconcile(events) {
+    for (let i = 0; i < pendingVoids.length;) {
+      const { voids, action, index } = pendingVoids[i]
+      if (!hasDependents(events, voids)) { i++; continue }
+      const ids = new Set(voids.map(e => e.id))
+      events = events.filter(e => !ids.has(e.id))
+      pendingVoids.splice(i, 1)
+      if (action) undoStack.splice(index, 0, action)
+      undoReason = 'dependent-events'; undoInvalidations++
+      i = 0
+    }
+    return events
+  }
   // An unreadable log is not an empty home. Keep the fallback usable in memory.
   const load = (initial = false) => {
     try {
@@ -82,7 +98,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     try {
       if (storage.read() !== primary) { trouble = 'read'; return false }
       const text = JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events })
-      storage.write(text); primary = text; trouble = null; return true
+      storage.write(text); primary = text; trouble = null; pendingVoids.length = 0; return true
     } catch { trouble = 'write'; return false }
   }
   const changed = source => { view = null; for (const f of listeners) f(source) }
@@ -94,7 +110,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     get view() { return view ||= projections(log) },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
-    send(list, note) {
+    send(list, note, undoing) {
       const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
       if (!validBatch(events)) return { ok: false, reason: 'invalid-event', receipts: [], saved: false }
       const before = log, conflict = this.sync(false)
@@ -106,16 +122,21 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       if (hasDependents(log, events)) return reject('dependent-events')
       const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return reject(bad.reason, receipts)
       log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
+      if (!saved) {
+        const voids = events.filter((e, i) => e.kind === 'void' && receipts[i].status === 'accepted')
+        if (voids.length) pendingVoids.push({ voids, action: undoing, index: undoStack.length })
+      }
       if (ids.length && !events.every(e => e.kind === 'void')) undoStack.push({ ids, note }); changed()
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
     get undoReason() { return undoReason },
+    get undoInvalidations() { return undoInvalidations },
     undo() {
       undoReason = null
       const before = gen, last = undoStack.pop()
       if (!last) return null
-      const result = this.send(last.ids.map(of => ({ kind: 'void', of })))
+      const result = this.send(last.ids.map(of => ({ kind: 'void', of })), undefined, last)
       if (result.ok) return last
       if (gen === before) undoStack.push(last)
       undoReason = result.reason
@@ -126,7 +147,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       const saved = load()
       if (!saved) return
       if (saved.gen && saved.gen !== gen) {
-        gen = saved.gen; log = saved.events; undoStack = []; view = null
+        gen = saved.gen; log = saved.events; undoStack = []; pendingVoids.length = 0; view = null
         if (tell) changed('sync')
         return 'generation-changed'
       }
@@ -134,14 +155,15 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       if (!extra) { trouble = 'read'; return 'same-id-other-content' }
       if (extra.length) {
         const theirs = new Set(saved.events.map(e => e.id))
-        log = [...saved.events, ...log.filter(e => !theirs.has(e.id))]; view = null
+        log = reconcile([...saved.events, ...log.filter(e => !theirs.has(e.id))]); view = null
+        if (log.length === saved.events.length) trouble = null
         if (tell) changed('sync')
       }
     },
     replace(events, as = newId('g')) {
       if (!validBatch(events)) { trouble = 'read'; return false }
       try { projections(events) } catch { trouble = 'read'; return false }
-      log = events; gen = as; undoStack = []; save(); changed()
+      log = events; gen = as; undoStack = []; pendingVoids.length = 0; save(); changed()
     },
     // Menu replacements need both the promised recovery copy and a durable new log.
     replaceSafely(events, aside, next = newId('g')) {
@@ -162,10 +184,10 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       const extra = additions(log, [...saved?.events || [], ...events])
       if (!extra) { trouble = 'read'; return 0 }
       if (!extra.length) return 0
-      const t = e => e.at || e.received || ''
-      const next = [...log, ...extra].sort((a, b) => t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : 0)
+      // Untimed reports follow the preceding event, including the item's creation.
+      const next = ordered([...log, ...extra]).map(({ e }) => e)
       try { projections(next) } catch { trouble = 'read'; return 0 }
-      log = next; save(); changed(); return extra.length
+      log = reconcile(next); save(); changed(); return extra.length
     },
     export: more => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log, ...more }, null, 1)
   }
