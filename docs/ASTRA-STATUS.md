@@ -1,8 +1,22 @@
 # Astra integration status
 
-**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence through the fifth checkpoint. The topic map retains its own cutoff.
+**Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence through the sixth checkpoint. The topic map retains its own cutoff.
 
-## Fifth hourly checkpoint · 27 Dec 2026
+## Sixth hourly checkpoint · 27 Dec 2026 at 19:00 UTC
+
+**Release remains blocked by a lost record.** In the isolated rehearsal `77b294e`, two overlapping writes both reported success. Reopening showed only one. The serial control retained both. Keep testing on isolated synthetic data. No automatic migration, live provider use or deployment is cleared. HQ verified the previous documentation checkpoint `bba8da6` on [draft PR 8](https://github.com/rullina/sortit/pull/8). All 100 assignments and the PR 7 base are unchanged. HQ verified 555 distinct starts by 18:21 UTC, including 16 at HQ. Follow-ups are excluded.
+
+| Scope | Evidence on the named revision | Remaining gate |
+| --- | --- | --- |
+| Primary rehearsal | Thirteen reversible steps through `77b294e` cover notices, the solver deadline, interrupted room edits, search history, attachment history, time order, trip evidence, report ownership, command uncertainty, Focus, cancelled wear, date editing and unloading. Independent review matched all intermediate trees and inverses. | Each selected step needs its own full run on the actual integration commit. The primary rehearsal still uses the earlier writer. |
+| QA and packaging | QA copy `ea4e2b6` kept 242 nonrunner files identical. All 254 product tests and six verifier tests passed, plus three presets and eight transport checks. The external builder passed three tests. All 73 embedded modules and 86 served files matched. | Require 23 browser scenarios and 223 assertions including room recovery. Verify physical graphics, flat mode, real keyboard input, restart and both distributions. Repeat the full product suite directly at the end. |
+| Locations and trips | Removing the search correction caused four failures in 146 focused checks. Restoring it passed 146/146. On `77b294e`, independent checks passed 9/9 commands, 4/4 wear cases, 86/86 unloading checkpoints, 28/28 time cases and 37/37 scoped trip cases. | Keep 76/79 broad and 84/86 identity results. Reviewers retained pending obligations after generic sightings and early closure. Two refused actions wrote no event to undo. Verify both legs and explicit resolution on the live interface. |
+| Earlier controls | `03ccee6` passed 284 product tests. Its QA copy passed 290 on retry after two loopback failures. `5dd3d80` corrected the selected flat cabinet color but still failed a source check for the old estimate wording and order. | Keep both controls separate. The primary build uses the earlier bag interface and the corrected color. A different estimate patch has simulated evidence only. |
+| Recovery trials | On a separate branch, `6859bf8` preserved current and prior records in 7/7 checks. `453200b` exposed the retained records for export in 12/12 menu checks. A synthetic admission test refused 15 unsafe transfers and admitted one reviewed snapshot. | A provider fragment of 200 out of 201 entries looked complete. A refusal trial protected local data but blocked valid replacements too. Preserve raw originals and media separately. A cooperating lock cannot exclude an older client. |
+
+The primary serial QA run took 161.1 seconds including parity checks. On the separate solver step, source verification through both package checks took 161.7 seconds and included 146 QA cases. The hardware run and full time per module remain unmeasured. Keep the final review and reversal window. Stop on lost writes, invented readiness, changed test coverage or an incomplete check. No product changes have entered integration.
+
+## Fifth hourly checkpoint · historical snapshot on 27 Dec 2026
 
 **Release remains on hold.** HQ verified the previous documentation checkpoint `d615d9a` on [draft PR 8](https://github.com/rullina/sortit/pull/8). The base and all 100 topic assignments are unchanged. HQ verified 551 distinct starts by 18:00 UTC. Recovery follow-ups are excluded. The candidates below are isolated local rehearsals. No module has entered integration.
 
