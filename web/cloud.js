@@ -13,7 +13,7 @@ const supported = part => part && (part.format === undefined || part.format === 
   (part.version === undefined || part.version === 1)
 const nothing = { read: () => null, write: () => {} }
 // started keeps the name of a log that was begun on purpose and has not reached the store yet, so a closed page does not bring the old one back
-export async function connect(store, db, { device, aside, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
+export async function connect(store, db, { device, aside, started = nothing, again = 30000, onState = () => {}, onForeign = () => {}, onReplaced = () => {} }) {
   if (store.readOnly) return () => {}
   const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let applying = false, head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false, timer = 0
   const live = () => !dead && !store.readOnly
@@ -52,6 +52,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
       inherited = null
       lastGen = gen
     } finally { applying = false }
+    onReplaced(!!previous)
     if (previous) onForeign(previous)
     return true
   }

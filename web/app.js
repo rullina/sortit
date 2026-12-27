@@ -237,7 +237,16 @@ const start = was => render(html`<${Site} key=${store.gen} home=${home} store=${
 if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
-if (!store.trouble && self.claude?.use) (async () => {
-  const db = await self.claude.use('db').catch(() => null); if (!db) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
-  await connect(store, db, { device, aside, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: () => { status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. Скачайте копию в меню.', 'bad') } } })
+if (!store.readOnly && !store.trouble && self.claude?.use) (async () => {
+  const db = await self.claude.use('db').catch(() => null); if (!db || store.readOnly || store.trouble) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
+  await connect(store, db, {
+    device, aside, started: { read: () => local.read(KEY + suffix + '.started'), write: v => !store.readOnly && local.write(KEY + suffix + '.started', v) },
+    onReplaced: kept => {
+      if (store.readOnly) return
+      // Replacement invalidates every draft, even when the old log only contained examples.
+      status.pending = [kept ? 'Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».' : 'Открыты записи из второй копии.']
+      if (memo.tab) start({ tab: memo.tab })
+    },
+    onState: s => { if (store.readOnly) return; status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. Скачайте копию в меню.', 'bad') } }
+  })
 })()
