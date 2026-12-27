@@ -1,6 +1,6 @@
 // The whole site: one log, five views of it, one 3D home behind them.
 import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn } from './ui.js'
-import { createStore, newId, KEY } from './store.js'
+import { createGuardedStore, newId, KEY } from './store.js'
 import { seedEvents } from './seed.js'
 import { openHome } from './home.js'
 import { connect } from './cloud.js'
@@ -34,8 +34,11 @@ import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
 const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
-const REASONS = { cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
-const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
+const REASONS = {
+  'writer-busy': 'Только просмотр. Закройте другую вкладку с этой квартирой и обновите страницу для записи.',
+  'writer-unavailable': 'Только просмотр. Браузер не дал доступ для записи.',
+  cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
+const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { if (store.readOnly) return; try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
@@ -73,7 +76,7 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => { if (store.readOnly) return say(REASONS[store.lockReason], 'bad'); const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
   const jumpTo = useRef(null), previous = useRef(null)
   const select = (s, jump) => { jumpTo.current = jump ? s : null; setSel(s || {}); if (jump && tab !== 'home' && tab !== 'things') go('home') }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); if (t !== tab || round || dress || journal) setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
@@ -173,24 +176,60 @@ function Dock({ app }) {
 }
 
 const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
-const store = createStore({ read: () => localStorage.getItem(KEY + suffix), write: v => localStorage.setItem(KEY + suffix, v) })
-if (store.fresh) { try { const raw = localStorage.getItem(KEY + suffix); if (raw) localStorage.setItem(KEY + suffix + '.broken', raw) } catch { /* nothing to rescue */ } }
-if (store.fresh) store.replace(seedEvents(home.seed))
-{ // the one unnamed variant of an earlier version becomes the first named one
+const key = KEY + suffix
+let absent = false, onRelease, stopProvider
+const store = await createGuardedStore({
+  read() { const raw = localStorage.getItem(key); absent = raw === null; return raw },
+  write: text => localStorage.setItem(key, text)
+}, key, { onRelease: () => onRelease?.() })
+// Only an absent primary is a new home. Leave unreadable bytes in place.
+const hadWriter = !store.readOnly, unreadable = store.fresh && !absent
+if (hadWriter && unreadable) await store.releaseWriter()
+if (!store.readOnly && store.fresh) store.replace(seedEvents(home.seed))
+if (!store.readOnly && !store.trouble) { // the one unnamed variant of an earlier version becomes the first named one
   const moves = local.read('sortit.variant.v1' + suffix), looks = local.read('sortit.finish.v1' + suffix)
   if (moves || looks) { const id = newId('v'); if (store.send({ kind: 'variant.save', variant: id, label: freeName(variantsOf(store.log)), moves, looks }).saved) { local.write('sortit.showing' + suffix, id); for (const k of ['variant', 'finish']) local.write(`sortit.${k}.v1${suffix}`, null) } }
 }
 // the records that were just replaced: a clean start, a copy and the second copy can all be taken back once
-const aside = { read: () => local.read(KEY + suffix + '.here'), put(text) { try { localStorage.setItem(KEY + suffix + '.here', JSON.stringify(text)); return true } catch { return false } }, keep: () => store.log.some(e => !String(e.id).startsWith('seed-')) && aside.put(store.export()) }
-window.sortit = store; openPhotos(home.layout.id || 'home')
+const aside = { read: () => local.read(KEY + suffix + '.here'), put(text) { if (store.readOnly) return false; try { localStorage.setItem(KEY + suffix + '.here', JSON.stringify(text)); return true } catch { return false } }, keep: () => !store.readOnly && store.log.some(e => !String(e.id).startsWith('seed-')) && aside.put(store.export()) }
+
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
 fit(); addEventListener('resize', fit)
-const start = was => render(html`<${Site} home=${home} store=${store} suffix=${suffix} was=${was || {}} />`, root), hot = self.claude?.hot
-if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
+// Never mount editable controls on a reader. A released writer can still copy
+// the records it had in memory, including changes a full disk could not save.
+let snapshot
+const start = was => {
+  if (!store.readOnly) return render(html`<${Site} home=${home} store=${store} suffix=${suffix} was=${was || {}} />`, root)
+  if (!snapshot) {
+    const date = new Date()
+    snapshot = { stamp: date.toLocaleString('ru'), copy: store.log.length ? store.export({ exported: date.toISOString() }) : null }
+  }
+  const notice = unreadable ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
+  render(html`<main style="height:100%;overflow:auto;padding:24px">
+    <div class="glass form" style="max-width:680px;margin:4vh auto;padding:24px">
+      <h2>sortit</h2>
+      <p class="note warm" role="alert">${notice}</p>
+      ${snapshot.copy ? html`<p>Текст на ${snapshot.stamp} без фото и более поздних изменений. Сохраните его в отдельный файл.</p>
+        <textarea rows="8" readOnly aria-label="Копия данных" value=${snapshot.copy} onFocus=${e => e.target.select()}></textarea>` : html`<p>Записи не загружены.</p>`}
+      <button class="btn main" onClick=${() => location.reload()}>Обновить страницу</button>
+    </div>
+  </main>`, root)
+}
+const photoWrites = !store.readOnly && !store.trouble && typeof AbortController === 'function' ? new AbortController() : null
+onRelease = () => {
+  photoWrites?.abort()
+  try { stopProvider?.() } catch { /* the reader must still replace the editor */ }
+  start()
+}
+window.sortit = store
+if (photoWrites) openPhotos(home.layout.id || 'home', photoWrites.signal)
+const hot = self.claude?.hot
+if (!store.readOnly && hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else start(hot?.data)
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
-if (self.claude?.use) (async () => {
-  const db = await self.claude.use('db').catch(() => null); if (!db) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
-  await connect(store, db, { device, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: text => { if (aside.put(text)) status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. В этом браузере всё записано.', 'bad') } } })
+if (!store.readOnly && !store.trouble && self.claude?.use) (async () => {
+  const db = await self.claude.use('db').catch(() => null); if (!db || store.readOnly) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
+  stopProvider = await connect(store, db, { device, started: { read: () => local.read(KEY + suffix + '.started'), write: v => local.write(KEY + suffix + '.started', v) }, onForeign: text => { if (aside.put(text)) status.tell('Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».') }, onState: s => { if (store.readOnly) return; status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. В этом браузере всё записано.', 'bad') } } })
+  if (store.readOnly) stopProvider?.()
 })()
