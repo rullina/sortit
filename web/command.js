@@ -1,6 +1,6 @@
 // One line for asking and telling. It shows what it understood before anything is written.
 import { html, useEffect, useRef, useState, useApp, Icon, Btn } from './ui.js'
-import { parse } from '../capture/index.js'
+import { parse, stems } from '../capture/index.js'
 import { locate } from '../inventory/index.js'
 import { called, whenSaid } from '../capture/notes.js'
 import { isTrip } from '../capture/plan.js'
@@ -19,10 +19,30 @@ const norm = s => s.toLowerCase().replaceAll('ё', 'е')
 // The parser drops some qualifiers. Hold the whole report before a choice
 // on one clause can commit another, or a denied move can suggest a loss.
 const doubt = /(?:^|[^\p{L}\p{N}])(?:вроде|кажется|наверное?|возможно|может|похоже|вероятно|сомневаюсь|бы|ли|не)(?![\p{L}\p{N}])/iu
-function holdReport(text, proposals) {
+// Creation writes a single item. A quantity in a new name would disappear.
+const quantity = /^(?:(?!0*1\s)\d+|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять)\s|(?:^|\s)\d+\s*шт(?:ук[аи]?)?(?:\s|$)/i
+function holdReport(text, proposals, inv) {
   const report = proposals.some(p => !['find', 'future'].includes(p.status) && (p.places?.length || p.verb === 'attach' || p.verb === 'detach' ||
     p.status === 'negated' && /(?:^|\s)(?:в|во|на|под|за|у|около|возле|внутрь|внутри|домой)(?:\s|$)/i.test(text)))
-  return report && (text.includes('?') || doubt.test(text))
+  if (!report) return false
+  if (text.includes('?') || doubt.test(text)) return true
+  if (proposals.some(p => p.status === 'unknown' && quantity.test(p.name))) return true
+
+  // The parser ranks near matches. Require each numbered place in the
+  // command to agree with the proposed locations or their ancestors.
+  const numbered = stems(text).filter(t => t.includes('@'))
+  if (!numbered.length) return false
+  const terms = new Set(), visited = new Set()
+  for (const p of proposals) for (let place of p.places || []) {
+    while (place && !visited.has(place.id)) {
+      visited.add(place.id)
+      for (const name of [place.label, place.code, ...(place.aliases || [])]) {
+        if (name) for (const token of stems(name)) terms.add(token)
+      }
+      place = inv.places.get(place.parent)
+    }
+  }
+  return numbered.some(token => terms.has(token.split('@')[1]) && !terms.has(token))
 }
 
 export function Command() {
@@ -31,7 +51,7 @@ export function Command() {
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.current.focus() } }; const out = e => { if (!box.current.contains(e.target)) setOpen(false) }; addEventListener('keydown', k); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out) } }, [])
   useEffect(() => { if (app.ask) { setText(app.ask.text); setOpen(true); input.current.focus() } }, [app.ask])
   const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }, read = text.trim() ? parse(said.at == null ? text : said.rest, { items, places }) : [], bare = read.length === 1 && !read[0].verb && !read[0].places?.length && !['find', 'future', 'negated'].includes(read[0].status) || read.length === 0
-  const held = holdReport(text, read)
+  const held = holdReport(text, read, inv)
   const q = norm(text.trim()), named = bare && q.length > 1 ? { items: items.filter(i => norm([i.label, i.category, ...(i.aliases || [])].join(' ')).includes(q)).slice(0, 7), places: places.filter(p => norm(p.label).includes(q)).slice(0, 5) } : null
   const listing = named && (named.items.length || named.places.length) ? named : bare && read[0]?.items?.length ? { items: read[0].items, places: [] } : null
   const close = () => { setText(''); setOpen(false); input.current.blur() }
