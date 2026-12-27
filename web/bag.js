@@ -8,6 +8,7 @@ import { searchLane } from './bag-search.js'
 import { fit, loadOf, preview, request, status, visibility } from './bag-plan.js'
 import { scripts, viewer } from './bag-view.js'
 import { MeasureDialog } from './bag-measure-dialog.js'
+import { foldOf } from './bag-measure-fold.js'
 
 const src = f => window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href
 const load = scripts(src, document), getViewer = viewer(load, window, THREE)
@@ -81,9 +82,18 @@ function BagPanel({ items, inside, bag: place }) {
     ${!!n && html`<${Model} plan=${plan} step=${step} inside=${inside} />
     <small>Проверьте застёжку вручную. Шаги не отмечают вещи собранными.</small>
     <div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>
-    ${cur && html`<div class="note" role="status" data-bag-step=${step + 1}><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}<br /><button class="link" onClick=${() => { setPlay(false); setStep(null) }}>К проверенным вещам</button></div>`}
+    ${cur && html`<div class="note" role="status" data-bag-step=${step + 1}><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}
+      <${Fold} model=${foldOf(plan, cur)} /><br /><button class="link" onClick=${() => { setPlay(false); setStep(null) }}>К проверенным вещам</button></div>`}
     `}
     ${plan && !!plan.estimates.length && html`<small>Примерные размеры: ${plan.estimates.join(', ')}.</small>`}`
+}
+
+function Fold({ model }) {
+  if (!model) return null
+  const { mode, width, depth, reduction } = model
+  return html`<br /><small data-bag-fold=${mode}>${mode === 'nested'
+    ? 'Вложение рассчитано по минимальному объёму модели. Складки и сжатие не проверены.'
+    : `В модели после складывания основание ${width} × ${depth} см, объём ${reduction ? 'меньше примерно на ' + reduction + ' %' : 'почти не меняется'}. Проверьте на своей вещи.`}</small>`
 }
 
 function Model({ plan, step, inside }) {
