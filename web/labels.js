@@ -8,7 +8,22 @@ const end = (inv, port) => { const n = inv.items.get(port.split('.')[0])?.label 
 export function cableTags(inv, links, ids) { // both ends, each says where it goes
   return ids.flatMap(id => { const i = inv.items.get(id), l = links.find(x => x.id === id), plain = [i.ends?.join(' и '), i.lengthM && `${String(i.lengthM).replace('.', ',')} м`].filter(Boolean).join(', '); return [0, 1].map(k => ({ kind: 'cable', big: short(i.label), small: l ? end(inv, k ? l.to : l.from) : plain })) })
 }
-export function placeTags(inv, ids, path) { return ids.map(id => { const p = inv.places.get(id), big = short(p.label), name = p.label === big ? '' : p.label.slice(0, -big.length).trim(); return { kind: 'place', big, small: name, where: path(p.parent) } }) }
+const clean = text => (text || '').trim().replace(/\s+/g, ' ')
+export function placeTags(inv, ids, path) {
+  // Check every eligible place before filtering the sheet. Picking just one cannot resolve identical labels.
+  const seen = new Map()
+  return [...new Set(ids)].map(id => {
+    const place = inv.places.get(id), name = clean(place?.label), where = place?.parent ? clean(path(place.parent)) : ''
+    const big = /(?:^|\s)([A-ZА-ЯЁ]{0,3}-?\d+)$/u.exec(name)?.[1] || name
+    const tag = { kind: 'place', big, small: name.slice(0, -big.length).trim(), where }
+    const key = JSON.stringify([name, where]).normalize().toLowerCase()
+    if (seen.has(key)) seen.get(key).blocked = tag.blocked = true
+    seen.set(key, tag)
+    // Reject extreme text instead of printing an unreadably condensed identifier on a 94 mm tag.
+    if (!name || name.length > 64 || where.length > 96 || (place.parent && !where)) tag.blocked = true
+    return tag
+  })
+}
 export function sheet(tags) { // where each label lies: [{ page, x, y, w, h, tag }]
   const out = []; let page = 0, x = EDGE, y = EDGE, row = 0
   for (const tag of tags) { const [w, h] = SIZE[tag.kind]; if (x + w > PAGE[0] - EDGE + 0.01) { x = EDGE; y += row; row = 0 } if (y + h > PAGE[1] - EDGE) { page++; x = EDGE; y = EDGE; row = 0 } out.push({ page, x, y, w, h, tag }); x += w; row = Math.max(row, h) }
@@ -25,8 +40,32 @@ export function drawPage(places, page, k = 10) { // k = pixels in a millimetre
     c.strokeStyle = '#9a9a9a'; c.lineWidth = 0.15; c.setLineDash([1, 1]); c.strokeRect(x, y, w, h); c.fillStyle = '#111'
     if (tag.kind === 'cable') { const half = (w - WRAP) / 2; c.beginPath(); for (const q of [x + half, x + half + WRAP]) { c.moveTo(q, y); c.lineTo(q, y + h) } c.stroke()
       for (const q of [x, x + half + WRAP]) { const mm = fit(800, tag.big, 4.6, half - 3); c.fillText(tag.big, q + 1.5, y + 3.6); font(600, 2.35); lines(c, tag.small, half - 3, 2).forEach((t, i) => c.fillText(t, q + 1.5, y + 7.9 + i * 2.9)) } } else {
-      const side = tag.small && tag.big.length < 6 ? 30 : w - 8; fit(800, tag.big, 15, side); c.fillText(tag.big, x + 4, y + (side > 30 ? 11 : h / 2 + 0.6)); const tx = side > 30 ? x + 4 : x + 4 + side + 3, tw = x + w - 4 - tx
-      font(750, 4.6); const name = lines(c, tag.small, tw, 2); name.forEach((t, i) => c.fillText(t, tx, side > 30 ? y + 20 : y + (name.length > 1 ? 7.5 : 11) + i * 5.4)); font(500, 3.2); lines(c, tag.where, tw, 2).forEach((t, i) => c.fillText(t, tx, side > 30 ? y + 24 + i * 3.8 : y + 19.5 + i * 4)) }
+      const side = tag.small && tag.big.length < 6 && tag.small.length <= 24 && tag.where.length <= 48
+      const width = side ? 30 : w - 8, tx = x + 4 + (side ? 33 : 0), tw = x + w - 4 - tx
+      fit(800, tag.big, side || !tag.small ? 15 : 10, width)
+      c.fillText(tag.big, x + 4, y + (side ? 15.6 : tag.small ? 7 : 11), width)
+      // Keep both ends of a long path, especially the immediate parent's number.
+      const detail = (text, weight, size, top) => {
+        if (!text) return
+        font(weight, size)
+        const parts = [text]
+        if (c.measureText(text).width > tw) {
+          const chars = Array.from(text), mid = Math.ceil(chars.length / 2)
+          let cut = mid
+          for (let i = 0; i < mid / 2; i++) {
+            if (chars[mid + i] === ' ') { cut = mid + i; break }
+            if (chars[mid - i] === ' ') { cut = mid - i; break }
+          }
+          parts.splice(0, 1, chars.slice(0, cut).join(''), chars.slice(cut).join(''))
+        }
+        for (const [i, part] of parts.entries()) {
+          fit(weight, part, size, tw)
+          c.fillText(part, tx, y + top + i * (size + 0.6), tw)
+        }
+      }
+      detail(tag.small, 750, side ? 4.6 : 3.5, side ? 8 : 14)
+      detail(tag.where, 500, 3.2, side ? 19.5 : 23)
+    }
   }
   return canvas
 }
@@ -39,6 +78,7 @@ export function pdf(images) { // [{ bytes, w, h }] in pixels
   const all = new Uint8Array(size); let p = 0; for (const b of out) { all.set(b, p); p += b.length } return all
 }
 export async function labelsFile(tags) {
+  if (!tags.length || tags.some(tag => tag.blocked)) throw new RangeError('Select printable labels')
   const places = sheet(tags), pages = []; for (let i = 0; i <= places.at(-1).page; i++) { const c = drawPage(places, i), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); pages.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height }) }
   return new Blob([pdf(pages)], { type: 'application/pdf' })
 }
