@@ -2,6 +2,7 @@
 import { h, render, Fragment, createContext } from 'preact'
 import { useState, useEffect, useRef, useMemo, useContext, useCallback, useLayoutEffect } from 'preact/hooks'
 import htm from 'htm'
+import { dialogControls, focusDialog } from './keyboard.js'
 export { h, render, Fragment, createContext, useState, useEffect, useRef, useMemo, useContext, useCallback, useLayoutEffect }
 export const html = htm.bind(h)
 export const App = createContext(null)
@@ -48,7 +49,27 @@ export function Licenses() {
 
 export function Modal({ title, onClose, children, wide }) {
   const box = useRef()
-  useEffect(() => { const was = document.activeElement; (box.current.querySelector('input,select,textarea,button:not(.close)') || box.current).focus(); const k = e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled && x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { f.at(-1).focus(); e.preventDefault() } else if (!e.shiftKey && document.activeElement === f.at(-1)) { f[0].focus(); e.preventDefault() } } }; document.addEventListener('keydown', k, true); return () => { document.removeEventListener('keydown', k, true); was && was.focus && was.focus() } }, [])
+  const close = useRef()
+  close.current = onClose
+  useLayoutEffect(() => {
+    const was = document.activeElement, root = box.current
+    focusDialog(root)
+    const key = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); close.current() }
+      if (e.key !== 'Tab') return
+      const list = dialogControls(root), i = list.indexOf(document.activeElement)
+      if (i < 0 || i === (e.shiftKey ? 0 : list.length - 1)) {
+        e.preventDefault()
+        const next = (e.shiftKey ? list.at(-1) : list[0]) || root
+        next.focus()
+      }
+    }
+    document.addEventListener('keydown', key, true)
+    return () => {
+      document.removeEventListener('keydown', key, true)
+      if (was?.isConnected) was.focus()
+    }
+  }, [])
   return html`<div class="veil" onPointerDown=${e => e.target === e.currentTarget && onClose()}><div class=${`modal glass ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label=${title} tabindex="-1" ref=${box}><header><h2>${title}</h2><button class="close" aria-label="Закрыть" onClick=${onClose}><${Icon} n="x" /></button></header>${children}</div></div>`
 }
 // a list with a filter, for choosing a place or a thing

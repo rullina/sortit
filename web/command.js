@@ -1,5 +1,6 @@
 // One line for asking and telling. It shows what it understood before anything is written.
-import { html, useEffect, useRef, useState, useApp, Icon, Btn } from './ui.js'
+import { focusSearchCard } from './keyboard.js'
+import { html, useEffect, useLayoutEffect, useRef, useState, useApp, Icon, Btn } from './ui.js'
 import { parse, stems } from '../capture/index.js'
 import { locate } from '../inventory/index.js'
 import { called, whenSaid } from '../capture/notes.js'
@@ -55,7 +56,17 @@ export function Command() {
   const q = norm(text.trim()), named = bare && q.length > 1 ? { items: items.filter(i => norm([i.label, i.category, ...(i.aliases || [])].join(' ')).includes(q)).slice(0, 7), places: places.filter(p => norm(p.label).includes(q)).slice(0, 5) } : null
   const listing = named && (named.items.length || named.places.length) ? named : bare && read[0]?.items?.length ? { items: read[0].items, places: [] } : null
   const close = () => { setText(''); setOpen(false); input.current.blur() }
-  const show = s => { close(); app.select(s, true) }
+  const requested = useRef()
+  useLayoutEffect(() => {
+    const target = requested.current
+    requested.current = null
+    if (target) focusSearchCard(target, app.sel, document)
+  }, [app.sel])
+  const show = (s, event) => {
+    requested.current = s.item && !event?.detail ? s : null
+    close()
+    app.select(s, true)
+  }
   const write = (ps, extra) => { const events = ps.map(p => ({ ...(extra ? { ...p, ...extra } : p), utterance: text.trim(), source: 'text', ...told })); if (app.report(events)) close() }
   const ready = read.length && read.every(p => p.status === 'ready')
   // a thing nobody has written down yet. With one clear place it is one press, otherwise the place is asked first
@@ -72,7 +83,7 @@ export function Command() {
   const attire = /^\s*(что|чего)\s+(бы\s+)?(мне\s+)?(сегодня\s+|завтра\s+)?(бы\s+)?(надеть|одеть|носить)/i.test(text), clad = () => { close(); app.startDress() }
   const travel = !ready && !loan && isTrip(text), pack = () => { const t = text.trim(); close(); app.go('trips'); plan(app, null, null, t) }
   const submit = e => { e.preventDefault(); if (held) return; if (going) out(); else if (attire) clad(); else if (stock) store(); else if (loan) lend(); else if (worn.length) wash(); else if (travel) pack(); else if (listing) { const one = listing.items[0], pl = listing.places[0]; show(one ? { item: one.id } : { place: pl.id }) } else if (ready) write(read.map(p => p.event)); else if (adding) create(read); else if (mixed) lines(); else if (read.length === 1 && fresh(read[0]) && !read[0].places?.length) describe(read[0]); else if (read[0]?.status === 'find') { const f = read[0]; if (f.items.length) show({ item: f.items[0].id }); else if (f.places.length) show({ place: f.places[0].id }) } }
-  const Thing = i => { const l = locate(inv, i.id); return html`<button type="button" class="row" onClick=${() => show({ item: i.id })}><span class="dot lit"></span><span><b>${i.label}</b><small>${l ? app.path(l.place) : 'место не указано'}${l?.at ? ` · ${when(l.at)}` : ''}</small></span></button>` }
+  const Thing = i => { const l = locate(inv, i.id); return html`<button type="button" class="row" onClick=${e => show({ item: i.id }, e)}><span class="dot lit"></span><span><b>${i.label}</b><small>${l ? app.path(l.place) : 'место не указано'}${l?.at ? ` · ${when(l.at)}` : ''}</small></span></button>` }
   const Place = p => html`<button type="button" class="row" onClick=${() => show({ place: p.id })}><${Icon} n="pin" /><span><b>${p.label}</b><small>${app.path(p.parent) || 'место в квартире'}</small></span></button>`
   const rest = (p, fix) => { const others = read.filter(x => x !== p && x.status === 'ready').map(x => x.event); write([...others, fix]) }
   const Answer = (p, k) => {
@@ -84,7 +95,7 @@ export function Command() {
     if (p.status === 'pending') return html`<div class="say" key=${k}><p><b>${name}: куда?</b></p>${p.missing && html`<p class="muted">Места «${p.missing}» в квартире нет. Выберите другое или добавьте его в разделе «Квартира».</p>`}<div class="choice">${p.places.map(s => html`<${Btn} class="small" onClick=${() => rest(p, { kind: 'seen', item: p.items[0].id, place: s.id })}>${app.path(s.id)}</${Btn}>`)}<${Btn} class="small" onClick=${() => app.askPlace(p.items[0].id, text.trim(), close)}>Выбрать место…</${Btn}></div></div>`
     if (p.status === 'new' || p.status === 'unknown') return p.name ? html`<div class="say" key=${k}><p><b>${p.places?.length ? 'Новая вещь' : 'Такой вещи в списке нет'}: ${called(p.name, text)}</b>${p.places?.length === 1 ? ` → ${app.path(p.places[0].id)}` : p.places?.length ? '. Где именно?' : ''}</p><div class="choice">${p.places?.length > 1 && p.places.map(s => html`<${Btn} class="small" onClick=${() => create([...read.filter(x => x !== p && settled(x)), { ...p, places: [s] }])}>${app.path(s.id)}</${Btn}>`)}<${Btn} class="small" kind=${p.places?.length ? 'ghost' : 'main'} icon=${p.places?.length ? null : 'plus'} onClick=${() => describe(p)}>${p.places?.length ? 'Описать подробнее' : 'Добавить'}</${Btn}></div></div>` : html`<div class="say muted" key=${k}>Не понял. Назовите вещь и место.</div>`
     if (p.status === 'future') return html`<div class="say" key=${k}><p><b>Похоже на план.</b> Запишу, когда ${name ? `«${name}» окажется` : 'вещь окажется'} на месте.</p></div>`
-    return html`<div class="say" key=${k}><p><b>Место не меняю.</b> ${name ? `Последнее известное: ${app.path(locate(inv, p.items[0].id)?.place) || 'не указано'}.` : ''}</p>${name && html`<div class="choice"><${Btn} class="small" onClick=${() => { const l = locate(inv, p.items[0].id); if (l) write([{ kind: 'absent', item: p.items[0].id, place: l.place }]) }}>Там нет</${Btn}><${Btn} class="small" onClick=${() => show({ item: p.items[0].id })}>Показать</${Btn}></div>`}</div>`
+    return html`<div class="say" key=${k}><p><b>Место не меняю.</b> ${name ? `Последнее известное: ${app.path(locate(inv, p.items[0].id)?.place) || 'не указано'}.` : ''}</p>${name && html`<div class="choice"><${Btn} class="small" onClick=${() => { const l = locate(inv, p.items[0].id); if (l) write([{ kind: 'absent', item: p.items[0].id, place: l.place }]) }}>Там нет</${Btn}><${Btn} class="small" onClick=${e => show({ item: p.items[0].id }, e)}>Показать</${Btn}></div>`}</div>`
   }
   const examples = ['Где головка от стойки?', 'Камеру положил на рабочий стол', 'Есть запасной USB-C?', 'Что в рюкзаке?', 'Что мне надеть?', 'Завтра в 9 снимаю интервью, ночую две ночи'].filter(t => { if (isTrip(t) || /надеть/.test(t)) return true; const [p] = parse(t, { items, places }); return p && (p.items?.length || p.places?.length) })
   return html`<div class="command" ref=${box}><form class="glass" onSubmit=${submit} role="search"><${Icon} n="search" /><input ref=${input} id="command" autocomplete="off" value=${text} placeholder="Спросите или скажите: «головку убрал в шкаф»" aria-label="Спросить, где вещь, или записать, куда положили" onFocus=${() => setOpen(true)} onInput=${e => { setText(e.target.value); setOpen(true) }} onPaste=${e => { const t = e.clipboardData?.getData('text') || ''; if (t.trim().includes('\n') || t.length > 160) { e.preventDefault(); close(); askNotes(app, t) } }} onKeyDown=${e => e.key === 'Escape' && close()} />${text ? html`<button type="button" class="mini" aria-label="Очистить" onClick=${() => { setText(''); input.current.focus() }}><${Icon} n="x" s=${15} /></button>` : html`<kbd>/</kbd>`}</form>

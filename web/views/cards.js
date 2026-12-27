@@ -5,7 +5,7 @@ import { when, things, num, count, lower } from '../format.js'
 import { currentLeg, due } from '../../trips/index.js'
 
 export const Panel = ({ side = 'r', wide, label, children, foot }) => html`<aside class=${`panel glass ${side} ${wide ? 'wide' : ''}`} aria-label=${label}><div class="scroll">${children}</div>${foot && html`<div class="foot">${foot}</div>`}</aside>`
-const Back = ({ title, sub }) => { const app = useApp(); return html`<header style="display:flex;gap:10px;align-items:flex-start"><span class="grow"><h2>${title}</h2>${sub && html`<small>${sub}</small>`}</span><button class="mini" aria-label="Закрыть карточку" onClick=${() => { app.select({}); app.viewer && app.viewer.focus({ all: true }) }}><${Icon} n="x" /></button></header>` }
+const Back = ({ title, sub, item }) => { const app = useApp(); return html`<header style="display:flex;gap:10px;align-items:flex-start"><span class="grow"><h2 data-focus-item=${item} tabindex=${item ? -1 : undefined}>${title}</h2>${sub && html`<small>${sub}</small>`}</span><button class="mini" aria-label="Закрыть карточку" onClick=${() => { app.select({}); app.viewer && app.viewer.focus({ all: true }) }}><${Icon} n="x" /></button></header>` }
 export const ItemRow = ({ id, sub, act, on }) => { const app = useApp(), i = app.inv.items.get(id); return html`<div class=${`row act ${on ? 'on' : ''}`} style="padding:0"><button class="row" onClick=${() => app.select({ item: id }, true)}><span class="dot"></span><span><b>${i.label}</b>${sub && html`<small>${sub}</small>`}</span></button>${act}</div>` }
 
 export function ItemCard({ id }) {
@@ -14,7 +14,7 @@ export function ItemCard({ id }) {
   const inTrip = trip && leg && due(trip, leg).includes(id), hist = history(inv, id), links = app.gear.links.filter(k => k.id === id || k.from.split('.')[0] === id || k.to.split('.')[0] === id), old = l?.at && now - new Date(l.at) > 14 * 864e5
   const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
-    <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
+    <${Back} item=${id} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
     <${Photo} id=${id} label=${i.label} />
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
