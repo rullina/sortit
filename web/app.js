@@ -98,7 +98,9 @@ function Site({ home, store, suffix, was }) {
   const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
   useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
   const overview = tab === 'home' && !dress && !journal && !round && !draft && !shoot && !sel.room && !sel.item && !sel.place
-  useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : overview ? [74, 392, 66, 16] : [74, 360, 66, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot, overview])
+  // Hush overview framing uses the 15 px left inset verified at the three review sizes.
+  // The general camera drift issue belongs to the viewer.
+  useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : overview ? [74, 392, 66, 15] : [74, 360, 66, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot, overview])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
     const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }

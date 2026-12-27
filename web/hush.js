@@ -23,6 +23,12 @@ function usable(inv, item, record) {
   return true
 }
 
+// Screen camera transitions against the same evidence as the room lamps.
+export function focusLocation(inv, item) {
+  const record = locate(inv, item)
+  return usable(inv, item, record) ? record : null
+}
+
 export function roomWork(inv, trip, list, roomOf) {
   const rooms = new Map()
   if (!list || stage(trip) !== 'pack') return rooms
@@ -48,7 +54,7 @@ export function syncRoomTags(app, tags) {
 
 // Only widen the view when the same selection loses precision.
 export function followSelection(viewer, lastExact, item, record) {
-  if (!viewer || !item || !record?.place) return null
+  if (!viewer || !item || !record?.place || record.doubt) return null
   if (record.exact) return item
   if (lastExact === item) {
     viewer.highlight({ item })

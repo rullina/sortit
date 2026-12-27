@@ -210,8 +210,9 @@ select option {background:#172824}
 .lamp-key p {color:var(--mute);margin-block:7px;font-size:13.5px}
 .lamp-key b {color:var(--ink)}
 .work,.row .work {display:inline-flex;align-items:center;gap:2px;color:var(--amber);font-weight:730;font-size:13px}
-.room-list .row>span.work:not(.dot):not(.pip) {flex:none}
-.room-list .row .n {min-width:18px;text-align:right}
+.room-list .room-entry {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 5px;padding-block:5px}
+.room-entry .n {grid-area:2 / 1;line-height:1.25}
+.room-entry .work {grid-area:1 / 2 / 3 / 3;align-self:center;gap:3px;padding:3px 5px;border-radius:8px;background:#ffcf8812}
 .tag .room-tag {display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;background:#182824ef;border:1px solid #f7ffed59;box-shadow:0 3px 9px #08100d30}
 .tag .room-tag:has(.work) {background:#382d1ef5;border-color:#efcb90d9}
 .tag .room-tag[aria-pressed=true] {outline:2px solid var(--sage);outline-offset:2px}

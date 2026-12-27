@@ -2,7 +2,7 @@
 import { html, useEffect, useRef, useState, useApp } from './ui.js'
 import { createViewer, canDraw } from '../scene/viewer.js'
 import { bounds, middle } from '../scene/plan.js'
-import { followSelection } from './hush.js'
+import { followSelection, focusLocation } from './hush.js'
 import { locate } from '../inventory/index.js'
 import { sizeOf } from '../scene/furniture.js'
 
@@ -31,7 +31,7 @@ export function Stage({ layout, shown, selectedItem, finish, variant, tags = [],
   useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout, life])
   // The renderer must receive the new placement before it can frame the cabinet.
   useEffect(() => {
-    lastExact.current = followSelection(lost ? null : viewer.current, lastExact.current, selectedItem, selectedItem && locate(inv, selectedItem))
+    lastExact.current = followSelection(lost ? null : viewer.current, lastExact.current, selectedItem, selectedItem && focusLocation(inv, selectedItem))
   }, [inv, selectedItem, life, lost])
   useEffect(glue)
   if (flat) return html`<${Plan} layout=${layout} tags=${tags} onPick=${onPick} />`

@@ -27,10 +27,10 @@ export function HomeView() {
   return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : html`<${PlaceCard} id=${sel.place || sel.room} />`}`
 }
 
-function Work({ ids, compact }) {
+function Work({ ids }) {
   const { inv } = useApp()
   if (!ids?.length) return null
-  return html`<span class="work" title=${ids.map(id => inv.items.get(id)?.label).filter(Boolean).join(', ')}><${Icon} n="glow" s=${16} /><span class="visually-hidden">Проверить перед выездом: ${compact && ids.length}</span>${!compact && ids.length}</span>`
+  return html`<span class="work" title=${ids.map(id => inv.items.get(id)?.label).filter(Boolean).join(', ')}><${Icon} n="glow" s=${16} /><span class="visually-hidden">Проверить перед выездом: </span>${ids.length}</span>`
 }
 
 function Rooms({ room, work, inline }) {
@@ -39,8 +39,8 @@ function Rooms({ room, work, inline }) {
   const content = html`<${Section} title="Комнаты" aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
     <div class="room-list">${layout.rooms.map(r => {
       const n = contents(inv, r.id, true).length, open = room === r.id
-      return html`<div key=${r.id}><button class=${`row ${open ? 'on' : ''}`} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}>
-        <span><b>${inv.places.get(r.id)?.label || r.label}</b></span><${Work} ids=${work.get(r.id)} compact /><span class="n" title=${things(n)}>${n || ''}</span>
+      return html`<div key=${r.id}><button class=${`row room-entry ${open ? 'on' : ''}`} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}>
+        <span><b>${inv.places.get(r.id)?.label || r.label}</b></span><${Work} ids=${work.get(r.id)} /><span class="n">Всего ${things(n)}</span>
       </button>${open && childrenOf(inv, r.id).map(p => Place(p, 0))}</div>`
     })}</div>
   </${Section}>`

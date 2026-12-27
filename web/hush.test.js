@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import demo from './demo.js'
-import { locate } from '../inventory/index.js'
+import { contents, locate, within } from '../inventory/index.js'
 import { check, depart } from '../trips/index.js'
-import { roomWork, light, canPin, followSelection, syncRoomTags } from './hush.js'
+import { roomWork, light, canPin, followSelection, focusLocation, syncRoomTags } from './hush.js'
 
 function setup() {
   let disk
@@ -99,6 +99,7 @@ test('Attached items lose room cues and pins for a disputed ancestor, then recov
   assert.equal(read().work.size, 0)
   assert.equal(read().pin, false)
   assert.equal(read().list.missing.length, 2)
+  assert.equal(focusLocation(read().inv, 'head'), null)
   send({ kind: 'seen', item: 'cam', place: 's02' })
   assert.equal(read().pin, true)
   send({ kind: 'item.retire', item: 'cam' })
@@ -133,4 +134,27 @@ test('Reopening Home restores its room tags without a render loop', () => {
   syncRoomTags(app, tags)
   syncRoomTags(app, tags)
   assert.deepEqual(updates, [tags, tags])
+})
+
+test('Disputed cabinet and unknown locations cannot trigger another camera move or highlight', () => {
+  const { read, send } = setup()
+  const viewer = { focus: () => assert.fail('unexpected focus'), highlight: () => assert.fail('unexpected highlight') }
+  assert.equal(focusLocation(read().inv, 'head').place, 's03')
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  assert.equal(focusLocation(read().inv, 'head').place, 'cab')
+  send({ kind: 'absent', item: 'head', place: 'cab' })
+  const { inv } = read()
+  assert.equal(focusLocation(inv, 'head'), null)
+  assert.equal(focusLocation(inv, 'unknown'), null)
+  assert.equal(followSelection(viewer, 'head', 'head', locate(inv, 'head')), null)
+  assert.equal(followSelection(viewer, 'head', 'head', null), null)
+})
+
+test('The Studio lamp counts seven departure checks separately from nineteen inventory items', () => {
+  const { store } = setup()
+  store.replace(seedEvents(demo))
+  const { inv, trips } = store.view, trip = trips.get(demo.trip.trip)
+  const work = roomWork(inv, trip, check(inv, trip), place => within(inv, place, 'studio') ? 'studio' : null)
+  assert.equal(work.get('studio').length, 7)
+  assert.equal(contents(inv, 'studio', true).length, 19)
 })
