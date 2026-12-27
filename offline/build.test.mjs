@@ -27,7 +27,7 @@ test('deterministic self-contained page with both fonts, licenses and exact CSP 
     const font = readFileSync(new URL('../web/fonts/manrope-' + name + '-wght-normal.woff2', import.meta.url))
     assert(html.includes('data:font/woff2;base64,' + font.toString('base64')))
   }
-  for (const notice of ['web/vendor/LICENSES.txt', 'scene/vendor/THREE-LICENSE.txt', 'web/fonts/OFL.txt'])
+  for (const notice of ['web/vendor/LICENSES.txt', 'scene/vendor/THREE-LICENSE.txt', 'web/fonts/OFL.txt', 'scene/props/LICENSE.txt'])
     assert(html.includes(read(notice).replaceAll('&', '&amp;').replaceAll('<', '&lt;')))
   assert.deepEqual(JSON.parse(JSON.stringify(files.layout)), JSON.parse(read('scene/layouts/demo.json')))
 })

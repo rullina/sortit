@@ -1,5 +1,5 @@
 // The whole site: one log, five views of it, one 3D home behind them.
-import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn, Modal, useApp } from './ui.js'
+import { html, Licenses, render, App, useState, useEffect, useMemo, useRef, Icon, Btn, Modal, useApp } from './ui.js'
 import { createGuardedStore, newId, KEY } from './store.js'
 import { seedEvents } from './seed.js'
 import { openHome } from './home.js'
@@ -211,7 +211,9 @@ function ReaderMenu({ onClose }) {
         <textarea rows="8" readOnly aria-label="Копия данных" value=${snapshot.copy} onFocus=${e => e.target.select()}></textarea>
         <${Btn} onClick=${() => { onClose(); app.startJournal() }}>Журнал</${Btn}>`}
       <${Btn} onClick=${() => location.reload()}>Обновить страницу</${Btn}>
-    </div></${Modal}>`
+    </div>
+    <${Licenses} />
+  </${Modal}>`
 }
 const Custom = ({ body, onClose }) => body(onClose)
 function Dock({ app }) {

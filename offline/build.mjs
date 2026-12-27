@@ -52,7 +52,7 @@ export async function build() {
   const csp = "default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; " +
     "font-src data:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; " +
     'script-src data: blob: ' + [setup, map, entry].map(digest).join(' ')
-  const notices = ['web/vendor/LICENSES.txt', 'scene/vendor/THREE-LICENSE.txt', 'web/fonts/OFL.txt']
+  const notices = ['web/vendor/LICENSES.txt', 'scene/vendor/THREE-LICENSE.txt', 'web/fonts/OFL.txt', 'scene/props/LICENSE.txt']
     .map(file => text(file).replaceAll('&', '&amp;').replaceAll('<', '&lt;')).join('\n')
   const html = page.replace('<meta charset="utf-8">', tag => tag + '\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">')
     .replace('<link rel="stylesheet" href="./style.css">', () => '<style>' + css + '</style>')
