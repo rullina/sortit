@@ -1,3 +1,4 @@
+import { casework, nightstand } from './props/joinery.js'
 // Furniture and fittings. Each builder draws into a Kit: x to the right, y up, front towards +z, origin on the floor.
 // f.size = [width, depth, height] overrides the default. Slots tell the scene where the things of a place stand.
 const span = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * (n === 1 ? 0.5 : i / (n - 1)))
@@ -25,12 +26,10 @@ export const BUILD = {
     if (f.led) k.box(w - 0.08, 0.012, 0.02, [0, h - 0.03, -d / 2 + 0.03], 'strip', { r: 0 })
     shelves(k, f, w - 0.1, d - 0.06, lv, lv.map((y, i) => (lv[i + 1] ?? y + 0.5) - y - 0.05))
   },
-  cabinet(k, f, [w, d, h]) { // numbered cabinet with an open front: drawers below, shelves above
-    const m = f.wood || 'walnut', t = 0.024, n = f.shelves ? f.shelves.length : f.rows || 4, base = 0.09
-    k.box(w, h, 0.012, [0, 0, -d / 2 + 0.006], m, { r: 0 }); for (const x of [-1, 1]) k.box(t, h, d, [x * (w / 2 - t / 2), 0, 0], m, { r: 0.004 })
-    k.box(w, t, d, [0, h - t, 0], m, { r: 0.004 }); k.box(w - 0.02, base, d - 0.05, [0, 0, -0.01], 'ink', { r: 0 })
+  cabinet(k, f, [w, d, h]) {
+    const t = 0.024, n = f.shelves ? f.shelves.length : f.rows || 4, base = 0.09
     const lv = span(base + t, h - (h - base) / n + 0.01, n)
-    lv.forEach((y, i) => { k.box(w - 2 * t, t, d - 0.02, [0, y - t, 0], m, { r: 0.003 }); if (f.shelves) label(k, -w / 2 + 0.1, y - t - 0.006 + 0.002, d / 2 - 0.008, 0.1); if (f.led !== false) k.box(w - 0.1, 0.008, 0.012, [0, (lv[i + 1] ?? h) - t - 0.012, -d / 2 + 0.03], 'strip', { r: 0 }) })
+    casework(k, f, [w, d, h], lv, t, base)
     shelves(k, f, w - 0.12, d - 0.08, lv, lv.map((y, i) => (lv[i + 1] ?? h) - y - 0.05))
   },
   wardrobe(k, f, [w, d, h]) { // left: shelves, right: rail with clothes
@@ -96,11 +95,7 @@ export const BUILD = {
     for (const x of [-1, 1]) { k.box(w * 0.42, 0.14, 0.4, [x * w * 0.23, 0.49, -d / 2 + 0.33], 'linen', { r: 0.065, rx: 0.18 }); k.box(w * 0.32, 0.12, 0.28, [x * w * 0.22, 0.58, -d / 2 + 0.44], f.color || 'sofa', { r: 0.055, rx: 0.5 }) }
     legs(k, w, d, 0.1, 'darkmetal', 0.02, 0.08); k.slot(f.place, [0, 0.57, d * 0.24], w * 0.6, d * 0.3, 0.5)
   },
-  nightstand(k, f, [w, d, h]) {
-    k.box(w, h - 0.14, d, [0, 0.12, 0], f.wood || 'oak', { r: 0.014 }); legs(k, w, d, 0.12, 'darkmetal', 0.012, 0.05); k.box(w - 0.04, 0.13, 0.014, [0, h - 0.2, d / 2], 'white'); k.cyl(0.01, 0.02, [0, h - 0.135, d / 2 + 0.015], 'brass', { axis: 'z' })
-    if (f.lamp !== false) { k.cyl(0.06, 0.012, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.008, 0.2, [-w * 0.22, h - 0.02, -0.06], 'brass'); k.cyl(0.1, 0.15, [-w * 0.22, h + 0.16, -0.06], 'lamp', { top: 0.07 }); k.glow([-w * 0.22, h + 0.24, -0.06], 0.9) }
-    k.slot(f.place, [w * 0.16, h - 0.02, 0.03], w * 0.5, d * 0.7, 0.4)
-  },
+  nightstand,
   tvunit(k, f, [w, d, h]) {
     k.box(w, h - 0.08, d, [0, 0.07, 0], f.wood || 'oak', { r: 0.012 }); const n = 3; for (let i = 0; i < n; i++) k.box(w / n - 0.02, h - 0.13, 0.014, [-w / 2 + (i + 0.5) * w / n, 0.095, d / 2], 'white', { r: 0.005 }); legs(k, w, d, 0.07, 'darkmetal', 0.014, 0.08)
     if (f.tv !== false) { k.box(0.5, 0.014, 0.2, [0, h - 0.01, -0.04], 'ink'); k.box(0.06, 0.1, 0.03, [0, h, -0.08], 'darkmetal'); k.box(w * 0.76, w * 0.43, 0.03, [0, h + 0.06, -0.08], 'ink', { r: 0.008 }); k.box(w * 0.745, w * 0.415, 0.004, [0, h + 0.068, -0.064], 'screenon', { r: 0 }) }
