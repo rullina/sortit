@@ -553,7 +553,16 @@ export function createViewer(host, options = {}) {
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
-    for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark); if (!anims.length && cables.length) setCables(cables) }
+    for (let i = anims.length - 1; i >= 0; i--) {
+      const a = anims[i]
+      a.t = Math.min(1, a.t + dt / 0.8)
+      a.obj.position.lerpVectors(a.a, a.b, ease(a.t))
+      a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift
+      if (a.t >= 1) anims.splice(i, 1)
+      shade = true; busy = true
+      if (target && (a.t >= 1 || a.obj === things.get('item:' + lastMark?.item)?.group)) highlight(lastMark)
+      if (!anims.length && cables.length) setCables(cables)
+    }
     if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(busy); if (busy && was) keepUp(dt); was = busy; hooks.onFrame && hooks.onFrame() }
     else if (coarse) { was = false; idle += dt; if (idle > 0.09) { idle = 0; plain(); hooks.onFrame && hooks.onFrame() } }
     else if (!detail && samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
