@@ -1,6 +1,6 @@
 // W06 · Trips and returns. Reads the shared event log plus W02 projections, never writes item records.
 // A trip has legs. Every leg starts with nothing proven: each thing has to be checked again before leaving.
-import { locate, within, partsOf, ordered, history } from '../inventory/index.js'
+import { locate, within, partsOf, ordered, history, project, KINDS } from '../inventory/index.js'
 
 export const LEGS = [{ id: 'out', label: 'Туда' }, { id: 'back', label: 'Обратно' }]
 // how a due thing may legitimately not come back. open = still an obligation
@@ -12,16 +12,17 @@ export const SETTLE = {
 export function fold(events) {
   const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
   // Shared event order also works for untimed v1 records and equal timestamps.
-  const evidence = { order: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
+  const evidence = { inventory: events.some(e => e.kind === 'absent') ? [] : null, order: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
   for (const { e, t } of ordered(events)) {
     if (voided.has(e.id) || done.has(e.id)) continue
     done.add(e.id)
     evidence.order.set(e.id, done.size)
+    if (e.kind === 'place.move') evidence.lastMove = e.id
     if (e.kind === 'absent') {
       const list = evidence.absences.get(e.item) || []
-      list.push({ id: e.id, place: e.place })
+      list.push({ id: e.id, place: e.place, end: evidence.inventory.length })
       evidence.absences.set(e.item, list)
-    }
+    } else if (evidence.inventory && e.kind !== 'void' && KINDS.includes(e.kind)) evidence.inventory.push(e)
     if (e.kind === 'seen' && e.origin) evidence.origins.set(e.id, e.origin)
     if (!String(e.kind).startsWith('trip.')) continue
     if (e.kind === 'trip.plan') {
@@ -111,9 +112,20 @@ export function due(trip, leg) {
 
 const after = (trip, id, since) => trip.evidence.order.get(id) > trip.evidence.order.get(since)
 const known = s => s && Object.hasOwn(SETTLE, s.as)
+// A search applies to the location at that instant. Repacking a host cannot undo it
+// or make a previously unrelated search relevant. Replay only ambiguous histories.
+const coverage = new WeakMap()
 function doubtful(inv, trip, id, l) {
-  // Inventory v1 retains only the latest search. An unrelated search cannot clear an earlier contradiction.
-  return (trip.evidence.absences.get(id) || []).some(e => after(trip, e.id, l.event) && within(inv, l.place, e.place))
+  const { absences, inventory, lastMove } = trip.evidence
+  return (absences.get(id) || []).some(search => {
+    if (!after(trip, search.id, l.event)) return false
+    if (!l.attached && !after(trip, lastMove, search.id)) return within(inv, l.place, search.place)
+    if (!coverage.has(search)) {
+      const before = project(inventory.slice(0, search.end))
+      coverage.set(search, within(before, locate(before, id)?.place, search.place))
+    }
+    return coverage.get(search)
+  })
 }
 
 // A detachable part needs its own evidence on the same leg, even on a confirmed host.

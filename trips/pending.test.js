@@ -245,3 +245,60 @@ test('an unrecorded final departure cannot be inferred from a previous leg or a 
     assert.equal(view([...log, voidOf(stop.id)]).c.ready, true)
   }
 })
+
+for (const leg of ['out', 'back']) {
+  const start = leg === 'out' ? [...initial, plan] : out()
+  const attached = (item, to, id) => ({ id, kind: 'attached', item, to, trip: 't', leg })
+  const atFront = [...start, pack('stand', leg, 'front'), attached('head', 'stand', 'on')]
+  const repack = { ...pack('stand', leg), id: 'move-host' }
+  function expectHead(log, proven) {
+    const { inv, trip, c } = view(log), d = depart(inv, trip, leg)
+    assert.equal(c.ready, proven)
+    assert.deepEqual(c.packed, proven ? ['stand', 'head'] : ['stand'])
+    assert.deepEqual(c.missing.map(m => [m.item, m.hostPacked]), proven ? [] : [['head', true]])
+    assert.deepEqual(d.took, c.packed)
+    assert.deepEqual(d.without, proven ? [] : ['head'])
+  }
+
+  test(leg + ' — a front pocket miss survives moving only the stand, a new attachment and undo', () => {
+    expectHead(atFront, true)
+    for (const place of ['front', 'bag']) {
+      const miss = absent('head', place), moved = [...atFront, miss, repack]
+      expectHead([...atFront, miss], false)
+      expectHead(moved, false)
+      expectHead([...moved, absent('head', 'cab')], false)
+      expectHead([...moved, voidOf(miss.id)], true)
+      const confirmed = [...moved, attached('head', 'stand', 'new')]
+      expectHead(confirmed, true)
+      expectHead([...confirmed, voidOf('new')], false)
+      const separate = [...moved, pack('head', leg)]
+      expectHead(separate, true)
+      expectHead([...separate, voidOf(leg + 'head')], false)
+    }
+  })
+
+  test(leg + ' — search scope stays where it was when the item was checked', () => {
+    expectHead([...atFront, absent('head', 'cab')], true)
+    expectHead([...atFront, absent('head', 'cab'), repack], true)
+    const other = [...start, pack('stand', leg), attached('head', 'stand', 'on'), absent('head', 'front')]
+    expectHead([...other, { ...repack, place: 'front' }], true)
+    const movedBag = { kind: 'place.move', id: 'relocate', place: 'bag', to: 'cab' }
+    expectHead([...atFront, absent('head', 'cab'), movedBag], true)
+    expectHead([...atFront, movedBag, absent('head', 'cab')], false)
+    const unknown = [...start.filter(e => e.id !== 'outstand'), attached('head', 'stand', 'on')]
+    assert.deepEqual(view(unknown).c.packed, [])
+    assert.equal(view(unknown).c.ready, false)
+  })
+
+  test(leg + ' — a failed head check survives movement through an intermediate host', () => {
+    const chain = [...start, { kind: 'item.add', id: 'i-plate', item: 'plate', label: 'Plate' },
+      pack('stand', leg, 'front'), attached('plate', 'stand', 'clip'), attached('head', 'plate', 'on')]
+    expectHead(chain, true)
+    const moved = [...chain, absent('head', 'front'), absent('head', 'cab'), repack]
+    expectHead(moved, false)
+    expectHead([...moved, attached('plate', 'stand', 'new-clip')], false)
+    expectHead([...moved, attached('head', 'plate', 'new')], true)
+    expectHead([...chain, absent('plate', 'front'), repack], false)
+    expectHead([...chain, absent('plate', 'cab'), repack], true)
+  })
+}
