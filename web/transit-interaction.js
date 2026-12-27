@@ -1,4 +1,4 @@
-import { html, useApp, useState, Icon, More } from './ui.js'
+import { html, useApp, useLayoutEffect, useState, Icon, More } from './ui.js'
 import { SETTLE } from '../trips/index.js'
 import { departure, itemPass, known, priorityGroups, relatedChecks } from './transit.js'
 
@@ -33,9 +33,8 @@ function RecordLink({ id, label, hint }) {
   </button>`
 }
 
-function LanePicker({ groups, board }) {
-  const { inv } = useApp(), [choice, setChoice] = useState(null)
-  const [active, rows] = groups.find(([key]) => key === choice) || groups[0]
+function LanePicker({ groups, board, active, rows, setChoice }) {
+  const { inv } = useApp()
   const hint = row => {
     if (row.as) return reason(row.as)
     if (active === 'separate') return 'Основа уже проверена. Сверьте саму деталь.'
@@ -58,14 +57,24 @@ export function BoardingQueue({ board, review = false }) {
   const { inv, trip } = useApp()
   const groups = priorityGroups(inv, trip, board.result)
   if (!groups.length) return null
-  const [first, rows] = groups[0]
-  return html`<details class=${review ? 'boarding-review' : 'boarding-queue'} key=${JSON.stringify([trip.id, board.result?.leg])}>
+  return html`<${QueuePanel} key=${JSON.stringify([trip.id, board.result?.leg])} groups=${groups} board=${board} review=${review} />`
+}
+
+function QueuePanel({ groups, board, review }) {
+  const [choice, setChoice] = useState(null)
+  const [active, rows] = groups.find(([key]) => key === choice) || groups[0]
+  // Follow priority until the first explicit choice. If it empties, keep
+  // the fallback selected even when undo brings the old lane back.
+  useLayoutEffect(() => {
+    if (choice !== null && choice !== active) setChoice(active)
+  }, [choice, active])
+  return html`<details class=${review ? 'boarding-review' : 'boarding-queue'}>
     <summary class="priority" data-trial=${review ? 'trip' : 'find'} onClick=${preventCovered}>
       <${Icon} n=${review ? 'rail' : 'search'} s=${18} />
-      <span>${review ? 'Сначала важное' : 'Выбрать вещь'}<small title=${rows[0].label}>${lanes[first]} · ${rows[0].label}</small></span>
+      <span>${review ? 'По приоритету' : 'Выбрать вещь'}<small title=${rows[0].label}>${lanes[active]} · ${rows[0].label}</small></span>
       <${Icon} n="down" s=${16} />
     </summary>
-    <${LanePicker} groups=${groups} board=${board} />
+    <${LanePicker} groups=${groups} board=${board} active=${active} rows=${rows} setChoice=${setChoice} />
   </details>`
 }
 
