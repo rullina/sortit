@@ -89,11 +89,15 @@ export class Kit {
   }
   ball(r, pos, mat, scale = [1, 1, 1]) { return this.add(shape(`s${r}`, () => new THREE.SphereGeometry(r, 24, 16)), mat, this.at(pos, { scale })) }
   ring(r, t, pos, mat, o = {}) { const g = shape(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, 10, 40)); if (!o.up) g.rotateX(Math.PI / 2); return this.add(g, mat, this.at(pos, o)) }
+  lathe(profile, pos, mat, segments = 32) {
+    const points = profile.map(([radius, y]) => new THREE.Vector2(radius, y))
+    return this.add(new THREE.LatheGeometry(points, segments), mat, this.at(pos))
+  }
   tube(points, r, mat, o = {}) {
     const v = points.map(p => new THREE.Vector3(...p)), path = o.straight ? new THREE.CurvePath() : new THREE.CatmullRomCurve3(v, !!o.closed, 'catmullrom', 0.3)
     if (o.straight) for (let k = 0; k < v.length - 1; k++) path.add(new THREE.LineCurve3(v[k], v[k + 1]))
     this.add(new THREE.TubeGeometry(path, o.seg || (o.straight ? (v.length - 1) * 2 : v.length * 8), r, 8, !!o.closed), mat)
-    if (!o.closed && r > 0.004) for (const p of [v[0], v.at(-1)]) this.ball(r, p.toArray(), mat)
+    if (!o.closed && o.caps !== false && r > 0.004) for (const p of [v[0], v.at(-1)]) this.ball(r, p.toArray(), mat)
     return this
   }
   quad(a, b, c, d, mat) { // counter-clockwise seen from the front

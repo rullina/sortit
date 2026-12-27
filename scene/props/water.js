@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: 0BSD
-import { CatmullRomCurve3, LatheGeometry, RingGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 
 const flat = { r: 0 }
 function bend(k, path, radius, mat) {
-  const curve = new CatmullRomCurve3(path.map(p => new Vector3(...p)), false, 'catmullrom', 0.4)
-  k.add(new TubeGeometry(curve, 16, radius, 8), mat)
+  k.tube(path, radius, mat, { seg: 16, caps: false })
 }
 
 // Return pulls have flat-ended mounts. Avoid the two sphere caps on each short tube.
@@ -19,8 +17,7 @@ export function pull(k, mat, x, y, z, horizontal) {
 export function hob(k, x, h) {
   k.box(0.58, 0.008, 0.5, [x, h, 0], 'black', { r: 0.003 })
   for (const [a, b, r] of [[-0.14, -0.11, 0.08], [0.14, -0.11, 0.1], [-0.14, 0.12, 0.1], [0.14, 0.12, 0.07]]) {
-    const ring = new RingGeometry(r - 0.003, r, 32).rotateX(-Math.PI / 2)
-    k.add(ring, 'grey', k.at([x + a, h + 0.009, b]))
+    k.lathe([[r, 0], [r - 0.003, 0]], [x + a, h + 0.009, b], 'grey')
   }
   for (let i = 0; i < 4; i++) k.cyl(0.008, 0.002, [x + i * 0.022 + 0.104, h + 0.008, 0.218], 'grey', { seg: 8 })
 }
@@ -53,8 +50,7 @@ export function vessel(k, w, d, h) {
   const s = Math.min(1, w * 1.24, d * 2.25)
   const profile = [[0.118, -0.011], [0.16, 0.002], [0.19, 0.048], [0.188, 0.052],
     [0.178, 0.052], [0.164, 0.031], [0.13, 0.01], [0.07, 0.004], [0, 0.004]]
-  const bowl = new LatheGeometry(profile.map(([r, y]) => new Vector2(r * s, y)), 32)
-  k.add(bowl, 'ceramic', k.at([0, h, 0.02]))
+  k.lathe(profile.map(([r, y]) => [r * s, y]), [0, h, 0.02], 'ceramic')
   k.cyl(0.017 * s, 0.002, [0, h + 0.004, 0.02], 'chrome', { seg: 16 })
   mixer(k, 0, h - 0.01, -d / 2 + 0.035, 0.2)
   if (w >= 0.58 && d >= 0.34) {
