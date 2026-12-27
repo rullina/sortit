@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { MapControls } from './vendor/MapControls.js'
 import { placement, sharedPiece, linkPoint, focusElevation, laptopOpen } from './props/siting.js'
-import { Kit, material, lampsOf } from './kit.js'
+import { Kit, DetailChange, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js'
@@ -122,7 +122,7 @@ export function createViewer(host, options = {}) {
     const next = new Map(list.map(f => [f.id, f])); let touched = false
     for (const [id, F] of [...furniture]) { const f = next.get(id); if (!f || F.src !== JSON.stringify([f.type, f.size, f.shelves, f.place])) { unbuild(id); touched = true } }
     for (const f of list) { const F = furniture.get(f.id), rot = f.rot || 0; if (!F) { build(f); touched = true } else if (F.home.at[0] !== f.at[0] || F.home.at[1] !== f.at[1] || F.home.rot !== rot) { F.home = { at: [...f.at], rot }; F.f.at = [...f.at]; F.f.rot = rot; place(F); touched = true } if (F) F.f.label = f.label }
-    if (!touched) return; if (draft && !furniture.has(draft.pick)) draft.pick = null
+    if (!touched) return; if (detail) detail = updateDetail(); if (draft && !furniture.has(draft.pick)) draft.pick = null
     setThings(state); if (draft) { tint(); hooks.onDraft && hooks.onDraft(draftState()) } applyLights(); shadows()
   }
   for (const s of layout.spots || []) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ pos: [s.at[0], s.z || 0, s.at[1]], w: s.w || 0.5, d: s.d || 0.5, h: s.h || 2, F: null }) }
@@ -169,10 +169,11 @@ export function createViewer(host, options = {}) {
   // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
   // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
   let bulk = null
-  const batchKey = o => o.material.uuid + o.castShadow, changedBatches = new Set()
+  const batchKey = o => o.material.uuid + o.castShadow
   function bundle(changed) {
-    const want = !draft && things.size > MANY; if (want === !!bulk && !(want && changed)) return
-    changedBatches.clear()
+    const want = !draft && things.size > MANY
+    if (detail && (changed || want !== !!bulk)) detail = updateDetail()
+    if (want === !!bulk && !(want && changed)) return
     if (bulk) { bulk.children.forEach(m => m.geometry.dispose()); world.remove(bulk); bulk = null }
     const flying = new Set(anims.map(a => a.obj)); for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
     const by = new Map(); bulk = new THREE.Group()
@@ -181,7 +182,7 @@ export function createViewer(host, options = {}) {
     world.add(bulk)
   }
   // Keep the old batches visible during a quality switch. A placement change supersedes this work.
-  function* refreshBatches(group) {
+  function* refreshBatches(change, changedBatches) {
     const by = new Map()
     for (const T of things.values()) if (!T.group.visible) {
       T.group.traverse(o => {
@@ -192,20 +193,16 @@ export function createViewer(host, options = {}) {
         by.get(key).push(o)
       })
       yield
-      if (group !== bulk) return
     }
     for (const [key, meshes] of by) {
       const list = []
       for (const o of meshes) {
-        list.push(o.geometry.clone().applyMatrix4(o.matrixWorld))
+        list.push((change.geometry.get(o) || o.geometry).clone().applyMatrix4(o.matrixWorld))
         yield
-        if (group !== bulk) return
       }
-      const m = group.children.find(o => batchKey(o) === key)
-      const geometry = mergeGeometries(list)
-      m.geometry.dispose()
-      m.geometry = geometry
-      changedBatches.delete(key)
+      const m = bulk.children.find(o => batchKey(o) === key)
+      change.geometry.set(m, mergeGeometries(list))
+      yield
     }
   }
   function arrange(s, list) { // rows of things on one shelf; if they do not fit, everything gets a little smaller
@@ -420,21 +417,23 @@ export function createViewer(host, options = {}) {
   // A second switch replaces the iterator. New arrivals already use the requested detail.
   let detail = null
   function* updateDetail() {
+    const change = new DetailChange(), changedBatches = new Set()
     for (const { f, room, group } of furniture.values()) {
       if (!Kit.needsDetail(group, lite)) continue
       const k = new Kit(lite)
       BUILD[f.type](k, f, sizeOf(f))
-      k.group(room, group)
+      change.stage(group, k.group(room))
       yield
     }
     for (const T of things.values()) {
       const model = T.group.children[0]
       if (!Kit.needsDetail(model, lite)) continue
-      buildThing(T.to.o, appearance(T.to), model)
+      change.stage(model, buildThing(T.to.o, appearance(T.to)))
       if (bulk && !T.group.visible) for (const mesh of model.children) changedBatches.add(batchKey(mesh))
       yield
     }
-    if (bulk && changedBatches.size) yield* refreshBatches(bulk)
+    if (bulk && changedBatches.size) yield* refreshBatches(change, changedBatches)
+    change.apply()
     shadows()
   }
   function setQuality(q) {
@@ -515,8 +514,10 @@ export function createViewer(host, options = {}) {
     spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && (!id || furniture.has(id))) { draft.pick = id || null; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => things.has('item:' + id) ? whereIs(id).p : undefined, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
-      const end = performance.now() + 8000; while ((detail || n < samples) && performance.now() < end) await new Promise(r => setTimeout(r, 60))
+      const end = performance.now() + 8000; while (!dead && (detail || n < samples) && performance.now() < end) await new Promise(r => setTimeout(r, 60))
+      if (dead) throw new Error('Viewer disposed')
       return new Promise((yes, no) => requestAnimationFrame(() => {
+        if (dead) return no(new Error('Viewer disposed'))
         if (n > 6) { outMat.uniforms.a.value = base.texture; outMat.uniforms.k.value = Math.min(1, (n - 6) / 18); pass(outMat, null) } else plain()
         const k = renderer.getPixelRatio(), [t, r, b, l] = inset, q = through ? [finder.offsetLeft, finder.offsetTop, finder.offsetWidth, finder.offsetHeight] : [l, t, host.clientWidth - l - r, host.clientHeight - t - b], c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k)
         c.getContext('2d').drawImage(canvas, q[0] * k, q[1] * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height); c.toBlob(x => x ? yes(x) : no(new Error('empty')), 'image/png')

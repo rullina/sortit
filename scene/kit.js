@@ -63,6 +63,28 @@ function shape(key, make) {
 function without(box, face) { if (face == null) return box; const g = box.toNonIndexed(); for (const [k, a] of Object.entries(g.attributes)) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from([...a.array].filter((_, i) => Math.floor(i / a.itemSize / 6) !== face)), a.itemSize)); return g }
 
 const levels = new WeakMap()
+// Stage geometry off-scene. The renderer and raycaster must see the same level on every frame.
+export class DetailChange {
+  geometry = new Map()
+  groups = new Map()
+
+  stage(current, next) {
+    const meshes = current.children.filter(o => o.isMesh)
+    if (meshes.length !== next.children.length || meshes.some((o, i) => o.material !== next.children[i].material)) {
+      throw new Error('Detail levels must preserve material batches')
+    }
+    meshes.forEach((o, i) => this.geometry.set(o, next.children[i].geometry))
+    this.groups.set(current, levels.get(next))
+  }
+
+  apply() {
+    for (const [mesh, geometry] of this.geometry) {
+      mesh.geometry.dispose()
+      mesh.geometry = geometry
+    }
+    for (const [group, lite] of this.groups) levels.set(group, lite)
+  }
+}
 export class Kit {
   static needsDetail(group, lite) { return levels.has(group) && levels.get(group) !== lite }
   constructor(lite = false) { this.lite = lite; this.variable = false; this.parts = new Map(); this.slots = []; this.glows = [] }
@@ -145,28 +167,11 @@ export class Kit {
   // a surface things can stand on: middle of the surface, width, depth and free height
   slot(place, pos, w, d, h = 0.4, o = {}) { if (place) this.slots.push({ place, pos, w, d, h, ...o }); return this }
 
-  group(room, existing) {
-    // Both detail levels emit the same ordered material batches. Keep sprites, picks and transforms.
-    const G = existing || new THREE.Group()
-    const meshes = existing && G.children.filter(o => o.isMesh)
-    const materials = [...this.parts.keys()].map(name => {
-      const m = material(name)
-      return m.userData.lamp && room ? roomLamp(name, room) : m
-    })
-    if (meshes && (meshes.length !== materials.length || meshes.some((o, i) => o.material !== materials[i]))) {
-      throw new Error('Detail levels must preserve material batches')
-    }
-    let i = 0
-    for (const list of this.parts.values()) {
-      const m = materials[i], geometry = mergeGeometries(list)
-      if (meshes) {
-        meshes[i].geometry.dispose()
-        meshes[i].geometry = geometry
-      } else {
-        const mesh = new THREE.Mesh(geometry, m)
-        mesh.castShadow = !m.transparent && !m.userData.lamp; mesh.receiveShadow = !m.transparent; G.add(mesh)
-      }
-      i++
+  group(room) {
+    const G = new THREE.Group()
+    for (const [name, list] of this.parts) {
+      const m = material(name), mesh = new THREE.Mesh(mergeGeometries(list), m.userData.lamp && room ? roomLamp(name, room) : m)
+      mesh.castShadow = !m.transparent && !m.userData.lamp; mesh.receiveShadow = !m.transparent; G.add(mesh)
     }
     if (this.variable) levels.set(G, this.lite)
     return G

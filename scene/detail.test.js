@@ -9,7 +9,7 @@ const hooks = module.registerHooks?.({
     return { url: new URL('./vendor/three.module.min.js', import.meta.url).href, shortCircuit: true }
   }
 })
-const { Kit } = hooks ? await import('./kit.js').finally(() => hooks.deregister()) : {}
+const { Kit, DetailChange } = hooks ? await import('./kit.js').finally(() => hooks.deregister()) : {}
 const options = { skip: hooks ? false : 'The local Three.js import map requires Node 22.15 or later' }
 const origin = [0, 0, 0]
 function model(lite) {
@@ -33,11 +33,17 @@ test('Lite and Full share slots and materials but cache distinct meshes', option
   let disposed = 0
   for (const o of group.children) o.geometry.addEventListener('dispose', () => disposed++)
   assert.equal(Kit.needsDetail(group, true), true)
-  assert.equal(model(true).group('studio', group), group)
+  const down = new DetailChange()
+  down.stage(group, model(true).group('studio'))
+  assert.deepEqual(arrays(group), full)
+  assert.equal(disposed, 0)
+  down.apply()
   assert.equal(disposed, original.length)
   assert.equal(Kit.needsDetail(group, true), false)
   assert.deepEqual(arrays(group), ref)
-  model(false).group('studio', group)
+  const up = new DetailChange()
+  up.stage(group, model(false).group('studio'))
+  up.apply()
   assert.deepEqual(arrays(group), full)
   for (const [i, [mesh, mat]] of original.entries()) {
     assert.equal(group.children[i], mesh)
@@ -49,7 +55,7 @@ test('Explicit profiles remain fixed and incompatible batches leave old geometry
   const fixed = new Kit().cyl(0.02, 0.1, origin, 'ink', { seg: 6 }).group()
   const mesh = fixed.children[0], original = mesh.geometry
   assert.equal(Kit.needsDetail(fixed, true), false)
-  assert.throws(() => new Kit(true).ball(0.02, origin, 'steel').group(undefined, fixed), /material batches/)
+  assert.throws(() => new DetailChange().stage(fixed, new Kit(true).ball(0.02, origin, 'steel').group()), /material batches/)
   assert.equal(mesh.geometry, original)
 })
 
