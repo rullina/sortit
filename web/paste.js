@@ -109,6 +109,6 @@ export function pasteEvents({ preview, ready }, category) {
 export function submitPaste(app, draft, review, category, note) {
   if (!review.ready) return 'rejected'
   app.store.sync()
-  if (app.store.view.inv !== draft.inv) return 'stale'
+  if (app.store.trouble === 'read' || app.store.view.inv !== draft.inv) return 'stale'
   return app.send(pasteEvents(review, category), note) ? 'sent' : 'rejected'
 }
