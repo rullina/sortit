@@ -43,6 +43,54 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
   }
   return store
 }
+
+// The page holds one Web Lock per log. A reader stays on its opening snapshot
+// until a fresh open acquires the lock. Do not release on visibility changes.
+export async function createGuardedStore(storage, key, options = {}) {
+  let reason = 'writer-unavailable', ready, release, done
+  const granted = new Promise(resolve => { ready = resolve })
+  const held = new Promise(resolve => { release = resolve })
+  const revoke = () => {
+    const owned = !reason
+    reason ||= 'writer-unavailable'
+    release()
+    if (owned) options.onRelease?.()
+  }
+  try {
+    const locks = options.locks === undefined ? globalThis.navigator?.locks : options.locks
+    const settled = () => { revoke(); ready() }
+    done = locks.request(key, { mode: 'exclusive', ifAvailable: true }, lock => {
+      reason = lock ? null : 'writer-busy'
+      ready()
+      if (lock) return held
+    }).then(settled, settled)
+    await granted
+  } catch { revoke() }
+
+  const store = createStore({
+    read: () => storage.read(),
+    write(text) {
+      if (reason) throw new Error(reason)
+      storage.write(text)
+    }
+  }, options)
+  Object.defineProperties(store, {
+    readOnly: { get: () => !!reason },
+    lockReason: { get: () => reason }
+  })
+  store.releaseWriter = () => { revoke(); return done }
+  // Check on every call, including handlers captured before release.
+  const { send, undo, merge, replace, sync } = store
+  store.send = (...args) => reason
+    ? { ok: false, saved: false, reason, receipts: [], ids: [] }
+    : send.apply(store, args)
+  store.undo = () => reason ? null : undo.call(store)
+  store.merge = events => reason ? 0 : merge.call(store, events)
+  store.replace = (...args) => { if (!reason) replace.apply(store, args) }
+  store.sync = (...args) => { if (!reason) sync.apply(store, args) }
+  return store
+}
+
 // a file somebody gives us is checked event by event before it replaces anything
 export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
