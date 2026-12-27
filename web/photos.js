@@ -59,7 +59,7 @@ export function openPhotos(home, store = window.sortit) {
       scope.db?.close()
       for (const id of scope.urls.keys()) forget(scope, id)
     }
-    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map() }
+    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map(), imports: new Set(), importVersion: 0 }
     scope.ready = load(scope)
     tell()
   }
@@ -119,6 +119,9 @@ export async function dropPhoto(id, active) {
 export async function packPhotos() {
   const s = scope
   await s.ready
+  // The restored log is visible while its pictures are still decoding.
+  while (current(s) && s.imports.size) await Promise.all(s.imports)
+  const version = s.importVersion
   if (!current(s) || s.failedRead) throw new Error('Photo read interrupted')
   if (!s.db) return {}
   const out = new Map()
@@ -132,12 +135,19 @@ export async function packPhotos() {
     if (owner(s, key[2]) !== key[3]) throw new Error('Photo owner changed')
     out.set(key[2], value)
   }
-  if (!current(s)) throw new Error('Photo generation changed')
+  if (!current(s) || version !== s.importVersion) throw new Error('Photos changed during backup')
   return Object.fromEntries(out)
 }
 export const isPhoto = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)
 export async function unpackPhotos(all) {
   const s = scope
+  if (!current(s)) return 0
+  const task = restore(s, all)
+  s.importVersion++
+  s.imports.add(task)
+  try { return await task } finally { s.imports.delete(task) }
+}
+async function restore(s, all) {
   let n = 0
   if (Array.isArray(all)) return n
   for (const [id, value] of Object.entries(all || {})) {
