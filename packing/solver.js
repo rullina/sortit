@@ -17,8 +17,27 @@
     }
   }
 
+  // Measurements use integer mm, x across, y back, z up. Only the footprint under
+  // the centred top opening is reachable by straight insertion. Never round it up.
+  const measured = p => p && ('innerMm' in p || 'clearOpeningMm' in p)
+  const mm = (a, n) => Array.isArray(a) && a.length === n && [...a].every(v => Number.isSafeInteger(v) && v > 0 && v <= 1000)
+  function aperture(p) {
+    if (!mm(p?.innerMm, 3) || !mm(p.clearOpeningMm, 2)) return null
+    const [w, d, h] = p.innerMm, [x, y] = p.clearOpeningMm
+    return [Math.min(w, x), Math.min(d, y), h]
+  }
+  function orientations(t) {
+    const [x, y, z] = t.envelopeMm
+    return t.rotation === 'xy' ? [[x, y, z], [y, x, z]] : [[x, y, z]]
+  }
+
   // ---- bag: floor and ceiling height of every column
   function makeBag(b) {
+    const span = aperture(b)
+    if (span) {
+      const W = Math.ceil(span[0] / 10), D = Math.ceil(span[1] / 10), H = span[2] / 10, n = W * D
+      return { W, D, H, n, floor: new Float32Array(n), ceil: new Float32Array(n).fill(H), volume: W * D * H, spec: b, span }
+    }
     const W = b.w, D = b.d, H = b.h, n = W * D
     const floor = new Float32Array(n), ceil = new Float32Array(n)
     const round = (p, size, r) => { // how far the rounded edge eats into the height at position p
@@ -79,7 +98,15 @@
   function prepare(things, bag) {
     const list = things.map((t, index) => {
       const it = { ...t, index }
-      if (t.soft) {
+      if (t.envelopeMm) {
+        // Reserve complete cells for every touched column. Keep exact spans for
+        // the final edge check, including turns whose rounded extents coincide.
+        it.shapes = orientations(t).map((size, i) => {
+          const [w, d, h] = size.map(v => v / 10)
+          const shape = raster([{ c: [0, 0, h / 2], h: [Math.ceil(w) / 2, Math.ceil(d) / 2, h / 2] }], UPRIGHT[0])
+          return { ...shape, size, turn: UPRIGHT[i] }
+        })
+      } else if (t.soft) {
         it.shapes = []
         t.forms.forEach((f, form) => {
           it.shapes.push({ w: f.w, d: f.d, form, turned: false, max: f.max || 99 })
@@ -248,6 +275,12 @@
   // exact resting place of one candidate; strict = refuse overflow and unstable footing
   function settle(bag, h, owner, items, it, c, p, strict) {
     const { W, ceil } = bag, s = it.shapes[c.si], n = s.w * s.d
+    if (bag.span) {
+      const [x, y, z] = s.size
+      if (c.x0 * 10 + x > bag.span[0] || c.y0 * 10 + y > bag.span[1] || z > bag.span[2]) return null
+      // No inferred support, compression or load bearing for protected cases.
+      for (const j of s.cells) if (h[(c.y0 + Math.floor(j / s.w)) * W + c.x0 + j % s.w] > 0) return null
+    }
     if (it.soft) {
       const out = { bot: new Float32Array(n), top: new Float32Array(n) }
       let r = drape(bag, h, c.x0, c.y0, s, squeeze(it, p), out)
@@ -362,11 +395,28 @@
 
   // ---- things that never go into the main space: laptop sleeve, pockets, straps, inside shoes
   function assign(bagSpec, things) {
-    const main = [], pockets = [], nested = []
+    const main = [], pockets = [], nested = [], issues = []
     const room = (bagSpec.pockets || []).map(p => ({ ...p, rows: [], y: 0, kg: 0 }))
     const hosts = things.filter(t => t.holds).map(t => ({ t, free: t.holds }))
     const sorted = [...things].sort((a, b) => (b.pocketSize || [0, 0])[1] - (a.pocketSize || [0, 0])[1])
     for (const t of sorted) {
+      const reject = reason => issues.push({ id: t.id, reason })
+      if (bagSpec.invalidPockets) { reject('unknown'); continue }
+      if ('envelopeMm' in t || measured(bagSpec) || room.some(p => measured(p) && t.pocket?.includes(p.id))) {
+        const target = t.target == null ? bagSpec : room.find(p => p.id === t.target)
+        const span = aperture(target)
+        if (!span || !mm(t.envelopeMm, 3) || !['fixed', 'xy'].includes(t.rotation)) { reject('unknown'); continue }
+        const fits = orientations(t).filter(size => size.every((v, i) => v <= span[i]))
+        if (!fits.length) { reject('blocked'); continue }
+        if (target === bagSpec) { main.push(t); continue }
+        // The pocket viewer supports a single front-facing row. Reserve the
+        // whole pocket for one case. Failure to add another is inconclusive.
+        if (target.used) { reject('partial'); continue }
+        const [w, d, h] = fits[0].map(v => v / 10), flat = bagSpec.id === 'suitcase'
+        pockets.push({ id: t.id, pocket: target.id, u: 0, v: 0, w, h: flat ? d : h, t: flat ? h : d, sizeMm: fits[0] })
+        target.used = true
+        continue
+      }
       let put = null
       for (const p of room) {
         if (!(t.pocket || []).includes(p.id) || !t.pocketSize) continue
@@ -383,7 +433,7 @@
       }
       main.push(t)
     }
-    return { main: things.filter(t => main.includes(t)), pockets, nested }
+    return { main: things.filter(t => main.includes(t)), pockets, nested, issues }
   }
 
   // ---- search: simulated annealing over the loading order, the folds and the squeeze
@@ -475,6 +525,7 @@
     const { bag, items, best, stats } = out, parts = strip(out.parts)
     const plan = best ? best.res.placed.map(r => ({ i: r.i, si: r.si, x: r.x, y: r.y })) : []
     const left = best ? best.res.left.map(i => items[i].id) : [...parts.main]
+    for (const issue of parts.issues) left.push(issue.id)
     const hosts = new Set([...plan.map(q => parts.main[q.i]), ...parts.pockets.map(p => p.id)])
     parts.nested = parts.nested.filter(n => {
       if (hosts.has(n.host)) return true
@@ -488,7 +539,7 @@
       start: { order: best.gene.order, lock: best.gene.lock, w: best.gene.w, p: best.gene.p, step: best.gene.step }, score: best.m.score
     }
   }
-  const strip = parts => ({ main: parts.main.map(t => t.id), pockets: parts.pockets, nested: parts.nested })
+  const strip = parts => ({ main: parts.main.map(t => t.id), pockets: parts.pockets, nested: parts.nested, issues: parts.issues })
 
   function solve(bagSpec, things, options) {
     const run = search(bagSpec, things, options)
