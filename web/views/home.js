@@ -9,6 +9,7 @@ import { Loans } from './loans.js'
 import { NextStep } from './prepare.js'
 import { Back } from './after.js'
 import { things, when, left } from '../format.js'
+import { letterTarget } from '../loom-interaction.js'
 import { ledger, byInitial, indexHint } from '../loom.js'
 
 const Folio = ({ n }) => html`<span class="folio" aria-hidden="true">${String(n + 1).padStart(2, '0')}</span>`
@@ -33,11 +34,28 @@ export function HomeView({ emptyTags } = {}) {
 }
 
 function Cards({ review, mode }) {
-  const { inv, path, sel } = useApp(), [letter, choose] = useState(null)
+  const app = useApp(), { inv, path, sel } = app, [letter, choose] = useState(null)
   const pages = useMemo(() => byInitial(inv), [inv])
-  const active = pages.has(letter) ? letter : pages.keys().next().value
+  const letters = [...pages.keys()]
+  const selected = sel.item && letters.find(c => pages.get(c).some(i => i.id === sel.item))
+  const active = selected || (pages.has(letter) ? letter : letters[0])
+  const turn = c => {
+    if (document.querySelector('[aria-modal="true"]')) return
+    if (sel.item && c !== selected) app.select({})
+    choose(c)
+  }
+  const browse = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || document.querySelector('[aria-modal="true"]')) return
+    const next = letterTarget(e.key, letters, letters.indexOf(active))
+    if (next < 0) return
+    e.preventDefault()
+    turn(letters[next])
+    e.currentTarget.children[next].focus()
+  }
+  if (mode === 'letters' && !letters.length) return html`<p class="loom-key">Здесь появятся первые буквы названий.</p>`
   const list = mode === 'letters' ? pages.get(active) || [] : review?.missing.map(m => inv.items.get(m.item) || { id: m.item, retired: true }) || []
-  return html`${mode === 'letters' && html`<div class="initials" role="group" aria-label="Первая буква">${[...pages.keys()].map(c => html`<button key=${c} aria-pressed=${active === c} onClick=${() => choose(c)}>${c}</button>`)}</div>`}
+  return html`${mode === 'letters' && html`<div class="initials" role="group" aria-label="Первая буква" onKeyDown=${browse}>${letters.map(c => html`<button key=${c} tabindex=${active === c ? 0 : -1} aria-pressed=${active === c} title=${things(pages.get(c).length)} onClick=${() => turn(c)}>${c}</button>`)}</div>
+    <small class="loom-key">← → или буква · ${things(list.length)}</small>`}
     <div class="index-list" key=${mode + active}>${list.length ? html`<${More} list=${list} n=${12} row=${i => i.retired ? html`<p key=${i.id}>${i.label || i.id} · Нет в каталоге, проверьте список поездки.</p>` : html`<${ItemRow} key=${i.id} id=${i.id} on=${sel.item === i.id} sub=${indexHint(inv, i.id, path)} />`} />` : html`<p>${mode === 'letters' ? 'Список пуст.' : review?.missing.length ? 'Проверьте список поездки.' : 'Нет вещей для проверки.'}</p>`}</div>`
 }
 
@@ -45,11 +63,18 @@ function Rooms({ room, work }) {
   const app = useApp(), { inv, layout, sel } = app, at = sel.place || (sel.item && locate(inv, sel.item)?.place)
   const [index, setIndex] = useState('rooms'), { review, counts, outbound } = work
   const mode = index === 'pending' && !review ? 'rooms' : index
+  const openIndex = id => {
+    if (document.querySelector('[aria-modal="true"]')) return
+    setIndex(id)
+    if (id === 'letters') requestAnimationFrame(() => {
+      if (document.activeElement?.dataset.trial === 'find') document.querySelector('.initials [aria-pressed="true"]')?.focus()
+    })
+  }
   const tabs = [['rooms', 'Комнаты', 'home'], ['letters', 'А–Я', 'files']]
   if (review) tabs.push(['pending', outbound ? 'Взять' : 'Проверить', 'bag'])
   const Place = (p, depth) => { const n = contents(inv, p.id, true).length, kids = childrenOf(inv, p.id), open = at && within(inv, at, p.id) && kids.length; return html`<button key=${p.id} class=${`row ${sel.place === p.id ? 'on' : ''}`} style=${`min-height:36px;padding-left:${14 + depth * 16}px`} onClick=${() => app.select({ place: p.id }, true)}><${Icon} n=${p.type === 'bag' ? 'bag' : p.type === 'box' ? 'box' : 'pin'} s=${15} /><span>${p.label}</span><span class="n">${n || ''}</span></button>${open ? kids.map(k => Place(k, depth + 1)) : ''}` }
   return html`<aside class="panel l" aria-label="Комнаты">
-    <div class="dividers" role="group" aria-label="Картотека">${tabs.map(([id, label, icon]) => html`<button key=${id} aria-pressed=${id === mode} onClick=${() => setIndex(id)}><${Icon} n=${icon} s=${17} />${label}${id === 'pending' && html`<b>${review.missing.length}</b>`}</button>`)}</div>
+    <div class="dividers" role="group" aria-label="Картотека">${tabs.map(([id, label, icon]) => html`<button key=${id} data-trial=${id === 'letters' ? 'find' : undefined} aria-pressed=${id === mode} onClick=${() => openIndex(id)}><${Icon} n=${icon} s=${17} />${label}${id === 'pending' && html`<b>${review.missing.length}</b>`}</button>`)}</div>
     <div class="sheet">${mode !== 'rooms' ? html`<${Cards} mode=${mode} review=${review} />` : html`
       <div class="directory">
         <div class="room-grid">${layout.rooms.map((r, i) => {
@@ -84,7 +109,10 @@ function Overview({ c }) {
       ${c.missing.length > 0 && st === 'pack' && html`<${NextStep} trip=${trip} />`}
     </section>`}
     <div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
-    ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
+    ${!live.length && html`<div class="loom-first"><b>Список пуст.</b>
+      <button class="loom-blank" onClick=${() => app.editItem(null)}>＋ Первая карточка<small>Укажите название, место можно добавить позже</small></button>
+      <p>Или <button class="link" onClick=${app.startRound}>обойти квартиру</button> по полкам, вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button> или написать сверху «ключи лежат на столе».</p>
+    </div>`}
     <div class="pair"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div><button class="link" style="justify-self:start;align-self:flex-start" onClick=${app.startJournal}>Журнал: что и когда записано</button>
     <${Start} />
     ${!!apart.length && html`<${Section} title="Хранится отдельно"><${More} list=${apart} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`} /></${Section}>`}

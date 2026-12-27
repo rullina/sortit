@@ -274,3 +274,53 @@ h3 {font-size:15px}
   border:1px dashed #f1cfac71; border-radius:6px; background:#2e1a31ed; color:#efcfaa;
   font-size:12px; font-weight:700; pointer-events:none;
 }
+
+/* The folded card shows its tab before revealing the paper underneath. */
+.loom-key {display:block; text-align:right; font-weight:700; padding:1px 4px}
+.loom-fold {border-radius:7px; background:#543449; color:var(--ink)}
+.loom-fold summary {
+  display:flex; gap:8px; align-items:center; cursor:pointer; min-height:36px;
+  padding:5px 9px 5px 6px; border-radius:7px; font-size:13px; font-weight:750;
+}
+.loom-fold summary::-webkit-details-marker {display:none}
+.loom-fold summary::after {
+  content:""; margin:0 5px 3px auto; width:7px; height:7px; flex:none;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg)
+}
+.loom-fold details[open]>summary::after,.loom-fold[open]>summary::after {transform:rotate(225deg); margin-block:4px 0}
+.loom-fold summary b {
+  font:700 14px/24px Consolas,monospace; background:var(--amber); color:var(--print);
+  padding:0 4px; border-radius:4px; min-width:27px; text-align:center; flex:none;
+}
+.loom-fold summary:hover {background:#fff1}
+.loom-leaf,.loom-blank {
+  background:var(--paper); color:var(--print); --mute:#6d455b; border-radius:6px;
+  box-shadow:inset 0 -2px #d2a887,0 2px #946457;
+}
+.loom-leaf {overflow:auto; max-height:clamp(148px,24vh,244px); scrollbar-width:thin; padding:4px}
+.loom-leaf details+details,.loom-leaf button+button {border-top:1px dashed #61344452}
+.loom-leaf details summary b {color:var(--paper); background:#613449}
+.loom-leaf button,.loom-leaf p {display:block; width:100%; padding:7px 9px; font-weight:700; overflow-wrap:anywhere}
+.loom-leaf small,.loom-blank small {display:block; font-weight:600}
+.loom-leaf button:hover,.loom-leaf summary:hover {background:#76395018}
+.loom-fold summary:focus-visible,.loom-rescue:focus-visible {outline:2px solid #ffe496; outline-offset:-2px}
+.loom-leaf :is(button,summary):focus-visible,.loom-blank:focus-visible,.initials button:focus-visible {
+  outline:3px solid #863755; outline-offset:-3px;
+}
+.initials button:focus-visible[aria-pressed=true] {outline-color:#ffbe64}
+.loom-first {display:grid; gap:10px}
+.loom-blank {width:100%; padding:12px; font-size:16px; font-weight:800; border-left:5px solid #e69f47}
+.loom-blank:hover {background:#ffdfab}
+.top:has(.loom-rescue) .logo {display:none}
+.loom-rescue {
+  color:#fffbf5; background:#76223e; border:1px solid #eb937d; border-radius:7px; padding:4px 8px;
+  flex:none; font-size:13px; line-height:1.35; font-weight:800;
+}
+.loom-rescue small {display:block; color:#ffe3bd; text-decoration:underline; text-underline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {
+  .loom-fold summary::after {transition:transform .15s ease-out}
+  .loom-fold[open]>.loom-leaf,.loom-leaf details[open] button {animation:unfold-index .16s ease-out; transform-origin:center top}
+  .initials button[aria-pressed=true] {animation:seat-tab .14s ease-out}
+  @keyframes unfold-index {from {opacity:.7; transform:perspective(280px) rotateX(-13deg)}}
+  @keyframes seat-tab {from {transform:translateY(-3px); box-shadow:0 3px #b88662}}
+}
