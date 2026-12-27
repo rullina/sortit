@@ -168,7 +168,8 @@ function Comparison({ items, bag: mine, bags, onPick, onClose }) {
         try {
           const r = data.things.length ? await lane.solve(one.spec, data.things, time(one.spec)) : null
           if (dead) return
-          setRows(x => [...x, { ...one, state: status(data, r), fit: fit(data, r), load: loadOf(data, one.own), left: r?.left.map(id => data.by.get(id).name) || [] }])
+          const placed = r ? data.things.length - r.left.length : 0
+          setRows(x => [...x, { ...one, placed, state: status(data, r), fit: fit(data, r), load: loadOf(data, one.own), left: r?.left.map(id => data.by.get(id).name) || [] }])
         } catch { if (!dead) setRows(x => [...x, { ...one, state: 'error' }]) }
       }
       if (!dead) setNow('')
@@ -186,7 +187,7 @@ function Comparison({ items, bag: mine, bags, onPick, onClose }) {
         r.state === 'empty' ? 'Список пуст.' : messages[r.fit]}
       ${!!r.left?.length && html`<br />${r.state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}: ${r.left.join(', ')}.`}
       ${r.load && r.state !== 'empty' && html`<br /><${Load} load=${r.load} />`}
-      ${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && !overLimit(r.load) && ['candidate', 'estimate', 'partial'].includes(r.fit) ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
+      ${!r.own ? html`<br /><small>Такой сумки в квартире не записано.</small>` : r.id !== mine?.id && r.placed > 0 && !overLimit(r.load) && ['candidate', 'estimate', 'partial'].includes(r.fit) ? html`<div class="choice"><${Btn} class="small" onClick=${() => onPick(r.id)}>Собирать сюда</${Btn}></div>` : ''}</div>`)}
     ${now && html`<p class="muted" role="status">Примеряю: ${now}…</p>`}
     ${error && html`<p role="status">Сравнить сейчас не получилось.</p>`}
     ${retryable && html`<button class="link" data-bag-retry="compare" onClick=${() => retry(attempt + 1)}>Повторить сравнение</button>`}
