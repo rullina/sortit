@@ -1,4 +1,5 @@
 // The way to the door, by the clock: what to start, until when, and what will not make it.
+import { unplug } from './setups.js'
 import { html, useApp, Icon, Btn, Modal } from '../ui.js'
 import { prepare, conflicts } from '../../trips/prepare.js'
 import { currentLeg, due } from '../../trips/index.js'
@@ -34,7 +35,7 @@ function Schedule({ id, onClose }) {
     short: () => html`<small>${s.short.map(x => `${name(x.id)}: к выезду около ${Math.round(x.reach * 100)}%`).join('. ')}.</small>${spare.length ? html`<div class="choice">${spare.map(i => html`<${Btn} class="small" icon="plus" onClick=${() => app.send([{ kind: 'trip.need', trip: id, item: i.id }], `${i.label}: в списке поездки`)}>Взять: ${lower(i.label)}</${Btn}>`)}</div>` : back.some(i => ['charger', 'bank'].includes(inv.items.get(i)?.look)) ? html`<small>Зарядка уже в списке, можно дозарядить в дороге.</small>` : ''}`,
     wash: () => html`<small>${s.items.map(name).join(', ')}. Стирка и сушка вместе займут примерно ${DRY_HOURS.wash + DRY_HOURS.dry} ч.${s.late ? ' Замену, если она есть, предложит список поездки.' : ''}</small><div class="choice"><${Btn} class="small" onClick=${() => mark(s, 'wash', 'Записал: стирается')}>Уже стирается</${Btn}><${Btn} class="small" kind="ghost" onClick=${() => mark(s, 'clean', 'Записал: чистое')}>Уже чистое</${Btn}></div>`,
     wet: () => html`<small>${s.items.map(name).join(', ')}. Стирка началась поздно, сушка занимает примерно ${DRY_HOURS.dry} ч.</small><div class="choice"><${Btn} class="small" onClick=${() => mark(s, 'clean', 'Записал: высохло')}>Уже сухое</${Btn}></div>`,
-    unplug: () => html`<small>${s.items.map(name).join(', ')}. Эти вещи сейчас подключены.</small><div class="choice"><${Btn} class="small" kind="ghost" onClick=${() => { onClose(); app.go('wires'); app.select({ item: s.items[0] }) }}>Показать провода</${Btn}></div>`,
+    unplug: () => html`<small>${s.items.map(name).join(', ')}. Эти вещи сейчас подключены. Сайт запомнит, что куда было воткнуто, и после поездки поможет собрать обратно.</small><div class="choice"><${Btn} class="small" onClick=${() => app.send(unplug(app, trip, app.gear.links.filter(l => s.items.includes(l.id))), 'Отключено. Схема запомнена')}>Отсоединено</${Btn}><${Btn} class="small" kind="ghost" onClick=${() => { onClose(); app.go('wires'); app.select({ item: s.items[0] }) }}>Показать провода</${Btn}></div>`,
     pick: () => html`<small>${things(s.items.length)}, около ${count(s.minutes, 'минуты', 'минут', 'минут')}.</small>`,
     last: () => html`<small>${s.items.map(name).join(', ')}.</small>`
   })[s.id]()

@@ -25,7 +25,7 @@ import { OrderView } from './views/order.js'
 import { pathLabel, within, locate } from '../inventory/index.js'
 import { currentLeg, check, stage, due } from '../trips/index.js'
 import { dueTasks } from '../care/index.js'
-import { walker, middle } from '../scene/plan.js'
+import { runner, walker, middle } from '../scene/plan.js'
 
 const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
 const REASONS = { cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
@@ -64,13 +64,13 @@ function Site({ home, store, suffix, was }) {
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
   const go = t => { setTab(t); setRound(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
-  const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread])
+  const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
   const app = {
-    store, cloud: status.cloud, inv, trips, kits, gear, clothes, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
+    store, cloud: status.cloud, inv, trips, kits, gear, clothes, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, startDraft: () => { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => {
       const now = viewer.draftState().changes, any = Object.keys(now).length > 0, looks = Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k])); let next = variant, nextLook = look

@@ -63,3 +63,11 @@ test('the example layout is sound: every shelf exists and nothing stands in a wa
   const s = open(memory()), places = s.view.inv.places
   for (const f of L.furniture) { for (const p of [f.place, f.rail, ...(f.shelves || [])].filter(Boolean)) assert.ok(places.has(p), p); const c = collision(L, f); assert.equal(c, null, f.id + ' × ' + c) }
 })
+test('labels: a flag for each end, whole pages, a readable PDF', async () => {
+  const { short, cableTags, sheet, pdf } = await import('./labels.js'), items = new Map([['c', { label: 'Кабель К05', ends: ['USB-C', 'HDMI'], lengthM: 1.5 }], ['a', { label: 'Роутер' }], ['b', { label: 'Ноутбук' }]])
+  assert.deepEqual(['Кабель К05', 'Полка 02', 'Чемодан', 'Коробка 07', 'Свет Ф01'].map(short), ['К05', '02', 'Чемодан', '07', 'Ф01'])
+  assert.deepEqual(cableTags({ items }, [{ id: 'c', from: 'a.порт 1', to: 'b.a' }], ['c']).map(t => t.small), ['Роутер, порт 1', 'Ноутбук']); assert.equal(cableTags({ items }, [], ['c'])[1].small, 'USB-C и HDMI, 1,5 м')
+  const s = sheet(Array.from({ length: 70 }, () => ({ kind: 'cable' }))); assert.equal(s.at(-1).page, 1); assert.ok(s.every(p => p.x + p.w <= 200 && p.y + p.h <= 287))
+  const raw = new TextDecoder('latin1').decode(pdf([{ bytes: new Uint8Array([255, 216, 200, 217]), w: 2, h: 3 }, { bytes: new Uint8Array(9), w: 2, h: 3 }])), table = raw.slice(raw.indexOf('xref\n')), offsets = [...table.matchAll(/(\d{10}) 00000 n/g)].map(m => +m[1])
+  offsets.forEach((o, i) => assert.ok(raw.slice(o).startsWith(`${i + 1} 0 obj`))); assert.equal(+/startxref\n(\d+)/.exec(raw)[1], raw.indexOf('xref\n'))
+})

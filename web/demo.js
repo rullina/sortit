@@ -31,6 +31,8 @@ export default {
     { id: 'c02', label: 'Кабель К02', aliases: ['чёрный кабель', 'кабель захвата'], category: 'Кабели', look: 'cable', color: 'ink', home: 'desk', ends: ['USB-C', 'USB-C'], lengthM: 1, carries: 'видео и данные', note: 'Захват → ноутбук.', sizeMm: [150, 150, 30], massG: 60, seen: [['desk', 24 * 6]] },
     { id: 'c04', label: 'Кабель К04', aliases: ['жёлтый кабель', 'запасной usb-c', 'запасной кабель'], category: 'Кабели', look: 'cable', color: 'yellow', home: 'k07', ends: ['USB-C', 'USB-C'], lengthM: 2, note: 'Видео не проверено.', sizeMm: [150, 150, 40], massG: 80, seen: [['k07', 24 * 20]] },
     { id: 'capture', label: 'Карта захвата', aliases: ['захват'], category: 'Съёмка', look: 'hub', home: 'desk', sizeMm: [110, 60, 24], massG: 120, seen: [['desk', 24 * 6]] },
+    { id: 'router', label: 'Роутер', aliases: ['вайфай', 'wi-fi'], category: 'Компьютер', look: 'hub', color: 'linen', home: 'chest', sizeMm: [220, 150, 40], massG: 350, seen: [['chest', 24 * 44]] },
+    { id: 'c05', label: 'Кабель К05', aliases: ['сетевой кабель', 'интернет кабель'], category: 'Кабели', look: 'cable', color: 'teal', home: 'desk', ends: ['Ethernet', 'Ethernet'], lengthM: 8, carries: 'интернет', note: 'Роутер → ноутбук.', sizeMm: [180, 180, 40], massG: 220, seen: [['desk', 24 * 44]] },
     { id: 'lap', label: 'Ноутбук', category: 'Компьютер', look: 'laptop', home: 'desk', pack: 'lap', critical: true, power: { hours: 2 }, seen: [['ktable', 40], ['desk', 6]] },
     { id: 'phones', label: 'Наушники', category: 'Звук', look: 'phones', home: 'chest', pack: 'phones', seen: [['chest', 20]] },
     { id: 'keys', label: 'Ключи', category: 'Важное', look: 'keys', home: 'keyrail', pack: 'keys', critical: true, seen: [['keyrail', 5]] },
@@ -51,7 +53,8 @@ export default {
     { id: 'book', label: 'Книга о свете', category: 'Дом', look: 'book', home: 'chest', seen: [['nightstand', 34]] }
   ],
   links: [
-    { link: 'c01', from: 'cam.hdmi', to: 'capture.hdmi', carries: 'видео', lengthM: 1.5 }, { link: 'c02', from: 'capture.usb', to: 'lap.usb1', carries: 'видео и данные', lengthM: 1 }
+    { link: 'c01', from: 'cam.HDMI', to: 'capture.HDMI', carries: 'видео', lengthM: 1.5 }, { link: 'c02', from: 'capture.USB-C', to: 'lap.USB-C слева', carries: 'видео и данные', lengthM: 1 },
+    { link: 'c05', from: 'router.порт 1', to: 'lap.Ethernet', carries: 'интернет', lengthM: 8 }
   ],
   readings: [{ item: 'batt', level: 0.35, ago: 3 }, { item: 'cam', level: 0.9, ago: 14 }, { item: 'light2', level: 0.2, ago: 3 }, { item: 'lap', level: 0.7, ago: 6 }],
   charging: [{ item: 'batt', channel: 1, ago: 3 }, { item: 'light2', channel: 2, ago: 3 }],

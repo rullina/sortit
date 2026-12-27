@@ -2,20 +2,25 @@
 import { ordered } from '../inventory/index.js'
 
 const device = port => port.split('.')[0]
+// 'camera.HDMI' names a socket. One letter only means that nobody wrote it down
+export const portName = port => { const p = port.split('.').slice(1).join('.'); return p.length < 2 ? '' : /^(hdmi|usb)/.test(p) ? p.toUpperCase() : p }
 
 // ---- state from the shared log
 export function fold(events) {
-  const links = new Map(), readings = new Map(), charging = new Map(), chargers = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  const links = new Map(), readings = new Map(), charging = new Map(), chargers = new Map(), setups = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
   for (const { e, t } of ordered(events)) {
     if (voided.has(e.id)) continue
     if (e.kind === 'link.add') links.set(e.link, { id: e.link, from: e.from, to: e.to, carries: e.carries, route: e.route, lengthM: e.lengthM, label: e.label, at: t })
+    if (e.kind === 'link.edit' && links.has(e.link)) { const l = links.get(e.link); for (const k of ['from', 'to', 'carries', 'route', 'lengthM', 'label']) if (e[k] !== undefined) l[k] = e[k] ?? undefined }
     if (e.kind === 'link.cut') links.delete(e.link)
+    if (e.kind === 'setup.save') setups.set(e.setup, { id: e.setup, label: e.label, trip: e.trip, links: (e.links || []).map(l => ({ ...l })), at: t })
+    if (e.kind === 'setup.drop') setups.delete(e.setup)
     if (e.kind === 'charge.reading') readings.set(e.item, { level: e.level, at: t })
     if (e.kind === 'charge.start') charging.set(e.item, { channel: e.channel, at: t })
     if (e.kind === 'charge.stop') charging.delete(e.item)
     if (e.kind === 'charger.set') { if (e.channels > 0) chargers.set(e.charger, { id: e.charger, label: e.label, channels: e.channels }); else chargers.delete(e.charger) }
   }
-  return { links: [...links.values()], readings, charging, chargers: [...chargers.values()] }
+  return { links: [...links.values()], readings, charging, chargers: [...chargers.values()], setups: [...setups.values()] }
 }
 
 // ---- signal
@@ -49,6 +54,18 @@ export function spares(links, items, id) {
   const need = l?.lengthM ?? me.lengthM ?? null
   return items.filter(i => i.id !== id && !i.retired && i.ends && key(i.ends) === key(me.ends) && !links.some(x => x.id === i.id)).map(i => ({ id: i.id, short: need != null && i.lengthM != null && i.lengthM < need, unknown: [i.lengthM == null && need != null && 'length', !i.carries && 'carries'].filter(Boolean) })).sort((a, b) => a.short - b.short || a.unknown.length - b.unknown.length)
 }
+
+// ---- setups: how it was connected, kept so that it can be put together again
+const FIELDS = ['from', 'to', 'carries', 'route', 'lengthM'], bare = (l, link = l.id) => ({ link, ...Object.fromEntries(FIELDS.filter(k => l[k] != null).map(k => [k, l[k]])) })
+export const saveSetup = (setup, label, links, more = {}) => ({ kind: 'setup.save', setup, label, links: links.map(l => bare(l, l.link || l.id)), ...more })
+// the steps from the source to the last device. A cable that now serves elsewhere is not taken silently
+export function assembly(setup, links) {
+  const left = setup.links.map(l => ({ ...l })), out = [], fed = new Set(left.map(l => device(l.to))), lit = new Set(left.map(l => device(l.from)).filter(d => !fed.has(d)))
+  while (left.length) { const i = Math.max(0, left.findIndex(l => lit.has(device(l.from)))), [l] = left.splice(i, 1); lit.add(device(l.to)); out.push(l) }
+  return out.map(l => { const now = links.find(x => x.id === l.link), same = x => device(x.from) === device(l.from) && device(x.to) === device(l.to), other = !now && links.find(x => same(x) && (x.carries || '') === (l.carries || '')); return { ...l, state: now ? same(now) ? 'on' : 'busy' : other ? 'on' : 'off', ...(other ? { by: other.id } : {}) } })
+}
+// cables that cannot still be connected once these things have left: one end is away, or the cable itself
+export const parted = (links, gone) => { const g = new Set(gone); return links.filter(l => { const a = g.has(device(l.from)), b = g.has(device(l.to)); return a !== b || g.has(l.id) && !(a && b) }) }
 
 // ---- power
 // a level measured earlier keeps growing while the thing stands on a charger. That part is an estimate.

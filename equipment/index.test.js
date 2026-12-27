@@ -34,3 +34,11 @@ test('a spare has the same ends, is free, and says what is not known about it', 
   const { spares } = await import('./index.js'), items = [{ id: 'a', ends: ['USB-C', 'USB-C'], lengthM: 1 }, { id: 'b', ends: ['USB-C', 'USB-C'], lengthM: 2 }, { id: 'c', ends: ['USB-C', 'USB-C'], lengthM: 0.5, carries: 'видео' }, { id: 'd', ends: ['HDMI', 'USB-C'] }, { id: 'e', ends: ['USB-C', 'USB-C'] }, { id: 'f' }]
   const r = spares([{ id: 'a', from: 'x.1', to: 'y.1' }, { id: 'e', from: 'p.1', to: 'q.1' }], items, 'a'); assert.deepEqual(r, [{ id: 'b', short: false, unknown: ['carries'] }, { id: 'c', short: true, unknown: [] }]); assert.equal(spares([], items, 'f'), null)
 })
+test('a setup is kept and put together again from the source on', async () => {
+  const { saveSetup, assembly, parted, portName } = await import('./index.js'), links = [{ id: 'k2', from: 'box.USB', to: 'lap.USB-C слева' }, { id: 'k1', from: 'cam.HDMI', to: 'box.a', carries: 'видео', lengthM: 2 }]
+  const g = fold([...links.map(({ id, ...l }) => ({ id: 'e' + id, kind: 'link.add', link: id, ...l })), { id: 's', ...saveSetup('s1', 'Стол', links) }, { id: 'c1', kind: 'link.cut', link: 'k1' }, { id: 'r', kind: 'link.edit', link: 'k2', route: 'wall' }])
+  assert.deepEqual(assembly(g.setups[0], g.links).map(l => [l.link, l.state]), [['k1', 'off'], ['k2', 'on']]); assert.equal(g.links[0].route, 'wall'); assert.equal(g.setups[0].links[1].lengthM, 2)
+  assert.deepEqual(assembly(g.setups[0], [{ id: 'k9', from: 'cam.b', to: 'box.a', carries: 'видео' }, { id: 'k2', from: 'cam.c', to: 'tv.a' }]).map(l => [l.link, l.state, l.by]), [['k1', 'on', 'k9'], ['k2', 'busy', undefined]])
+  assert.deepEqual(parted(links, ['cam']).map(l => l.id), ['k1']); assert.deepEqual(parted(links, ['cam', 'box', 'k1']).map(l => l.id), ['k2']); assert.deepEqual(parted(links, ['cam', 'box', 'lap']), [])
+  assert.deepEqual(['lap.USB-C слева', 'x.a', 'x', 'x.hdmi'].map(portName), ['USB-C слева', '', '', 'HDMI'])
+})

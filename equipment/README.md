@@ -4,4 +4,6 @@
 
 `spares(links, items, id)` finds free cables with the same ends and names what is unknown about them. `levelNow` estimates a level while a thing charges.
 
+A port is written as `device.name`. One letter means that nobody wrote it down. `setup.save` keeps a set of links, `assembly(setup, links)` orders them from the source and says which are already connected. `parted(links, gone)` lists the links that cannot survive when these things leave.
+
 Run `node --test 'equipment/*.test.js'`.
