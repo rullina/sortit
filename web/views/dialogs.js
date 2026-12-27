@@ -74,22 +74,42 @@ export function ListDialog({ onClose }) {
     const name = `${r.line}. ${r.label}${r.count > 1 ? ' × ' + r.count : ''}`
     if (r.blocked) return html`<div class="line" key=${r.line}><b style="overflow-wrap:anywhere">${name}</b><small class="warn">Пропустить · Проверьте</small></div>`
     const options = r.options.length ? [...all].sort((a, b) => r.options.includes(b.id) - r.options.includes(a.id)) : all
-    return html`<div class="line" key=${r.line}>
-      <div style="overflow-wrap:anywhere">
-        ${r.matches.length ? html`<b>${name}</b> <small>уже есть</small>
-          <select aria-label=${`Вещь: ${name}`} value=${r.target} onChange=${e => set(r.line, { target: e.target.value })}>
-            <option value="">Пропустить</option><option value="new">Новая вещь</option>
-            ${r.matches.map(i => html`<option value=${'id:' + i.id} disabled=${i.disabled || (i.id !== r.item && review.used.has(i.id))}>${i.id} · ${app.path(i.last) || 'Не указано'}${i.count > 1 ? ' × ' + i.count : ''}</option>`)}
-          </select>` : html`<label class="tick"><input type="checkbox" checked=${!!r.target} onChange=${e => set(r.line, { target: e.target.checked ? 'new' : '' })} /><b>${name}</b></label>`}
-        ${!r.place && r.said && picks[r.line]?.place == null ? html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>` : ''}
-        ${r.item && !r.place && html`<small class="warn">выберите место</small>`}
+    const known = r.matches.length > 0, source = r.matches.find(i => i.id === r.item)
+    const from = `paste-from-${r.line}`, to = `paste-to-${r.line}`
+    const path = id => app.path(id) || 'Не указано'
+    const place = html`<select aria-label=${`${known ? 'Куда' : 'Место'}: ${name}`} aria-describedby=${source && to}
+      disabled=${!r.target} value=${r.place} onChange=${e => set(r.line, { place: e.target.value })}>
+      <option value="">${r.item ? 'Где?' : 'Место потом'}</option>
+      ${options.map(o => html`<option value=${o.id}>${source && r.place === o.id ? o.label : (o.hint ? o.hint + ' · ' : '') + o.label}</option>`)}
+    </select>`
+    const warning = !r.place && r.said && picks[r.line]?.place == null && html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>`
+    if (!known) return html`<div class="line" key=${r.line}>
+      <div style="overflow-wrap:anywhere"><label class="tick"><input type="checkbox" checked=${!!r.target} onChange=${e => set(r.line, { target: e.target.checked ? 'new' : '' })} /><b>${name}</b></label>${warning}</div>
+      ${place}</div>`
+    // Native selects are single-line. Keep both complete paths in wrapping
+    // text beside the controls and associate each one with its own selector.
+    return html`<div class="line" key=${r.line} style="align-items:start;overflow-wrap:anywhere">
+      <div>
+        <b>${name}</b> <small>уже есть</small>
+        <select aria-label=${`Вещь: ${name}`} aria-describedby=${source && from} value=${r.target} onChange=${e => set(r.line, { target: e.target.value })}>
+          <option value="">Пропустить</option><option value="new">Новая вещь</option>
+          ${r.matches.map(i => html`<option value=${'id:' + i.id} disabled=${i.disabled || (i.id !== r.item && review.used.has(i.id))}>${i.id === r.item ? inv.places.get(i.last)?.label || 'Не указано' : path(i.last) + ' · ' + i.id}${i.count > 1 ? ' × ' + i.count : ''}</option>`)}
+        </select>
+        <div id=${from} aria-live="polite" aria-atomic="true">${source && html`<small>По записям · ${source.id}</small><br />${path(source.last)}`}</div>
       </div>
-      <select aria-label=${`Место: ${name}`} disabled=${!r.target} value=${r.place} onChange=${e => set(r.line, { place: e.target.value })}>
-        <option value="">${r.item ? 'Где?' : 'Место потом'}</option>
-        ${options.map(o => html`<option value=${o.id}>${o.hint ? o.hint + ' · ' : ''}${o.label}</option>`)}
-      </select></div>`
+      <div>
+        <b>Куда</b>
+        ${place}
+        <div id=${to} aria-live="polite" aria-atomic="true">${source && html`<small>Записать место</small><br />${r.place ? path(r.place) : 'выберите место'}`}</div>
+        ${warning}
+      </div></div>`
   }
-  return html`<${Modal} title="Вещи списком" wide onClose=${onClose}><div class="form"><p class="muted">Одна вещь на строку, место через запятую или словами. Строка с двоеточием задаёт место для всех вещей под ней.</p>
+  return html`<${Modal} title="Вещи списком" wide onClose=${onClose}><div class="form paste-review">
+    <style>
+      .modal.wide:has(> .paste-review) { max-width: calc(100vw - 48px) }
+      .modal .paste-review .list .line { grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)) }
+    </style>
+    <p class="muted">Одна вещь на строку, место через запятую или словами. Строка с двоеточием задаёт место для всех вещей под ней.</p>
     <textarea rows="4" aria-label="Список вещей" value=${text} onInput=${e => read(e.target.value)} placeholder=${'Зонт, прихожая\nКабель USB-C 3 шт на рабочем столе\n\nКладовка:\nДрель\nИзолента'}></textarea>
     ${!!rows.length && html`<div class="list">${preview.map(line)}</div>
       <label>Раздел для новых вещей<input list="lcats" value=${cat} onInput=${e => setCat(e.target.value)} placeholder="Подберу по названию" /><datalist id="lcats">${cats.map(c => html`<option value=${c} />`)}</datalist></label>`}
