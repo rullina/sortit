@@ -199,16 +199,40 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       if (save(events, as) === null) return false
       log = events; gen = as; undoStack = []; pendingVoids.length = 0; changed()
     },
-    // Menu replacements need both the promised recovery copy and a durable new log.
-    replaceSafely(events, aside, next = newId('g')) {
+    // One recovery slot. Never rotate an occupied copy to make room for a replacement.
+    replaceSafely(events, aside, generation) {
       if (!validBatch(events)) return false
-      try { projections(events) } catch { return false }
+      try {
+        if (appendAll([], events, { strict: false }).events.length !== events.length) return false
+        projections(events)
+      } catch { return false }
       const saved = load()
       if (saved === undefined || (saved?.gen && saved.gen !== gen)) return false
-      if (saved && JSON.stringify(saved.events) !== JSON.stringify(log)) return false
-      const keep = log.some(e => !String(e.id).startsWith('seed-')), previous = keep && aside.read()
-      if (keep && (previous === undefined || !aside.keep())) { trouble = 'write'; return false }
-      if (!save(events, next)) { if (keep) aside.put(previous); return false }
+      const current = JSON.stringify(log)
+      if (saved && JSON.stringify(saved.events) !== current) return false
+      if (log.some(e => e.source !== 'example' || !String(e.id).startsWith('seed-'))) {
+        let copy
+        try {
+          copy = aside.read()
+        } catch { trouble = 'read'; return false }
+        const empty = copy === null
+        if (empty) {
+          try {
+            if (!aside.keep()) { trouble = 'write'; return false }
+            copy = aside.read()
+          } catch { trouble = 'write'; return false }
+        }
+        if (typeof copy !== 'string') { trouble = 'read'; return false }
+        // An identical file replay still supersedes pending photo transfers.
+        // A foreign generation also promises the previous log in the recovery menu.
+        if (empty || generation !== undefined || JSON.stringify(events) !== current) {
+          const recovery = readBackup(copy)
+          if (recovery.error || recovery.incomplete || JSON.stringify(recovery.events) !== current) return false
+        }
+      }
+      // Leave a newly verified copy in place if the primary write fails.
+      const next = generation ?? newId('g')
+      if (!save(events, next)) return false
       log = events; gen = next; undoStack = []; changed(); return true
     },
     // events that reached another copy of the same log. Nothing is lost and nothing is written twice
@@ -291,7 +315,7 @@ export function readBackup(text) {
     const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
     if (log.length && validBatch(log)) {
       projections(log)
-      return { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) }
+      return { events: log, bad, ...(log.length !== list.length ? { incomplete: true } : {}), ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) }
     }
   } catch { /* A stream could not replay this backup. Keep the current home. */ }
   return { error: 'Ни одно событие из файла не подошло.' }

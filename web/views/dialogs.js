@@ -168,24 +168,31 @@ export function Menu({ first = null, onClose: close }) {
     })
   }
   const storageWarning = 'Браузер не даёт сохранять данные. Скачайте копию в меню.'
-  const warning = failure && html`<div class="note hot" role="alert">${failure}</div>`
+  const incomplete = copy => copy.incomplete || copy.bad?.length !== 0 || !copy.events?.length
+  const refusal = 'Записи не загружены. Скачайте копию и проверьте историю.'
+  const issue = failure || (step?.restore && incomplete(step.restore) && refusal)
+  const warning = issue && html`<div class="note hot" role="alert">${issue}</div>`
   // A replacement cancels copies still being read. Report that once, with the new result.
   let cancelled = false
   const result = (text, kind) => {
     if (cancelled) return app.say(text + ' ' + downloadFailed, 'bad')
     app.say(text, kind)
   }
+  const refused = (message = refusal) => {
+    setFailure(message); app.say(message, 'bad'); return false
+  }
   const replace = events => {
     if (!ready()) return false
     const pending = transfer(store)
-    if (!store.replaceSafely(events, app.aside)) { setFailure(storageWarning); app.say(storageWarning, 'bad'); return false }
+    if (!store.replaceSafely(events, app.aside)) return refused(store.trouble ? storageWarning : undefined)
     cancelled = pending.reading > 0
     transfers.delete(store)
     onClose(); app.select({}); return true
   }
   const clean = () => { const only = (function walk(list) { return list.map(p => ({ ...p, in: p.in && walk(p.in) })) })(home.seed.places); if (!replace(seedEvents({ places: only, items: [], chargers: home.seed.chargers, devices: home.seed.devices }))) return; app.startRound(); result('Чистый список, места остались. Начнём с первого.') }
   const pics = Object.keys(step?.restore?.photos || {}).length
-  if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form">${warning}<p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" onClick=${async () => {
+  if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form">${warning}<p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad?.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" disabled=${incomplete(step.restore)} onClick=${async () => {
+    if (incomplete(step.restore)) return refused()
     const { events, photos } = step.restore
     if (!replace(events)) return
     if (!pics) return result('Копия загружена')
