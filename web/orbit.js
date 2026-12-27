@@ -43,6 +43,29 @@ export function known(inv, item) {
 
 export const showItemPin = (inv, item) => !!known(inv, item)?.exact
 
+// Room navigation uses the selected record, never its usual home or a disputed host.
+export function selectionPlace({ inv, sel }) {
+  return sel.item ? known(inv, sel.item)?.place : sel.place
+}
+
+// Start the visible list one entry before the selected check. Keep the rest accessible.
+export function neighborhood(ids, item) {
+  const index = ids.indexOf(item)
+  const start = Math.max(0, index - 1)
+  return { index, list: ids.slice(start).concat(ids.slice(0, start)) }
+}
+
+// Room counts include all outstanding checks, including last-minute tasks.
+export function tripBreakdown({ pending, rooms, unmapped }) {
+  if (!pending?.missing.length) return null
+  const total = pending.missing.length
+  if (!rooms.size && !unmapped) return { total, repeat: true }
+  const all = [...rooms].map(([id, ids]) => ({ id, count: ids.length }))
+  const limit = unmapped ? 4 : 5
+  const visible = all.length > limit ? limit - 1 : all.length
+  return { total, groups: all.slice(0, visible), others: all.slice(visible), unmapped }
+}
+
 // A changed relation or a fresh click must not replay an old camera request.
 export function followSelection(viewer, previous, item, record) {
   if (!viewer || !item || !record?.place) return null

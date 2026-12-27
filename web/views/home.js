@@ -2,7 +2,8 @@
 import { html, useApp, useEffect, useState, useMemo, Icon, Btn, Section, Empty, More } from '../ui.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
 import { contents, childrenOf, locate, within } from '../../inventory/index.js'
-import { orbitWork } from '../orbit.js'
+import { orbitWork, selectionPlace, neighborhood } from '../orbit.js'
+import { glyph } from '../orbit-guide.js'
 import { stage } from '../../trips/index.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
@@ -11,13 +12,12 @@ import { NextStep } from './prepare.js'
 import { Back } from './after.js'
 import { things, when, left } from '../format.js'
 
-const glyph = id => ['studio', 'kitchen', 'store', 'bedroom', 'hall', 'bath'].includes(id) ? id : 'home'
 function Cue({ ids }) {
   return ids?.length ? html`<strong class="orbit-count" aria-label=${`По списку: ${things(ids.length)}`}>${ids.length}</strong>` : null
 }
 
 export function HomeView() {
-  const app = useApp(), { inv, sel, viewer, layout, trip } = app, room = sel.room || app.roomOf(sel.place || (sel.item && locate(inv, sel.item)?.place))
+  const app = useApp(), { inv, sel, viewer, layout, trip } = app, room = (!sel.item && sel.room) || app.roomOf(selectionPlace(app))
   const work = useMemo(() => orbitWork(app), [inv, trip, layout])
   const { rooms } = work
   useEffect(() => { viewer?.setLights(id => rooms.has(id) ? 1.07 : 0.19) }, [viewer, rooms])
@@ -34,9 +34,10 @@ export function HomeView() {
   return html`<${Rooms} room=${room} work=${work} />${sel.item ? html`<${ItemCard} key=${sel.item} id=${sel.item} />` : sel.place || sel.room ? html`<${PlaceCard} id=${sel.place || sel.room} />` : html`<${Overview} work=${work} />`}`
 }
 function Rooms({ room, work }) {
-  const app = useApp(), { inv, layout, sel } = app, at = sel.place || (sel.item && locate(inv, sel.item)?.place)
+  const app = useApp(), { inv, layout, sel } = app, at = selectionPlace(app)
   const Place = (p, depth) => { const n = contents(inv, p.id, true).length, kids = childrenOf(inv, p.id), open = at && within(inv, at, p.id) && kids.length; return html`<button key=${p.id} class=${`row ${sel.place === p.id ? 'on' : ''}`} style=${`min-height:36px;padding-left:${14 + depth * 16}px`} onClick=${() => app.select({ place: p.id }, true)}><${Icon} n=${p.type === 'bag' ? 'bag' : p.type === 'box' ? 'box' : 'pin'} s=${15} /><span>${p.label}</span><span class="n">${n || ''}</span></button>${open ? kids.map(k => Place(k, depth + 1)) : ''}` }
-  const ids = work.rooms.get(room)
+  const inBag = sel.item && app.trip?.bag && at && within(inv, at, app.trip.bag)
+  const ids = !inBag && work.rooms.get(room)
   return html`<${Panel} side="l" label="Комнаты">
     <${Section} title="Комнаты" aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
       <div class="orbit-grid">${layout.rooms.map(r => {
@@ -46,11 +47,25 @@ function Rooms({ room, work }) {
           <${Icon} n=${glyph(r.id)} s=${22} /><b>${label}</b><${Cue} ids=${work.rooms.get(r.id)} />
         </button>`
       })}</div>
-      ${room && work.rooms.size > 0 && html`<small class="orbit-key"><${Icon} n="lamp" s=${15} />К сборам по последним записям</small>`}
+      ${room && !sel.item && work.rooms.size > 0 && html`<small class="orbit-key"><${Icon} n="lamp" s=${15} />К сборам по последним записям</small>`}
+      ${sel.item && !room && work.pending?.missing.some(m => m.item === sel.item) && html`<small class="orbit-key"><${Icon} n="warn" s=${16} />Нужно проверить. Комната не подтверждена.</small>`}
     </${Section}>
-    ${ids && html`<${Section} title="Взять по списку"><${More} list=${ids} row=${id => html`<${ItemRow} key=${id} id=${id} on=${id === sel.item} sub=${inv.items.get(id)?.critical ? 'нельзя забыть' : ''} />`} /></${Section}>`}
+    ${ids && html`<${Nearby} key=${room} ids=${ids} />`}
     ${room && html`<${Section} title=${inv.places.get(room)?.label}>${childrenOf(inv, room).map(p => Place(p, 0))}</${Section}>`}
   </${Panel}>`
+}
+function Nearby({ ids }) {
+  const { inv, sel } = useApp(), { index, list } = neighborhood(ids, sel.item)
+  const context = id => {
+    const i = ids.indexOf(id)
+    const position = index < 0 ? '' : i === index ? 'Выбрано' : i === index - 1 ? 'Предыдущая' : i === index + 1 ? 'Следующая' : ''
+    return [position, inv.items.get(id)?.critical && 'нельзя забыть'].filter(Boolean).join(' · ')
+  }
+  return html`<${Section} title=${sel.item ? 'В этой комнате' : 'Взять по списку'}
+    aside=${index >= 0 && html`<small class="orbit-ordinal" key=${sel.item}>№ ${index + 1} из ${ids.length}</small>`}>
+    ${sel.item && html`<small class="orbit-caption">${index >= 0 ? 'По списку сборов' : 'Тоже нужно проверить'}</small>`}
+    <${More} list=${list} n=${sel.item ? 3 : 6} row=${id => html`<${ItemRow} key=${id} id=${id} on=${id === sel.item} sub=${context(id)} />`} />
+  </${Section}>`
 }
 function Departure({ work }) {
   const app = useApp(), { trip, now } = app, { pending, unmapped } = work
@@ -89,7 +104,12 @@ function Overview({ work }) {
     <${Back} /><${Departure} work=${work} />
     <div class="orbit-home">
     <div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
-    ${!live.length && html`<div class="note orbit-empty"><${Icon} n="box" s=${30} /><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
+    ${!live.length && html`<div class="note orbit-empty"><${Icon} n="orbit" s=${34} /><b>Список пуст.</b>
+      Выберите комнату слева или на плане. Откройте место и нажмите «Положить сюда».
+      <p>Можно сразу <button class="link" onClick=${() => app.editItem(null)}>добавить вещь</button>,
+      <button class="link" onClick=${app.startRound}>обойти квартиру</button> или вставить
+      <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</p>
+    </div>`}
     <div class="pair"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div><button class="link" style="justify-self:start;align-self:flex-start" onClick=${app.startJournal}>Журнал: что и когда записано</button>
     </div>
     <${Start} />

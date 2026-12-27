@@ -4,7 +4,7 @@ import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import seed from './demo.js'
 import { depart } from '../trips/index.js'
-import { orbitWork, showItemPin, known, followSelection } from './orbit.js'
+import { orbitWork, showItemPin, known, followSelection, neighborhood, selectionPlace, tripBreakdown } from './orbit.js'
 
 function setup(sample = seed) {
   const store = createStore({ read: () => null, write: () => {} })
@@ -86,4 +86,47 @@ test('frame the cabinet once only for the same selected item', () => {
   prev = followSelection(viewer, prev, 'head', current)
   followSelection(viewer, prev, 'head', current)
   assert.deepEqual(calls, [['highlight', 'head'], ['focus', 'head']])
+})
+
+test('nearby checks preserve identity and expose a late selection and its neighbors', () => {
+  const ids = Object.freeze(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+  const { index, list } = neighborhood(ids, 'g')
+  assert.equal(index, 6)
+  assert.deepEqual(list.slice(0, 3), ['f', 'g', 'h'])
+  assert.deepEqual(list.slice().sort(), [...ids])
+  assert.deepEqual(neighborhood(ids, 'other'), { index: -1, list: [...ids] })
+})
+
+test('a disputed selection is not oriented by its home and stays counted separately', () => {
+  const { work, state, send } = setup(pair)
+  const selected = () => selectionPlace({ ...state(), sel: { item: 'head' } })
+  assert.equal(selected(), 's03')
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  assert.equal(selected(), 'cab')
+  send({ kind: 'absent', item: 'head', place: 'cab' })
+  assert.equal(selected(), undefined)
+  const summary = tripBreakdown(work())
+  assert.equal(summary.total, 2)
+  assert.equal(summary.unmapped, 1)
+  assert.equal(summary.groups.length, 1)
+  assert.equal(summary.groups[0].count, 1)
+})
+
+test('a completed outbound checklist hides the strip and return checks have no room claims', () => {
+  const { work, state, send } = setup(pair)
+  send(pack('stand'))
+  send(pack('head'))
+  assert.equal(tripBreakdown(work()), null)
+  send(depart(state().inv, state().trip, 'out'))
+  assert.deepEqual(tripBreakdown(work()), { total: 2, repeat: true })
+  send({ ...pack('stand'), leg: 'back' })
+  assert.deepEqual(tripBreakdown(work()), { total: 1, repeat: true })
+})
+
+test('the narrow strip preserves all room totals and reserves a separate unresolved count', () => {
+  const rooms = new Map(Array.from({ length: 9 }, (_, i) => [String(i), [i]]))
+  const data = tripBreakdown({ pending: { missing: Array(11) }, rooms, unmapped: 2 })
+  assert.equal(data.groups.length, 3)
+  assert.equal(data.others.length, 6)
+  assert.equal(data.groups.concat(data.others).reduce((n, g) => n + g.count, data.unmapped), data.total)
 })

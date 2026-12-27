@@ -275,3 +275,45 @@ input:not([type=range]):not([type=checkbox]),select,textarea {background:#091326
 @media (forced-colors:active) {
   .orbit-count,.orbit-meter,.tabs button[aria-selected=true],.orbit-grid button[aria-expanded=true] {border:2px solid ButtonText}
 }
+
+/* These figures count checks. The round markers over the apartment number stops. */
+.orbit-strip {
+  position:absolute;top:67px;left:calc(var(--left) + 32px);right:calc(var(--right) + 32px);z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;
+  width:max-content;max-width:calc(100% - var(--left) - var(--right) - 64px);margin-inline:auto;
+  height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;
+  background:#101d32f5;color:var(--ink);font-weight:620;font-size:12.5px;
+}
+#app:has(.orbit-strip) .plan2d {top:104px}
+.orbit-strip-title,.orbit-unmapped {flex:none}
+.orbit-strip-title {color:var(--mute)}
+.orbit-cluster {display:flex;align-items:center;gap:4px}
+.orbit-cluster span {overflow:hidden;text-overflow:ellipsis}
+.orbit-cluster svg,.orbit-cluster b {color:var(--amber)}
+.orbit-cluster b,.orbit-unmapped b {flex:none;font-weight:800}
+.orbit-unmapped {padding-left:8px;border-left:1px solid var(--line);color:#ffe0bf}
+.orbit-ordinal {
+  flex:none;color:var(--ice);font-weight:750;padding:3px 7px;border-radius:8px;
+  background:#80dbff12;box-shadow:inset 0 0 0 1px #84d9ff40;
+}
+.orbit-caption {padding:0 5px 4px}
+.sec:has(.orbit-caption)>.row.act.on {border-left:3px solid var(--ice)}
+.orbit-empty p {margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.orbit-empty .link {padding-inline:2px}
+.orbit-alert {
+  flex:none;display:grid;align-content:center;gap:2px;color:#ffe3d1;
+  padding-left:10px;border-left:3px solid var(--hot);font-size:12px;line-height:1.32;
+}
+.top:has(.orbit-alert) .iconbtn {border-color:var(--hot);color:#ffccb8;background:#492525}
+@media (max-width:1439px) {
+  .orbit-strip {padding-inline:9px;gap:8px}
+  .orbit-cluster svg {display:none}
+}
+@media (max-width:1240px) {
+  .orbit-strip {gap:6px;font-size:12px}
+  .orbit-strip-title {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .orbit-ordinal,.orbit-cluster b {animation:orbit-step .22s ease-out}
+  @keyframes orbit-step {from {transform:translateX(-3px);color:white}}
+}
