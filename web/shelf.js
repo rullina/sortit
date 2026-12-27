@@ -1,10 +1,20 @@
-import { parseList } from '../capture/index.js'
+import { parse, parseList } from '../capture/index.js'
 import { contents, locate, ordered } from '../inventory/index.js'
 import { guess } from './guess.js'
 import { newId } from './store.js'
 
 const normalize = label => label.toLowerCase().replaceAll('\u0451', '\u0435').replace(/\s+/g, ' ').trim()
 const lines = text => text.split(/[\n,;]+|\s+\u0438\s+(?=[\u0430-\u044f\u0451a-z])/i).map(s => s.trim()).filter(Boolean)
+
+// A shelf entry names something physically present. Reject questions and plans
+// before the list parser drops punctuation and converts zero counts to one.
+function uncertain(text) {
+  if (/[?\uFF1F]/.test(text)) return true
+  const readings = parse(text, {})
+  if (!readings.length || readings.some(p => ['find', 'future', 'negated'].includes(p.status))) return true
+  const words = normalize(text).match(/[\p{L}']+/gu) || []
+  return words.some(w => /^(?:не|нет|нету|вроде|кажется|ли|наверное|может|no|not|never|absent|missing|lost|unknown|uncertain|maybe|perhaps|where|will|plan|tomorrow|later|need|want|without|won't|can't|didn't|haven't)$/.test(w))
+}
 
 // Resolve each entry separately. The general list parser collapses repeated labels
 // and picks the last matching record, neither is safe for a physical count.
@@ -19,13 +29,17 @@ export function shelfReview(inv, place, text, marks = new Map()) {
     }
   }
   const typed = new Set(), rows = lines(text).map(raw => {
+    const name = raw.replace(/^(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').replace(/\.+$/, '').trim()
+    const amount = /(?:[x\u0445\u00d7]\s*\d+|\d+\s?\u0448\u0442)$/i.test(name)
+    const zero = /^0+(?:\s|$)|[x\u0445\u00d7]\s*0+(?!\d)|(?:^|\s)0+\s?\u0448\u0442/i.test(name)
+    if (zero || uncertain(name)) {
+      return { label: raw, issue: 'input' }
+    }
     const [row] = parseList(raw, {})
-    // The list parser rounds zero up to one. Never record that as a sighting.
-    const amount = raw.match(/(?:[x\u0445\u00d7]\s?(\d+)|(\d+)\s?\u0448\u0442\.?)\s*$/i)
-    if (!row || row.said || !Number.isSafeInteger(row.count) || (amount && !Number(amount[1] || amount[2]))) return { label: raw, issue: 'input' }
+    if (!row || row.said || !Number.isSafeInteger(row.count)) return { label: raw, issue: 'input' }
     const found = matches.get(normalize(row.label)) || []
     // A model name ending in a quantity marker may itself be an existing identity.
-    if (matches.has(normalize(raw)) && normalize(raw) !== normalize(row.label)) return { ...row, issue: 'conflict' }
+    if (matches.has(normalize(name)) && normalize(name) !== normalize(row.label)) return { ...row, issue: 'conflict' }
     if (found.length === 0) return row
     const [i] = found, at = locate(inv, i.id)
     if (found.length > 1 || typed.has(i.id)) return { ...row, issue: 'duplicate' }
@@ -51,7 +65,7 @@ export function shelfEvents({ place, rows, here, pending, all, blocked }, explic
   const observe = (item, kind) => events.push({ kind, item, place, source: 'round' })
   for (const row of rows) {
     const item = row.known || newId('i')
-    if (!row.known) events.push({ kind: 'item.add', item, label: row.label, ...guess(row.label), home: place, count: row.count })
+    if (!row.known) events.push({ kind: 'item.add', item, label: row.label, ...guess(row.label), count: row.count })
     observe(item, 'seen')
   }
   for (const i of here) {

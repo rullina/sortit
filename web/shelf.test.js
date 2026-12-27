@@ -95,3 +95,44 @@ test('coarse and attached locations survive unrelated checks, no packing or impl
   assert.ok(store.send(report).saved)
   assert.equal(locate(reload().view.inv, 'head').via, 'stand')
 })
+
+test('zero, questions, denials and plans cannot move the head or check the shelf', () => {
+  const { store, review } = walk()
+  assert.ok(store.send([
+    { kind: 'seen', item: 'head', place: 'cab' },
+    { kind: 'item.add', item: 'second', label: 'Head' },
+    { kind: 'seen', item: 'second', place: 'cab' }
+  ]).saved)
+  const head = store.view.inv.items.get('head').label
+  const inputs = [
+    '0 ' + head, '- 0 ' + head, '0 Head', 'Head x0.', 'Head × 00...', 'Head x0!', 'Head x0 x2', 'Cord?', 'Cord?; Lens',
+    'No Head', 'Head missing', 'Will put Head here', 'Maybe Head', 'Head tomorrow',
+    'надо убрать головку в шкаф 01', 'Завтра положу камеру в рюкзак', 'положу головку в рюкзак',
+    'не положил головку в рюкзак', 'потерял камеру', 'не нашёл головку'
+  ]
+  for (const text of inputs) {
+    for (const entry of [text, 'Lamp\n' + text]) {
+      const proposed = review('s03', entry)
+      assert.equal(proposed.blocked, true, entry)
+      assert.deepEqual(shelfEvents(proposed, true), [], entry)
+      assert.deepEqual(shelfEvents(proposed), [], entry)
+    }
+  }
+  assert.equal(locate(store.view.inv, 'head').place, 'cab')
+  assert.equal(locate(store.view.inv, 'second').place, 'cab')
+})
+
+test('an observed shelf gives a new record a sighting only, even after reload', () => {
+  const { store, review, reload } = walk()
+  const events = shelfEvents(review('s01', 'Cord x2.'))
+  assert.deepEqual(events.map(e => e.kind), ['item.add', 'seen', 'zone.checked'])
+  const [add] = events
+  assert.equal(add.count, 2)
+  assert.equal(Object.hasOwn(add, 'home'), false)
+  assert.ok(store.send(events).saved)
+  const copy = reload().view.inv
+  assert.equal(locate(copy, add.item).place, 's01')
+  assert.equal(copy.items.get(add.item).home, undefined)
+  assert.ok(store.undo())
+  assert.equal(reload().view.inv.items.has(add.item), false)
+})
