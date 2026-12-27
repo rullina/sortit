@@ -8,14 +8,40 @@ const PLACE_FIELDS = ['label', 'type', 'code', 'aliases', 'note', 'look', 'color
 const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power', 'perNight', 'last', 'soon', 'owner', 'due', 'ends', 'lengthM', 'carries', 'supply']
 const pick = (from, fields) => Object.fromEntries(fields.filter(k => from[k] !== undefined).map(k => [k, from[k]]))
 
-// ---- order of events: by the time something happened, then by the order it reached us
-// An event without a time is taken to have happened when it was received.
+// Compare whole UTC seconds and decimal digits separately so sub-millisecond reports keep their order.
+// Legacy ISO wall times keep their fields on the UTC scale. Never parse opaque text as local time.
+const iso = /^(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d)(?::(\d\d)(?:\.(\d+))?)?(Z|[+-]\d\d:?\d\d)?)?$/i
+function timeKey(t) {
+  const match = typeof t === 'string' && iso.exec(t)
+  if (match) {
+    const [, date, hm = '00:00', sec = '00', digits = '', zone = 'Z'] = match
+    const offset = zone.length === 5 ? zone.slice(0, 3) + ':' + zone.slice(3) : zone.toUpperCase()
+    const ms = Date.parse(date + 'T' + hm + ':' + sec + offset)
+    if (Number.isFinite(ms)) {
+      let end = digits.length
+      while (end && digits[end - 1] === '0') end--
+      return [ms, digits.slice(0, end)]
+    }
+  }
+  // Keep a single ordering even when an old log mixes undated, opaque and ISO values.
+  return [-Infinity, typeof t === 'string' ? t : '']
+}
+const compareKeys = ([a, x], [b, y]) => a < b ? -1 : a > b ? 1 : x < y ? -1 : x > y ? 1 : 0
+export const compareEventTime = (a, b) => a === b ? 0 : compareKeys(timeKey(a), timeKey(b))
+const reported = e => e?.at || e?.received
+const tailTime = events => reported(events.findLast(reported)) || ''
+
+// Untimed v1 events follow the preceding report in receipt order, even after a late arrival.
 export function ordered(events) {
-  let last = ''
+  let last = '', key = timeKey(last)
+  const keys = []
   return events.map((e, seq) => {
-    last = e.at ? e.at : e.received || last
-    return { e, seq, t: e.at || e.received || last }
-  }).sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : a.seq - b.seq)
+    const t = reported(e) || last
+    if (t !== last) key = timeKey(t)
+    keys.push(key)
+    last = t
+    return { e, seq, t }
+  }).sort((a, b) => compareKeys(keys[a.seq], keys[b.seq]) || a.seq - b.seq)
 }
 
 const same = (a, b) => {
@@ -136,9 +162,10 @@ function replay(events, skipped) {
 const relationship = e => e?.kind === 'attached' || e?.kind === 'detached'
 
 // A later sighting may already have broken the link. Check late reports against the corrected past.
-function checkEvent(events, state, e, last) {
-  const t = e?.at || e?.received
-  if (!relationship(e) || !t || t >= (last ?? ordered(events).at(-1)?.t ?? '')) return objection(state, e)
+function checkEvent(events, state, e, last, t) {
+  if (!relationship(e)) return objection(state, e)
+  t ??= reported(e) || tailTime(events)
+  if (!t || compareEventTime(t, last ?? ordered(events).at(-1)?.t ?? '') >= 0) return objection(state, e)
   const skipped = new Map()
   replay([...events, e], skipped)
   if (skipped.has(e.id)) return skipped.get(e.id)
@@ -164,14 +191,19 @@ export function append(events, e, state = project(events)) {
 // strict replays before the next question, otherwise only before a refusal, which is enough for a log that was accepted once.
 export function appendAll(events, list, { strict = true } = {}) {
   const out = [...events], known = new Map(out.map(e => [e.id, e])), receipts = []; let state = project(out), last = ordered(out).at(-1)?.t || '', stale = false
+  let previous = tailTime(out)
   const fresh = () => { if (stale) { state = project(out); stale = false } return state }
   for (const e of list) {
     const old = e && known.get(e.id); if (old) { receipts.push(same(old, e) ? { status: 'duplicate', event: e.id } : { status: 'conflict', event: e.id, reason: 'same-id-other-content' }); continue }
-    let reason = e && e.kind === 'void' && e.id ? (known.has(e.of) ? null : 'unknown-event') : checkEvent(out, strict || relationship(e) ? fresh() : state, e, last)
+    const t = reported(e) || previous
+    let reason = e && e.kind === 'void' && e.id ? (known.has(e.of) ? null : 'unknown-event') : checkEvent(out, strict || relationship(e) ? fresh() : state, e, last, t)
     if (reason && stale && e && e.kind !== 'void') reason = objection(fresh(), e)
     if (reason) { receipts.push({ status: 'rejected', event: e && e.id, reason }); continue }
-    out.push(e); known.set(e.id, e); receipts.push({ status: 'accepted', event: e.id }); const t = e.at || e.received || last
-    if (e.kind === 'void' || t < last) stale = true; else { last = t; if (!stale || !strict) apply(state, e, t) }
+    out.push(e); known.set(e.id, e); receipts.push({ status: 'accepted', event: e.id }); previous = t
+    const late = compareEventTime(t, last) < 0
+    if (!late) last = t
+    if (e.kind === 'void' || late) stale = true
+    else if (!stale || !strict) apply(state, e, t)
   }
   return { events: out, receipts }
 }
