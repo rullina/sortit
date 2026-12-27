@@ -16,18 +16,61 @@ export function foldOutfits(events) {
   for (const o of out.values()) Object.assign(o, { at: worn.get(o.id)?.at ?? null, n: worn.get(o.id)?.n || 0 })
   return out
 }
-export const onMe = inv => [...inv.items.values()].filter(i => !i.retired && locate(inv, i.id)?.place === ME)
-// state of one thing: on, ok, worn, wash, away (with somebody or on a trip), lost
+export const onMe = inv => [...inv.items.values()].filter(i => {
+  const l = locate(inv, i.id)
+  return !i.retired && l?.place === ME && !l.doubt
+})
+const usable = state => state === 'ok' || state === 'on'
 export function wearState(inv, clothes, id, away = () => false) {
-  const l = locate(inv, id); if (l?.place === ME) return 'on'
-  if (away(id) || l && inv.places.get(l.place)?.type === 'person') return 'away'
+  const item = inv.items.get(id)
+  if (!dressable(item) || item.count === 0) return 'unavailable'
+  const l = locate(inv, id)
   if (l?.doubt) return 'lost'
-  return cleanCount(clothes, inv.items.get(id)) > 0 ? 'ok' : clothes.get(id).state
+  if (l?.place === ME) return 'on'
+  if (away(id) || inv.places.get(l?.place)?.type === 'person') return 'away'
+  if (!l?.place) return 'unknown'
+  return cleanCount(clothes, item) > 0 ? 'ok' : clothes.get(id).state
 }
 export function dress(inv, clothes, outfit, away) {
-  const items = outfit.items.filter(id => dressable(inv.items.get(id))).sort((a, b) => fromHead(inv.items.get(a), inv.items.get(b))), free = i => ['ok', 'on'].includes(wearState(inv, clothes, i.id, away))
-  const rows = items.map(id => { const state = wearState(inv, clothes, id, away), me = inv.items.get(id); return { id, state, instead: ['ok', 'on'].includes(state) ? [] : [...inv.items.values()].filter(i => i.id !== id && i.look === me.look && dressable(i) && !items.includes(i.id) && free(i)).map(i => i.id) } })
-  return { rows, ready: rows.length > 0 && rows.every(r => r.state === 'ok' || r.state === 'on') }
+  // Keep every saved ID. A correction can restore a missing record on replay.
+  const items = new Set(outfit.items), stateOf = id => wearState(inv, clothes, id, away)
+  const rows = [...items].map(id => {
+    const item = inv.items.get(id), state = stateOf(id)
+    const instead = usable(state) || !item?.look ? [] : [...inv.items.values()]
+      .filter(i => i.look === item.look && !items.has(i.id) && usable(stateOf(i.id))).map(i => i.id)
+    return { id, state, instead }
+  }).sort((a, b) => {
+    const first = inv.items.get(a.id), second = inv.items.get(b.id)
+    return first && second ? fromHead(first, second) : Number(!!second) - Number(!!first)
+  })
+  return { rows, ready: rows.length > 0 && rows.every(r => usable(r.state)) }
+}
+// Recheck temporary choices against live alternatives before recording a wear.
+export function selectedRows(rows, swaps) {
+  const used = new Set()
+  return rows.map(r => {
+    const replacement = swaps.get(r.id)
+    const chosen = r.instead.includes(replacement) && !used.has(replacement) ? replacement : r.id
+    used.add(chosen)
+    return { ...r, chosen, available: chosen !== r.id || usable(r.state) }
+  })
+}
+// Explicit wear is a sighting. The trip still needs its own departure check.
+export function wearEvents(inv, clothes, outfit, rows, trip, due = []) {
+  if (!rows.length || rows.some(r => !r.available)) return []
+  const items = rows.map(r => r.chosen), events = []
+  if (!inv.places.has(ME)) events.push({ kind: 'place.add', place: ME, parent: null, label: 'На себе', type: 'person' })
+  for (const item of items) {
+    if (locate(inv, item)?.place === ME) continue
+    const i = inv.items.get(item)
+    if (i.count > 1) {
+      events.push({ kind: 'cloth.set', item, state: 'worn', n: i.count - cleanCount(clothes, i) + 1 })
+      continue
+    }
+    events.push({ kind: 'seen', item, place: ME, source: 'tap' })
+    if (trip && due.includes(item) && !trip.wear.has(item)) events.push({ kind: 'trip.wear', trip: trip.id, item, on: true })
+  }
+  return [...events, { kind: 'outfit.worn', outfit, items }]
 }
 // ready first, then the one that waited longest
 export const choice = (list, inv, clothes, away) => list.map(o => ({ ...o, ...dress(inv, clothes, o, away) })).sort((a, b) => b.ready - a.ready || String(a.at || '').localeCompare(String(b.at || '')) || a.label.localeCompare(b.label, 'ru'))
