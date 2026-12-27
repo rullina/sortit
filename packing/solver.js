@@ -17,8 +17,27 @@
     }
   }
 
+  // Measurements use integer mm, x across, y back, z up. Only the footprint under
+  // the centred top opening is reachable by straight insertion. Never round it up.
+  const measured = p => p && ('innerMm' in p || 'clearOpeningMm' in p)
+  const mm = (a, n) => Array.isArray(a) && a.length === n && [...a].every(v => Number.isSafeInteger(v) && v > 0 && v <= 1000)
+  function aperture(p) {
+    if (!mm(p?.innerMm, 3) || !mm(p.clearOpeningMm, 2)) return null
+    const [w, d, h] = p.innerMm, [x, y] = p.clearOpeningMm
+    return [Math.min(w, x), Math.min(d, y), h]
+  }
+  function orientations(t) {
+    const [x, y, z] = t.envelopeMm
+    return t.rotation === 'xy' ? [[x, y, z], [y, x, z]] : [[x, y, z]]
+  }
+
   // ---- bag: floor and ceiling height of every column
   function makeBag(b) {
+    const span = aperture(b)
+    if (span) {
+      const W = Math.ceil(span[0] / 10), D = Math.ceil(span[1] / 10), H = span[2] / 10, n = W * D
+      return { W, D, H, n, floor: new Float32Array(n), ceil: new Float32Array(n).fill(H), volume: W * D * H, spec: b, span }
+    }
     const W = b.w, D = b.d, H = b.h, n = W * D
     const floor = new Float32Array(n), ceil = new Float32Array(n)
     const round = (p, size, r) => { // how far the rounded edge eats into the height at position p
@@ -50,11 +69,14 @@
     const c = [0, 1, 2].map(k => p.c[t[k]] * t[k + 3]), h = [0, 1, 2].map(k => p.h[t[k]])
     return { c, h, axis: p.axis == null ? null : t.indexOf(p.axis) }
   }
-  function raster(prims, turn) {
+  function raster(prims, turn, sampleMesh = false) {
     const ps = prims.map(p => turnPrim(p, turn))
     const lo = [0, 1, 2].map(k => Math.min(...ps.map(p => p.c[k] - p.h[k])))
     const hi = [0, 1, 2].map(k => Math.max(...ps.map(p => p.c[k] + p.h[k])))
-    const w = Math.max(1, Math.ceil(hi[0] - lo[0] - 0.15)), d = Math.max(1, Math.ceil(hi[1] - lo[1] - 0.15))
+    // Only the unedited multi-part catalogue models contain overlapping seam
+    // allowances baked into shipped presets. Never subtract them from real sizes.
+    const cellsAcross = axis => Math.max(1, Math.ceil(hi[axis] - lo[axis] - (sampleMesh ? 0.15 : 1e-9)))
+    const w = cellsAcross(0), d = cellsAcross(1)
     const mx = (hi[0] + lo[0]) / 2, my = (hi[1] + lo[1]) / 2
     const bot = new Float32Array(w * d).fill(1e9), top = new Float32Array(w * d).fill(-1)
     for (let y = 0; y < d; y++) for (let x = 0; x < w; x++) for (const p of ps) {
@@ -79,7 +101,15 @@
   function prepare(things, bag) {
     const list = things.map((t, index) => {
       const it = { ...t, index }
-      if (t.soft) {
+      if (t.envelopeMm) {
+        // Reserve complete cells for every touched column. Keep exact spans for
+        // the final edge check, including turns whose rounded extents coincide.
+        it.shapes = orientations(t).map((size, i) => {
+          const [w, d, h] = size.map(v => v / 10)
+          const shape = raster([{ c: [0, 0, h / 2], h: [Math.ceil(w) / 2, Math.ceil(d) / 2, h / 2] }], UPRIGHT[0])
+          return { ...shape, size, turn: UPRIGHT[i] }
+        })
+      } else if (t.soft) {
         it.shapes = []
         t.forms.forEach((f, form) => {
           it.shapes.push({ w: f.w, d: f.d, form, turned: false, max: f.max || 99 })
@@ -87,7 +117,8 @@
         })
       } else {
         const seen = new Set()
-        it.shapes = (t.lay || ['up']).flatMap(k => TURNS[k]).map(turn => raster(t.prims, turn)).filter(s => {
+        const sampleMesh = t.prims.length > 1 && !t.sizeMm && t.scale?.every(v => v === 1)
+        it.shapes = (t.lay || ['up']).flatMap(k => TURNS[k]).map(turn => raster(t.prims, turn, sampleMesh)).filter(s => {
           const key = s.w + 'x' + s.d + ':' + Array.from(s.bot, (v, i) => v.toFixed(1) + '/' + s.top[i].toFixed(1)).join()
           return !seen.has(key) && seen.add(key)
         })
@@ -248,6 +279,14 @@
   // exact resting place of one candidate; strict = refuse overflow and unstable footing
   function settle(bag, h, owner, items, it, c, p, strict) {
     const { W, ceil } = bag, s = it.shapes[c.si], n = s.w * s.d
+    if (!Number.isInteger(c.x0) || !Number.isInteger(c.y0) || c.x0 < 0 || c.y0 < 0 ||
+        c.x0 + s.w > W || c.y0 + s.d > bag.D) return null
+    if (bag.span) {
+      const [x, y, z] = s.size
+      if (c.x0 * 10 + x > bag.span[0] || c.y0 * 10 + y > bag.span[1] || z > bag.span[2]) return null
+      // No inferred support, compression or load bearing for protected cases.
+      for (const j of s.cells) if (h[(c.y0 + Math.floor(j / s.w)) * W + c.x0 + j % s.w] > 0) return null
+    }
     if (it.soft) {
       const out = { bot: new Float32Array(n), top: new Float32Array(n) }
       let r = drape(bag, h, c.x0, c.y0, s, squeeze(it, p), out)
@@ -362,11 +401,28 @@
 
   // ---- things that never go into the main space: laptop sleeve, pockets, straps, inside shoes
   function assign(bagSpec, things) {
-    const main = [], pockets = [], nested = []
+    const main = [], pockets = [], nested = [], issues = []
     const room = (bagSpec.pockets || []).map(p => ({ ...p, rows: [], y: 0, kg: 0 }))
-    const hosts = things.filter(t => t.holds).map(t => ({ t, free: t.holds }))
+    const hosts = things.filter(t => t.holds && !t.needsCase).map(t => ({ t, free: t.holds }))
     const sorted = [...things].sort((a, b) => (b.pocketSize || [0, 0])[1] - (a.pocketSize || [0, 0])[1])
     for (const t of sorted) {
+      const reject = reason => issues.push({ id: t.id, reason })
+      if (bagSpec.invalidSize || bagSpec.invalidPockets || t.needsCase) { reject('unknown'); continue }
+      if ('envelopeMm' in t || measured(bagSpec) || room.some(p => measured(p) && t.pocket?.includes(p.id))) {
+        const target = t.target == null ? bagSpec : room.find(p => p.id === t.target)
+        const span = aperture(target)
+        if (!span || !mm(t.envelopeMm, 3) || !['fixed', 'xy'].includes(t.rotation)) { reject('unknown'); continue }
+        const fits = orientations(t).filter(size => size.every((v, i) => v <= span[i]))
+        if (!fits.length) { reject('blocked'); continue }
+        if (target === bagSpec) { main.push(t); continue }
+        // The pocket viewer supports a single front-facing row. Reserve the
+        // whole pocket for one case. Failure to add another is inconclusive.
+        if (target.used) { reject('partial'); continue }
+        const [w, d, h] = fits[0].map(v => v / 10), flat = bagSpec.id === 'suitcase'
+        pockets.push({ id: t.id, pocket: target.id, u: 0, v: 0, w, h: flat ? d : h, t: flat ? h : d, sizeMm: fits[0] })
+        target.used = true
+        continue
+      }
       let put = null
       for (const p of room) {
         if (!(t.pocket || []).includes(p.id) || !t.pocketSize) continue
@@ -383,7 +439,7 @@
       }
       main.push(t)
     }
-    return { main: things.filter(t => main.includes(t)), pockets, nested }
+    return { main: things.filter(t => main.includes(t)), pockets, nested, issues }
   }
 
   // ---- search: simulated annealing over the loading order, the folds and the squeeze
@@ -391,11 +447,16 @@
     const opt = options || {}, rand = rng(opt.seed || 1), bag = makeBag(bagSpec)
     const parts = assign(bagSpec, things), items = prepare(parts.main, bag), N = items.length
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
-    const t0 = now(), budget = opt.ms || 4000, stats = { tried: 0, full: 0, naive: null, naiveOf: 0 }
+    const t0 = now(), budget = opt.ms ?? 4000, stats = { tried: 0, full: 0, naive: null, naiveOf: 0 }
+    const inTime = () => now() - t0 < budget
+    let best = null
     const evaluate = gene => {
       const res = decode(bag, items, gene, opt); stats.tried++
       if (!res.left.length) stats.full++
-      return { gene, res, m: measure(bag, items, res, gene.p) }
+      const e = { gene, res, m: measure(bag, items, res, gene.p) }
+      // Any yield can exhaust the budget, including during the random comparison.
+      if (!best || e.m.score < best.m.score) best = e
+      return e
     }
     const jitter = () => Object.fromEntries(Object.entries(WEIGHTS).map(([k, v]) => [k, v * (0.6 + 0.8 * rand())]))
     const fresh = kind => {
@@ -410,23 +471,31 @@
     if (!N) return { bag, items, parts, best: null, stats }
     // what tossing things in at random gives, for comparison
     const naive = []
-    for (let k = 0; k < 9; k++) {
-      const g = fresh('random'); g.p = 0; naive.push(evaluate(g).res.placed.length); yield { stats, best: null }
+    for (let k = 0; k < 9 && inTime(); k++) {
+      const g = fresh('random'); g.p = 0; naive.push(evaluate(g).res.placed.length); yield { stats, best }
     }
-    stats.naive = naive.sort((a, b) => a - b)[4]; stats.naiveOf = N
-    let best = null
-    if (opt.start && opt.start.order.length === N) best = evaluate({ ...opt.start, order: [...opt.start.order], lock: [...opt.start.lock] })
+    if (naive.length === 9) { stats.naive = naive.sort((a, b) => a - b)[4]; stats.naiveOf = N }
+    if (opt.start && opt.start.order.length === N && inTime()) evaluate({ ...opt.start, order: [...opt.start.order], lock: [...opt.start.lock] })
     for (let k = 0; k < 14 && now() - t0 < budget * 0.1; k++) {
-      const e = evaluate(fresh('smart')); if (!best || e.m.score < best.m.score) best = e; yield { stats, best }
+      evaluate(fresh('smart')); yield { stats, best }
     }
     // several short independent runs, then a long polish of the best one: a single run often gets stuck
     let cur = best, round = 0
-    while (now() - t0 < budget) {
+    while (best && inTime()) {
       const f = (now() - t0) / budget, r4 = Math.min(3, Math.floor(f / 0.16))
+      if (f >= 1) break
       if (r4 !== round) {
         round = r4
         if (r4 === 3) cur = best
-        else { cur = null; for (let k = 0; k < 8; k++) { const e = evaluate(fresh('smart')); if (!cur || e.m.score < cur.m.score) cur = e; yield { stats, best } } if (cur.m.score < best.m.score) best = cur }
+        else {
+          cur = null
+          for (let k = 0; k < 8 && inTime(); k++) {
+            const e = evaluate(fresh('smart'))
+            if (!cur || e.m.score < cur.m.score) cur = e
+            yield { stats, best }
+          }
+          if (!cur || !inTime()) break
+        }
       }
       const q = r4 < 3 ? f / 0.16 - r4 : (f - 0.48) / 0.52, temp = (r4 < 3 ? 14 : 9) * (1 - q) * (1 - q) + 0.05
       const g = { order: [...cur.gene.order], lock: [...cur.gene.lock], w: { ...cur.gene.w }, p: cur.gene.p, step: f > (bag.n > 1000 ? 0.88 : 0.7) ? 1 : 2 }
@@ -443,10 +512,10 @@
           g.order.splice((rand() * at) | 0, 0, g.order.splice(at, 1)[0]); if (rand() < 0.5) g.p = Math.min(1, g.p + 0.15)
         }
       }
+      if (!inTime()) break
       const e = evaluate(g), d = e.m.score - cur.m.score
       if (d < 0 || rand() < Math.exp(-d / temp)) cur = e
-      if (e.m.score < best.m.score) best = e
-      else if (rand() < 0.004) cur = best
+      if (e !== best && rand() < 0.004) cur = best
       yield { stats, best }
     }
     return { bag, items, parts, best, stats }
@@ -461,16 +530,24 @@
   }
 
   function finish(out) {
-    const { bag, items, parts, best, stats } = out
-    if (!best) return { plan: [], p: 0, left: [], parts: strip(parts), stats }
-    const plan = best.res.placed.map(r => ({ i: r.i, si: r.si, x: r.x, y: r.y }))
+    const { bag, items, best, stats } = out, parts = strip(out.parts)
+    const plan = best ? best.res.placed.map(r => ({ i: r.i, si: r.si, x: r.x, y: r.y })) : []
+    const left = best ? best.res.left.map(i => items[i].id) : [...parts.main]
+    for (const issue of parts.issues) left.push(issue.id)
+    const hosts = new Set([...plan.map(q => parts.main[q.i]), ...parts.pockets.map(p => p.id)])
+    parts.nested = parts.nested.filter(n => {
+      if (hosts.has(n.host)) return true
+      left.push(n.id)
+      return false
+    })
+    if (!best) return { plan, p: 0, left, parts, stats, timedOut: items.length > 0 }
     const p = relax(bag, items, plan, best.gene.p)
     return {
-      plan, p, left: best.res.left.map(i => items[i].id), parts: strip(parts), stats,
+      plan, p, left, parts, stats,
       start: { order: best.gene.order, lock: best.gene.lock, w: best.gene.w, p: best.gene.p, step: best.gene.step }, score: best.m.score
     }
   }
-  const strip = parts => ({ main: parts.main.map(t => t.id), pockets: parts.pockets, nested: parts.nested })
+  const strip = parts => ({ main: parts.main.map(t => t.id), pockets: parts.pockets, nested: parts.nested, issues: parts.issues })
 
   function solve(bagSpec, things, options) {
     const run = search(bagSpec, things, options)
