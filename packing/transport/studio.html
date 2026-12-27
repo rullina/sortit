@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Sortit · Подбор укладки</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; font-src data:">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#ff6127" d="M3 8 16 1.2a2 2 0 0 1 2 0L31 8l-14 7.2zM2 12l13 6.7v14L4 27a4 4 0 0 1-2-3.5zm30 0-13 6.7v14L30 27a4 4 0 0 0 2-3.5z"/></svg>sortit</div>
+  <nav id="routes" aria-label="Режим"><button id="packTab" aria-pressed="true">Укладка</button><button id="testTab" aria-pressed="false">Испытания</button></nav>
+  <div class="grow"></div>
+  <button id="labLaunch"><i data-i="layers"></i>Стенд</button>
+  <button class="link" data-do="info" title="Как это работает"><i data-i="info"></i><span>Как это работает</span></button>
+  <button class="base-btn" data-do="edit" title="Размеры сумки и проёма"><i data-i="sliders"></i>Размеры сумки</button>
+</header>
+<main>
+  <section id="scene" aria-label="Укладка в 3D">
+    <canvas id="three" tabindex="0" aria-label="Трёхмерная сумка. Вращайте мышью или стрелками, меняйте масштаб колесом или клавишами плюс и минус. Выберите вещь в списке."></canvas>
+    <div class="stage-top">
+      <div class="scene-head"><h1 id="title">Дорожная сумка</h1><button class="measure" id="size" data-do="edit"></button></div>
+      <div id="modes" class="seg pop">
+        <button data-do="mode" data-v="xray" aria-pressed="true"><i data-i="cube"></i>Насквозь</button>
+        <button data-do="mode" data-v="layers" aria-pressed="false"><i data-i="layers"></i>По слоям</button>
+      </div>
+    </div>
+    <div id="testLegend" hidden><i></i>Штриховка · зона нагрузки</div>
+    <div id="testPlayer" hidden></div>
+    <div id="veil"><div class="spinner"></div><span>Подбираем укладку</span></div>
+    <div class="tip pop" id="tip" hidden></div>
+    <div id="stage-ui">
+      <div id="view-tools" class="dock pop">
+        <button data-do="home" title="Вернуть исходный ракурс" aria-label="Вернуть исходный ракурс"><i data-i="frame"></i></button>
+        <button data-do="top" title="Вид сверху" aria-label="Вид сверху"><i data-i="top"></i></button>
+        <span class="line"></span>
+        <button data-do="in" title="Приблизить" aria-label="Приблизить"><i data-i="plus"></i></button>
+        <button data-do="out" title="Отдалить" aria-label="Отдалить"><i data-i="minus"></i></button>
+      </div>
+      <div class="under">
+        <div class="opacity pop" id="opacity">
+          <button data-do="shell" aria-label="Показать оболочку сумки" title="Показать оболочку сумки"><i data-i="eye"></i></button>
+          <label for="fabric">Ткань</label>
+          <input type="range" id="fabric" min="0" max="100" value="20" aria-label="Непрозрачность ткани">
+          <output for="fabric" id="percent">20%</output>
+        </div>
+        <div id="gesture"><i data-i="orbit"></i><span>Вращайте мышью · Наведите на вещь</span></div>
+      </div>
+      <div class="bottom" id="bottom">
+        <div class="playback pop">
+          <button id="play" class="primary" data-do="play"><i data-i="play"></i>Как уложить</button>
+          <button class="sq" data-do="prev" title="Предыдущая вещь" aria-label="Предыдущая вещь"><i data-i="prev"></i></button>
+          <div class="steps" id="steps"></div>
+          <button class="sq" data-do="next" title="Следующая вещь" aria-label="Следующая вещь"><i data-i="next"></i></button>
+          <span id="counter" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+    <div id="altbar" hidden></div>
+    <div class="fatal" id="fatal" hidden></div>
+  </section>
+  <aside id="rail" aria-label="План укладки"></aside>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status" hidden></div>
+<!--LAB-->
+<!--CODE-->
+</body></html>

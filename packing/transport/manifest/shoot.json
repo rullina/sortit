@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "items": [
+    {"id":"bag", "kind":"bag", "name":"Kit bag", "place":null, "qty":1, "unit":"pc"},
+    {"id":"camera", "kind":"item", "name":"Travel camera", "place":"bag", "home":"Cabinet 01 · Shelf 01", "qty":1, "unit":"pc"},
+    {"id":"spare", "kind":"item", "name":"USB-C cable", "place":"pouch", "home":"Desk · Tray 02", "qty":1, "unit":"pc"},
+    {"id":"pouch", "kind":"bag", "name":"Cable pouch", "place":"bag", "qty":1, "unit":"pc"},
+    {"id":"spare-2", "kind":"item", "name":"USB-C cable", "place":"bag", "qty":1, "unit":"pc"},
+    {"id":"tape", "kind":"item", "name":"Tape", "place":"pouch", "qty":1.5, "unit":"m"},
+    {"id":"battery", "kind":"item", "name":"Battery", "place":"bag", "qty":2, "unit":"pc"}
+  ]
+}

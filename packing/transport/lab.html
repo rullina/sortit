@@ -1,0 +1,27 @@
+<section id="lab" hidden aria-label="Испытание сумки">
+ <header><div class="brand" id="labBrand"></div><div class="subtitle">Лаборатория</div><div class="grow"></div>
+ <button id="labInfo" class="link"><i data-i="info"></i><span>Метод расчёта</span></button>
+ <button id="labExit" class="base-btn"><i data-i="back"></i>Назад</button></header>
+ <div class="labGrid">
+ <div id="bench">
+ <canvas tabindex="0" id="experiment" aria-label="Сумка и чемодан в 3D. Вращайте мышью или стрелками, приближайте колесом."></canvas>
+ <div class="labHead"><div><h1>Чемодан на сумке</h1><p>Отдельный пример · 48 × 30 × 19 см</p></div>
+ <div class="choices pop" id="angles"><button data-lv="full">Сумка</button><button data-lv="cut" aria-pressed="true">Разрез</button><button data-lv="detail">Камера</button></div></div>
+ <div id="labLabel"></div>
+ <div class="labTools pop"><button id="labHome" aria-label="Исходный ракурс" title="Исходный ракурс"><i data-i="frame"></i></button><button id="labPlus" aria-label="Увеличить"><i data-i="plus"></i></button><button id="labMinus" aria-label="Уменьшить"><i data-i="minus"></i></button></div>
+ <div id="labPlayer" class="pop"><button id="labPlay" class="primary"></button><input type="range" id="labTime" min="0" max="1000" step="1" value="0" aria-label="Ход испытания"><button id="labReset" title="Вернуть в начало" aria-label="Вернуть в начало"><i data-i="reset"></i></button><output id="applied"></output></div>
+ </div>
+ <div id="labPanel">
+ <h2>Условия опыта</h2>
+ <div class="labField"><div class="between"><label for="labMass">Масса чемодана</label><output id="labKg"></output></div><input type="range" id="labMass" min="1" max="35" value="20"></div>
+ <div class="labField">Опора чемодана<div class="choices" id="surface"><button data-lv="flat" aria-pressed="true">Всё дно</button><button data-lv="wheel">Одно колесо</button></div></div>
+ <div class="labField"><div class="between"><label for="labOffset">Смещение груза</label><output id="labCm"></output></div><input type="range" id="labOffset" min="-12" max="12" value="0" step="1"></div>
+ <div class="labField">Защита камеры<div class="choices" id="guard"><button data-lv="wrapped" aria-pressed="true">Кейс и ткань</button><button data-lv="case">Кейс</button><button data-lv="none">Без кейса</button></div></div>
+ <div class="labResults"><div class="between"><h3>Под нагрузкой</h3><span id="labArea"></span></div>
+ <div class="labMetrics"><div><b id="labIndent"></b>Сжатие вещей</div><div><b id="labPressure"></b>Давление снаружи</div></div>
+ <div id="caseReport"><b id="labVerdict"></b><p id="labExplain"></p></div>
+ <div id="labCaption"></div>
+ <button class="labHow" id="labWhy">Как устроена модель <i data-i="arrow"></i></button></div>
+ </div>
+ </div>
+</section>
