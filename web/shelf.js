@@ -6,6 +6,10 @@ import { newId } from './store.js'
 const normalize = label => label.toLowerCase().replaceAll('\u0451', '\u0435').replace(/\s+/g, ' ').trim()
 const lines = text => text.split(/[\n,;]+|\s+\u0438\s+(?=[\u0430-\u044f\u0451a-z])/i).map(s => s.trim()).filter(Boolean)
 
+// As in paste, X3 and fused suffixes such as RX100 or Box3 can be model
+// names. A separate lowercase x3 or a multiplication sign denotes quantity.
+const modelSuffix = name => /(?:[X\u0425]|\S[x\u0445])\d+$/.test(name)
+
 // A shelf entry names something physically present. Reject questions and plans
 // before the list parser drops punctuation and converts zero counts to one.
 function uncertain(text) {
@@ -30,6 +34,7 @@ export function shelfReview(inv, place, text, marks = new Map()) {
   }
   const typed = new Set(), rows = lines(text).map(raw => {
     const name = raw.replace(/^(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').replace(/\.+$/, '').trim()
+    if (modelSuffix(name)) return { label: raw, issue: 'conflict' }
     const amount = /(?:[x\u0445\u00d7]\s*\d+|\d+\s?\u0448\u0442)$/i.test(name)
     const zero = /^0+(?:\s|$)|[x\u0445\u00d7]\s*0+(?!\d)|(?:^|\s)0+\s?\u0448\u0442/i.test(name)
     if (zero || uncertain(name)) {

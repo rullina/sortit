@@ -136,3 +136,28 @@ test('an observed shelf gives a new record a sighting only, even after reload', 
   assert.ok(store.undo())
   assert.equal(reload().view.inv.items.has(add.item), false)
 })
+
+test('model suffixes cannot move a counted camera or create fictitious stock', () => {
+  const { store, review, reload } = walk()
+  assert.ok(store.send([
+    { kind: 'item.add', item: 'stock', label: 'Camera', count: 3 },
+    { kind: 'seen', item: 'stock', place: 'cab' }
+  ]).saved)
+  for (const text of ['Camera X3', 'Camera X03', 'Camera \u04253', 'Camera RX100', 'RX100', 'Box3', 'Lens\n- Camera RX100.']) {
+    const proposal = review('s01', text)
+    assert.equal(proposal.blocked, true, text)
+    assert.deepEqual(shelfEvents(proposal), [], text)
+    assert.deepEqual(shelfEvents(proposal, true), [], text)
+    assert.equal(proposal.rows.at(-1).label, text.split('\n').at(-1))
+  }
+  for (const text of ['Camera x3', 'Camera ×3', 'Camera \u04453']) {
+    const proposal = review('s01', text)
+    assert.equal(proposal.blocked, false, text)
+    const events = shelfEvents(proposal)
+    assert.deepEqual(events.map(e => [e.kind, e.item || e.zone]), [['seen', 'stock'], ['zone.checked', 's01']])
+    assert.ok(store.send(events).saved)
+    assert.equal(locate(reload().view.inv, 'stock').place, 's01')
+    assert.ok(store.undo())
+    assert.equal(locate(reload().view.inv, 'stock').place, 'cab')
+  }
+})
