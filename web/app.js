@@ -116,6 +116,10 @@ function Site({ home, store, suffix, was }) {
       <path fill="#ffefcd" d="M9 24v-5l4 2v5zM19 21l3-1.5v4L19 25zM23 19l3-1.5v4L23 23z"/>
       <path fill="#481f32" d="m7 11 8-4 9 4-8 5z"/><path fill="#ffefcd" d="M15 0q0 9 7 9-7 0-7 8 0-8-7-8 7 0 7-9"/>
     </svg>sortit</div>
+      ${store.trouble && html`<button type="button" data-trial="recover" class="folio-alert"
+        onClick=${() => !dialog && setDialog({ type: 'menu', first: 'data' })}>
+        ${store.trouble === 'write' ? 'Не сохранено' : 'Ошибка чтения'}<span>Копия и данные</span>
+      </button>`}
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" title=${trip.title} onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}

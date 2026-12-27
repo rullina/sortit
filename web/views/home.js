@@ -1,5 +1,6 @@
 // The map and its index share one list. Selecting a room never creates work.
 import { collection } from '../folio.js'
+import { recent, evidence, locationNote } from '../folio-interaction.js'
 import { FolioTitle } from '../folio-title.js'
 import { html, useApp, useEffect, useMemo, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
@@ -36,7 +37,7 @@ function Rooms({ room, work }) {
         return html`<div key=${r.id}><button class=${`row ${open ? 'on' : ''}`} aria-expanded=${open} title=${things(n)}
           onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}>
           ${pending ? html`<strong aria-label=${'К сбору: ' + pending}>${pending}</strong>` : html`<i aria-hidden="true"></i>`}
-          <span><b>${inv.places.get(r.id)?.label || r.label}</b></span><span class="n" aria-label=${things(n)}>${n}</span>
+          <span><b>${inv.places.get(r.id)?.label || r.label}</b></span><span class="n" aria-label=${'Всего: ' + things(n)}>${n}</span>
         </button>${open && childrenOf(inv, r.id).map(p => Place(p, 0))}</div>`
       })}
       <button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}><${Icon} n="plus" s=${17}/>Добавить место</button>
@@ -51,6 +52,26 @@ function Start() { // what is invented here and where to begin; goes away with t
     ${[['search', 'Спросить, где вещь', () => app.askLine('Где головка от стойки?')], ['bag', 'Собрать рюкзак к выезду', () => app.go('trips')], app.viewer && ['camera', 'Поставить свет и камеру', app.startShoot], app.viewer && ['sofa', 'Расставить мебель как дома', app.startDraft]].filter(Boolean).map(([n, t, f]) => html`<button class="row" key=${t} onClick=${() => f()}><${Icon} n=${n} s=${16} /><span>${t}</span><${Icon} n="right" s=${14} /></button>`)}
     <${Btn} kind="main" class="big" icon="pin" onClick=${() => app.setDialog({ type: 'menu', first: 'clean' })}>Записать свои вещи</${Btn}></div>`
 }
+const uncovered = () => !document.querySelector('[aria-modal=true]')
+function Directory() {
+  const app = useApp(), [open, setOpen] = useState(false)
+  const rows = useMemo(() => open ? recent(app.inv) : [], [open, app.inv])
+  const entry = ({ id, label, at }) => {
+    const fact = evidence(app.inv, id)
+    return html`<button type="button" key=${id} class="folio-record" data-record=${id}
+      onClick=${() => uncovered() && app.select({ item: id }, !!fact.place)}>
+      <span><b>${label}</b><small>${locationNote(app, fact)}</small></span><time datetime=${at}>${when(at, app.now)}</time>
+    </button>`
+  }
+  return html`<div class="folio-leaf">
+    <button type="button" class="folio-toggle" data-trial="find" aria-expanded=${open} aria-controls="folio-recent"
+      onClick=${() => uncovered() && setOpen(!open)}>Последние наблюдения</button>
+    <div id="folio-recent" hidden=${!open}>${open && (rows.length
+      ? html`<${More} list=${rows} n=${4} step=${8} row=${entry} />`
+      : html`<p>Нет отдельных наблюдений с датой. <button class="link" onClick=${() => uncovered() && app.showThings(null)}>Все вещи</button></p>`)}
+    </div>
+  </div>`
+}
 function Overview() {
   const app = useApp(), { inv, trip, gear, now } = app, live = [...inv.items.values()].filter(i => !i.retired), away = strays(inv, p => inv.places.get(p)?.type === 'person' || trip && trip.bag && within(inv, p, trip.bag)), st = trip && stage(trip), c = trip && !trip.home && currentLeg(trip) ? check(inv, trip) : null
   const apart = live.filter(i => i.critical && i.fits && inv.items.get(i.fits) && !inv.items.get(i.fits).retired && !locate(inv, i.id)?.attached && locate(inv, i.id)?.place !== locate(inv, i.fits)?.place), doubts = live.filter(i => locate(inv, i.id)?.doubt), old = live.filter(i => { const l = locate(inv, i.id); return !l || !l.at || now - new Date(l.at) > 14 * 864e5 })
@@ -58,7 +79,11 @@ function Overview() {
   return html`<${Panel} label="Обзор">
     <${FolioTitle} /><${Back} />
     <div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
-    ${!live.length && html`<div class="note folio-empty"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
+    ${live.length ? html`<${Directory} />` : html`<div class="note folio-empty">
+      <b>Список пуст.</b>Вставьте по одной вещи на строку. Перед записью проверьте названия и места.
+      <${Btn} kind="main" icon="list" data-trial="find" onClick=${() => uncovered() && app.setDialog({ type: 'list' })}>Вставить список</${Btn}>
+      Можно <button class="link" onClick=${() => app.editItem(null)}>добавить вещь</button> или <button class="link" onClick=${app.startRound}>обойти квартиру</button>.
+    </div>`}
     ${c && (c.missing.length > 0 ? html`<div class="folio-depart"><${Section} title=${trip.title} aside=${html`<button class="link" onClick=${() => app.go('trips')}>Собрать</button>`}><p>${st === 'pack' ? `Осталось взять: ${things(c.missing.length)}${trip.leaveAt ? `, выезд ${left(trip.leaveAt, now)}` : ''}.` : `Обратно ещё не проверено: ${things(c.missing.length)}.`}</p><div class="progress"><i style=${`width:${100 * c.packed.length / Math.max(1, c.packed.length + c.missing.length)}%`}></i></div>${st === 'pack' && html`<${NextStep} trip=${trip} />`}</${Section}></div>` : html`<div class=${c.settled.some(m => m.open) ? 'note warm' : 'note good'}><b>${trip.title}:</b> ${c.settled.some(m => m.open) ? 'остались нерешённые вопросы.' : c.ready ? 'проверка завершена.' : 'список пуст.'}</div>`)}
     <div class="pair"><${Btn} icon="right" onClick=${app.quick}>Выхожу</${Btn}><${Btn} icon="shirt" onClick=${app.startDress}>Что надеть</${Btn}></div><button class="link" style="justify-self:start;align-self:flex-start" onClick=${app.startJournal}>Журнал: что и когда записано</button>
     <${Start} />
