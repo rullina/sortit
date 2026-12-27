@@ -98,7 +98,7 @@ function Site({ home, store, suffix, was }) {
   const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
   useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
   const index = tab === 'home' && !dress && !journal && !round
-  const leftInset = tab === 'things' ? 612 : !index ? 328 : sel.item || sel.place || sel.room ? 258 : 162
+  const leftInset = tab === 'things' ? 612 : !index ? 328 : sel.item || sel.place || sel.room ? 260 : 162
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, leftInset]) }, [viewer, leftInset, !!draft, !!shoot])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
