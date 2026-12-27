@@ -2,17 +2,38 @@
 import * as THREE from 'three'
 import { similar } from './guess.js'
 import { balance, kindOf, litres, specOf } from './bags.js'
-import { html, useEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
+import { html, useEffect, useLayoutEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
 
 const COLORS = { ink: '#22252e', royal: '#4c6fe0', linen: '#efe9dc', peach: '#f4a98d', teal: '#3f9c90', orange: '#ff5b2e', yellow: '#ffc533', navy: '#31416f', grey: '#8d93a0', lilac: '#a995d6', red: '#b8433c', steel: '#c4c9cd' }
 const src = f => window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href
-let ready = null
-const load = () => ready ||= (async () => {
-  window.THREE = THREE
-  for (const f of ['things.js', 'solver.js', 'view.js']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = src(f); s.onload = ok; s.onerror = () => no(new Error(f)); document.head.append(s) })
-  canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками'); window.View.init(canvas, {})
-})()
-let canvas = null
+// Comparison and text steps only need the catalogue and solver.
+const scripts = {}
+for (const f of ['things.js', 'solver.js', 'view.js']) {
+  let ready
+  scripts[f] = () => ready ||= new Promise((ok, no) => {
+    const s = document.createElement('script')
+    s.src = src(f); s.onload = ok; s.onerror = () => no(new Error(f)); document.head.append(s)
+  }).catch(error => { ready = null; throw error })
+}
+const load = async () => { await scripts['things.js'](); await scripts['solver.js']() }
+let viewer
+async function getViewer() {
+  if (!viewer) viewer = (async () => {
+    const canvas = document.createElement('canvas')
+    // Match the context order and attributes of the bundled Three.js renderer.
+    const context = type => canvas.getContext(type, { alpha: true, antialias: true, stencil: true })
+    const gl = context('webgl2') || context('webgl') || context('experimental-webgl')
+    if (!gl) return null
+    window.THREE = THREE
+    await scripts['view.js']()
+    canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками')
+    window.View.init(canvas, {})
+    return { canvas, gl, view: window.View }
+  })()
+  const v = await viewer.catch(() => null)
+  if (!v) viewer = null
+  return v
+}
 const likely = i => !i.pack && !i.sizeMm ? similar(i.label) : null // no size yet: a similar sample thing, and the page says so
 export function toPack(item) { // sizes come from the item when it has them, otherwise from the sample catalogue
   const { THINGS, resolve, custom } = window.Catalog, like = item.pack || likely(item), t = like && THINGS.find(x => x.id === like), cm = item.sizeMm && item.sizeMm.map(v => v / 10)
@@ -44,28 +65,67 @@ export function BagView({ items, inside, bag: place }) {
   useEffect(() => {
     let dead = false; setPlan(null); setStep(null); setPlay(false)
     load().then(async () => {
-      if (dead) return; box.current.prepend(canvas); const { Catalog, Solver, View } = window, spec = specOf(place, Catalog.BAGS), known = items.flatMap(i => copies(i)), things = known.map(k => k[1]).filter(Boolean), unknown = known.filter(k => !k[1]).map(k => k[0])
-      View.drawBag(spec); if (!things.length) { View.setLayout({ placed: [], items: [], things: new Map(), pockets: [], nested: [] }); setBusy('Список пока пуст'); return }
+      if (dead) return; const { Catalog, Solver } = window, spec = specOf(place, Catalog.BAGS), known = items.flatMap(i => copies(i)), things = known.map(k => k[1]).filter(Boolean), unknown = known.filter(k => !k[1]).map(k => k[0])
+      if (!things.length) { setBusy('Список пока пуст'); return }
       setBusy('Примеряю вещи'); const r = await solve(spec, things, time(spec)); if (dead) return
       const by = new Map(things.map(t => [t.id, t])), bag = Solver.makeBag(spec), list = Solver.prepare(r.parts.main.map(id => by.get(id))), full = Solver.replay(bag, list, r.plan, r.p)
-      View.setLayout({ placed: full.placed, items: list, things: by, pockets: r.parts.pockets, nested: r.parts.nested }); View.update(full.placed, list, 0)
+      const layout = { placed: full.placed, items: list, things: by, pockets: r.parts.pockets, nested: r.parts.nested }
       const pk = p => ({ id: p.id, how: POCKET[p.pocket] }), first = r.parts.pockets.filter(p => p.pocket === 'sleeve').map(pk), rest = r.parts.pockets.filter(p => p.pocket !== 'sleeve').map(pk)
       const steps = [...first, ...full.placed.map(q => { const t = list[q.i], f = t.soft && t.forms[t.shapes[q.si].form], z = (q.z + q.zTop) / 2 / bag.H; return { id: t.id, how: [f && f.name, q.z < 1.5 ? 'на дно' : z > 0.7 ? 'наверх' : 'в середину', (q.y + q.d / 2) / bag.D > 0.6 ? 'к спине' : (q.y + q.d / 2) / bag.D < 0.4 ? 'к передней стенке' : ''].filter(Boolean).join(', '), fold: f && f.text } }), ...rest]
       const m = Solver.measure(bag, list, { ...full, left: [] }, r.p), out = { sleeve: [spec.w / 2, spec.d, 0.4 * spec.h], front: [spec.w / 2, 0, 0.2 * spec.h], side: [spec.w, spec.d / 2, 0.3 * spec.h], straps: [0, spec.d / 2, 0.5 * spec.h] }
       const sits = balance(spec, [...(m.kg ? [{ kg: m.kg, x: m.centre[0], y: m.centre[1], z: m.centre[2] }] : []), ...r.parts.pockets.map(p => ({ kg: by.get(p.id).kg, x: out[p.pocket][0], y: out[p.pocket][1], z: out[p.pocket][2] }))]), deep = full.placed.filter(q => q.above).map(q => ({ id: list[q.i].id, above: q.above }))
-      setPlan({ sits, deep, left: r.left, unknown, likely: items.filter(i => likely(i) && toPack(i)), by, steps, kg: things.reduce((a, t) => a + (r.left.includes(t.id) ? 0 : t.kg), 0) }); setBusy('')
+      setPlan({ layout, sits, deep, left: r.left, unknown, likely: items.filter(i => likely(i) && toPack(i)), by, steps, kg: things.reduce((a, t) => a + (r.left.includes(t.id) ? 0 : t.kg), 0) }); setBusy('')
     }).catch(e => { console.warn(e); if (!dead) setBusy('Объёмный рюкзак сейчас недоступен. Список работает.') })
-    return () => { dead = true; clearInterval(playing.current); canvas && canvas.remove() }
+    return () => { dead = true; clearInterval(playing.current) }
   }, [sign, kind])
+  const [model, setModel] = useState(null)
+  useLayoutEffect(() => {
+    let dead = false, v
+    const flat = e => { e?.preventDefault(); v?.canvas.remove(); setModel(false) }
+    const show = () => {
+      try {
+        if (!v || v.gl.isContextLost()) return flat()
+        v.view.drawBag(specOf(place, window.Catalog.BAGS))
+        box.current.prepend(v.canvas)
+        setModel({ ...v })
+      } catch { flat() }
+    }
+    load().then(() => !dead && getViewer()).then(result => {
+      if (dead) return
+      v = result
+      v?.canvas.addEventListener('webglcontextlost', flat)
+      v?.canvas.addEventListener('webglcontextrestored', show)
+      show()
+    }).catch(() => { if (!dead) flat() })
+    return () => {
+      dead = true
+      v?.canvas.removeEventListener('webglcontextlost', flat)
+      v?.canvas.removeEventListener('webglcontextrestored', show)
+      v?.canvas.remove()
+    }
+  }, [kind])
+  function draw(fn) {
+    if (!model) return
+    try { fn(model.view) } catch { model.canvas.remove(); setModel(false) }
+  }
+  useLayoutEffect(() => draw(V => {
+    const layout = plan?.layout || { placed: [], items: [], things: new Map(), pockets: [], nested: [] }
+    V.setLayout(layout)
+    if (plan) V.update(layout.placed, layout.items, 0)
+  }), [model, plan])
   const insideKey = [...inside].sort().join(), was = useRef(null)
-  useEffect(() => { // what is really in the bag, or the steps up to the chosen one
-    if (!plan) return; const V = window.View, hide = step == null ? plan.steps.map(s => s.id).filter(id => !inside.has(base(id))) : plan.steps.slice(step + 1).map(s => s.id); V.setHidden(hide); V.setFocus(step == null ? null : [plan.steps[step].id])
+  useLayoutEffect(() => draw(V => { // what is really in the bag, or the steps up to the chosen one
+    if (!plan) return
+    const hide = step == null ? plan.steps.map(s => s.id).filter(id => !inside.has(base(id))) : plan.steps.slice(step + 1).map(s => s.id); V.setHidden(hide); V.setFocus(step == null ? null : [plan.steps[step].id])
     if (step == null && was.current && was.current.plan === plan) for (const s of plan.steps) if (inside.has(base(s.id)) && !was.current.set.has(base(s.id))) V.dropIn(s.id, 1.5); if (step != null) V.dropIn(plan.steps[step].id, 1.5)
     was.current = { plan, set: new Set(inside) }
-  }, [plan, step, insideKey])
+  }), [model, plan, step, insideKey])
   useEffect(() => { clearInterval(playing.current); if (play && plan) playing.current = setInterval(() => setStep(s => { const n = s == null ? 0 : s + 1; if (n >= plan.steps.length) { setPlay(false); return null } return n }), 1700); return () => clearInterval(playing.current) }, [play, plan])
   const n = plan ? plan.steps.length : 0, cur = plan && step != null ? plan.steps[step] : null, go = d => { setPlay(false); setStep(s => { const k = (s == null ? (d > 0 ? -1 : n) : s) + d; return k < 0 || k >= n ? null : k }) }
-  return html`<div class="bagbox" ref=${box}><div class="cams"><button aria-label="Приблизить" onClick=${() => window.View?.zoom(1.18)}><${Icon} n="plus" s=${15} /></button><button aria-label="Отдалить" onClick=${() => window.View?.zoom(0.85)}><${Icon} n="minus" s=${15} /></button></div>${busy && html`<div class="busy" role="status">${busy}</div>`}</div>
+  return html`<div class=${model ? 'bagbox' : ''} ref=${box}>
+    ${model && html`<div class="cams"><button aria-label="Приблизить" onClick=${() => draw(V => V.zoom(1.18))}><${Icon} n="plus" s=${15} /></button><button aria-label="Отдалить" onClick=${() => draw(V => V.zoom(0.85))}><${Icon} n="minus" s=${15} /></button></div>`}
+    ${busy ? html`<div class="busy" role="status">${busy}</div>` : model === false && html`<small role="status">Объёмный рюкзак сейчас недоступен. Список работает.</small>`}
+    </div>
     ${plan && html`<div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>`}
     ${cur && html`<div class="note" role="status"><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}</div>`}
     ${plan && !cur && !!plan.steps.length && html`<${Weight} plan=${plan} place=${place} />`}
