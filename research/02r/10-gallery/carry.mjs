@@ -135,11 +135,16 @@ const moments = {
 }
 
 const required = ['stand', 'head']
+const reports = {
+  out: { stand: 'obs3', head: 'obs4' },
+  back: { stand: 'obs5', head: 'obs6' }
+}
+const headPlaces = { obs2: 'Cabinet 01', obs4: 'Front pocket', obs6: 'Front pocket' }
 const checks = {
   id: '09', title: 'Both ways',
   question: 'Does checking the stand also account for its detachable head?',
   limit: 'Synthetic rehearsal. No trip, location or inventory record changes.',
-  initial: { out: [], back: [], took: null },
+  initial: { out: [], back: [], took: null, lastHead: 'obs2' },
   step(s, id) {
     const leg = s.took ? 'back' : 'out'
     if (id === 'turn' && !s.took && required.every(item => s.out.includes(item))) {
@@ -147,13 +152,15 @@ const checks = {
     }
     if (!required.includes(id)) return { ...s }
     const list = s[leg]
-    return { ...s, [leg]: list.includes(id) ? list.filter(x => x !== id) : [...list, id] }
+    if (list.includes(id)) return { ...s, [leg]: list.filter(x => x !== id) }
+    return { ...s, [leg]: [...list, id], lastHead: id === 'head' ? reports[leg].head : s.lastHead }
   },
-  view({ out, back, took }) {
+  view({ out, back, took, lastHead }) {
     const current = took ? back : out
     const missing = (took ?? required).filter(x => !current.includes(x))
     const leg = took ? 'Return' : 'Outbound'
-    const focus = out.includes('head') || back.includes('head') ? 'Front pocket' : 'Cabinet 01'
+    const focus = headPlaces[lastHead]
+    const examples = reports[took ? 'back' : 'out']
     const column = (x, title, items, active) => [
       box(x, 30, 142, 170, active ? slate : ink, 12, active ? amber : edge),
       label(x + 71, 58, title, active ? amber : dim),
@@ -172,15 +179,16 @@ const checks = {
       '<circle cx="44" cy="155" r="11" fill="none" stroke="#ffbe72" stroke-width="3"/>',
       stroke('M34 173H54M44 166V173M55 155H61', amber, 3),
       stroke('M34 220H480'),
-      label(36, 254, 'Head last seen', dim, 17, 'start'),
+      label(36, 254, `Head last seen · ${lastHead}`, dim, 17, 'start'),
       label(476, 254, focus, amber, 21, 'end')
     ].join('')
     return {
       art,
       result: missing.length ? `${leg} needs ${missing.join(' and ')}` : `${leg} checks complete`,
-      detail: `Head last seen in ${focus}. ${took ? 'The outbound list is frozen. Return needs fresh checks for both pieces.' : 'The cabinet sighting replaced the old shelf. Each piece needs its own check.'}`,
+      detail: `Last head report (${lastHead}) · ${focus}. ${took ? 'Return needs fresh reports.' : 'Each sample report checks one piece.'} Clearing a check keeps the report.`,
       actions: [
-        ...required.map(item => button(item, (current.includes(item) ? 'Clear ' : 'Check ') + item)),
+        ...required.map(item => button(item, current.includes(item) ? `Clear ${item} check`
+          : `${examples[item]} · ${item === 'head' ? 'Head in pocket' : 'Stand in bag'}`)),
         ...(!took ? [button('turn', 'Start return', Boolean(missing.length))] : [])
       ]
     }

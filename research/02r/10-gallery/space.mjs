@@ -117,21 +117,26 @@ const cable = {
     const wall = south ? 150 : 0, lead = long ? 520 : 450, reserve = extra ? 60 : 20
     const run = Math.abs(40 - wall) + 300 + Math.abs(60 - wall)
     const spare = lead - run - reserve, color = spare < 0 ? coral : mint
+    // Both leads reach the final corner. A short lead stops on the last wall.
+    const gap = Math.max(0, run - lead)
+    const endY = 111 + (south ? 1 : -1) * gap * 1.2
     const art = rect(80, 39, 360, 180, '#243b4c', line, 2)
-      + path('M80 87L440 111', line, 2, 'none', '4 8')
-      + path(`M80 87V${39 + wall * 1.2}H440V111`, color, 6)
+      + path(`M80 87V${39 + wall * 1.2}H440V${endY}`, color, 6)
+      + (gap ? path(`M440 ${endY}V111`, coral, 4, 'none', '5 8')
+        + dot(440, endY, 6, coral) + text(421, 141, `${gap} cm`, coral, 16, 'end') : '')
       + dot(80, 87, 10, ink, gold) + dot(440, 111, 10, ink, gold)
       + text(44, 94, 'A', gold, 22) + text(477, 118, 'B', gold, 22)
       + text(260, 26, '300 cm wall', muted)
       + text(260, 148, `${run} cm run`, pale, 26) + text(260, 176, `${reserve} cm loop`, gold)
       + rect(80, 243, 360, 10, line)
-      + rect(80, 243, run * 0.64, 10, color)
-      + rect(80 + run * 0.64, 243, reserve * 0.64, 10, gold, 'none', 0)
+      + rect(80, 243, Math.min(lead, run) * 0.64, 10, color)
+      + rect(80 + run * 0.64, 243, Math.max(0, Math.min(lead - run, reserve)) * 0.64, 10, gold, 'none', 0)
+      + (spare < 0 ? path(`M${80 + lead * 0.64} 248h${-spare * 0.64}`, coral, 3, 'none', '2 4') : '')
       + path(`M${80 + lead * 0.64} 237v22`, pale, 3)
       + text(260, 280, `${lead} cm cable`)
     return {
       art, result: spare < 0 ? `${-spare} cm short` : spare === 0 ? 'Exactly enough for the loop' : `${spare} cm beyond the loop`,
-      detail: `${south ? 'South' : 'North'} wall plus loop needs ${run + reserve} cm. ${lead < run ? 'The cable ends before B.' : spare < 0 ? 'It reaches B but loses loop length.' : 'The requested loop is included.'}`,
+      detail: `${south ? 'South' : 'North'} wall plus loop needs ${run + reserve} cm. ${gap ? `The cable ends before B. The dashed gap is ${gap} cm plus another ${reserve} cm for the loop.` : spare < 0 ? 'It reaches B but loses loop length.' : 'The requested loop is included.'}`,
       actions: [action('south', south ? 'North wall' : 'South wall'), action('long', long ? '450 cm lead' : '520 cm lead'), action('extra', extra ? '20 cm loop' : '60 cm loop')]
     }
   }
@@ -165,7 +170,7 @@ const shelf = {
     const art = rect(45, 62, 360, 144, '#243b4c', line, 0) + bays
       + path('M45 205H405', muted, 6)
       + repeat(90 / pitch + 1, i => dot(45 + 4 * i * pitch, 222, 3.5, gold))
-      + path('M405 29V234', left < 0 ? coral : line, 2, 'none', '5 5')
+      + path('M405 62V234', left < 0 ? coral : line, 2, 'none', '5 5')
       + text(225, 257, `90 cm shelf   ·   ${pitch} cm pitch`)
       + text(225, 280, `${divider} cm divider after each box`, muted, 16)
     return {

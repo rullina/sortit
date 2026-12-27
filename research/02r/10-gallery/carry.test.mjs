@@ -91,6 +91,28 @@ test('09 • replay v1 after obs2 through obs6, preserve cabinet granularity and
   assert.match(trip.view(correction).detail, /Front pocket/)
 })
 
+test('09 • clearing a check keeps the latest named sighting on each leg', () => {
+  assert.match(show(trip).detail, /obs2.*Cabinet 01/)
+  assert.match(show(trip).actions[1].label, /obs4.*Head in pocket/)
+  const checked = run(trip, 'stand', 'head')
+  assert.equal(checked.lastHead, 'obs4')
+  const cleared = trip.step(checked, 'head')
+  const pending = trip.view(cleared)
+  assert.equal(pending.result, 'Outbound needs head')
+  assert.match(pending.art, /obs4.*Front pocket/)
+  assert.doesNotMatch(pending.detail, /Cabinet/)
+  assert.deepEqual(trip.step(cleared, 'turn'), cleared)
+  const back = trip.step(trip.step(cleared, 'head'), 'turn')
+  assert.equal(trip.view(back).result, 'Return needs stand and head')
+  assert.match(trip.view(back).actions[1].label, /obs6.*Head in pocket/)
+  const stand = trip.step(back, 'stand')
+  assert.equal(stand.lastHead, 'obs4')
+  const retry = trip.step(trip.step(stand, 'head'), 'head')
+  assert.equal(trip.view(retry).result, 'Return needs head')
+  assert.match(trip.view(retry).detail, /obs6.*Front pocket/)
+  assert.deepEqual(retry.took, v1.trip.outboundSnapshot)
+})
+
 test('10 • independent labelled bag enumeration rejects the two-bag volume bound', () => {
   const sizes = [6, 6, 6, 2]
   function possible(capacity, count) {

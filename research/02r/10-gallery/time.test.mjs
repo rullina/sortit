@@ -57,6 +57,11 @@ test('16 · sharing ports can move the deadline into the uncertainty range', () 
   const two = charge.view(run(charge, 'ports'))
   assert.match(two.detail, /C is unknown/)
   assert.match(two.art, /C \?/)
+  for (const state of reachable(charge)) {
+    const { art } = charge.view(state)
+    const target = art.indexOf('M268 58v141')
+    assert.ok(target >= 0 && target < art.indexOf('<rect') && target < art.indexOf('>B 30<'))
+  }
   assert.equal(result(charge, 'ports', 'reading'), '50 min · within target')
   assert.equal(result(charge, 'reading'), '90 min · past target')
   assert.deepEqual(run(charge, 'reading', 'ports', 'reading'), { ports: 2, spare: null })

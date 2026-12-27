@@ -43,6 +43,8 @@ const charge = {
       + text(491, 38, '60 min target', gold, 17, 'end')
       + repeat(7, i => path(`M${x(i * 20)} 64v134`, grid, 1)
         + text(x(i * 20), 220, i * 20, muted, 16))
+      + path(`M${x(60)} 58v141`, gold, 2, 'none', '4 5')
+      + path(`M${x(60) - 5} 56h10l-5 6Z`, gold, 1, gold)
       + repeat(2, i => {
         const y = 73 + i * 66
         return rect(85, y, 396, 46, panel) + text(47, y + 29, 'P' + (i + 1), muted, 18)
@@ -54,8 +56,6 @@ const charge = {
         return rect(x(start) + 1, y, w - 2, 40, name === 'A' ? mint : name === 'B' ? gold : unknown ? coral : paper, 6)
           + text(x(start) + w / 2, y + 26, label, ink, 17, 'middle', 700)
       }).join('')
-      + path(`M${x(60)} 58v141`, gold, 2, 'none', '4 5')
-      + path(`M${x(60) - 5} 56h10l-5 6Z`, gold, 1, gold)
       + text(26, 261, 'Finish', muted, 17, 'start')
       + path(`M${x(early)} 255H${x(end)}`, end > 60 ? coral : mint, 6)
       + dot(x(early), 255, 6, paper) + dot(x(end), 255, 6, end > 60 ? coral : mint)

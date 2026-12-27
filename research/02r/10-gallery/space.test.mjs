@@ -69,6 +69,12 @@ test('14 · reach, loop reserve and equality are separate cases', () => {
   assert.match(run(cable, 'extra').detail, /reaches B but loses loop/)
   assert.equal(run(cable, 'extra').result, '10 cm short')
   assert.match(run(cable, 'south').detail, /ends before B/)
+  const short = run(cable, 'south')
+  assert.match(short.art, /M80 87V219H440V171"/)
+  assert.match(short.art, /M440 171V111"[^>]+stroke-dasharray="5 8"/)
+  assert.match(short.detail, /50 cm.*20 cm/)
+  assert.match(run(cable, 'extra').art, /M80 87V39H440V111"/)
+  assert.doesNotMatch(run(cable, 'south', 'long').art, /stroke-dasharray="5 8"/)
   assert.equal(run(cable, 'south', 'long').result, 'Exactly enough for the loop')
   assert.equal(run(cable, 'south', 'long', 'extra').result, '40 cm short')
 })
@@ -82,7 +88,8 @@ test('15 · independently advance to the next slot after each divider', () => {
         while (x % pitch) x++
       }
       const waste = x - 70 - thickness * 3
-      const result = run(shelf, ...Array(i).fill('pitch'), ...(thickness === 4 ? ['thick'] : [])).result
+      const { art, result } = run(shelf, ...Array(i).fill('pitch'), ...(thickness === 4 ? ['thick'] : []))
+      assert.match(art, /M405 62V234/)
       assert.equal(result, x > 90 ? (x - 90) + ' cm over · ' + waste + ' cm trapped'
         : waste + ' cm trapped · ' + (90 - x) + ' cm free')
     }
