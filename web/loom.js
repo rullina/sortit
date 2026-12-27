@@ -55,7 +55,6 @@ export function byInitial(inv) {
 export function indexHint(inv, id, path) {
   const seen = locate(inv, id)
   if (!seen?.place) return 'Место не записано'
-  if (seen.doubt) return 'Там не нашли · ' + path(seen.place)
   if (!evidence(inv, id)) return 'Уточните место'
   return path(seen.place) + (seen.exact ? '' : ' · без уточнения')
 }
