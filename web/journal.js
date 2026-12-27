@@ -1,5 +1,5 @@
 // The log told in words: what was written down together is one entry. Nothing here changes the log.
-import { empty, locate, objection, ordered, pathLabel, project } from '../inventory/index.js'
+import { compareEventTime, empty, locate, objection, ordered, pathLabel, project } from '../inventory/index.js'
 import { SETTLE } from '../trips/index.js'
 import { STATES } from '../care/clothes.js'
 import { count, things } from './format.js'
@@ -116,7 +116,7 @@ export function entries(log) {
   const paths = recordedPlaces(log, list, gone), groups = actionGroups(list)
   const last = new Map() // action members can report different moments
   for (const { e, t } of list) {
-    const w = e.received ? Date.parse(e.received) : null, seeded = example(e) && t === first
+    const w = e.received ? Date.parse(e.received) : null, seeded = example(e) && first != null && compareEventTime(t, first) === 0
     const leader = groups.get(e.id)
     // Only the read-only starting example may share a row without action metadata.
     // Receipt times never confer permission to correct another event.
@@ -127,10 +127,10 @@ export function entries(log) {
       g.members ||= []
       g.members.push({ id: e.id, t, text: describe([e], name, (_, event) => paths.get(event.id)) })
     }
-    if (key != null) last.set(key, g); g.events.push(e); if (t > g.t && !seeded) g.t = t
+    if (key != null) last.set(key, g); g.events.push(e); if (!seeded && compareEventTime(t, g.t) > 0) g.t = t
   }
   for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, (_, e) => paths.get(e.id)); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind) && groups.get(e.id) !== null) }
-  return out.sort((a, b) => a.t < b.t ? 1 : a.t > b.t ? -1 : 0)
+  return out.sort((a, b) => compareEventTime(b.t, a.t))
 }
 
 // Any change to the log can alter what withdrawing a record will reveal.
@@ -154,4 +154,4 @@ export function reviewCorrection(store, entry) {
     }
   }
 }
-export const until = (log, t) => { const ok = new Set(ordered(log).filter(x => x.t <= t).map(x => x.e.id)); return log.filter(e => e.kind === 'void' || ok.has(e.id)) } // a later correction holds for the past too
+export const until = (log, t) => { const ok = new Set(ordered(log).filter(x => compareEventTime(x.t, t) <= 0).map(x => x.e.id)); return log.filter(e => e.kind === 'void' || ok.has(e.id)) } // a later correction holds for the past too
