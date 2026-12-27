@@ -28,6 +28,7 @@ import { WiresView } from './views/wires.js'
 import { OrderView } from './views/order.js'
 import { pathLabel, project, within, locate } from '../inventory/index.js'
 import { currentLeg, check, stage, due } from '../trips/index.js'
+import { showItemPin } from './orbit.js'
 import { dueTasks } from '../care/index.js'
 import { runner, walker, middle } from '../scene/plan.js'
 
@@ -96,7 +97,9 @@ function Site({ home, store, suffix, was }) {
   // selection is always visible in the scene
   const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
   useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
-  useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
+  const orbit = tab === 'home' && !round && !journal && !dress
+  const leftInset = orbit ? (sel.item || sel.place || sel.room ? 268 : 16) : tab === 'things' ? 612 : 328
+  useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, leftInset]) }, [viewer, tab, !!draft, !!shoot, leftInset])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(); else if (dress) setDress(false); else if (journal) setJournal(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
     const q = () => quick(app); addEventListener('keydown', k); const m = () => askNotes(app); addEventListener('sortit-quick', q); addEventListener('sortit-notes', m); return () => { removeEventListener('sortit-notes', m); removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
@@ -104,10 +107,10 @@ function Site({ home, store, suffix, was }) {
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
-  const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
+  const pins = [...tags, ...(showItemPin(inv, mark?.item) ? [{ key: 'pin', at: v => v.at.isExact(mark.item) ? v.at.item(mark.item) : null, body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top"><div class="logo">sortit<i></i></div>
+    <header class="top"><div class="logo"><${Icon} n="orbit" s=${29} />sortit</div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}

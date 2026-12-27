@@ -92,3 +92,186 @@ claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--in
 .chips.four{flex-wrap:nowrap;gap:4px}.chips.four button{flex:auto;padding:0 8px;font-size:12.5px;white-space:nowrap}
 details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summary{cursor:pointer;color:var(--mute);font-weight:650}details.more>*+*{margin-top:12px}
 .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.sides figure{margin:0;display:grid;gap:10px;align-content:start}.sides figure>div{min-height:170px;border-radius:14px;background:var(--soft);display:grid;place-items:center;overflow:hidden}.sides img{width:100%;display:block}.sides figcaption{display:grid;gap:4px;justify-items:start}.sides small{display:block}
+
+/* Orbit. The camera reserves 360px on the right. Keep the left clear below the room selector. */
+:root {
+  --bg:#080f20; --ink:#f4f5fb; --mute:#b4c4db; --line:#b3cce42b; --soft:#a5caef12;
+  --glass:rgba(16,27,48,.96); --amber:#ffb783; --on-amber:#281304;
+  --green:#80e2c0; --hot:#ff997d; --ice:#98e2fd;
+  --plate:linear-gradient(140deg,#1c304d 0%,#13213be8 70%),#101c34;
+  --edge:inset 0 1px #dfedff0c,0 8px 24px #0107154d;
+}
+body {font-variant-numeric:tabular-nums}
+button {transition:background-color .14s, color .14s, box-shadow .18s}
+button:focus-visible, summary:focus-visible, .command form:focus-within {
+  outline:2px solid var(--ice); outline-offset:2px; box-shadow:0 0 0 3px #0d1a2e;
+}
+button:active:not(:disabled) {filter:brightness(1.14)}
+.icon {stroke-width:1.75}
+.glass {border-radius:19px;box-shadow:var(--edge);backdrop-filter:none}
+.top {gap:12px;top:12px}
+.logo {gap:6px;align-items:center;letter-spacing:-.055em;font-weight:780}
+.logo svg {color:var(--amber);stroke-width:1.5;filter:drop-shadow(0 0 8px #ffb37e61)}
+.tabs {border-radius:24px;flex:none}
+.tabs button {padding:0 12px;border-radius:20px;font-weight:670}
+.tabs button[aria-selected=true], .dock button[aria-pressed=true] {
+  color:#ffe5d1; box-shadow:inset 0 0 0 1px #ffb87a7a;
+  background:linear-gradient(135deg,#744638,#3d292a);
+}
+.tabs em, .tabs button[aria-selected=true] em {border-radius:8px;background:#ffbd8d25;color:#ffcca5}
+.top>.next {max-width:214px;flex:none;border-radius:24px;font-size:13px;line-height:1.38}
+.top>.next span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top>.next svg {color:var(--amber)}
+.top>.iconbtn {border-radius:50%;flex:none}
+.command form {border-radius:24px;background:#0d172d;border-color:#8ca3c652}
+.command input::placeholder {color:var(--mute)}
+.command kbd {color:var(--ink);border:1px solid var(--line)}
+.answers, .modal, .modal form>.bar:last-child {background:#12203a}
+.answers {min-width:min(400px,100% + 70px);box-shadow:0 30px 85px #030915b5}
+.answers .row.on, .options .on, .table button.line.on, .row.on {
+  background:#5cc3ea18;box-shadow:inset 0 0 0 1px #71cbf75e;
+}
+.answers .say {line-height:1.55}
+.answers .row.on {border-left:3px solid var(--ice)}
+input:not([type=range]):not([type=checkbox]),select,textarea {background:#091326}
+.scroll {scrollbar-color:#4f6582 transparent;scroll-padding-block:12px;overflow-wrap:anywhere}
+.panel.r .scroll>header:first-child h2,.modal h2 {line-height:1.24;font-weight:775;letter-spacing:-.025em}
+.panel.r .scroll>header:first-child small {display:block;margin-top:5px}
+.panel.r .path {padding:12px 14px;border:1px solid #76d6ff3d;border-radius:14px;background:#84ddff0a;color:#d6f4ff;font-size:16px}
+.panel.r .path small {margin-top:5px;color:#c3d5eb}
+.hist li:first-child::before {box-shadow:0 0 0 4px #ffb7831f}
+.btn.main {background:linear-gradient(#ffc59b,#fbad77);box-shadow:inset 0 1px #fff6,0 3px 9px #0003}
+.btn.main:hover {background:linear-gradient(#ffdbbf,#ffc092)}
+.btn.soft:hover,.start button.row:hover {background:#8ec4ff20}
+.link {min-height:24px}
+.note.warm,.note.hot,.toast.bad {border-left:3px solid var(--amber);background:#492c27;color:#ffe4d0}
+.note.hot,.toast.bad {border-color:var(--hot);background:#56272b;color:#ffe9e1}
+.toast.bad {box-shadow:0 10px 22px #0005}
+.toast .mini {color:inherit}
+.steps span {border-color:#506481}
+.steps .now {background:linear-gradient(#ffb7831c,transparent)}
+.pip {border-color:#829cb5}
+.pip.must,.group>header .num {box-shadow:0 0 0 3px #ffa86812}
+.bagbox {background:radial-gradient(ellipse at 50% 56%,#304c68,#0e192d 80%);border:1px solid var(--line)}
+.bagbox .busy {background:#101f35f0;color:var(--ink);border-radius:14px;padding:5px}
+.dock {bottom:10px}
+.dock .glass,.dock button {border-radius:24px}
+.dock button[aria-label] {padding-inline:8px}
+.dock button:hover svg {color:var(--amber)}
+
+/* The orbital scale stays outside the room labels. It never intercepts a pick. */
+#app:has(.orbit-grid):has(.orbit-home) .stage:not(.plan2d)::after {
+  content:""; position:absolute; inset:69px 354px 57px 10px;
+  background:url(orbit.svg) center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+#app:has(.orbit-grid) .dock {left:16px;right:360px}
+#app:has(.orbit-grid) .plan2d {inset:74px 360px 65px 268px}
+#app:has(.orbit-grid) .plan2d svg {filter:drop-shadow(0 16px 24px #0005)}
+#app:has(.orbit-grid):not(:has(.orbit-home)) .dock {left:268px}
+#app:has(.orbit-grid):has(.orbit-home) .toast {left:calc(50% - 172px)}
+.panel.l:has(.orbit-grid) {
+  width:244px;bottom:auto;max-height:calc(100% - 144px);
+  border-radius:20px;background:var(--plate);
+}
+.panel.l:has(.orbit-grid) .scroll {padding:10px;gap:12px;flex:auto;min-height:0}
+.panel.l:has(.orbit-grid) .sec>header {padding-inline:5px}
+.panel.l:has(.orbit-grid) .sec+.sec {border-top:1px solid var(--line);padding-top:9px;gap:2px}
+.orbit-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:245px;overflow:auto;scrollbar-width:thin}
+.orbit-grid .row {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:7px 2px;min-height:58px;border-radius:13px;
+  background:#b5d1ff08;border:1px solid #c7e6ff10;color:#c6d6eb;
+}
+.orbit-grid b {font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orbit-grid .row:focus-visible {outline-offset:-3px}
+.orbit-grid .row:has(.orbit-count) .icon {color:var(--amber)}
+.orbit-grid .row:hover {background:#bce4ff17}
+.orbit-grid .row[aria-expanded=true] {background:#76cef621;border-color:var(--ice);color:#e8f9ff}
+.orbit-count {
+  min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:12px;
+  color:var(--on-amber);background:var(--amber);font-size:12px;line-height:1;font-weight:800;
+}
+.orbit-grid .orbit-count {position:absolute;top:3px;right:3px;height:17px;min-width:17px;font-size:11px;padding-inline:3px}
+.tag button.orbit-tag {
+  display:flex;align-items:center;gap:6px;max-width:196px;
+  background:#0e1a30f5;color:#e0edff;border:1px solid #abc6e870;
+  height:33px;padding:0 11px;border-radius:18px;box-shadow:0 3px 13px #03081863;
+}
+.orbit-tag span {overflow:hidden;text-overflow:ellipsis}
+.tag button.orbit-tag:has(.orbit-count) {padding-right:6px;border-color:#fdbe8ba3;background:#261f25f5;color:#ffead9}
+.orbit-tag:has(.orbit-count) .icon {color:#ffb788}
+.tag button.orbit-tag[aria-current=location],.tag button.orbit-tag:hover {
+  background:#173453;color:white;outline:2px solid var(--ice);outline-offset:1px;
+}
+.tag .pinned {background:#b5e8ff;color:#0d2037;box-shadow:0 0 20px #61beff69}
+.tag .pinned::after {background:linear-gradient(var(--ice),transparent)}
+
+/* Independent right-hand instruments share a scrollbar, including after onboarding. */
+.panel.r:has(.orbit-home) {background:none;border:none;box-shadow:none;bottom:10px}
+.panel.r:has(.orbit-home)>.scroll {padding:0 2px 8px 0;gap:11px}
+.panel.r:has(.orbit-home)>.scroll>:is(.orbit-home,.start,.sec,.orbit-trip) {
+  border-radius:20px;padding:15px;background:var(--plate);border:1px solid var(--line);
+}
+.panel.r:has(.orbit-home)>.scroll>.orbit-trip {
+  border-color:#ffbc8a52;
+  background:radial-gradient(ellipse at 8% 0%,#8c534738,transparent 60%),linear-gradient(128deg,#382c32,#1f273a 85%);
+}
+.orbit-trip,.orbit-home {display:grid;gap:10px}
+.orbit-open {display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:11px;border-radius:12px}
+.orbit-open>svg {color:var(--amber)}
+.orbit-open:hover h2 {color:var(--amber)}
+.orbit-open small {letter-spacing:.04em;font-weight:700;color:#ffc39a}
+.orbit-open h2 {font-size:20px;line-height:1.3;letter-spacing:-.025em}
+.orbit-meter {
+  position:relative;display:grid;place-items:center;width:52px;height:52px;color:var(--amber);
+  background:conic-gradient(var(--amber) var(--packed),#ffffff26 0);border-radius:50%;
+}
+.orbit-meter::before {content:"";position:absolute;inset:3px;border-radius:50%;background:#322931}
+.orbit-meter svg {position:relative}
+.orbit-manifest {display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:690}
+.orbit-manifest .link {flex:none}
+.orbit-key {display:flex;align-items:center;gap:8px;line-height:1.35;color:#d1dcee}
+.orbit-key .icon {color:var(--amber)}
+.orbit-trip .row.next {border-radius:13px;background:#241d27b3;border-color:#ffab7659}
+.orbit-home .stats {grid-template-columns:.85fr 1fr 1.18fr;gap:0}
+.orbit-home .stats button {background:transparent;padding:2px 8px;border-radius:0}
+.orbit-home .stats button:first-child {padding-left:2px}
+.orbit-home .stats button+button {border-left:1px solid var(--line);padding-left:12px}
+.orbit-home .stats button:hover strong {color:var(--amber)}
+.orbit-home .stats strong {font-size:27px;font-weight:610;margin-bottom:2px}
+.orbit-home .stats small {display:block;line-height:1.25}
+.orbit-home>.link {font-size:13px;color:#c5dbf5}
+.orbit-home .pair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orbit-home .pair .btn {padding:0 7px}
+.orbit-home .pair .btn:first-child {background:#ffe1cc12;color:#ffc195;border-color:#ffb78356}
+.orbit-empty {line-height:1.65;background:#0c192c}
+.orbit-empty svg {display:block;color:var(--ice);margin-bottom:8px}
+.orbit-empty b {display:block;font-size:18px}
+.start h2 {font-size:18px}
+.start p {color:#cad7eb}
+.start .row {padding:4px;min-height:33px}
+.start .row svg:first-child {color:var(--ice)}
+.start .btn.big {height:40px;font-size:14px}
+@media (max-width:1399px) {
+  .top {gap:9px}
+  .tabs button {padding-inline:9px;gap:5px;font-size:13px}
+  .top>.next {padding-left:10px;gap:6px;max-width:190px}
+  .logo {font-size:21px;padding-left:0}
+  .command input {font-size:14px}
+}
+@media (max-height:810px) {
+  .panel.r:has(.orbit-home)>.scroll>:is(.orbit-home,.start,.sec,.orbit-trip) {padding:11px 14px}
+  .orbit-trip,.orbit-home {gap:7px}
+  .orbit-trip .row.next {padding:7px 9px}
+  .start {gap:2px}
+  .start .row {min-height:31px}
+  .start .btn.big {height:36px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .answers,.orbit-trip,.orbit-home,.modal {animation:orbit-arrive .24s cubic-bezier(.22,.76,.36,1)}
+  @keyframes orbit-arrive {from {opacity:.4;transform:translateY(5px)}}
+}
+@media (forced-colors:active) {
+  .orbit-count,.orbit-meter,.tabs button[aria-selected=true],.orbit-grid button[aria-expanded=true] {border:2px solid ButtonText}
+}

@@ -8,6 +8,13 @@ export const App = createContext(null)
 export const useApp = () => useContext(App)
 
 const P = {
+  orbit: 'M4 11L12 4l8 7M7 11v7l5 3 5-3v-7M12 12v9M2 16c1 2 7 1 12-1s9-5 8-7l-2-.5',
+  studio: 'M3 6h13v9H3zM7 19h5M9.5 15v4M19 4l3 5h-6zM19 9v10M17 19h4',
+  kitchen: 'M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M8 6c-2-2 1-2 0-4M13 6c-2-2 1-2 0-4',
+  store: 'M4 4v16M20 4v16M4 10h16M4 18h16M7 10V5h5v5M12 18v-5h5v5',
+  bedroom: 'M3 18v-5l3-5h12l3 5v5H3zM6 8V5h12v3M3 13h18M5 18v2M19 18v2M12 8v2',
+  hall: 'M4 20h16M6 20V4h12v16M14 12h1M6 4l5 3v13',
+  bath: 'M2 12h20M4 12v2a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5v-2M6 12V6a2 2 0 0 1 4 0M9 7h3M7 19v2M17 19v2',
   shirt: 'M8.5 4c.7 1.8 6.300 1.800 7 0L21 6.800l-2 5-2.500-.8V20h-9v-9L5 11.800l-2-5z',
   list: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
   save: 'M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14',
