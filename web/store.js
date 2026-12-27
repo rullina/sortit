@@ -11,18 +11,35 @@ export const KEY = 'sortit.log.v1'
 let counter = 0
 export const newId = p => `${p}-${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
+const projections = log => ({ inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log), supplies: foldSupplies(log) })
+
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
   let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
-  const load = () => { try { const raw = storage.read(); const data = raw ? JSON.parse(raw) : null; return data && Array.isArray(data.events) ? data : null } catch (e) { trouble = 'read'; return null } }
-  const save = () => { try { storage.write(JSON.stringify({ format: 'sortit-log', version: 1, gen, events: log })); trouble = null; return true } catch { trouble = 'write'; return false } }
+  // An unreadable log is not an empty home. Keep the fallback usable in memory.
+  const load = (initial = false) => {
+    try {
+      const raw = storage.read(), data = raw == null ? null : JSON.parse(raw)
+      if (raw != null) {
+        if (!Array.isArray(data?.events) || data.events.some(e => !e?.id || !e.kind)) throw new Error('invalid log')
+        if (initial) view = projections(data.events)
+        else if (trouble === 'read') projections(data.events)
+      }
+      if (trouble === 'read') trouble = null
+      return data
+    } catch { trouble = 'read'; return undefined }
+  }
+  const save = (events = log, generation = gen) => {
+    if (trouble === 'read') return false
+    try { storage.write(JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events })); trouble = null; return true } catch { trouble = 'write'; return false }
+  }
   const changed = () => { view = null; for (const f of listeners) f() }
-  const first = load(); if (first) { log = first.events; gen = first.gen || gen }
+  const first = load(true); if (first) { log = first.events; gen = first.gen || gen }
   const store = {
     fresh: !first,
     // gen names one life of the log: starting over or restoring a copy begins a new one
     get log() { return log }, get gen() { return gen }, get trouble() { return trouble },
-    get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log), supplies: foldSupplies(log) } },
+    get view() { return view ||= projections(log) },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
     send(list, note) {
@@ -37,6 +54,17 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     // another tab may have written meanwhile: keep the union, by id
     sync(tell = true) { const saved = load(); if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g')) { log = events; gen = as; undoStack = []; save(); changed() },
+    // Menu replacements need both the promised recovery copy and a durable new log.
+    replaceSafely(events, aside, next = newId('g')) {
+      try { projections(events) } catch { return false }
+      const saved = load()
+      if (saved === undefined || (saved?.gen && saved.gen !== gen)) return false
+      if (saved && JSON.stringify(saved.events) !== JSON.stringify(log)) return false
+      const keep = log.some(e => !String(e.id).startsWith('seed-')), previous = keep && aside.read()
+      if (keep && !aside.keep()) { trouble = 'write'; return false }
+      if (!save(events, next)) { if (keep) aside.put(previous); return false }
+      log = events; gen = next; undoStack = []; changed(); return true
+    },
     // events that reached another copy of the same log. Nothing is lost and nothing is written twice
     merge(events) { const have = new Set(log.map(e => e.id)), extra = events.filter(e => e && e.id && !have.has(e.id)); if (!extra.length) return 0; const t = e => e.at || e.received || ''; log = [...log, ...extra].map((e, i) => [e, i]).sort((a, b) => t(a[0]) < t(b[0]) ? -1 : t(a[0]) > t(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]); save(); changed(); return extra.length },
     export: more => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log, ...more }, null, 1)
@@ -47,6 +75,12 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
 export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
   const list = Array.isArray(data) ? data : data && data.events; if (!Array.isArray(list)) return { error: 'В файле нет списка событий.' }
-  const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
-  return log.length ? { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) } : { error: 'Ни одно событие из файла не подошло.' }
+  try {
+    const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
+    if (log.length) {
+      projections(log)
+      return { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) }
+    }
+  } catch { /* A stream could not replay this backup. Keep the current home. */ }
+  return { error: 'Ни одно событие из файла не подошло.' }
 }
