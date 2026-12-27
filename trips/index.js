@@ -129,3 +129,16 @@ export function openEnds(inv, trip) {
 
 // events the interface sends. took is frozen at the moment of leaving
 export const depart = (inv, trip, leg) => { const c = check(inv, trip, leg); return { kind: 'trip.depart', trip: trip.id, leg, took: c.packed, without: c.missing.map(m => m.item) } }
+
+// why a listed thing cannot be taken now: lent, away with another trip, or not found where it should be
+export function trouble(inv, trip, id, others = []) {
+  const l = locate(inv, id); if (!l || !l.place) return null
+  if (inv.places.get(l.place)?.type === 'person' && l.trip !== trip.id && !others.some(o => o.id === l.trip)) return { what: 'lent', who: inv.places.get(l.place).label }
+  const o = others.find(o => o.id !== trip.id && !o.closed && !o.home && o.departed.size && [...o.departed.values()].at(-1).took.includes(id)); if (o) return { what: 'away', trip: o.title }
+  return l.doubt ? { what: 'lost' } : null
+}
+// things of the same kind that are free. An offer: whether they do the same job is for the person to say
+export function substitutes(inv, trip, id, others = [], max = 2) {
+  const i = inv.items.get(id); if (!i || !i.look || ['box', 'small'].includes(i.look)) return []
+  return [...inv.items.values()].filter(x => x.id !== id && !x.retired && x.look === i.look && x.category === i.category && !x.fits && !trip.need.includes(x.id) && locate(inv, x.id)?.place && !trouble(inv, trip, x.id, others)).slice(0, max).map(x => x.id)
+}

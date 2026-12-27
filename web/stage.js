@@ -10,9 +10,10 @@ export function sceneState(inv) { // what the scene is allowed to know: a thing 
   for (const i of inv.items.values()) { if (i.retired) continue; const l = locate(inv, i.id); if (l && l.place) items.push({ id: i.id, look: i.look, color: i.color, sizeMm: i.sizeMm, place: l.place }) }
   return { items, places }
 }
-export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft, onShoot }) {
+export function Stage({ layout, finish, variant, tags = [], onReady, onPick, onDraft, onShoot }) {
   const host = useRef(), viewer = useRef(null), els = useRef(new Map()), [life, setLife] = useState(0), [flat, setFlat] = useState(() => !canDraw() || new URLSearchParams(location.search).has('flat')), [lost, setLost] = useState(false), { inv } = useApp(), live = useRef({}); live.current = { tags, onPick, onDraft, onShoot }
-  const glue = () => { const v = viewer.current; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
+  const glue = () => { const v = viewer.current, put = []; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; const box = el.firstElementChild, w = (box?.offsetWidth || 40) / 2 + 3, h = (box?.offsetHeight || 26) + 3; if (!s.behind) { for (let n = 0; n < 6; n++) { const o = put.find(q => Math.abs(q.x - s.x) < q.w + w && Math.abs(q.y - s.y) < Math.max(q.h, h)); if (!o) break; s.y = o.y + (s.y < o.y ? -1 : 1) * (Math.max(o.h, h) + 0.5) } put.push({ x: s.x, y: s.y, w, h }) } // labels make room for each other
+    el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }
   useEffect(() => {
     if (flat) { onReady(null); return }
     try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, onFrame: glue, onPick: h => live.current.onPick(h), onDraft: d => live.current.onDraft(d), onShoot: (id, at) => live.current.onShoot(id, at) }); window.v = viewer.current; onReady(viewer.current)
@@ -21,6 +22,7 @@ export function Stage({ layout, variant, tags = [], onReady, onPick, onDraft, on
     return () => { viewer.current && viewer.current.dispose(); viewer.current = null }
   }, [flat, life])
   useEffect(() => { viewer.current && viewer.current.setFurniture(layout.furniture) }, [layout, life])
+  useEffect(() => { viewer.current && viewer.current.setFinish(finish) }, [finish, life])
   useEffect(() => { viewer.current && viewer.current.setThings(sceneState(inv)) }, [inv, life])
   useEffect(() => { viewer.current && variant !== undefined && viewer.current.applyVariant(variant) }, [variant, layout, life])
   useEffect(glue)

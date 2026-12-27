@@ -5,6 +5,7 @@ import { newId, readBackup } from '../store.js'
 import { parseList } from '../../capture/index.js'
 import { keepHome, forgetHome } from '../home.js'
 import { seedEvents } from '../seed.js'
+import { saveFile } from '../files.js'
 import { count, things, lower } from '../format.js'
 import { LOOKS } from '../../scene/things.js'
 
@@ -73,9 +74,8 @@ export function PlaceEditor({ id, parent, onClose }) {
     <div class="bar"><button class="btn main" type="submit">Сохранить</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${empty && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'place.retire', place: id }], `${was.label}: убрано`)) { onClose(); app.select({}) } }}>Убрать</${Btn}>`}</div></form></${Modal}>`
 }
 
-function save(name, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
-export function Menu({ onClose }) {
-  const app = useApp(), { store, home } = app, [step, setStep] = useState(null), [text, setText] = useState(''), log = useRef(), plan = useRef(), n = [...app.inv.items.values()].filter(i => !i.retired).length
+export function Menu({ first = null, onClose }) {
+  const app = useApp(), { store, home } = app, [step, setStep] = useState(first), [text, setText] = useState(''), log = useRef(), plan = useRef(), n = [...app.inv.items.values()].filter(i => !i.retired).length
   const read = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) return f.text() }
   const restore = async e => { const t = await read(e); if (t) check(t) }, check = t => { const r = readBackup(t); setStep(r.error ? { error: r.error } : { restore: r }) }
   const loadHome = async e => { const t = await read(e); if (!t) return; const bad = keepHome(t); if (bad) setStep({ error: 'План не подошёл. ' + bad.join('. ') }); else location.reload() }
@@ -86,10 +86,10 @@ export function Menu({ onClose }) {
   const Item = ({ icon, name, sub, ...p }) => html`<button class="row" ...${p}><${Icon} n=${icon} /><span><b>${name}</b><small>${sub}</small></span></button>`
   return html`<${Modal} title="Данные" onClose=${onClose}>${step?.error && html`<div class="note hot" role="alert" style="margin-bottom:10px">${step.error}</div>`}<p class="muted" style="margin-bottom:8px">${app.cloud && app.cloud !== 'error' ? (app.cloud === 'empty' ? 'Первая ваша запись сохранится и в этом браузере, и в вашем Claude' : 'Записи хранятся в этом браузере и в вашем Claude') : 'Записи хранятся только в этом браузере'}: ${count(store.log.length, 'событие', 'события', 'событий')}, ${things(n)}.</p>
     <${Item} icon="undo" name="Отменить последнее" sub=${store.undoable ? store.undoable.note || 'последняя запись' : 'в этом окне ещё ничего не менялось'} disabled=${!store.undoable} onClick=${() => { app.undo(); onClose() }} />
-    <${Item} icon="down" name="Скачать копию" sub="Файл со всеми записями" onClick=${() => backup(app)} /><${Item} icon="box" name="Вернуть из копии" sub="Файл заменит нынешние записи" onClick=${() => log.current.click()} /><${Item} icon="edit" name="Копия текстом" sub="Если файлы не скачиваются" onClick=${() => { setText(store.export()); setStep('copy') }} />
+    <${Item} icon="save" name="Скачать копию" sub="Файл со всеми записями" onClick=${() => backup(app)} /><${Item} icon="box" name="Вернуть из копии" sub="Файл заменит нынешние записи" onClick=${() => log.current.click()} /><${Item} icon="edit" name="Копия текстом" sub="Если файлы не скачиваются" onClick=${() => { setText(store.export()); setStep('copy') }} />
     <${Item} icon="pin" name="Обойти квартиру" sub="Записать, что где лежит, место за местом" onClick=${() => { onClose(); app.startRound() }} />
     <${Item} icon="broom" name="Начать со своими вещами" sub="Комнаты и шкафы останутся" onClick=${() => setStep('clean')} /><${Item} icon="turn" name="Вернуть пример" sub="Выдуманные вещи и поездка" onClick=${() => setStep('example')} />
     <${Item} icon="home" name="Загрузить свой план квартиры" sub="Файл с комнатами и мебелью, только на этом компьютере" onClick=${() => plan.current.click()} />${home.own && !window.SORTIT_HOME && html`<${Item} icon="x" name="Убрать свой план" sub="Вернётся вымышленная квартира" onClick=${() => { forgetHome(); location.reload() }} />`}
     <input type="file" accept=".json,application/json" hidden ref=${log} onChange=${restore} /><input type="file" accept=".json,application/json" hidden ref=${plan} onChange=${loadHome} /></${Modal}>`
 }
-const backup = async app => { try { const name = `sortit-${new Date().toLocaleDateString('sv')}.json`; if (self.claude?.use) { const d = await self.claude.use('downloads'); if (!d) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad'); return void await d.save({ filename: name, data: app.store.export() }) } save(name, app.store.export()); app.say('Копия скачивается. Если файла нет, возьмите копию текстом.') } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') } }
+const backup = async app => { try { const name = `sortit-${new Date().toLocaleDateString('sv')}.json`; if (!await saveFile(name, app.store.export(), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad'); if (self.claude?.use) return; app.say('Копия скачивается. Если файла нет, возьмите копию текстом.') } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') } }

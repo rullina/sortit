@@ -84,6 +84,18 @@ const TESTS = {
     await p.click('.row.act:has-text("Стойка С01") >> text=Дома'); assert.equal((await t.where('stand')).place, 'corner'); await t.tell('взял у Лены дрель на неделю'); await t.enter(); await p.click('.modal button:text-is("Записать")'); assert.match(await t.text('.panel.r'), /Дрель[^]*владелец: Лена/)
     await p.click('.row.act:has-text("Дрель") >> text=Вернули'); assert.match(await t.text('.panel.r'), /чужих нет/); return t
   },
+  async 'the first visit, a quick way out and a replacement'(b, url) {
+    const t = await open(b, url), { p } = t; assert.match(await t.text('.start'), /вещи здесь выдуманы/); await p.click('.start >> text=Спросить, где вещь'); await p.waitForFunction(() => document.querySelector('#command').value === 'Где головка от стойки?'); await p.keyboard.press('Escape')
+    await p.click('.stats button >> nth=1'); assert.equal(await p.locator('.table button.line').count(), 3); const box = await p.locator('.table button.line >> nth=0').evaluate(e => getComputedStyle(e).display); assert.equal(box, 'grid'); await t.tab('Квартира')
+    await p.click('.panel.r >> text=Выхожу сейчас'); assert.match(await t.text('.panel.l'), /Выход, [^]*Ключи[^]*Наушники/); await t.tell('отдал Саше наушники'); await t.enter(); await p.click('.modal button:text-is("Записать")'); assert.match(await t.text('.panel.l'), /Не дома[^]*Отдано: Саша/)
+    await t.tab('Сборы'); await p.click('.chips >> text=Съёмка интервью'); await t.tell('отдал Ивану свет ф02'); await t.enter(); await p.click('.modal button:text-is("Записать")'); await p.click('.instead >> text=Свет Ф01'); assert.deepEqual(await t.state('x => x.trips.get("demo-trip").need.filter(i => /light/.test(i))'), ['light1']); await t.shot('instead'); return t
+  },
+  async 'paint, floors, pictures and photos'(b, url) {
+    const t = await open(b, url), { p } = t; await p.click('text=Расставить'); await p.click('[aria-label="Синяя"]'); await p.click('[aria-label="Паркет"]'); await t.shot('finish'); await p.click('text=Оставить вариантом'); assert.equal(await p.evaluate(() => sortit.log.some(e => e.kind === 'finish.set')), false, 'a look to try is not a fact')
+    await p.click('button:has-text("Вариант квартиры")'); await p.click('button:text-is("Так и стоит дома")'); assert.deepEqual(await p.evaluate(() => { const e = sortit.log.at(-1); return [e.kind, e.room, e.wall, e.floor] }), ['finish.set', 'studio', '#34466b', 'parquet'])
+    const [file] = await Promise.all([p.waitForEvent('download'), p.click('[aria-label="Сохранить картинку"]')]); assert.match(file.suggestedFilename(), /Квартира\.png/); const png = await file.path(); assert.ok(fs.statSync(png).size > 20000)
+    await t.tell('Где зонт?'); await t.enter(); await p.setInputFiles('.photo input', png); await p.waitForSelector('.photo img'); await p.reload(); await t.tab('Вещи'); await p.waitForSelector('.named img'); await p.click('.line:has-text("Зонт")'); await p.click('[aria-label="Убрать фото"]'); await p.waitForSelector('.photo .add'); return t
+  },
   async 'a shoot planned at home'(b, url) {
     const t = await open(b, url), { p } = t, n = await p.evaluate(() => sortit.log.length), was = await t.where('cam'); await p.click('text=Съёмка дома'); await p.waitForSelector('.shot canvas'); await p.waitForTimeout(1200)
     assert.match(await t.text('.panel.r'), /Кадр чистый/); assert.match(await t.text('.panel.r'), /Камера А[^]*Шкаф 01 · Полка 02/); await t.shot('shoot')
@@ -113,7 +125,7 @@ const TESTS = {
   }
 }
 ;(async () => {
-  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const url = `http://127.0.0.1:${server.address().port}/web/?n=0&pr=0.3`, only = process.argv[2], browser = await chromium.launch({ args: GL }); let bad = 0
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const url = `http://127.0.0.1:${server.address().port}/web/?n=0&pr=0.3`, only = process.argv[2], browser = await chromium.launch({ env: { ...process.env, LC_ALL: 'C.UTF-8' }, args: GL }); let bad = 0
   const queue = Object.entries(TESTS).filter(([n]) => !only || n.includes(only)), one = async ([name, run]) => { const s = Date.now(); let t; try { t = await run(browser, url); assert.deepEqual(t.errors, []); console.log('ok  ', name, Math.round((Date.now() - s) / 1000) + ' s') } catch (e) { bad++; console.log('FAIL', name, '\n    ', e.message.split('\n').slice(0, 9).join('\n     '), (e.stack.match(/check\.cjs:\d+:\d+/g) || []).slice(0, 2).join(' ')); if (shots) for (const [i, c] of browser.contexts().entries()) await c.pages()[0]?.screenshot({ path: path.join(shots, `fail-${name.split(' ')[0]}-${i}.png`) }).catch(() => {}) } finally { t && await t.p.context().close() } }
   await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()) })) // two at a time: software rendering is slow
   await browser.close(); server.close(); process.exit(bad ? 1 : 0)

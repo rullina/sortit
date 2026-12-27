@@ -65,6 +65,7 @@ export default {
   devices: [{ id: 'treadmill', label: 'Беговая дорожка', furniture: 'treadmill', model: null, manual: null }],
   zones: [{ zone: 'cab', ago: 14 }],
   kits: [
+    { kit: 'daily', label: 'Каждый день', items: ['keys', 'phones', 'bank', 'bottle'] },
     { kit: 'shoot', label: 'Съёмка на выезде', words: ['интервью'], items: ['cam', 'lens', 'mic', 'recv', 'stand', 'head', 'light2', 'batt', 'charger', 'lap', 'keys', 'bottle'] },
     { kit: 'night', label: 'Ночёвка', items: ['tee', 'socks', 'wash', 'brush', 'charger', 'keys', 'pass'] }
   ],

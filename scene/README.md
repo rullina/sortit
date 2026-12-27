@@ -8,6 +8,8 @@
 - **Soft shadows.** While something moves, one plain frame is drawn. At rest, samples with shifted lights accumulate. A slow card gets longer pauses and fewer pixels.
 - **Drafts.** Furniture moves in a draft with a collision check. Leaving the draft restores the home. A kept variant is only a picture.
 - **Facts.** `arrange.js` adds, moves, resizes and removes real pieces from `furn.*` events, which only the button «Так и стоит дома» or an explicit add writes. Things ride along with their shelf. A piece that holds something cannot be removed.
+- **Finish.** `finish.js` holds the looks of walls and floors. A room paints only its own side of a wall, so one long wall may change along its length. `finish.set` is a fact, a look to try stays outside the log. `setFinish(layout)` rebuilds only what changed.
+- **Pictures.** `picture()` waits for the soft shadows and returns a PNG of the free middle, or of the planned frame.
 - **Shoot plans.** `shoot.js` counts what a lens sees, says what spoils the picture and suggests a first arrangement. `setShoot(plan)` draws the person, camera and lights from `rigs.js`, `setPreview(canvas)` keeps a small live picture through the lens, `setThrough(true)` opens it large with full walls and a ceiling. Brightness is relative: it shows direction and balance, not lux.
 - **Routes.** `plan.js` finds a walk through doors on a grid and orders the rooms.
 

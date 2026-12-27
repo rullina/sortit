@@ -8,6 +8,7 @@ export const App = createContext(null)
 export const useApp = () => useContext(App)
 
 const P = {
+  save: 'M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4', eye: 'M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5', lamp: 'M8 3h8l3 8H5zM12 11v9M8 20h8',
   home: 'M4 11 12 4l8 7M6 10v9h12v-9', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', bag: 'M7 9a5 5 0 0 1 10 0v10H7zM10 5.2V4h4v1.2M9.5 14h5v5h-5z', wire: 'M5 6v4a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4v1M3 6h4M17 19h4', broom: 'M14 4l-3 8M7 12h9l1 8H5zM9 20v-3M13 20v-3',
   search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15.5 15.5 20 20', check: 'M5 12.5 10 17l9-10', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', dots: 'M5.5 12h.01M12 12h.01M18.5 12h.01', undo: 'M8 6 4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3', right: 'M9 5l7 7-7 7', left: 'M15 5l-7 7 7 7', down: 'M6 9l6 6 6-6',

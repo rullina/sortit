@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { project, append } from '../inventory/index.js'
 import { fromFixture } from '../inventory/fixture.js'
-import { fold, check, depart, currentLeg, stage, forgottenParts, unpacking, openEnds, due, legsFor, stopsOf, quantity } from './index.js'
+import { fold, check, depart, currentLeg, stage, forgottenParts, unpacking, openEnds, due, legsFor, stopsOf, quantity, trouble, substitutes } from './index.js'
 
 const d = JSON.parse(readFileSync(new URL('../contracts/v1/room-trip.json', import.meta.url)))
 const all = fromFixture(d), plan = { id: 't0', kind: 'trip.plan', trip: 't', title: 'Съёмка', bag: 'bag', need: d.trip.required }
@@ -81,4 +81,11 @@ test('every stop gets its own check, from zero', () => {
 test('nights ask for a number, the drawer sets the limit', () => {
   const socks = { perNight: 1, count: 6 }; assert.deepEqual(quantity(socks, 3), { n: 3, short: 0 }); assert.deepEqual(quantity(socks, 8), { n: 6, short: 2 }); assert.deepEqual(quantity(socks, 0), { n: 1, short: 0 }); assert.deepEqual(quantity({ count: 4 }, 3), { n: 1, short: 0 })
   const t = fold([...upTo('obs2'), { ...plan, nights: 3, qty: { a: 3 }, wear: ['stand'] }, { id: 'q', kind: 'trip.qty', trip: 't', item: 'a', n: 1 }, { id: 'w', kind: 'trip.wear', trip: 't', item: 'stand', on: false }]).get('t'); assert.equal(t.nights, 3); assert.deepEqual(t.qty, {}); assert.equal(t.wear.size, 0)
+})
+test('a lent or lost thing gets a free one of the same kind', () => {
+  const at = n => `2026-12-27T0${n}:00:00Z`, item = (id, more) => ({ id: 'i' + id, at: at(1), kind: 'item.add', item: id, label: id, look: 'light', category: 'L', ...more }), seen = (id, place, n = 2) => ({ id: 's' + id + n, at: at(n), kind: 'seen', item: id, place })
+  const log = [{ id: 'r', at: at(1), kind: 'place.add', place: 'home', parent: null, label: 'H' }, { id: 'w', at: at(1), kind: 'place.add', place: 'who', parent: null, label: 'Саша', type: 'person' }, item('a'), item('b'), item('c'), item('d', { category: 'other' }), seen('a', 'home'), seen('b', 'home'), seen('c', 'who'), seen('d', 'home'), seen('a', 'who', 3), { id: 't', at: at(4), kind: 'trip.plan', trip: 't', title: 'T', need: ['a'] }]
+  const run = l => { const inv = project(l), all = [...fold(l).values()]; return { inv, t: all[0], all } }; let r = run(log); assert.deepEqual(trouble(r.inv, r.t, 'a'), { what: 'lent', who: 'Саша' }); assert.deepEqual(substitutes(r.inv, r.t, 'a'), ['b'])
+  r = run([...log, { id: 'x', at: at(5), kind: 'trip.plan', trip: 'u', title: 'U', need: ['b'] }, { id: 'y', at: at(6), kind: 'trip.depart', trip: 'u', leg: 'out', took: ['b'] }]); assert.deepEqual(substitutes(r.inv, r.t, 'a', r.all), []); assert.equal(trouble(r.inv, r.t, 'b', r.all).what, 'away')
+  r = run([...log, seen('a', 'home', 7), { id: 'z', at: at(8), kind: 'absent', item: 'a', place: 'home' }]); assert.equal(trouble(r.inv, r.t, 'a').what, 'lost')
 })

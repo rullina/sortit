@@ -6,16 +6,19 @@ import { openHome } from './home.js'
 import { connect } from './cloud.js'
 import { Arrange, draftEvents } from './views/arrange.js'
 import { Shoot, startPlan } from './views/shoot.js'
+import { openPhotos } from './photos.js'
 import { Round } from './views/round.js'
 import { arrange, facts } from '../scene/arrange.js'
 import { shoots } from '../scene/shoot.js'
+import { finished, finishOf, mergeFinish } from '../scene/finish.js'
+import { savePicture } from './files.js'
 import { left, things } from './format.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
 import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
 import { HomeView } from './views/home.js'
 import { ThingsView } from './views/things.js'
-import { TripsView } from './views/trips.js'
+import { TripsView, quick } from './views/trips.js'
 import { WiresView } from './views/wires.js'
 import { OrderView } from './views/order.js'
 import { pathLabel, within, locate } from '../inventory/index.js'
@@ -30,7 +33,7 @@ const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
-  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
+  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [look, setLook] = useState(() => local.read('sortit.finish.v1' + suffix)), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
   const { inv, trips, kits, gear, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
@@ -60,16 +63,18 @@ function Site({ home, store, suffix, was }) {
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
+  const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
   const app = {
     store, cloud: status.cloud, inv, trips, kits, gear, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
-    startDraft: () => { setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => {
-      const now = viewer.draftState().changes, any = Object.keys(now).length > 0; let next = variant
-      if (keep === 'real') { if (!send(draftEvents(app, now), 'Так и записано: мебель стоит здесь')) return; next = null } else if (keep === 'variant') next = any ? now : null
-      viewer.stopDraft(next); setVariant(next); local.write('sortit.variant.v1' + suffix, next); setDraft(null); if (keep === 'variant') say(any ? 'Вариант показан. Настоящая расстановка осталась в записях.' : 'Мебель снова на настоящих местах')
-    }, resetDraft: () => viewer.startDraft(null),
-    startRound: () => { go('order'); setRound(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
+    paint, wear, tryLook, setTryLook, look, startDraft: () => { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => {
+      const now = viewer.draftState().changes, any = Object.keys(now).length > 0, looks = Object.entries(tryLook || {}).filter(([r, v]) => ['wall', 'floor'].some(k => v[k] && v[k] !== paint[r]?.[k])); let next = variant, nextLook = look
+      if (keep === 'real') { if (!send([...draftEvents(app, now), ...looks.map(([room, v]) => ({ kind: 'finish.set', room, ...v }))], 'Так и записано: дома теперь так')) return; next = null; nextLook = null } else if (keep === 'variant') { next = any ? now : null; nextLook = looks.length ? Object.fromEntries(looks) : null }
+      setTryLook(null); setLook(nextLook); local.write('sortit.finish.v1' + suffix, nextLook)
+      viewer.stopDraft(next); viewer.focus({ all: true }); setVariant(next); local.write('sortit.variant.v1' + suffix, next); setDraft(null); if (keep === 'variant') say(any || looks.length ? 'Вариант показан. Настоящая квартира осталась в записях.' : 'Всё снова как на самом деле')
+    }, resetDraft: () => { setTryLook({}); viewer.startDraft(null) }, picture: () => savePicture(app, shoot ? shoot.title || 'Кадр' : 'Квартира'),
+    filter, showThings: f => { setFilter(f); go('things') }, quick: () => quick(app), ask, askLine: text => setAsk({ text }), startRound: () => { go('order'); setRound(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
     onPick: f => { pickers.current = f }
   }
   // selection is always visible in the scene
@@ -78,14 +83,14 @@ function Site({ home, store, suffix, was }) {
   useEffect(() => { viewer && viewer.setInset(draft || shoot ? [70, 360, 16, 16] : [70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab, !!draft, !!shoot])
   useEffect(() => {
     const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (shoot) shoot.through ? setShoot({ ...shoot, through: false }) : app.stopShoot(); else if (draft) app.stopDraft(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
+    const q = () => quick(app); addEventListener('keydown', k); addEventListener('sortit-quick', q); return () => { removeEventListener('keydown', k); removeEventListener('sortit-quick', q) }
   })
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
   const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
-    <${Stage} layout=${layout} variant=${draft ? undefined : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
+    <${Stage} layout=${layout} finish=${skin} variant=${draft ? undefined : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top"><div class="logo">sortit<i></i></div>
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => go(id)}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
@@ -103,15 +108,15 @@ const Custom = ({ body, onClose }) => body(onClose)
 function Dock({ app }) {
   const { viewer, tab, variant } = app, [mode, setMode] = useState(viewer.mode), change = m => { viewer.setMode(m); setMode(m) }
   return html`<div class=${`dock ${tab === 'things' ? 'wide' : ''}`}><div class="glass" role="group" aria-label="Вид"><button aria-pressed=${mode === 'iso'} onClick=${() => change('iso')}>Объём</button><button aria-pressed=${mode === 'top'} onClick=${() => change('top')}>Сверху</button></div>
-    <div class="glass"><button aria-label="Приблизить" onClick=${() => viewer.zoom(0.75)}><${Icon} n="plus" s=${16} /></button><button aria-label="Отдалить" onClick=${() => viewer.zoom(1.33)}><${Icon} n="minus" s=${16} /></button>${mode === 'iso' && html`<button aria-label="Повернуть" onClick=${() => viewer.spin(Math.PI / 4)}><${Icon} n="turn" s=${16} /></button>`}<button aria-label="Вся квартира" onClick=${() => viewer.focus({ all: true })}>${tab === 'things' ? html`<${Icon} n="home" s=${16} />` : 'Вся квартира'}</button></div>
-    ${tab === 'home' && mode === 'iso' && !app.shoot && html`<div class="glass"><button onClick=${() => app.startShoot()}><${Icon} n="camera" s=${16} /><span>Съёмка<span class="long"> дома</span></span></button></div><div class="glass"><button onClick=${app.startDraft}><${Icon} n="sofa" s=${16} /><span>${variant ? 'Вариант' : 'Расставить'}<span class="long">${variant ? ' расстановки' : ' мебель'}</span></span></button></div>`}</div>`
+    <div class="glass"><button aria-label="Приблизить" onClick=${() => viewer.zoom(0.75)}><${Icon} n="plus" s=${16} /></button><button aria-label="Отдалить" onClick=${() => viewer.zoom(1.33)}><${Icon} n="minus" s=${16} /></button>${mode === 'iso' && html`<button aria-label="Повернуть" onClick=${() => viewer.spin(Math.PI / 4)}><${Icon} n="turn" s=${16} /></button>`}<button aria-label="Вся квартира" title="Вся квартира" onClick=${() => viewer.focus({ all: true })}><${Icon} n="home" s=${16} /></button>${tab !== 'things' && html`<button aria-label="Сохранить картинку" title="Сохранить картинку" onClick=${app.picture}><${Icon} n="save" s=${16} /></button>`}</div>
+    ${tab === 'home' && mode === 'iso' && !app.shoot && html`<div class="glass"><button onClick=${() => app.startShoot()}><${Icon} n="camera" s=${16} /><span>Съёмка<span class="long"> дома</span></span></button></div><div class="glass"><button onClick=${app.startDraft}><${Icon} n="sofa" s=${16} /><span>${variant || app.look ? 'Вариант' : 'Расставить'}<span class="long">${variant || app.look ? ' квартиры' : ' мебель'}</span></span></button></div>`}</div>`
 }
 
 const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
 const store = createStore({ read: () => localStorage.getItem(KEY + suffix), write: v => localStorage.setItem(KEY + suffix, v) })
 if (store.fresh) { try { const raw = localStorage.getItem(KEY + suffix); if (raw) localStorage.setItem(KEY + suffix + '.broken', raw) } catch { /* nothing to rescue */ } }
 if (store.fresh) store.replace(seedEvents(home.seed))
-window.sortit = store
+window.sortit = store; openPhotos(home.layout.id || 'home')
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
 fit(); addEventListener('resize', fit)

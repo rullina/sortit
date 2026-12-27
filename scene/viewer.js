@@ -50,18 +50,19 @@ export function createViewer(host, options = {}) {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4, spanXZ * 4), new THREE.ShadowMaterial({ opacity: 0.6, color: '#02040c' })); sh.rotation.x = -Math.PI / 2; sh.position.copy(centre).setY(-0.235); sh.receiveShadow = true; scene.add(sh) }
 
   // ---- floors, walls, doors
-  const floors = [], tall = []
+  const floors = [], tall = []; let skin = layout // the finish may change, the shape does not
+  const floorOf = r => { const f = new Kit(); r.rects.forEach(([a, b, c, d]) => f.box(c - a, 0.02, d - b, [(a + c) / 2, -0.02, (b + d) / 2], r.floor || 'planks_oak', { r: 0 })); const g = f.group(); g.traverse(o => { o.userData.room = r.id }); return g }
   { const k = new Kit()
     layout.rooms.forEach(r => r.rects.forEach(([a, b, c, d]) => k.box(c - a + 0.24, 0.2, d - b + 0.24, [(a + c) / 2, -0.225, (b + d) / 2], 'slab', { r: 0 })))
     for (const g of layout.gaps || []) { const [a, b, c, d] = g.r; k.box(c - a, 0.02, d - b, [(a + c) / 2, -0.017, (b + d) / 2], g.mat || 'oak', { r: 0 }) }
     const rest = k.group(); wallsG.add(rest)
-    for (const r of layout.rooms) { const f = new Kit(); r.rects.forEach(([a, b, c, d]) => f.box(c - a, 0.02, d - b, [(a + c) / 2, -0.02, (b + d) / 2], r.floor || 'planks_oak', { r: 0 })); const g = f.group(); g.traverse(o => { o.userData.room = r.id }); floors.push(g); wallsG.add(g) } }
+    for (const r of layout.rooms) { const g = floorOf(r); floors.push(g); wallsG.add(g) } }
   let capN = 0
   function wallPiece(k, w, top) { // everything of one wall up to height `top`
     const [a, b, c, d] = w.r, alongX = c - a >= d - b, len = alongX ? c - a : d - b, th = alongX ? d - b : c - a, mats = Array.isArray(w.mat) ? w.mat : [w.mat || 'plaster', w.mat || 'plaster']
     const put = (from, to, y0, y1) => { // two leaves, so that each room keeps its own wallpaper
       const h = Math.min(y1, top) - y0; if (h <= 0.001 || to - from <= 0.001) return
-      ;[-1, 1].forEach((s, i) => { const m = (from + to) / 2, off = s * th / 4; if (alongX) k.box(to - from, h, th / 2, [a + m, y0, (b + d) / 2 + off], mats[i], { r: 0 }); else k.box(th / 2, h, to - from, [(a + c) / 2 + off, y0, b + m], mats[i], { r: 0 }) })
+      ;[-1, 1].forEach((s, i) => { let u = from; for (const [end, mat] of Array.isArray(mats[i]) ? mats[i] : [[len, mats[i]]]) { const v = Math.min(to, end); if (v - u < 0.001) continue; const m = (u + v) / 2, off = s * th / 4; if (alongX) k.box(v - u, h, th / 2, [a + m, y0, (b + d) / 2 + off], mat, { r: 0 }); else k.box(th / 2, h, v - u, [(a + c) / 2 + off, y0, b + m], mat, { r: 0 }); u = v } })
     }
     const cap = (from, to, y) => { const m = (from + to) / 2, e = 0.006 + 0.00015 * (capN++ % 30); if (alongX) k.box(to - from + 0.012, 0.012 + e, th + 0.012, [a + m, y - 0.004, (b + d) / 2], 'cut', { r: 0 }); else k.box(th + 0.012, 0.012 + e, to - from + 0.012, [(a + c) / 2, y - 0.004, b + m], 'cut', { r: 0 }) }
     const wins = [...(w.windows || [])].sort((p, q) => p.from - q.from); let x = 0
@@ -75,13 +76,12 @@ export function createViewer(host, options = {}) {
     }
     put(x, len, 0, top); if (len > x) cap(x, len, top)
   }
-  let lowG = null; const leaves = []
+  let lowG = null; const leaves = [], isLow = w => (w.h ?? LOW) <= LOW + 0.01, raise = w => { const cut = new Kit(), full = new Kit(); wallPiece(cut, w, LOW); wallPiece(full, w, w.h); return { cut: cut.group(), full: full.group() } }
   { const low = new Kit()
     layout.walls.forEach((w, i) => {
       const h = w.h ?? LOW
-      if (h <= LOW + 0.01) { wallPiece(low, w, h); return }
-      const cut = new Kit(), full = new Kit(); wallPiece(cut, w, LOW); wallPiece(full, w, h)
-      const [a, b, c, d] = w.r, mid = V((a + c) / 2, 0, (b + d) / 2), out = c - a >= d - b ? V(0, 0, mid.z < centre.z ? -1 : 1) : V(mid.x < centre.x ? -1 : 1, 0, 0), T = { id: w.id || 'w' + i, cut: cut.group(), full: full.group(), mid, out, up: 1, want: 1, h, with: [] }
+      if (isLow(w)) { wallPiece(low, w, h); return }
+      const [a, b, c, d] = w.r, mid = V((a + c) / 2, 0, (b + d) / 2), out = c - a >= d - b ? V(0, 0, mid.z < centre.z ? -1 : 1) : V(mid.x < centre.x ? -1 : 1, 0, 0), T = { id: w.id || 'w' + i, i, ...raise(w), mid, out, up: 1, want: 1, h, with: [] }
       wallsG.add(T.cut, T.full); T.cut.visible = false; tall.push(T)
     })
     for (const d of layout.doors || []) { // hinge, closed direction, opening angle
@@ -89,6 +89,15 @@ export function createViewer(host, options = {}) {
       const g = k.group(); g.position.set(d.at[0], 0, d.at[1]); g.rotation.y = ({ e: 0, n: 90, w: 180, s: 270 }[d.dir] + (d.open || 0)) * Math.PI / 180; wallsG.add(g); leaves.push(g)
     }
     lowG = low.group(); wallsG.add(lowG) }
+
+  const free = g => { wallsG.remove(g); g.traverse(o => o.geometry && o.geometry.dispose()) }
+  function setFinish(next) { // other paint and other floors in the same rooms
+    if (next === skin) return; const was = skin, other = (a, b) => JSON.stringify(a) !== JSON.stringify(b); skin = next
+    next.rooms.forEach((r, i) => { if (r.floor !== was.rooms[i].floor) { free(floors[i]); floors[i] = floorOf(r); wallsG.add(floors[i]) } })
+    const changed = next.walls.map((w, i) => other(w.mat, was.walls[i].mat)); if (changed.some((c, i) => c && isLow(next.walls[i]))) { const k = new Kit(); next.walls.filter(isLow).forEach(w => wallPiece(k, w, w.h ?? LOW)); free(lowG); lowG = k.group(); wallsG.add(lowG) }
+    for (const T of tall) if (changed[T.i]) { const g = raise(next.walls[T.i]); g.cut.visible = T.cut.visible; g.full.visible = T.full.visible; g.full.scale.copy(T.full.scale); free(T.cut); free(T.full); Object.assign(T, g); wallsG.add(T.cut, T.full) }
+    if (inner && changed.some(Boolean)) { free(inner); inner = null; if (through) dress(true) } setEnv(0.35); shadows()
+  }
 
   // ---- furniture
   const furniture = new Map(), slots = new Map(); let draft = null
@@ -199,7 +208,7 @@ export function createViewer(host, options = {}) {
   let shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
   const plan3 = (p, y) => V(p[0], y, p[1])
   function innerWalls() { // indoors walls are full height, with a ceiling: the camera must not look over them
-    const k = new Kit(), H = Math.max(TALL, ...layout.walls.map(w => w.h || 0)); layout.walls.forEach(w => { if ((w.h ?? LOW) <= LOW + 0.01) wallPiece(k, w, H) }); for (const { r: [a, b, c, d] } of layout.gaps || []) k.box(c - a, H - 2.05, d - b, [(a + c) / 2, 2.05, (b + d) / 2], 'plaster', { r: 0 })
+    const k = new Kit(), H = Math.max(TALL, ...layout.walls.map(w => w.h || 0)); skin.walls.forEach(w => { if (isLow(w)) wallPiece(k, w, H) }); for (const { r: [a, b, c, d] } of layout.gaps || []) k.box(c - a, H - 2.05, d - b, [(a + c) / 2, 2.05, (b + d) / 2], 'plaster', { r: 0 })
     const g = k.group(), c = new Kit(); layout.rooms.forEach(r => r.rects.forEach(([a, b, e, d]) => c.box(e - a + 0.24, 0.04, d - b + 0.24, [(a + e) / 2, H, (b + d) / 2], 'white', { r: 0 }))); const top = c.group(); top.traverse(o => { o.castShadow = false }); g.add(top); g.visible = false; wallsG.add(g); setEnv(0.35); return g
   }
   function dress(on) { // the home as the shooting camera sees it, and back
@@ -372,6 +381,14 @@ export function createViewer(host, options = {}) {
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
     spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && furniture.has(id)) { draft.pick = id; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
     at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
+    setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
+      const end = performance.now() + 8000; while (n < samples && performance.now() < end) await new Promise(r => setTimeout(r, 60))
+      return new Promise((yes, no) => requestAnimationFrame(() => {
+        if (n > 6) { outMat.uniforms.a.value = base.texture; outMat.uniforms.k.value = Math.min(1, (n - 6) / 18); pass(outMat, null) } else plain()
+        const k = renderer.getPixelRatio(), [t, r, b, l] = inset, q = through ? [finder.offsetLeft, finder.offsetTop, finder.offsetWidth, finder.offsetHeight] : [l, t, host.clientWidth - l - r, host.clientHeight - t - b], c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k)
+        c.getContext('2d').drawImage(canvas, q[0] * k, q[1] * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height); c.toBlob(x => x ? yes(x) : no(new Error('empty')), 'image/png')
+      }))
+    },
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
     stats: () => ({ gpu, n, sharp, pace, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }), redraw: touch,
     dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }

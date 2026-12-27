@@ -1,5 +1,5 @@
 // Cards on the right: one thing, one place, one room.
-import { html, useApp, useState, Icon, Btn, Section, Empty } from '../ui.js'
+import { html, useApp, useEffect, useRef, useState, Icon, Btn, Section, Empty } from '../ui.js'
 import { locate, history, contents, childrenOf, partsOf, attachedTo, atHome, chain } from '../../inventory/index.js'
 import { when, things, num, count } from '../format.js'
 import { currentLeg, due } from '../../trips/index.js'
@@ -15,6 +15,7 @@ export function ItemCard({ id }) {
   const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
     <${Back} title=${i.label} sub=${[i.category, i.count > 1 && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
+    <${Photo} id=${id} label=${i.label} />
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
     ${old && !l.doubt && html`<div class="note">Запись старая. Если увидите вещь, подтвердите место.</div>`}
@@ -29,6 +30,14 @@ export function ItemCard({ id }) {
     ${!!hist.length && html`<${Section} title="История" aside=${hist.length > 4 && html`<button class="link" onClick=${() => setAll(!all)}>${all ? 'Короче' : `Все ${hist.length}`}</button>`}><ul class="hist">${hist.slice(0, all ? 99 : 4).map(s => html`<li key=${s.id}><span>${app.path(s.place) || 'место убрано'}<br /><small>${when(s.timed ? s.at : null, now)}${s.kind === 'packed' ? ' · в сумку' : ''}</small></span></li>`)}</ul></${Section}>`}
   </${Panel}>`
 }
+function Photo({ id, label }) { // pick, drop or paste a picture
+  const app = useApp(), file = useRef(), [over, setOver] = useState(false), url = photoOf(id); usePhotos()
+  const take = async f => { if (!f) return; const bad = await keepPhoto(id, f); app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok') }
+  useEffect(() => { const p = e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); take(f) } }; addEventListener('paste', p); return () => removeEventListener('paste', p) }, [id])
+  if (!canKeep()) return ''
+  const drop = { onDragOver: e => { e.preventDefault(); setOver(true) }, onDragLeave: () => setOver(false), onDrop: e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]) } }
+  return html`<div class=${`photo ${over ? 'over' : ''}`} ...${drop}>${url ? html`<img src=${url} alt=${`Фото: ${label}`} /><div class="acts"><button class="mini" aria-label="Заменить фото" title="Заменить фото" onClick=${() => file.current.click()}><${Icon} n="edit" s=${15} /></button><button class="mini" aria-label="Убрать фото" title="Убрать фото" onClick=${() => dropPhoto(id)}><${Icon} n="trash" s=${15} /></button></div>` : html`<button class="add" onClick=${() => file.current.click()}><${Icon} n="camera" s=${16} /><span>Добавить фото<small>Или перетащите сюда. Останется в этом браузере.</small></span></button>`}<input type="file" accept="image/*" hidden ref=${file} onChange=${e => { take(e.target.files[0]); e.target.value = '' }} /></div>`
+}
 export function PlaceCard({ id }) {
   const app = useApp(), { inv, now } = app, p = inv.places.get(id); if (!p) return html`<${Panel} label="Место"><${Back} title="Этого места больше нет" /></${Panel}>`
   const kids = childrenOf(inv, id), here = contents(inv, id), lives = [...inv.items.values()].filter(i => i.home === id && !i.retired && locate(inv, i.id)?.place !== id), room = app.layout.rooms.some(r => r.id === id), up = chain(inv, id)[1]
@@ -42,6 +51,7 @@ export function PlaceCard({ id }) {
   </${Panel}>`
 }
 import { Modal, Picker } from '../ui.js'
+import { canKeep, dropPhoto, keepPhoto, photoOf, usePhotos } from '../photos.js'
 import { askLoan, backHome, giveBack, loans } from './loans.js'
 function PutHere({ place, onClose }) {
   const app = useApp(), { inv } = app, options = [...inv.items.values()].filter(i => !i.retired && locate(inv, i.id)?.place !== place).map(i => ({ id: i.id, label: i.label, hint: app.path(locate(inv, i.id)?.place) || 'место неизвестно' }))

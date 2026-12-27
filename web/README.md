@@ -19,6 +19,9 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `capture/plan.js` reads a trip told in one phrase: date, nights, stops, kits. The form shows what was understood before anything is saved.
 - `views/round.js` walks shelf by shelf through the home to write down real things. It stops and continues anywhere: progress is the `zone.checked` events.
 - `views/loans.js` keeps what is with other people and what belongs to them. A person is a place of type `person`, a borrowed thing has an `owner`, both may have `due`.
+- `views/trips.js` also has the quick way out: «Выхожу» opens a short trip from the set `daily`. When a needed thing is lent, away or lost, the trip offers what can go instead.
+- `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded and are not part of the backup.
+- `files.js` hands over the backup and the picture of the home.
 - `bag.js` asks `packing/solver.js` for a layout in a worker. Dimensions in the example are typical, so a layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
 - `cloud.js` keeps a second copy when the page is opened as a private Claude artifact. Elsewhere it does nothing.
 
@@ -30,7 +33,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # ten browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # twelve browser scenarios, needs Playwright
 ```
 
 ## Known limits
