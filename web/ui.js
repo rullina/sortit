@@ -21,6 +21,23 @@ export const Btn = ({ kind = 'soft', icon, children, class: c = '', ...p }) => h
 export const Section = ({ title, aside, children }) => html`<section class="sec">${title && html`<header><h3>${title}</h3>${aside}</header>`}${children}</section>`
 export const Empty = ({ children }) => html`<p class="muted">${children}</p>`
 
+export function Licenses() {
+  const [open, show] = useState(false), box = useRef()
+  useLayoutEffect(() => { if (open) box.current?.focus() }, [open])
+  const text = document.querySelector('body > pre[hidden]')?.textContent
+  return html`<div class="form" lang="en">
+    <button type="button" class="link" aria-expanded=${open} onClick=${() => show(!open)}>Third-party licenses</button>
+    ${open && (text
+      ? html`<textarea ref=${box} readOnly rows="10" aria-label="Third-party licenses" value=${text}></textarea>`
+      : html`<div class="bar">
+          <a class="link" target="_blank" rel="noopener noreferrer" href="./vendor/LICENSES.txt">Preact and htm</a>
+          <a class="link" target="_blank" rel="noopener noreferrer" href="../scene/vendor/THREE-LICENSE.txt">Three.js, Earcut and LTC</a>
+          <a class="link" target="_blank" rel="noopener noreferrer" href="./fonts/OFL.txt">Manrope</a>
+          <a class="link" target="_blank" rel="noopener noreferrer" href="../scene/props/LICENSE.txt">Room props</a>
+        </div>`)}
+  </div>`
+}
+
 export function Modal({ title, onClose, children, wide }) {
   const box = useRef()
   useEffect(() => { const was = document.activeElement; (box.current.querySelector('input,select,textarea,button:not(.close)') || box.current).focus(); const k = e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } if (e.key === 'Tab') { const f = [...box.current.querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled && x.offsetParent); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { f.at(-1).focus(); e.preventDefault() } else if (!e.shiftKey && document.activeElement === f.at(-1)) { f[0].focus(); e.preventDefault() } } }; document.addEventListener('keydown', k, true); return () => { document.removeEventListener('keydown', k, true); was && was.focus && was.focus() } }, [])

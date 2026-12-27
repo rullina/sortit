@@ -12,4 +12,7 @@ mkdirSync(path.join(out, 'packing')); for (const f of ['things.js', 'solver.js',
 let page = readFileSync(path.join(root, 'web/index.html'), 'utf8').replaceAll('"./', '"./web/').replaceAll('"../', '"./')
 rmSync(path.join(out, 'web/index.html'))
 if (home) { mkdirSync(path.join(out, 'home')); writeFileSync(path.join(out, 'home/home.js'), 'window.SORTIT_HOME = ' + readFileSync(home, 'utf8') + '\n'); page = page.replace('<script type="importmap">', '<script src="./home/home.js"></script>\n<script type="importmap">') }
+const notices = ['web/vendor/LICENSES.txt', 'scene/vendor/THREE-LICENSE.txt', 'web/fonts/OFL.txt', 'scene/props/LICENSE.txt']
+  .map(file => readFileSync(path.join(out, file), 'utf8').replaceAll('\r\n', '\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;')).join('\n')
+page = page.replace('</body>', () => '<pre hidden>' + notices + '</pre>\n</body>')
 writeFileSync(path.join(out, 'index.html'), page)
