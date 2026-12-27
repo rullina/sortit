@@ -10,7 +10,6 @@ export async function connect(store, db, { device, aside, started = nothing, aga
   const fail = e => { dead = e && e.code === 'revoked' || e && e.code === 'not_granted'; onState('error', e); clearTimeout(timer); if (!dead) { timer = setTimeout(retry, again); timer.unref?.() } }
   const parts = gen => db.collection(`gens/${gen}/parts`), queue = f => { busy = busy.then(f).catch(fail); return busy }
   function acceptForeign(events, gen) {
-    if (events.some(e => !e?.id || !e.kind)) return false
     const previous = own() && store.export()
     applying = true
     try {
@@ -31,7 +30,14 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     if (following === gen) return; stop && stop(); following = gen; docs = new Map(); sure = false
     stop = parts(gen).onSnapshot(s => {
       if (gen !== following || dead) return
-      docs = new Map(s.docs.map(d => [d.id, d.data().events || []])); const all = [...docs.values()].flat()
+      const entries = s.docs.map(d => [d.id, d.data()?.events])
+      if (entries.some(([, events]) => !Array.isArray(events) || events.some(e => !e?.id || !e.kind))) {
+        sure = false
+        onState('error', new Error('Invalid event batch'))
+        return
+      }
+      docs = new Map(entries)
+      const all = [...docs.values()].flat()
       if (gen !== store.gen) {
         if (s.metadata.fromCache || !all.length) return
         if (!acceptForeign(all, gen)) { sure = false; onState('error', new Error('Replacement was not saved')); return }
@@ -48,9 +54,10 @@ export async function connect(store, db, { device, aside, started = nothing, aga
       if (store.trouble || !sure || following !== store.gen) return; let n = 0; while (docs.has(`${device}-${n + 1}`)) n++
       const mine = `${device}-${n}`, there = new Set([...docs.values()].flat().map(e => e.id)), gen = store.gen, rest = store.log.filter(e => !there.has(e.id)); let body = [...docs.get(mine) || []], size = JSON.stringify(body).length
       if (!rest.length) return onState('saved'); onState('saving')
-      const write = async () => { const id = `${device}-${n}`; await parts(gen).doc(id).set({ events: body }); if (following === gen) docs.set(id, body) }
+      const current = () => !dead && sure && !store.trouble && following === gen && store.gen === gen
+      const write = async () => { if (!current()) return; const id = `${device}-${n}`; await parts(gen).doc(id).set({ events: body }); if (following === gen) docs.set(id, body) }
       for (const [i, e] of rest.entries()) { if (size > FULL) { if (i) await write(); n++; body = []; size = 0 } body.push(e); size += JSON.stringify(e).length }
-      await write(); onState('saved')
+      await write(); if (current()) onState('saved')
     })
   }
   const begin = () => queue(async () => { // the first real record, or a deliberate fresh start
@@ -68,5 +75,5 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     if (typeof gen !== 'string' || !gen || gen.includes('/')) { onState('error', new Error('Invalid generation')); return }
     head = gen; if (waiting()) begin(); else follow(head)
   }, fail)
-  return () => { clearTimeout(timer); off(); unhead(); stop && stop() }
+  return () => { dead = true; clearTimeout(timer); off(); unhead(); stop && stop() }
 }

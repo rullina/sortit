@@ -66,7 +66,7 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => { const u = store.undo(); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
@@ -170,8 +170,20 @@ if (!store.trouble) { // migrate both halves together, only after a durable rece
 if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
 // One recovery copy. Never overwrite it if the previous value cannot be read for rollback.
 const here = key + '.here'
+let recoveryReadable = true
 const aside = {
-  read: () => local.read(here),
+  read() {
+    // An unreadable copy cannot serve as the rollback value for a replacement.
+    recoveryReadable = false
+    try {
+      const raw = localStorage.getItem(here), copy = JSON.parse(raw)
+      if (raw === null || typeof copy === 'string') {
+        recoveryReadable = true
+        return copy
+      }
+    } catch { /* keep the previous copy intact */ }
+    return undefined
+  },
   put(text) {
     try {
       if (text == null) localStorage.removeItem(here)
@@ -181,6 +193,7 @@ const aside = {
   },
   keep() {
     if (!store.log.some(e => !String(e.id).startsWith('seed-'))) return true
+    if (!recoveryReadable) return false
     try {
       const previous = JSON.parse(localStorage.getItem(here))
       return (previous == null || typeof previous === 'string') && aside.put(store.export())
