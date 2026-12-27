@@ -28,20 +28,26 @@ function normalize(items) {
   for (const n of nodes) {
     if (n.inside === undefined) continue
     n.parent = byId.get(n.inside)
-    if (n.parent) n.parent.count++
-    else n.reason ||= 'host'
+    if (!n.parent) n.reason ||= 'host'
+    else if (++n.parent.count === 2) n.parent.row = [0n,0n,0n]
   }
   const queue = nodes.filter(n => !n.count)
   for (const n of queue) {
     const p = n.parent
     if (n.box.fragile && !n.box.protected) n.reason ||= 'protection'
+    // A shared axis gives a constructive aligned row. Other arrangements remain unknown.
+    if (!n.reason && n.row && !n.row.some((sum,i) => sum <= BigInt(n.box.sizeMm[i])))
+      n.reason = 'no aligned row witness'
     if (!p) continue
     if (!n.reason && !p.reason) {
       const [w,d,h] = n.box.sizeMm, [W,D,H] = p.box.sizeMm
       p.occupied += volume(n.box.sizeMm)
-      if (h > H || !((w <= W && d <= D) || (n.box.turn && w <= D && d <= W)))
+      // Only a sole child may need a local swap. Siblings must fit as declared.
+      const canSwap = !p.row && n.box.turn && w <= D && d <= W
+      if (h > H || !((w <= W && d <= D) || canSwap))
         n.reason = 'child bounds'
       else if (p.occupied > volume(p.box.sizeMm)) p.reason = 'contents volume'
+      else if (p.row) for (let i = 0; i < 3; i++) p.row[i] += BigInt(n.box.sizeMm[i])
     }
     if (n.reason) p.reason ||= 'unresolved contents'
     else if (!p.reason) {
@@ -49,6 +55,8 @@ function normalize(items) {
       if (!positive(p.box.massG)) p.reason = 'mass'
       p.box.fragile ||= n.box.fragile
       p.box.first ||= n.box.first
+      // A fixed descendant locks every ancestor, including containment bounds above it.
+      p.box.turn &&= n.box.turn
     }
     if (!--p.count) queue.push(p)
   }

@@ -113,6 +113,51 @@ assert.deepEqual(check(nested,'partial',[grip]).nested,[])
 let host
 check(nested,'partial',ctx => { host = ctx.items.find(n => n.id === 'case'); return [] })
 assert.ok(host.first && host.fragile && host.massG === 500)
+// Reproduce both containment failures in one run. Preserve every ID even on rejection.
+const cube = [100,100,100], tall = [60,100,30], wide = [100,60,30]
+const container = (innerMm,...items) => ({
+  id:'container',innerMm,openingMm:innerMm.slice(0,2),limitG:100*items.length,items
+})
+const owner = (sizeMm,turn=false) => box('host',{sizeMm,turn,protected:true})
+const child = (id,sizeMm,turn=false,inside='host') =>
+  box(id,{sizeMm,turn,inside,protected:true,fragile:true})
+const siblings = (...sizes) => container(cube,owner(cube),...sizes.map((s,i) => child('sib'+i,s)))
+const rotate = (...children) => container(tall,owner(wide,true),...children)
+const insideFixed = turn => container(tall,owner(tall),child('middle',wide,true),
+  child('leaf',[95,55,25],turn,'middle'))
+const middle = child('middle',[95,55,25],true)
+const leaf = turn => child('leaf',[90,50,20],turn,'middle')
+const inCube = [piece('host',0,0,0,...cube)], inTall = [piece('host',0,0,0,...tall)]
+const fixed = rotate(child('fixed',[95,55,25]))
+const probes = [
+  ['siblings +1 mm',siblings([50,100,100],[51,99,99]),inCube,'unresolved'],
+  ['siblings exact X',siblings([50,100,100],[50,99,99]),inCube,'candidate'],
+  ['siblings exact Y',siblings([100,45,100],[99,55,99]),inCube,'candidate'],
+  ['siblings exact Z',siblings([100,100,40],[99,99,60]),inCube,'candidate'],
+  ['three pairwise fits',siblings(...Array(3).fill([34,52,52])),inCube,'unresolved'],
+  ['three in one row',siblings(...Array(3).fill([33,52,52])),inCube,'candidate'],
+  ['valid grid outside row model',siblings(...Array(4).fill([50,50,100])),inCube,'unresolved'],
+  ['row needs individual swap',container(tall,owner(tall),child('x',[100,60,15],true),
+    child('y',[60,100,15])),inTall,'unresolved'],
+  ['forced host swap with fixed child',fixed,inTall,'invalid'],
+  ['no permitted swap',fixed,ctx => ctx.orientations(ctx.items[0]).length ? inTall : [],'partial'],
+  ['both turn',rotate(child('allowed',[95,55,25],true)),inTall,'candidate'],
+  ['fixed grandchild blocks root swap',rotate(middle,leaf(false)),inTall,'invalid'],
+  ['all descendants turn',rotate(middle,leaf(true)),inTall,'candidate'],
+  ['fixed grandchild blocks middle swap',insideFixed(false),inTall,'unresolved'],
+  ['single child can swap',insideFixed(true),inTall,'candidate'],
+  ['fixed child fits without swap',container(wide,...fixed.items),[piece('host',0,0,0,...wide)],'candidate']
+]
+const failures = []
+for (const [name,input,proposal,expected] of probes) {
+  const out = run(input,{ms:500},typeof proposal === 'function' ? proposal : () => proposal)
+  account(input,out)
+  if (out.status !== expected) failures.push({name,expected,actual:out.status,massG:out.massG})
+  else if (expected === 'candidate') assert.equal(out.massG,input.limitG)
+  else assert.equal(out.left.length,input.items.length)
+}
+assert.deepEqual(failures,[])
+console.log('Containment probes passed:',probes.length)
 const unknown = check(fixture('unknown'),'unresolved',[piece('cell',10,10,0,50,40,20)])
 assert.equal(unknown.left.length,5)
 assert.ok(unknown.left.some(n => n.id === 'host'))
