@@ -41,8 +41,16 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     merge(events) { const have = new Set(log.map(e => e.id)), extra = events.filter(e => e && e.id && !have.has(e.id)); if (!extra.length) return 0; const t = e => e.at || e.received || ''; log = [...log, ...extra].map((e, i) => [e, i]).sort((a, b) => t(a[0]) < t(b[0]) ? -1 : t(a[0]) > t(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]); save(); changed(); return extra.length },
     export: more => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log, ...more }, null, 1)
   }
+  // Reader starter data is only a preview. Preserve the original read status.
+  if (storage?.[readerPreview]) store.replace = events => {
+    if (first || log.length || !Array.isArray(events) || !events.length ||
+        !events.every(e => String(e?.id).startsWith('seed-'))) return
+    log = events; changed()
+  }
   return store
 }
+
+const readerPreview = Symbol('readerPreview')
 
 // Acquire before the first read. One writer per home keeps send() synchronous
 // without relying on a later storage event to recover an acknowledged write.
@@ -61,6 +69,7 @@ export async function createGuardedStore(storage, key, options = {}) {
   } catch { reason = 'writer-unavailable' }
 
   const store = createStore({
+    [readerPreview]: !!reason,
     read: () => storage.read(),
     write(text) {
       if (reason) throw new Error(reason)
@@ -83,11 +92,8 @@ export async function createGuardedStore(storage, key, options = {}) {
   store.undo = () => reason ? null : undo.call(store)
   store.merge = events => reason ? 0 : merge.call(store, events)
   if (replaceSafely) store.replaceSafely = (...args) => !reason && replaceSafely.apply(store, args)
-  // A fresh reader can display the example without racing the writer to seed disk.
-  store.replace = (events, as) => {
-    if (!reason || (store.fresh && !store.log.length && events.every(e => String(e.id).startsWith('seed-'))))
-      replace.call(store, events, as)
-  }
+  // Releasing an existing writer must also disable delayed startup callbacks.
+  if (!reason) store.replace = (...args) => { if (!reason) return replace.apply(store, args) }
   return store
 }
 
