@@ -110,7 +110,7 @@ function Site({ home, store, suffix, was }) {
   const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
-    <header class="top">${store.readOnly ? html`<button class="btn soft small" title=${REASONS[store.lockReason]} onClick=${() => setDialog({ type: "menu" })}>Только просмотр</button>` : html`<div class="logo">sortit<i></i></div>`}
+    <header class="top">${store.readOnly ? html`<button class="btn soft small" aria-label="Только просмотр" title=${readerNotice()} onClick=${() => setDialog({ type: "menu" })}><span><span>Только просмотр</span>${snapshot && html`<br /><small>${snapshot.short}</small>`}</span></button>` : html`<div class="logo">sortit<i></i></div>`}
       <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => { setFilter(null); go(id) }}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
       <${Command} />
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
@@ -125,12 +125,28 @@ function Site({ home, store, suffix, was }) {
 const movePiece = (s, id, at) => { if (!at) return s.pick === id ? s : { ...s, pick: id }; const p = s.plan; return { ...s, pick: id, dirty: true, plan: id === 'subject' || id === 'cam' ? { ...p, [id]: { ...p[id], pos: at } } : { ...p, lights: p.lights.map(l => l.id === id ? { ...l, pos: at } : l) } } }
 // The normal menu also changes the home outside the log. Readers get a local snapshot only.
 function ReaderMenu({ onClose }) {
-  const app = useApp(), { store } = app
+  const app = useApp()
+  const recover = e => {
+    e.preventDefault()
+    if (!snapshot?.raw) return
+    // A textarea could change line endings. Preserve the original text locally.
+    try {
+      const a = document.createElement('a')
+      if (!('download' in a)) throw new Error('Download unavailable')
+      const url = URL.createObjectURL(new Blob([snapshot.raw], { type: 'text/plain;charset=utf-8' }))
+      setTimeout(() => URL.revokeObjectURL(url), 5000)
+      a.download = 'sortit-raw-' + snapshot.iso.replaceAll(':', '-') + '.txt'
+      a.href = url
+      a.click()
+    } catch { app.say('Не удалось скачать исходный текст.', 'bad') }
+  }
   return html`<${Modal} title="Только просмотр" onClose=${onClose}>
-    <div class="form"><p class="note warm">${REASONS[store.lockReason]}</p>
-      ${store.fresh ? html`<p role="alert">Записи не загружены. Показан начальный список.</p>` : html`
-        <p>Копия текстом на момент открытия, без фото. Сохраните в файл вручную.</p>
-        <textarea rows="8" readOnly aria-label="Копия данных" value=${store.export()} onFocus=${e => e.target.select()}></textarea>
+    <div class="form"><p class="note warm">${readerNotice()}</p>
+      ${!snapshot?.copy ? html`<p role="alert">Сохранить записи из этого окна нельзя. Показанный список не выгружается.</p>
+        ${snapshot?.raw && html`<p>Исходный текст на ${snapshot.stamp} может быть повреждён и содержать личные данные. Храните его отдельно для восстановления.</p>
+          <a class="btn soft" href="#" onClick=${recover}>Скачать исходный текст (.txt)</a>`}` : html`
+        <p>Текст на ${snapshot.stamp} без фото и более поздних изменений. Сохраните его в отдельный файл.</p>
+        <textarea rows="8" readOnly aria-label="Копия данных" value=${snapshot.copy} onFocus=${e => e.target.select()}></textarea>
         <${Btn} onClick=${() => { onClose(); app.startJournal() }}>Журнал</${Btn}>`}
       <${Btn} onClick=${() => location.reload()}>Обновить страницу</${Btn}>
     </div></${Modal}>`
@@ -145,11 +161,14 @@ function Dock({ app }) {
 
 const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
 const key = KEY + suffix
+let snapshot
+const readerNotice = () => REASONS[store.lockReason] + ' ' + (snapshot?.warning || 'Обновите страницу.')
 async function openLog() {
-  let raw, blocked = false
+  let raw, opened, blocked = false
   const store = await createGuardedStore({
     read() {
       if (blocked) throw new Error('Unreadable log')
+      opened ||= new Date()
       return raw = localStorage.getItem(key)
     },
     write(text) {
@@ -158,15 +177,25 @@ async function openLog() {
       raw = text
     }
   }, key)
-  if (store.readOnly || raw === null) return store
-  if (!store.fresh && store.log.every(e => e?.id && e.kind)) {
-    try { if (store.view) return store } catch { /* legacy stores project on first use */ }
+  if (!store.readOnly) {
+    if (raw === null || !store.fresh && !store.trouble) return store
+    // Retain a malformed original once. Release before any provider, photo or UI work.
+    try {
+      if (raw != null && localStorage.getItem(key + '.broken') === null) localStorage.setItem(key + '.broken', raw)
+    } catch { /* the original remains untouched */ }
+    await store.releaseWriter()
   }
-  // Failed reads and unrecognized logs must survive the fallback, including later edits.
-  try {
-    if (raw != null && localStorage.getItem(key + '.broken') === null) localStorage.setItem(key + '.broken', raw)
-  } catch { /* the original remains untouched */ }
   blocked = true
+  const iso = opened.toISOString()
+  const short = opened.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
+  const stamp = opened.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'long' })
+  const copy = !store.fresh && !store.trouble ? store.export({ exported: iso }) : null
+  // Never substitute the starter, a recovery key or a new read for the captured string.
+  const recoverable = store.trouble === 'read' && typeof raw === 'string' && raw.trim() &&
+    !/[\uD800-\uDFFF]/u.test(raw) && !/\.(here|broken|started)$/.test(key)
+  const warning = copy ? `Снимок на ${stamp}. Автоматически не обновляется.`
+    : `Открыто ${stamp}. Записи не загружены. Показан начальный список.`
+  snapshot = { iso, short, stamp, copy, warning, raw: recoverable ? raw : null }
   return store
 }
 const store = await openLog()
@@ -186,7 +215,7 @@ if (!store.readOnly && !store.trouble) { // migrate both halves together, only a
     }
   } catch { /* keep both original keys for recovery */ }
 }
-if (store.readOnly) status.tell(REASONS[store.lockReason] + (store.fresh ? ' Записи не загружены. Показан начальный список.' : ''), 'bad')
+if (store.readOnly) status.tell(readerNotice(), 'bad')
 else if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
 // One recovery copy. Never overwrite it if the previous value cannot be read for rollback.
 const here = key + '.here'
