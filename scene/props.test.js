@@ -66,3 +66,12 @@ test('a low freestanding item clears the storage partition without changing shel
   assert.equal(focusElevation({ exact: false }), 0.5)
   assert.equal(focusElevation({ exact: true }), 0.62)
 })
+
+test('low floor destinations clear the wall without assigning a point to a coarse observation', () => {
+  const spot = { exact: true, p: { y: 0 } }
+  assert.equal(focusElevation(spot), 1.30)
+  assert.equal(focusElevation({ ...spot, exact: false }), 0.5)
+  assert.equal(focusElevation({ ...spot, p: { y: 0.4 } }), 0.62)
+  assert.equal(focusElevation({ ...spot, F: { f: { type: 'desk' } } }), 1.25)
+  assert.equal(focusElevation({ ...spot, foot: { y: 0 } }), 1.05)
+})
