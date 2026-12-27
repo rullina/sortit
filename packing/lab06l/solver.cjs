@@ -1,6 +1,7 @@
 'use strict'
 const {performance} = require('node:perf_hooks')
 const {run} = require('./core.cjs')
+const {tile} = require('./tile.cjs')
 
 const area = ({sizeMm:[w,d]}) => w*d
 const volume = item => area(item)*item.sizeMm[2]
@@ -51,7 +52,8 @@ function solve(input,{ms=50,seed=7}={}) {
         }
       }
     }
-    return best
+    if (best.length === items.length || stop()) return best
+    return tile({items,innerMm,x0,y0,limitG,orientations,canPlace,stop}) || best
   })
 }
 module.exports = {solve}
