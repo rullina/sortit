@@ -114,7 +114,11 @@ export const BUILD = {
     k.box(w, 0.1, d - 0.08, [0, 0, -0.03], 'ink', { r: 0 }); k.box(w, h - 0.14, d - 0.02, [0, 0.1, -0.01], m, { r: 0.003 }); k.box(w + 0.02, 0.04, d + 0.03, [0, h - 0.04, 0.012], f.top || 'cream', { r: 0.012 })
     for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * s, dr = i === (f.drawers ?? 1), rows = dr ? 3 : 1, rh = (h - 0.16) / rows
       for (let q = 0; q < rows; q++) { k.box(s - 0.012, rh - 0.012, 0.018, [x, 0.115 + q * rh, d / 2 - 0.018], m, { r: 0.006 }); if (f.panel !== false) k.box(s - 0.12, rh - (dr ? 0.07 : 0.14), 0.008, [x, 0.115 + q * rh + (dr ? 0.03 : 0.06), d / 2 - 0.006], f.wood2 || 'cherry2', { r: 0.003 }); pull(k, f.handle || 'ceramic', dr ? x : x + s * 0.36, dr ? 0.115 + (q + 0.5) * rh : h - 0.25, d / 2 + 0.018, dr) } }
-    if (f.hob != null) hob(k, f.hob * w, h)
+    if (f.hob != null) {
+      const x = f.hob * w
+      k.box(0.58, 0.008, 0.5, [x, h, 0], 'black', { r: 0.003 })
+      hob(k, x, h, [[-0.14, -0.11, 0.08], [0.14, -0.11, 0.1], [-0.14, 0.12, 0.1], [0.14, 0.12, 0.07]])
+    }
     if (f.sink != null) { const x = f.sink * w; k.box(0.66, 0.008, 0.46, [x, h, 0.02], 'steel', { r: 0.003 }); for (const a of [-0.15, 0.15]) k.box(0.27, 0.004, 0.36, [x + a, h + 0.007, 0.03], 'darkmetal', { r: 0 }); mixer(k, x, h, -0.18, 0.32) }
     if (f.clutter !== false) kettle(k, f, w, d, h)
     k.slot(f.place, [(f.free ?? 0.3) * w, h, 0], Math.min(0.7, w * 0.3), d - 0.16, 0.4)

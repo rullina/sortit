@@ -14,9 +14,8 @@ export function pull(k, mat, x, y, z, horizontal) {
   }
 }
 
-export function hob(k, x, h) {
-  k.box(0.58, 0.008, 0.5, [x, h, 0], 'black', { r: 0.003 })
-  for (const [a, b, r] of [[-0.14, -0.11, 0.08], [0.14, -0.11, 0.1], [-0.14, 0.12, 0.1], [0.14, 0.12, 0.07]]) {
+export function hob(k, x, h, zones) {
+  for (const [a, b, r] of zones) {
     k.lathe([[r, 0], [r - 0.003, 0]], [x + a, h + 0.009, b], 'grey')
   }
   for (let i = 0; i < 4; i++) k.cyl(0.008, 0.002, [x + i * 0.022 + 0.104, h + 0.008, 0.218], 'grey', { seg: 8 })
