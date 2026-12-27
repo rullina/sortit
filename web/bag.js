@@ -7,6 +7,7 @@ import { html, useEffect, useLayoutEffect, useRef, useState, Icon, Btn, Modal } 
 import { searchLane } from './bag-search.js'
 import { fit, loadOf, preview, request, status, visibility } from './bag-plan.js'
 import { scripts, viewer } from './bag-view.js'
+import { MeasureDialog } from './bag-measure-dialog.js'
 
 const src = f => window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href
 const load = scripts(src, document), getViewer = viewer(load, window, THREE)
@@ -31,12 +32,14 @@ export function BagView(props) {
 function BagPanel({ items, inside, bag: place }) {
   const [attempt, retry] = useState(0), [state, setState] = useState('busy'), [plan, setPlan] = useState(null)
   const [step, setStep] = useState(null), [play, setPlay] = useState(false)
+  const [measure, setMeasure] = useState(false), [available, setAvailable] = useState(false)
   useEffect(() => {
     let dead = false, lane
     setPlan(null); setState('busy'); setStep(null); setPlay(false)
     engine().then(async search => {
       if (dead) return
       lane = search
+      setAvailable(true)
       const spec = specOf(place, window.Catalog.BAGS), input = request(items, toPack)
       const r = input.things.length ? await lane.solve(spec, input.things, time(spec), attempt > 0) : null
       if (dead) return
@@ -59,7 +62,10 @@ function BagPanel({ items, inside, bag: place }) {
     const k = (step ?? (d > 0 ? -1 : n)) + d
     setStep(k < 0 || k >= n ? null : k)
   }
-  return html`<div data-bag-status=${state} data-bag-fit=${plan?.fit} role="status">
+  return html`${place && !!items.length && html`<button type="button" class="link" data-bag-measure="open" disabled=${!available}
+      onClick=${() => { setPlay(false); setMeasure(true) }}>Примерить чехол по замерам</button>`}
+    ${measure && html`<${MeasureDialog} items=${items} bag=${place} onClose=${() => setMeasure(false)} />`}
+    <div data-bag-status=${state} data-bag-fit=${plan?.fit} role="status">
     ${state === 'busy' && 'Примеряю вещи…'}
     ${state === 'empty' && 'Список пока пуст'}
     ${state === 'error' && 'Не удалось рассчитать раскладку. Список работает. '}
