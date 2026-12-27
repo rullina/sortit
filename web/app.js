@@ -118,7 +118,9 @@ function Site({ home, store, suffix, was }) {
     previous.current = follow && viewer ? { mark, selected: requested ? sel : null } : null
     if (!viewer) return
     viewer.highlight(viewerMark(viewer, mark))
-    const aim = follow && focusTarget(viewer, sel, last?.mark, mark, jump)
+    // A new observation can resolve a disputed selection while the user stays on it.
+    const confirmed = last?.selected === sel && !last.mark && !!mark?.item
+    const aim = follow && focusTarget(viewer, sel, last?.mark, mark, jump || confirmed)
     if (aim) viewer.focus(aim)
   }, [viewer, drawn, sel, tab, follow, variant, layout])
   const homeView = tab === 'home' && !draft && !shoot && !round && !journal && !dress
