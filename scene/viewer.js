@@ -163,6 +163,7 @@ export function createViewer(host, options = {}) {
   const placeOf = id => state.places.find(p => p.id === id)
   function slotWorld(s) { const p = V(...s.pos), m = s.F ? s.F.group.matrixWorld : new THREE.Matrix4(); return { p: p.applyMatrix4(m), ry: s.F ? s.F.group.rotation.y : 0 } }
   function setThings(next) {
+    const hadPoint = last.item && things.has('item:' + last.item)
     state = next; const groups = new Map(), wanted = new Map()
     const add = (o, place, kind) => { if (!slotOf(slots.get(place))) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
     for (const p of next.places) if (p.look) add(p, p.parent, 'place')
@@ -179,7 +180,10 @@ export function createViewer(host, options = {}) {
       if (T.fresh || calm || draft) { stopFlight(T.group); T.group.position.copy(goal); T.fresh = false } else if (T.group.position.distanceTo(goal) > 0.01) fly(T.group, goal)
       else { stopFlight(T.group); T.group.position.copy(goal) }
     }
-    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed); shadows(); touch()
+    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed)
+    // A new, coarser observation must also clear the previous shelf close-up.
+    if (hadPoint && homeOf.has(last.item) && !things.has('item:' + last.item)) focus(last)
+    shadows(); touch()
   }
   // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
   // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
@@ -519,7 +523,7 @@ export function createViewer(host, options = {}) {
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
     spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && (!id || furniture.has(id))) { draft.pick = id || null; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
-    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
+    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => things.has('item:' + id) ? whereIs(id).p : undefined, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
       const end = performance.now() + 8000; while (n < samples && performance.now() < end) await new Promise(r => setTimeout(r, 60))
       return new Promise((yes, no) => requestAnimationFrame(() => {
