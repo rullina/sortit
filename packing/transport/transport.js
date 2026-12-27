@@ -1,26 +1,30 @@
 'use strict';
 // Comparative screens on axis-aligned packing envelopes. No calibrated damage limits.
-function evaluateTransport(list,c){
+const settleTransport=typeof module!=='undefined'?require('./tumble.js').settlePacking:settlePacking;
+function evaluateTransport(list,c,cache={}){
   const loadN=Math.max(0,c.loadKg??20)*9.81,fallM=Math.max(0,c.dropCm??60)/100;
   const dims=[c.W,c.H,c.D],faces=[['left','right'],['bottom','top'],['back','front']];
-  const items=list.map(o=>({
+  const geometryKey=JSON.stringify([dims,c.settle!==false,list.map(o=>[o.id,o.x,o.y,o.z,o.w,o.h,o.d,o.g,o.wrap,o.turn,o.fi,o.restrained])]);
+  if(cache.key!==geometryKey){cache.key=geometryKey;cache.poses={}}
+  const project=list=>list.map(o=>({
     id:o.id,kg:o.g*.001,pos:[o.x,o.y,o.z],size:[o.w,o.h,o.d],
     soft:['tee','stripe','jeans','socks','sweat','towel'].includes(o.id),
     wrap:o.id==='cam'&&o.wrap==='sweat'?2:0
   }));
-  const cam=items.find(o=>o.id==='cam'),rigid=items.filter(o=>!o.soft);
-  const targets=cam?[cam]:rigid.length?rigid:items;
+  const cam=list.find(o=>o.id==='cam'),rigid=list.filter(o=>!['tee','stripe','jeans','socks','sweat','towel'].includes(o.id));
+  const targets=cam?[cam]:rigid.length?rigid:list;
   const tests=[];
-  function emit(face,type,rows){
+  function emit(face,type,rows,motion){
     let target=null,score=0;
     for(const t of targets){
       const r=rows[t.id];
       if(!target||r.score>score){target=t.id;score=r.score}
     }
     const empty={padCm:0,gapCm:0,forceN:0,pressureKPa:0,energyJ:0,hardId:null};
-    tests.push({face,type,...(rows[target]||empty),target,score,items:rows});
+    tests.push({face,type,...(rows[target]||empty),target,score,items:rows,motion});
   }
-  for(let a=0;a<3;a++){
+  function buildProjection(a,face){
+    const motion=settleTransport(list,c,face),items=project(motion.final);
     const u=(a+1)%3,v=(a+2)%3;
     const cuts=k=>[...new Set(items.flatMap(o=>[o.pos[k],o.pos[k]+o.size[k]]))].sort((l,r)=>l-r);
     const U=cuts(u),V=cuts(v),cells=[];
@@ -46,6 +50,11 @@ function evaluateTransport(list,c){
         stop=Math.min(stop,limit);start=Math.min(start,gap);
       }
     }
+    return {motion,items,cells,start,stop};
+  }
+  for(let a=0;a<3;a++)for(let landing=0;landing<2;landing++){
+    const face=faces[a][landing],u=(a+1)%3,v=(a+2)%3;
+    const {motion,items,cells,start,stop}=cache.poses[face]??=buildProjection(a,face);
     // Closure against an opposing platen. Air carries no force. Invert the
     // textile strain law, solve the common stroke, then normalize roundoff.
     if(loadN&&cells.length){
@@ -60,9 +69,9 @@ function evaluateTransport(list,c){
         if(total<loadN)lo=mid;else hi=mid;
       }
       for(const b of cells)b.force*=loadN/total;
-    }
+    }else for(const b of cells)b.force=0;
     for(let side=0;side<2;side++){
-      const press={},drop={},rows={};
+      const records={},rows={};
       for(const o of items)rows[o.id]={pad:0,gap:0,inv:0,force:0,contact:0,hardId:null,nearest:Infinity};
       for(const b of cells){
         let hard=null,edge=side?dims[a]:0,cloth=0;
@@ -90,11 +99,10 @@ function evaluateTransport(list,c){
           return {padCm:r.pad,gapCm:r.gap,forceN,pressureKPa,energyJ,hardId:r.hardId,
             score:pressureKPa*(1+r.contact)};
         };
-        drop[o.id]=record(energy*100*r.inv,energy);
-        press[o.id]=record(r.force,0);
+        records[o.id]=side===landing?record(energy*100*r.inv,energy):record(r.force,0);
       }
-      emit(faces[a][side],'drop',drop);
-      emit(faces[a][side],'press',press);
+      // A drop lands on the tested face. A press bears down from the opposite face.
+      emit(faces[a][side],side===landing?'drop':'press',records,motion);
     }
   }
   return {score:Math.max(...tests.map(t=>t.score)),tests};

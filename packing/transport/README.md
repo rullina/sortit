@@ -1,8 +1,12 @@
 # Sortit · Packing and transport
 
-Open [the Russian report](report.html) or [the planner](Sortit%20Pack.html) from a downloaded checkout in a WebGL 2 browser. Both work offline. Open the planner's second tab to compare the current load. Select a test cell to play an impact or a compression. The bench in the header uses a fixed demonstration stack with a wheel. It does not change the ranking.
+Open [the illustrated report](report.html) or [the planner](Sortit%20Pack.html) from a downloaded checkout in a WebGL 2 browser. Both work offline. Open the planner's second tab to compare the current load. Select a test cell to play an impact or a compression. The bench in the header uses a fixed demonstration stack with a wheel. It does not change the ranking.
 
 The handoff example excludes the camera. Personal carry needs a closed, restrained case, a single reserved wrap and an unloaded top. Testing overload never grants permission to stack baggage on the kit. These synthetic examples do not predict damage, prove optimality or record an item as actually packed.
+
+See [the next experiments](NEXT.md) and [the turnover rules](tumble.md). Open [the inversion replay](Sortit%20Pack.html#roll) to scrub from the original arrangement through settling to impact.
+
+The report embeds stills from the sample scene. Run `node refresh.cjs` to replace its 3D code after a planner update. Recheck the stills and captions if the fixture changes.
 
 ## Reproduce with Node.js 24
 
@@ -10,6 +14,9 @@ Run in this directory. No packages or network required.
 
 ```sh
 node make.cjs
+node refresh.cjs
+node tumble.test.cjs
+node speed.test.cjs
 node transport.test.cjs
 node pressure.test.cjs
 node boundaries.test.cjs

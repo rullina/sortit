@@ -4,6 +4,10 @@ Organize a physical room, find items, pack for a trip and bring everything back.
 
 **Current scope** — an illustrated research study and interactive examples. No personal records, live voice ingestion, scheduled reminders or production backend.
 
+## Interactive packing study
+
+Download the checkout and open [the illustrated field notes](packing/transport/report.html) in a desktop browser. Collect a sample kit, inspect the case and scrub through a turnover. The [planner](packing/transport/README.md) ranks sampled layouts after loose items settle. The [three-shape prototype](packing/README.md) uses a separate solver. Continue from [open experiments and checks](packing/transport/NEXT.md).
+
 ## Parallel work
 
 Use the [nine development workstreams](docs/WORKSTREAMS.md) for ownership, first tasks and integration checks. The [sorting lab](research/sorting/README.md) can continue independently. Start with the [synthetic example](contracts/v1/room-trip.json).

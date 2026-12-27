@@ -1,5 +1,7 @@
 # Packing | 3D bag that plans itself
 
+This is the three-shape experiment. For six-face load comparisons and a turnover replay, start with the [transport report](transport/report.html) and [test instructions](transport/README.md). The solvers are independent.
+
 Standalone page (Russian UI). A see-through backpack, cabin suitcase or sports bag that can be rotated. The solver folds soft things, squeezes them and chooses the place and loading order. Sample inventory, not the owner's records.
 
 - `things.js` bags, sample things with sizes, weights and squeeze limits, fold variants and fold drawings.
