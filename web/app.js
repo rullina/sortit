@@ -194,7 +194,9 @@ if (!store.readOnly && !store.trouble) { // the one unnamed variant of an earlie
 // Menu replacement preserves the first recovery copy until it can safely be reused.
 const here = key + '.here'
 const aside = {
-  read() {
+  read: () => store.prior ?? aside.legacy(),
+  mirror: (selected, next) => !store.readOnly && aside.legacy() === selected && aside.put(next),
+  legacy() {
     try {
       const raw = localStorage.getItem(here)
       if (raw === null) return null
@@ -222,7 +224,8 @@ const start = was => {
     const date = new Date()
     snapshot = { stamp: date.toLocaleString('ru'), copy: store.log.length ? store.export({ exported: date.toISOString() }) : null }
   }
-  const notice = unreadable || store.trouble === 'read' ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
+  const notice = store.unverified ? 'Только просмотр. Не удалось прочитать записи. Обновите страницу и проверьте историю.'
+    : unreadable || store.trouble === 'read' ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
   render(html`<main style="height:100%;overflow:auto;padding:24px">
     <div class="glass form" style="max-width:680px;margin:4vh auto;padding:24px">
       <h2>sortit</h2>

@@ -30,34 +30,64 @@ function validEvent(e) {
 }
 const validBatch = events => Array.isArray(events) && events.every(validEvent)
 
+// A Previous exchange carries exactly one records-only export beside the active log.
+// Nested recovery data, media and unknown fields are never silently reinterpreted.
+function validPrior(text) {
+  if (typeof text !== 'string') return false
+  try {
+    const data = JSON.parse(text)
+    if (data.format !== 'sortit-log' || data.version !== 1 || typeof data.exported !== 'string' || !Number.isFinite(Date.parse(data.exported))) return false
+    if (Object.keys(data).some(k => !['format', 'version', 'exported', 'events'].includes(k))) return false
+    const checked = readBackup(text)
+    return !checked.error && !checked.incomplete && !checked.bad.length
+  } catch { return false }
+}
+
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
-  let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
-  const load = () => {
+  let prior, unverified = false, log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
+  const load = snapshot => {
+    if (unverified) return undefined
     try {
       const raw = storage.read()
+      if (snapshot) snapshot.raw = raw
       if (raw == null) return null
       const data = JSON.parse(raw)
-      if (supported(data) && Array.isArray(data.events)) return data
+      if (supported(data) && Array.isArray(data.events) &&
+          (data.sortitPriorV1 === undefined || data.sortitPriorV1 === prior || validPrior(data.sortitPriorV1))) return data
     } catch { /* refuse an unreadable primary just like an unsupported one */ }
     trouble = 'read'
     storage.onUnreadable?.()
     return undefined
   }
-  const save = (events = log, generation = gen, verify = false) => {
+  const save = (events = log, generation = gen, verify = false, previous = prior) => {
+    let text
     try {
-      const text = JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events })
+      text = JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events, sortitPriorV1: previous })
       storage.write(text)
-      if (verify && storage.read() !== text) throw new Error('Replacement was not retained')
-      trouble = null
-      return true
     } catch { trouble = 'write'; return false }
+    if (verify) {
+      let stored
+      try { stored = storage.read() } catch { /* publication is uncertain */ }
+      if (stored !== text) {
+        if (stored !== undefined && stored === verify.raw) { trouble = 'write'; return false }
+        // A write can commit even when its verification fails. Freeze before another edit.
+        unverified = true
+        trouble = 'read'
+        storage.onUnreadable?.()
+        return false
+      }
+    }
+    prior = previous
+    trouble = null
+    return true
   }
   const changed = () => { view = null; for (const f of listeners) f() }
-  const first = load(); if (first) { log = first.events; gen = first.gen || gen }
+  const first = load(); if (first) { prior = first.sortitPriorV1; log = first.events; gen = first.gen || gen }
   const store = {
     fresh: !first,
     // gen names one life of the log: starting over or restoring a copy begins a new one
+    get prior() { return prior }, get unverified() { return unverified },
     get log() { return log }, get gen() { return gen }, get trouble() { return trouble },
     get view() { return view ||= projections(log) },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
@@ -73,24 +103,35 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     get undoable() { return undoStack.at(-1) || null },
     undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); if (r.reason === 'unreadable-log') undoStack.push(last); return r.ok ? last : null },
     // another tab may have written meanwhile: keep the union, by id
-    sync(tell = true) { const saved = load(); if (saved === undefined) return false; if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
+    sync(tell = true) { const saved = load(); if (saved === undefined) return false; if (!saved) return; prior = saved.sortitPriorV1; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g'), keep) {
       // Check before touching either the recovery slot or the primary.
       if (!Array.isArray(events) || load() === undefined) return false
       keep?.()
       log = events; gen = as; undoStack = []; save(); changed()
     },
-    // One recovery slot. Never rotate an occupied copy to make room for a replacement.
-    replaceSafely(events, aside, generation) {
+    // Only the explicit Previous action may exchange a different occupied recovery.
+    replaceSafely(events, aside, generation, previous) {
       if (!validBatch(events)) return false
       try {
         if (appendAll([], events, { strict: false }).events.length !== events.length) return false
         projections(events)
       } catch { return false }
       const current = JSON.stringify(log)
-      const unchanged = saved => saved === null ? !log.length : saved && (!saved.gen || saved.gen === gen) && JSON.stringify(saved.events) === current
+      const unchanged = saved => saved === null ? !log.length && !prior : saved &&
+        saved.sortitPriorV1 === prior && (!saved.gen || saved.gen === gen) && JSON.stringify(saved.events) === current
       if (!unchanged(load())) return false
-      if (log.some(e => e.source !== 'example' || !String(e.id).startsWith('seed-'))) {
+      let exchange
+      if (previous) {
+        if (generation !== undefined || previous.log !== log || previous.gen !== gen || typeof previous.text !== 'string') return false
+        try { if (aside.read() !== previous.text) return false } catch { return false }
+        const target = readBackup(previous.text)
+        if (target.error || target.incomplete || target.bad.length || target.photos || JSON.stringify(target.events) !== JSON.stringify(events)) return false
+        if (log.length && JSON.stringify(events) !== current) {
+          exchange = store.export()
+          if (!validPrior(exchange)) return false
+        }
+      } else if (log.some(e => e.source !== 'example' || !String(e.id).startsWith('seed-'))) {
         let copy
         try {
           copy = aside.read()
@@ -111,8 +152,12 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
         }
       }
       // Leave a newly verified copy in place if the primary write fails.
-      const next = generation ?? newId('g')
-      if (!unchanged(load()) || !save(events, next, true)) return false
+      const next = generation ?? newId('g'), before = {}
+      if (!unchanged(load(before)) || !save(events, next, before, exchange)) return false
+      // The primary already holds both histories. Mirror only the selected legacy slot.
+      if (exchange && validPrior(previous.text)) {
+        try { aside.mirror?.(previous.text, exchange) } catch { /* the embedded copy remains authoritative */ }
+      }
       log = events; gen = next; undoStack = []; changed(); return true
     },
     // events that reached another copy of the same log. Nothing is lost and nothing is written twice
@@ -174,7 +219,7 @@ export async function createGuardedStore(storage, key, options = {}) {
 // a file somebody gives us is checked event by event before it replaces anything
 export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
-  if (!supported(data)) return { error: 'Не удалось прочитать записи.' }
+  if (!supported(data) || data.sortitPriorV1 !== undefined) return { error: 'Не удалось прочитать записи.' }
   const list = Array.isArray(data) ? data : data && data.events; if (!Array.isArray(list)) return { error: 'В файле нет списка событий.' }
   try {
     const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
