@@ -69,6 +69,8 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     if (following === gen) return
     unfollow()
     following = gen
+    // The previous receipt cannot confirm an incoming log while its parts are unknown.
+    if (gen !== store.gen) onState('saving')
     docs = new Map()
     const ticket = watch
     let expected = store.gen

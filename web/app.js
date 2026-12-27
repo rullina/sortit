@@ -1,5 +1,5 @@
 // The whole site: one log, five views of it, one 3D home behind them.
-import { html, Licenses, render, App, useState, useEffect, useMemo, useRef, Icon, Btn, Modal, useApp } from './ui.js'
+import { html, Licenses, render, App, useState, useEffect, useLayoutEffect, useMemo, useRef, Icon, Btn, Modal, useApp } from './ui.js'
 import { createGuardedStore, newId, KEY } from './store.js'
 import { seedEvents } from './seed.js'
 import { openHome } from './home.js'
@@ -40,18 +40,26 @@ const REASONS = {
   'dependent-events': 'Есть более поздние записи, которые зависят от этой. Проверьте историю.', 'same-id-other-content': 'Вкладки сохранили разные версии одной записи. Скачайте копию и проверьте историю.', 'generation-changed': 'Записи изменились в другой вкладке. Проверьте их и повторите действие.', cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
 const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
 
-const status = { cloud: null, tell: (...args) => { status.pending = args } }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
+const memoryWarning = 'Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.'
+const storageWarning = 'Браузер не даёт сохранять данные. Скачайте копию в меню.'
+const copyWarning = 'Вторая копия сейчас не сохраняется. Скачайте копию в меню.'
+const status = { cloud: null, outage: false, tell: (...args) => { status.pending = args } }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel })
-  useEffect(() => {
-    status.tell = say
+  const unsaved = useRef(false)
+  useLayoutEffect(() => {
+    status.refresh = () => bump(n => n + 1)
     if (status.pending) { say(...status.pending); status.pending = null }
     let observed = store.gen
     const off = store.subscribe(source => {
       const replaced = observed !== store.gen
       observed = store.gen
+      // A receipt for the previous log cannot confirm a later edit.
+      if (status.cloud === 'saved') status.cloud = null
+      if (replaced || (!store.trouble && source !== 'sync')) unsaved.current = false
+      if (replaced) { clearTimeout(timer.current); setToast(null) }
       if (source === 'sync' && replaced) {
         // Discard every stale form, including hidden commands and unfinished drafts.
         status.pending = [REASONS['generation-changed'], 'bad']
@@ -59,7 +67,7 @@ function Site({ home, store, suffix, was }) {
       } else bump(n => n + 1)
     })
     const t = setInterval(() => setNow(Date.now()), 20000), s = e => !store.readOnly && e.key === KEY + suffix && store.sync(true, e.newValue); addEventListener('storage', s)
-    return () => { off(); clearTimeout(timer.current); clearInterval(t); removeEventListener('storage', s) }
+    return () => { status.refresh = null; off(); clearTimeout(timer.current); clearInterval(t); removeEventListener('storage', s) }
   }, [])
   // A graphics restart replaces the viewer. Restore the panel's draft before exposing its controls.
   const activeViewer = useRef(null)
@@ -71,7 +79,14 @@ function Site({ home, store, suffix, was }) {
   const options = useMemo(() => variantsOf(store.log), [store.log]), shown = options.get(showing) || null, variant = shown && Object.keys(shown.moves).length ? shown.moves : null, look = shown && Object.keys(shown.looks).length ? shown.looks : null, showVariant = id => { setShowing(id); if (!store.readOnly) local.write('sortit.showing' + suffix, id) }, leaveDraft = v => { setTryLook(null); viewer?.stopDraft(v); viewer?.focus({ all: true }); setDraft(null) }
   const { inv, trips, kits, gear, clothes, outfits, supplies, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
-  const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo: undo && store.undoable?.ids, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
+  const say = (text, kind, undo) => {
+    if (undo && generation !== store.gen) return
+    clearTimeout(timer.current)
+    // A valid restore result may arrive through the previous menu after replacement.
+    setToast({ text, kind, undo: undo && store.undoable?.ids, key: Date.now(), gen: store.gen, trouble: !store.readOnly && store.trouble })
+    timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500)
+  }
+  const memoryOnly = () => { unsaved.current = true; clearTimeout(timer.current); setToast(null) }
   const path = (id, from = 1) => id && inv.places.get(id)?.type === 'person' ? inv.places.get(id).label : id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
   const send = (list, note) => {
     if (generation !== store.gen) return false
@@ -80,7 +95,7 @@ function Site({ home, store, suffix, was }) {
     const events = [list].flat().map(e => e.at ? { ...e, at: new Date(Math.max(Date.parse(e.at), since(e.item), since(e.place), since(e.to))).toISOString() } : e)
     const r = store.send(events, note)
     if (!r.ok) { say(REASONS[r.reason] || 'Эту запись нельзя добавить: ' + r.reason, 'bad'); return false }
-    if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
+    if (!r.saved) memoryOnly(); else if (note) say(note, 'ok', true)
     return true
   }
   // Old callbacks can outlive a form. Even the same item ID may now name a different item.
@@ -94,7 +109,7 @@ function Site({ home, store, suffix, was }) {
     const one = events[0], name = inv.items.get(one.item)?.label, l = one.at && events.length === 1 && locate(inv, one.item), newer = l && l.at && Date.parse(l.at) > Date.parse(one.at), text = note || (newer ? `${name}: записано в историю. Позже видели здесь: ${path(l.place)}` : '') || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
-  const undo = () => { if (generation !== store.gen) return; if (store.readOnly) return say(REASONS[store.lockReason], 'bad'); const u = store.undo(); if (!u && store.undoReason) return say(REASONS[store.undoReason] || 'Не удалось отменить запись. Проверьте историю.', 'bad'); if (u && store.trouble) return say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); say(u ? 'Отменено' : 'Отменять нечего') }
+  const undo = () => { if (generation !== store.gen) return; if (store.readOnly) return say(REASONS[store.lockReason], 'bad'); const u = store.undo(); if (!u && store.undoReason) return say(REASONS[store.undoReason] || 'Не удалось отменить запись. Проверьте историю.', 'bad'); if (u && store.trouble) return memoryOnly(); say(u ? 'Отменено' : 'Отменять нечего') }
   const jumpTo = useRef(null), previous = useRef(null)
   const select = (s, jump) => { jumpTo.current = jump ? s : null; setSel(s || {}); if (jump && tab !== 'home' && tab !== 'things') go('home') }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); if (t !== tab || round || dress || journal) setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
@@ -104,7 +119,7 @@ function Site({ home, store, suffix, was }) {
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
   const app = {
-    store, aside, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
+    store, aside, cloud: unsaved.current ? null : status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, variants: options, showing: shown?.id || null, showVariant,
     // the draft starts from what is shown now; only the buttons of the panel turn it into a variant or a fact
@@ -158,6 +173,12 @@ function Site({ home, store, suffix, was }) {
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
   const pins = [...tags, ...(mark?.exact || mark?.place ? [{ key: 'pin', at: v => pinPoint(v, mark), body: html`<div class="pinned">${mark.item ? drawn.items.get(mark.item).label : drawn.places.get(mark.place)?.label}</div>` }] : [])]
+  const warning = !store.readOnly && (unsaved.current ? memoryWarning : store.trouble && storageWarning)
+  const receipt = toast?.gen === generation ? toast : null
+  // The restore dialog includes a local warning in some photo counts. Show it once, until saved.
+  const prefix = receipt?.trouble && [memoryWarning, storageWarning].find(p => receipt.text.startsWith(p))
+  const message = prefix ? receipt.text.slice(prefix.length).trim() : receipt?.text
+  const outage = !store.readOnly && status.outage
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${ready} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top" data-view=${overview ? 'overview' : homeView ? 'selection' : tab}>${store.readOnly ? html`<button class="btn soft small" style="height:46px;flex:none;text-align:center" aria-label="Только просмотр" title=${readerNotice()} onClick=${() => setDialog({ type: "menu" })}><span><span>Только просмотр</span>${snapshot && html`<br /><small>${snapshot.short}</small>`}</span></button>` : html`<div class="logo"><svg aria-hidden="true" viewBox="0 0 32 32">
@@ -172,7 +193,11 @@ function Site({ home, store, suffix, was }) {
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
-    ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${() => toast.undo === store.undoable?.ids && undo()}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
+    ${(warning || outage || message) && html`<div class=${`toast glass ${warning || outage ? 'bad' : receipt.kind || ''} ${tab === 'things' ? 'wide' : ''}`} style=${!message ? 'pointer-events:none' : ''}>
+      <div>${warning && html`<div role="alert">${warning}</div>`}${outage && html`<div role="alert">${copyWarning}</div>`}
+        ${message && html`<div key=${receipt.key} role="status">${message}</div>`}</div>
+      ${message && html`${toast.undo && toast.undo === store.undoable?.ids && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${() => toast.undo === store.undoable?.ids && undo()}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button>`}
+    </div>`}
     ${dialog && html`<${{ menu: store.readOnly ? ReaderMenu : Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
 }
@@ -337,7 +362,7 @@ if (hot?.ready) { hot.snapshot(() => ({ ...memo })); hot.ready(start) } else sta
 
 // opened inside Claude, the page has a private store of its own: a second copy that outlives this browser
 if (!store.readOnly && !store.trouble && self.claude?.use) (async () => {
-  const db = await self.claude.use('db').catch(() => null); if (!db || store.readOnly || store.trouble) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d')); let told = false
+  const db = await self.claude.use('db').catch(() => null); if (!db || store.readOnly || store.trouble) return; let device = local.read('sortit.device'); if (!device) local.write('sortit.device', device = newId('d'))
   await connect(store, db, {
     device, aside, started: { read: () => local.read(KEY + suffix + '.started'), write: v => !store.readOnly && local.write(KEY + suffix + '.started', v) },
     onReplaced: kept => {
@@ -346,6 +371,13 @@ if (!store.readOnly && !store.trouble && self.claude?.use) (async () => {
       status.pending = [kept ? 'Открыты записи из второй копии. То, что было только в этом браузере, лежит в меню, «Копия и данные».' : 'Открыты записи из второй копии.']
       if (memo.tab) start({ tab: memo.tab })
     },
-    onState: s => { if (store.readOnly) return; status.cloud = s; if (s === 'error' && !told) { told = true; status.tell('Вторая копия сейчас не сохраняется. Скачайте копию в меню.', 'bad') } }
+    onState: s => {
+      if (store.readOnly || s === status.cloud) return
+      status.cloud = s
+      // Retrying is not recovery. Keep one alert until the provider confirms a save.
+      if (s === 'error') status.outage = true
+      if (s === 'saved') status.outage = false
+      status.refresh?.()
+    }
   })
 })()
