@@ -24,14 +24,16 @@ export function specOf(place, BAGS) {
   const base = shell(place, BAGS)
   if (!place || !['innerMm', 'clearOpeningMm', 'pockets'].some(k => Object.hasOwn(place, k))) return base
   const spec = { ...base }
+  // Match the one-case check. Conflicting readings are unresolved, never clipped
+  // to a smaller opening or compared against a guessed catalogue size.
+  const bounds = dimensions(place.sizeMm) ? place.sizeMm : null
+  const reading = (size, n) => dimensions(size, n) &&
+    size.every((v, i) => v <= 1000 && (!bounds || v <= bounds[i])) ? size : null
   const read = p => ({
-    innerMm: dimensions(p.innerMm) ? p.innerMm : null,
-    clearOpeningMm: dimensions(p.clearOpeningMm, 2) ? p.clearOpeningMm : null
+    innerMm: reading(p.innerMm, 3),
+    clearOpeningMm: reading(p.clearOpeningMm, 2)
   })
-  if ('innerMm' in place || 'clearOpeningMm' in place) {
-    Object.assign(spec, read(place))
-    if (spec.innerMm?.some((v, i) => v > 1000 || (dimensions(place.sizeMm) && v > place.sizeMm[i]))) spec.innerMm = null
-  }
+  if ('innerMm' in place || 'clearOpeningMm' in place) Object.assign(spec, read(place))
   if ('pockets' in place) {
     const pockets = Array.isArray(place.pockets) ? place.pockets : []
     const known = new Set(base.pockets.map(p => p.id))

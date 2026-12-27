@@ -6,7 +6,7 @@ import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
 import { guess } from '../guess.js'
 import { chain, locate, partsOf, within } from '../../inventory/index.js'
-import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
+import { check, currentLeg, stage, due, forgottenParts, unpacking, unpackingLeft, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
 import { homePlacement } from '../../trips/after.js'
 import { Quiet, Sweep } from './after.js'
 import { tour, pathLength, middle } from '../../scene/plan.js'
@@ -22,15 +22,20 @@ const ON_ME = 'me' // things that travel on the person are checked like the rest
 export function TripsView() { const app = useApp(); return app.trip ? html`<${Trip} key=${app.trip.id} trip=${app.trip} />` : html`<${NoTrip} />` }
 
 function NoTrip() {
-  const app = useApp(), { trips, viewer } = app, past = [...trips.values()].filter(t => t.closed)
+  const app = useApp(), { trips, viewer } = app, past = pastRows(app.inv, [...trips.values()])
   useEffect(() => { viewer && viewer.setLights(() => 0.7) }, [viewer])
   return html`<${Panel} side="l" label="Сборы"><h2>Поездок пока нет</h2><p class="muted">Соберите список один раз. Перед выездом и перед дорогой обратно каждая вещь проверяется заново.</p><${Btn} kind="main" class="big" icon="plus" onClick=${() => plan(app)}>Новая поездка</${Btn}><${Btn} class="big" icon="right" onClick=${() => quick(app)}>Выхожу сейчас</${Btn}>${past.length ? html`<${Past} list=${past} />` : ''}</${Panel}>`
 }
+function pastRows(inv, trips) {
+  return trips.filter(t => t.closed).map(t => ({ t, ends: openEnds(inv, t), left: unpackingLeft(inv, t) }))
+}
 function Past({ list }) {
   const app = useApp()
-  return html`<${Section} title="Прошлые">${list.map(t => {
-    const ends = openEnds(app.inv, t), known = ends.filter(e => !e.pending && !e.legacy)
-    return html`<div key=${t.id}><div class="row"><span><b>${t.title}</b><small>${when(t.closed.at, app.now)}${known.length ? ` · не вернулось: ${known.map(e => app.inv.items.get(e.item)?.label || e.item).join(', ')}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => plan(app, null, t)}>Повторить</${Btn}></div><${Obligations} trip=${t} ends=${ends} /></div>`
+  return html`<${Section} title="Прошлые">${list.map(({ t, ends, left }) => {
+    const known = ends.filter(e => !e.pending && !e.legacy)
+    return html`<div key=${t.id}><div class="row"><span><b>${t.title}</b><small>${when(t.closed.at, app.now)}${known.length ? ` · не вернулось: ${known.map(e => app.inv.items.get(e.item)?.label || e.item).join(', ')}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => plan(app, null, t)}>Повторить</${Btn}></div>
+      ${!!left.length && html`<div class="note warm" data-unload=${t.id}>Разбор не подтверждён (${left.length}): ${left.map(id => app.inv.items.get(id)?.label || id).join(', ')}</div>`}
+      <${Obligations} trip=${t} ends=${ends} /></div>`
   })}</${Section}>`
 }
 
@@ -140,7 +145,7 @@ function Trip({ trip }) {
     const event = homePlacement(inv, trip, u.item)
     if (event) app.report([event])
   }
-  const past = others.filter(t => t.closed && openEnds(inv, t).length)
+  const past = pastRows(inv, others).filter(r => r.ends.length || r.left.length)
   const sharedBag = checking && trip.bag && others.some(t => t.id !== trip.id && !t.closed && !t.home && currentLeg(t) &&
     t.bag && (within(inv, trip.bag, t.bag) || within(inv, t.bag, trip.bag)))
   const leave = () => c.ready ? sendDeparture(app, trip, leg, st === 'pack' ? 'Хорошей поездки. На обратном пути всё проверим заново.' : next ? `Следующая проверка перед выездом: ${next.from || next.label}.` : 'Хорошей дороги.') : app.setDialog({ type: 'custom', body: close => html`<${Leave} trip=${trip} leg=${leg} onClose=${close} />` })
@@ -206,7 +211,8 @@ function Gain({ trip, leg, onClose }) {
 }
 function TripForm({ trip, from, phrase = '', onClose }) {
   const app = useApp(), { inv, kits } = app, base = trip || from, bags = [...inv.places.values()].filter(p => p.type === 'bag'), soon = new Date(app.now + 24 * 36e5); soon.setMinutes(0)
-  const [f, setF] = useState({ title: base?.title || '', at: localInput(trip?.leaveAt || soon), bag: base?.bag && inv.places.has(base.bag) ? base.bag : app.trip?.bag || (bags.find(b => b.look === 'backpack') || bags[0])?.id || '', need: new Set((base?.need || []).filter(id => inv.items.has(id) && !inv.items.get(id).retired)), nights: base?.nights || 0, qty: { ...base?.qty }, wear: new Set(base?.wear || []), stops: base ? stopsOf(base).join(', ') : '' }), [say, setSay] = useState(phrase), [top, setTop] = useState(new Set(base?.need || [])), [q, setQ] = useState(''), [error, setError] = useState(''), [kitName, setKitName] = useState(null), started = trip && trip.departed.size
+  const departure = trip ? trip.leaveAt : soon
+  const [f, setF] = useState({ title: base?.title || '', at: departure ? localInput(departure) : '', bag: base?.bag && inv.places.has(base.bag) ? base.bag : app.trip?.bag || (bags.find(b => b.look === 'backpack') || bags[0])?.id || '', need: new Set((base?.need || []).filter(id => inv.items.has(id) && !inv.items.get(id).retired)), nights: base?.nights || 0, qty: { ...base?.qty }, wear: new Set(base?.wear || []), stops: base ? stopsOf(base).join(', ') : '' }), [say, setSay] = useState(phrase), [top, setTop] = useState(new Set(base?.need || [])), [q, setQ] = useState(''), [error, setError] = useState(''), [kitName, setKitName] = useState(null), started = trip && trip.departed.size
   const live = [...inv.items.values()].filter(i => !i.retired), toggle = id => { const need = new Set(f.need); need.has(id) ? need.delete(id) : need.add(id); setF({ ...f, need }) }, norm = s => s.toLowerCase().replaceAll('ё', 'е')
   const list = live.filter(i => norm(i.label + ' ' + i.category).includes(norm(q))).sort((a, b) => top.has(b.id) - top.has(a.id) || (a.category || '').localeCompare(b.category || '', 'ru')), hasKit = k => k.items.filter(id => inv.items.has(id) && !inv.items.get(id).retired).every(id => f.need.has(id))
   // the phrase only fills the form in, everything stays editable
@@ -226,7 +232,7 @@ function TripForm({ trip, from, phrase = '', onClose }) {
     ${!started && html`<div class="two"><label>Сколько ночей<input type="number" min="0" max="60" value=${f.nights} onInput=${e => { const nights = Math.max(0, Math.min(60, Math.round(+e.target.value) || 0)); setF({ ...f, nights, qty: counted(f.need, nights, f.qty) }) }} /></label><label>Остановки по порядку<input value=${f.stops} placeholder="Можно пусто. Или: Саша, студия" onInput=${e => setF({ ...f, stops: e.target.value })} /></label></div>`}
     ${!started && html`<div class="lab">Готовые наборы<div class="chips">${[...kits.values()].map(k => html`<button type="button" aria-pressed=${hasKit(k)} onClick=${() => { const need = new Set(f.need), on = hasKit(k); for (const id of k.items) if (inv.items.has(id) && !inv.items.get(id).retired) on ? need.delete(id) : need.add(id); setF({ ...f, need }) }}>${k.label}</button>`)}${kitName == null ? html`<button type="button" disabled=${!f.need.size} onClick=${() => setKitName('')}>+ Сохранить отмеченное как набор</button>` : html`<input style="width:200px;height:32px" placeholder="Название набора" value=${kitName} onInput=${e => setKitName(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); if (kitName.trim() && app.send([{ kind: 'kit.save', kit: newId('kit'), label: kitName.trim(), items: [...f.need] }], `Набор «${kitName.trim()}» сохранён`)) setKitName(null) } }} />`}</div></div>
     ${!started && !!app.outfits.size && html`<div class="lab">Образы<div class="chips">${[...app.outfits.values()].map(o => { const own = o.items.filter(alive), on = own.length > 0 && own.every(id => f.need.has(id)); return html`<button type="button" key=${o.id} aria-pressed=${on} onClick=${() => { const need = new Set(f.need), wear = new Set(f.wear), first = !own.some(id => wear.has(id)) && !wear.size, others = new Set([...app.outfits.values()].filter(x => x.id !== o.id && x.items.filter(alive).every(id => f.need.has(id))).flatMap(x => x.items)); for (const id of own) { if (on) { if (!others.has(id)) { need.delete(id); wear.delete(id) } } else { need.add(id); if (first && !(inv.items.get(id).count > 1)) wear.add(id) } } setF({ ...f, need, wear }) }}>${o.label}</button>` })}</div><small>Первый образ едет на вас, остальные в сумке.</small></div>`}
-    <div class="lab">Что берём: ${things(f.need.size)}<input type="search" value=${q} placeholder="Найти вещь" aria-label="Найти вещь" onInput=${e => setQ(e.target.value)} /><div class="options" style="max-height:250px;grid-template-columns:1fr 1fr">${list.slice(0, 80).map(i => html`<label class="tick row act" key=${i.id} style="min-height:36px"><input type="checkbox" checked=${f.need.has(i.id)} onChange=${() => toggle(i.id)} /><span class="grow">${i.label}</span>${f.need.has(i.id) && i.count > 1 && !/шт/.test(i.label) && html`<input type="number" class="few" min="1" max=${i.count} aria-label=${`Сколько: ${i.label}`} value=${f.qty[i.id] || 1} onInput=${e => setF({ ...f, qty: { ...f.qty, [i.id]: Math.max(1, Math.min(i.count, Math.round(+e.target.value) || 1)) } })} />`}${f.need.has(i.id) && wearable(i) && html`<button type="button" class="on-me" aria-pressed=${f.wear.has(i.id)} onClick=${() => { const wear = new Set(f.wear); wear.has(i.id) ? wear.delete(i.id) : wear.add(i.id); setF({ ...f, wear }) }}>на себе</button>`}</label>`)}</div>${list.length > 80 && html`<small>Показаны первые 80 из ${list.length}. Остальные найдутся по названию.</small>`}</div>${!!short.length && html`<div class="note warm">На ${count(f.nights, 'ночь', 'ночи', 'ночей')} не хватает: ${short.map(([i, n]) => `${i.label.toLowerCase()}, ещё ${n}`).join('; ')}. Придётся стирать или взять больше.</div>`}`}
+    <div class="lab">Что берём: ${things(f.need.size)}<input type="search" value=${q} placeholder="Найти вещь" aria-label="Найти вещь" onInput=${e => setQ(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter') e.preventDefault() }} /><div class="options" style="max-height:250px;grid-template-columns:1fr 1fr">${list.slice(0, 80).map(i => html`<label class="tick row act" key=${i.id} style="min-height:36px"><input type="checkbox" checked=${f.need.has(i.id)} onChange=${() => toggle(i.id)} /><span class="grow">${i.label}</span>${f.need.has(i.id) && i.count > 1 && !/шт/.test(i.label) && html`<input type="number" class="few" min="1" max=${i.count} aria-label=${`Сколько: ${i.label}`} value=${f.qty[i.id] || 1} onInput=${e => setF({ ...f, qty: { ...f.qty, [i.id]: Math.max(1, Math.min(i.count, Math.round(+e.target.value) || 1)) } })} />`}${f.need.has(i.id) && wearable(i) && html`<button type="button" class="on-me" aria-pressed=${f.wear.has(i.id)} onClick=${() => { const wear = new Set(f.wear); wear.has(i.id) ? wear.delete(i.id) : wear.add(i.id); setF({ ...f, wear }) }}>на себе</button>`}</label>`)}</div>${list.length > 80 && html`<small>Показаны первые 80 из ${list.length}. Остальные найдутся по названию.</small>`}</div>${!!short.length && html`<div class="note warm">На ${count(f.nights, 'ночь', 'ночи', 'ночей')} не хватает: ${short.map(([i, n]) => `${i.label.toLowerCase()}, ещё ${n}`).join('; ')}. Придётся стирать или взять больше.</div>`}`}
     ${started ? html`<div class="note">Вы уже выехали, поэтому список менять нельзя. Новые вещи добавляйте как «Появилось в поездке».</div>` : ''}${error && html`<div class="note hot" role="alert">${error}</div>`}
     <div class="bar"><button class="btn main" type="submit">${trip ? 'Сохранить' : 'Начать сборы'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${trip && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (currentReview(app, trip) && app.send([{ kind: 'trip.close', trip: trip.id }], started ? 'Поездка закрыта. Непроверенные вещи останутся в списке.' : 'Поездка убрана')) { onClose(); app.setTripId(null) } }}>${started ? 'Закрыть поездку' : 'Не едем'}</${Btn}>`}</div></form></${Modal}>`
 }
