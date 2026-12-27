@@ -9,12 +9,26 @@ function invalidEvent(e) {
   const lists = e.kind === 'trip.plan' ? ['need', 'legs', 'wear'] : e.kind === 'trip.edit' ? ['legs'] : e.kind === 'kit.save' ? ['items', 'words'] : []
   return lists.some(key => e[key] != null && !Array.isArray(e[key]))
 }
+const supported = part => part && (part.format === undefined || part.format === 'sortit-log') &&
+  (part.version === undefined || part.version === 1)
 const nothing = { read: () => null, write: () => {} }
 // started keeps the name of a log that was begun on purpose and has not reached the store yet, so a closed page does not bring the old one back
 export async function connect(store, db, { device, aside, started = nothing, again = 30000, onState = () => {}, onForeign = () => {} }) {
   const own = () => store.log.some(e => !String(e.id).startsWith('seed-')); let applying = false, head, following = null, stop = null, docs = new Map(), sure = false, busy = Promise.resolve(), lastGen = store.gen, dead = false, timer = 0
   const fail = e => { dead = e && e.code === 'revoked' || e && e.code === 'not_granted'; onState('error', e); clearTimeout(timer); if (!dead) { timer = setTimeout(retry, again); timer.unref?.() } }
   const parts = gen => db.collection(`gens/${gen}/parts`), queue = f => { busy = busy.then(f).catch(fail); return busy }
+  // A later storage event can arrive after this callback or while a part is uploading.
+  let inherited = null
+  function currentLog(expected) {
+    if (dead || store.readOnly || store.gen !== expected) return false
+    applying = true
+    try { store.sync() } finally { applying = false }
+    if (!store.trouble && store.gen === expected) return true
+    if (store.gen !== expected) inherited = lastGen = store.gen
+    sure = false
+    onState('error', new Error('Local log changed or unavailable'))
+    return false
+  }
   function acceptForeign(events, gen) {
     const previous = own() && store.export()
     applying = true
@@ -27,6 +41,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
         store.replace(events, gen)
         if (store.trouble || store.gen !== gen) return false
       }
+      inherited = null
       lastGen = gen
     } finally { applying = false }
     if (previous) onForeign(previous)
@@ -37,21 +52,16 @@ export async function connect(store, db, { device, aside, started = nothing, aga
     let expected = store.gen
     stop = parts(gen).onSnapshot(s => {
       if (gen !== following || dead) return
-      const entries = s.docs.map(d => [d.id, d.data()?.events])
+      const entries = s.docs.map(d => {
+        const part = d.data()
+        return [d.id, supported(part) ? part.events : null]
+      })
       if (entries.some(([, events]) => !Array.isArray(events) || events.some(invalidEvent))) {
         sure = false
         onState('error', new Error('Invalid event batch'))
         return
       }
-      // A storage event may still be queued when this callback arrives.
-      // Refresh before merging, without echoing another tab's replacement.
-      applying = true
-      try { store.sync() } finally { applying = false }
-      if (store.gen !== expected || store.trouble) {
-        sure = false
-        onState('error', new Error('Local log changed or unavailable'))
-        return
-      }
+      if (!currentLog(expected)) return
       docs = new Map(entries)
       const all = [...docs.values()].flat()
       if (gen !== store.gen) {
@@ -77,19 +87,45 @@ export async function connect(store, db, { device, aside, started = nothing, aga
       await write(); if (current()) onState('saved')
     })
   }
-  const begin = () => queue(async () => { // the first real record, or a deliberate fresh start
-    const gen = store.gen, log = [...store.log]; if (head === gen) return started.write(null); started.write(gen); onState('saving')
-    for (let i = 0; i * PIECE < log.length || i === 0; i++) await parts(gen).doc(`base-${String(i).padStart(4, '0')}`).set({ events: log.slice(i * PIECE, (i + 1) * PIECE) })
-    await db.doc('head/current').set({ gen }); head = gen; if (store.gen === gen) started.write(null); onState('saved'); if (store.gen === gen) follow(gen)
+  // Pin the generation when scheduling. Never publish another tab's reset as our own.
+  const begin = (gen = store.gen, previous = head) => queue(async () => {
+    const active = () => gen !== inherited && (head === previous || head === gen) && currentLog(gen)
+    if (!active()) return
+    if (head === gen) return started.write(null)
+    const log = [...store.log]
+    started.write(gen)
+    onState('saving')
+    for (let i = 0; i * PIECE < log.length || i === 0; i++) {
+      if (!active()) return
+      await parts(gen).doc('base-' + String(i).padStart(4, '0')).set({ events: log.slice(i * PIECE, (i + 1) * PIECE) })
+    }
+    if (!active()) return
+    await db.doc('head/current').set({ gen })
+    if (!active()) return
+    head = gen
+    started.write(null)
+    onState('saved')
+    follow(gen)
   })
   const waiting = () => store.gen !== head && started.read() === store.gen
   const retry = () => { if (dead || head === undefined) return; if (waiting() || head === null && own()) begin(); else push() }
-  const off = store.subscribe(() => { if (applying || dead || head === undefined) return; if (store.gen !== lastGen) { lastGen = store.gen; begin(); return } if (waiting()) return begin(); if (head === null) { if (own()) begin() } else push() })
+  const off = store.subscribe(source => {
+    if (dead) return
+    if (source === 'sync') {
+      if (store.gen !== lastGen) { inherited = lastGen = store.gen; sure = false }
+      return
+    }
+    if (applying || head === undefined) return
+    if (store.gen !== lastGen) { inherited = null; lastGen = store.gen; begin(); return }
+    if (waiting()) return begin()
+    if (head === null) { if (own()) begin() } else push()
+  })
   const unhead = db.doc('head/current').onSnapshot(s => {
+    if (dead) return
     if (s.metadata.fromCache && !s.exists) return // an empty cache is not an empty store
     if (!s.exists) { head = null; onState('empty'); if (own()) begin(); return }
-    const gen = s.data()?.gen
-    if (typeof gen !== 'string' || !gen || gen.includes('/')) { onState('error', new Error('Invalid generation')); return }
+    const value = s.data(), gen = value?.gen
+    if (!supported(value) || typeof gen !== 'string' || !gen || gen.includes('/')) { onState('error', new Error('Invalid generation')); return }
     head = gen; if (waiting()) begin(); else follow(head)
   }, fail)
   return () => { dead = true; clearTimeout(timer); off(); unhead(); stop && stop() }
