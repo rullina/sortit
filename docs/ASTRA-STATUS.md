@@ -2,7 +2,29 @@
 
 **Hold for regression fixes and independent review.** Integration tracker for [PR 7](https://github.com/rullina/sortit/pull/7) at `b02ad84e156ed08c2378ecfe03654754c925d2fa`. Synthetic examples only. Evidence and topic coverage as of the fourth checkpoint.
 
-## Fourth hourly checkpoint · 27 Dec 2026
+## Fifth hourly checkpoint · 27 Dec 2026
+
+**Release remains on hold.** HQ verified the previous documentation checkpoint `d615d9a` on [draft PR 8](https://github.com/rullina/sortit/pull/8). The base and all 100 topic assignments are unchanged. HQ verified 551 distinct starts by 18:00 UTC. Recovery follow-ups are excluded. The candidates below are isolated local rehearsals. No module has entered integration.
+
+| Area | Evidence on the named revision | Remaining gate |
+| --- | --- | --- |
+| Solver and packaging | `48dd23b` failed 1 of 130 tests when the unchanged solver read a null candidate. With deadline handling and bag fallback, `814d21d` passed 150/150 in 354.343 s, three packing presets and eight transport checks. The standalone file and 85 served files matched the source. | Keep the earlier failure. Verify the selected solver independently under load, real bag interruption, restart and disabled graphics. |
+| Data and recovery | QA on `814d21d` passed 26/26 backup and 13/13 edge cases. Photo checks reached 26/29. The separate `3dc50b8` dialog improved receipt checks from 18/32 to 32/32. | Three photo warning checks still fail. Require fresh provider status, safe retry, no stale Undo and no overwritten copy. |
+| Legacy clients | A PR 7 writer sharing storage with `62a0687` hid an item and its location in 3/8 cases. An isolated transfer model matched 26 expected outcomes including adverse controls. | Preserve source bytes and review photos in an independent storage area. The model does not enforce a safe product upgrade. |
+| Travel and Journal | `de4fa00` passed 88 histories but failed two cases involving fractions of a millisecond. `4a951b3` passed all 28 timing cases and 88 histories. | Keep the three disputed results from the 79-case trial. Retest stale reviews, cancellation, 0 and 2 ms double withdrawals, loss, return and reload together. |
+| Combined rehearsal | `8b90445` adds the inventory clock, Journal, trip evidence, Relief and Focus to the guarded bag and room build. Fourteen patch reversals restored every prior tree. The combined timing probe passed 28/28. | **QA reproduced false readiness on both legs.** A tentative bag statement counted as confirmed packing and survived reload. The full serial run also stopped before its receipt. |
+| Writer handoff | On `8b90445`, 10/10 instrumented Chrome checks passed across local file and intercepted HTTP routes. Closing one or both tabs, back navigation, missing locks and denied locks preserved the expected write boundary. | Keep the earlier 3/5 file result on `fd63721`. A lock was still visible immediately after close. Reload acquired a distinct lease in the new test. Back navigation created a new page, so restoration from browser cache remains unverified. |
+| Offline room | Chrome 160 on an RTX 3060 rendered the room at 64 samples on `c34e3a3` and `8b90445`. Both preserved the exact log on reload. The joint build correctly hid the detached head mesh after a cabinet-only report. | At first the controls responded while the canvas was still transparent. The joint screenshots also revealed duplicate branding. Separate `0712072` changes only the header. |
+| Visual review | Focus and Relief have a combined rehearsal. The earlier Hush journey passed before shutdown stalled. One lighting run reported an exact location after a cabinet-only update. Its repeat passed. | Keep both outcomes. Verify visible evening action lighting, correct flat cues, keyboard access, camera alignment and recovery from graphics loss. |
+| Gallery | The 17:44 UTC local snapshot includes 449 entries, 904 images, 48 comparisons and 647 ballots. The privacy review verified 919 checksums. | 310 entries lack product captures and 234 need reviewers. Do not transfer votes to changed revisions. The joint offline file lacks the full prop notice. Verify accessible Manrope, Earcut, area-light shader and prop notices in both formats. |
+
+### Runtime and handoff
+
+The latest 354.343-second serial measurement plus the earlier 149.462-second browser measurement gives a planning estimate of 8 minutes 24 seconds before building, review and fault checks. These timings come from different revisions. Reserve eight additional minutes for the keyboard route after freeze. Reserve a complete cycle for the evening home. Keep the Windows verifier separate only if every product file matches, all original checks remain, and both revisions are recorded. The external test snapshot passed six verifier unit tests. Its expected 23 browser scenarios and 223 runtime assertions still need a live run.
+
+HQ controls selection and remote delivery. Verify each selected module independently, rebuild both formats, run the full suite and retain the previous tree for rollback. An incomplete check blocks the next module.
+
+## Fourth hourly checkpoint · historical snapshot on 27 Dec 2026
 
 **Release remains on hold.** HQ verified the previous documentation checkpoint `0742f60` on [draft PR 8](https://github.com/rullina/sortit/pull/8) against the unchanged PR 7 base. Product changes remain in isolated trials. The results below supersede earlier evidence only on the named revisions.
 
@@ -290,7 +312,7 @@ Supplemental teams share the original scope. 02R covers experiments, 03D design,
 | ID | Topic | Dispatch | Evidence or dependency |
 | --- | --- | --- | --- |
 | 10.1 | Contracts | Native | Interface map and failure probe |
-| 10.2 | Sole integration | Desktop | Six-file recovery rehearsal isolated from the docs-only integration branch |
+| 10.2 | Sole integration | Desktop | Reversible joint rehearsal isolated from the docs-only integration branch |
 | 10.3 | Code review | Native | Solver consumer review |
 | 10.4 | Simplification | Native | Minimal change review |
 | 10.5 | Privacy | Native | Storage and photo risk audit |
