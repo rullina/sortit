@@ -83,7 +83,7 @@ async function shrink(file) { // drawing it again also drops the place and time 
 }
 // A successful request can still be rolled back. Change the thumbnail only on commit.
 async function write(s, id, event, blob) {
-  if (!event || owner(s, id) !== event || !s.db) return unavailable
+  if (!event || owner(s, id) !== event || !s.db || s.store.readOnly) return unavailable
   try {
     await new Promise((yes, no) => {
       const tx = s.db.transaction('photos', 'readwrite'), box = tx.objectStore('photos')
@@ -98,9 +98,9 @@ async function write(s, id, event, blob) {
 }
 export async function keepPhoto(id, file) {
   const s = scope, event = owner(s, id)
-  if (!event) return unavailable
+  if (!event || s.store.readOnly) return unavailable
   await s.ready
-  if (!current(s) || !s.db) return unavailable
+  if (!current(s) || !s.db || s.store.readOnly) return unavailable
   let blob
   try { blob = await shrink(file) } catch { return 'Это не картинка, или браузер не умеет её открыть.' }
   return write(s, id, event, blob)
@@ -134,7 +134,7 @@ export async function unpackPhotos(all) {
   let n = 0
   if (Array.isArray(all)) return n
   for (const [id, value] of Object.entries(all || {})) {
-    if (!current(s)) break
+    if (!current(s) || s.store.readOnly) break
     if (!owner(s, id) || !isPhoto(value)) continue
     const [head, body] = value.split(',')
     let raw
