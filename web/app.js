@@ -35,6 +35,7 @@ import { runner, walker, middle } from '../scene/plan.js'
 
 const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
 const REASONS = {
+  'unreadable-log': 'Не удалось прочитать записи.',
   'writer-busy': 'Только просмотр. Закройте другую вкладку с этой квартирой и обновите страницу для записи.',
   'writer-unavailable': 'Только просмотр. Браузер не дал доступ для записи.',
   cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
@@ -205,7 +206,7 @@ const start = was => {
     const date = new Date()
     snapshot = { stamp: date.toLocaleString('ru'), copy: store.log.length ? store.export({ exported: date.toISOString() }) : null }
   }
-  const notice = unreadable ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
+  const notice = unreadable || store.trouble === 'read' ? 'Только просмотр. Не удалось прочитать записи.' : hadWriter ? 'Только просмотр.' : REASONS[store.lockReason]
   render(html`<main style="height:100%;overflow:auto;padding:24px">
     <div class="glass form" style="max-width:680px;margin:4vh auto;padding:24px">
       <h2>sortit</h2>
