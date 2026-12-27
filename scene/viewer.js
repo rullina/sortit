@@ -2,7 +2,8 @@
 // It never decides where anything is: places come from the inventory, the scene only shows them.
 import * as THREE from 'three'
 import { MapControls } from './vendor/MapControls.js'
-import { Kit, material, lampsOf } from './kit.js'
+import { placement, sharedPiece, linkPoint, focusElevation, laptopOpen } from './props/siting.js'
+import { Kit, DetailChange, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
 import { buildThing, footprint } from './things.js'
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js'
@@ -106,7 +107,7 @@ export function createViewer(host, options = {}) {
   function place(F) { const f = F.f; F.group.position.set(f.at[0], f.z || 0, f.at[1]); F.group.rotation.y = (f.rot || 0) * Math.PI / 180; F.group.updateMatrixWorld(true) }
   function build(f0) {
     const f = { ...f0 }, make = BUILD[f.type]; if (!make) { console.warn('Unknown furniture', f.type); return }
-    const k = new Kit(), room = f.room || roomAt(layout, ...f.at), R = rooms.get(room); make(k, f, sizeOf(f)); const group = k.group(room)
+    const k = new Kit(lite), room = f.room || roomAt(layout, ...f.at), R = rooms.get(room); make(k, f, sizeOf(f)); const group = k.group(room)
     for (const q of k.glows) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSprite(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.position.set(...q.pos); s.scale.setScalar(q.size); group.add(s); if (R) R.glows.push(s) }
     group.traverse(o => { o.userData.furniture = f.id }); const F = { f, src: JSON.stringify([f0.type, f0.size, f0.shelves, f0.place]), home: { at: [...f.at], rot: f.rot || 0 }, group, slots: k.slots, room }; furnG.add(group); furniture.set(f.id, F); place(F)
     if (f.on) { const T = tall.find(t => t.id === f.on); if (T) T.with.push(group) }
@@ -121,7 +122,7 @@ export function createViewer(host, options = {}) {
     const next = new Map(list.map(f => [f.id, f])); let touched = false
     for (const [id, F] of [...furniture]) { const f = next.get(id); if (!f || F.src !== JSON.stringify([f.type, f.size, f.shelves, f.place])) { unbuild(id); touched = true } }
     for (const f of list) { const F = furniture.get(f.id), rot = f.rot || 0; if (!F) { build(f); touched = true } else if (F.home.at[0] !== f.at[0] || F.home.at[1] !== f.at[1] || F.home.rot !== rot) { F.home = { at: [...f.at], rot }; F.f.at = [...f.at]; F.f.rot = rot; place(F); touched = true } if (F) F.f.label = f.label }
-    if (!touched) return; if (draft && !furniture.has(draft.pick)) draft.pick = null
+    if (!touched) return; if (detail) detail = updateDetail(); if (draft && !furniture.has(draft.pick)) draft.pick = null
     setThings(state); if (draft) { tint(); hooks.onDraft && hooks.onDraft(draftState()) } applyLights(); shadows()
   }
   for (const s of layout.spots || []) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ pos: [s.at[0], s.z || 0, s.at[1]], w: s.w || 0.5, d: s.d || 0.5, h: s.h || 2, F: null }) }
@@ -131,38 +132,78 @@ export function createViewer(host, options = {}) {
   const things = new Map(); let state = { items: [], places: [] }, homeOf = new Map()
   const placeOf = id => state.places.find(p => p.id === id)
   function slotWorld(s) { const p = V(...s.pos), m = s.F ? s.F.group.matrixWorld : new THREE.Matrix4(); return { p: p.applyMatrix4(m), ry: s.F ? s.F.group.rotation.y : 0 } }
+  function appearance(a) {
+    const h = a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined
+    return { h, open: laptopOpen(a.o, a.s.h, a.k), lite }
+  }
   function setThings(next) {
+    const hadPoint = last.item && things.has('item:' + last.item)
     state = next; const groups = new Map(), wanted = new Map()
-    const add = (o, place, kind) => { if (!slots.has(place)) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
+    const add = (o, place, kind) => { if (!placement(place, slots, rooms)) return; if (!groups.has(place)) groups.set(place, []); groups.get(place).push({ ...o, kind }) }
     for (const p of next.places) if (p.look) add(p, p.parent, 'place')
     for (const i of next.items) add(i, i.place, 'item')
     for (const [place, list] of groups) {
-      const all = slots.get(place), per = Math.ceil(list.length / all.length)
-      all.forEach((s, si) => { const part = list.slice(si * per, (si + 1) * per); if (part.length) arrange(s, part).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a)) })
+      arrange(slots.get(place)[0], list).forEach(a => wanted.set(a.o.kind + ':' + a.o.id, a))
     }
-    let changed = false; const drop = T => { thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
+    let changed = false; const drop = T => { stopFlight(T.group); thingsG.remove(T.group); T.group.traverse(o => o.geometry && o.isMesh && o.geometry.dispose()); changed = true }
     for (const [key, T] of things) if (!wanted.has(key)) { drop(T); things.delete(key) }
     for (const [key, a] of wanted) {
-      const sign = [a.o.look, a.o.color, a.o.sizeMm].join(); let T = things.get(key)
-      if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h: a.o.look === 'stand' ? Math.min(1.35, a.s.h) : undefined })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
+      const { h, open } = appearance(a)
+      const sign = [a.o.look, a.o.color, a.o.sizeMm, h, open].join(); let T = things.get(key)
+      if (!T || T.sign !== sign) { if (T) drop(T); changed = true; const g = new THREE.Group(); g.add(buildThing(a.o, { h, open, lite })); g.traverse(o => { o.userData.thing = { kind: a.o.kind, id: a.o.id }; if (o.material) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : 0.35 }); thingsG.add(g); T = { group: g, sign, fresh: true }; things.set(key, T) }
       T.to = a; const { p, ry } = slotWorld(a.s), off = V(a.x, 0, a.z).applyAxisAngle(V(0, 1, 0), ry), goal = p.add(off)
       if (T.scale !== a.k || T.group.position.distanceTo(goal) > 0.001 || Math.abs(T.group.rotation.y - ry - (a.o.turn || 0)) > 0.001) changed = true
       T.scale = a.k; T.group.scale.setScalar(a.k); T.group.rotation.y = ry + (a.o.turn || 0)
-      if (T.fresh || calm) { T.group.position.copy(goal); T.fresh = false } else if (T.group.position.distanceTo(goal) > 0.01) fly(T.group, goal)
+      if (T.fresh || calm || draft || T.group.position.distanceTo(goal) <= 0.01) {
+        stopFlight(T.group)
+        T.group.position.copy(goal)
+        T.fresh = false
+      } else fly(T.group, goal)
     }
-    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed); shadows(); touch()
+    homeOf = new Map(next.items.map(i => [i.id, i.place])); bundle(changed)
+    if (lastMark) highlight(lastMark)
+    if (hadPoint && !things.has('item:' + last.item)) focus(last)
+    if (cables.length) setCables(cables)
+    shadows(); touch()
   }
   // Hundreds of things would be thousands of draws for every shadow sample. At rest they are drawn as one mesh for each material.
   // The single groups stay for picking, and are drawn themselves while they fly or while furniture is being moved.
   let bulk = null
+  const batchKey = o => o.material.uuid + o.castShadow
   function bundle(changed) {
-    const want = !draft && things.size > MANY; if (want === !!bulk && !(want && changed)) return
+    const want = !draft && things.size > MANY
+    if (detail && (changed || want !== !!bulk)) detail = updateDetail()
+    if (want === !!bulk && !(want && changed)) return
     if (bulk) { bulk.children.forEach(m => m.geometry.dispose()); world.remove(bulk); bulk = null }
     const flying = new Set(anims.map(a => a.obj)); for (const T of things.values()) T.group.visible = !want || flying.has(T.group); if (!want) return
     const by = new Map(); bulk = new THREE.Group()
-    for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = o.material.uuid + o.castShadow; if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
+    for (const T of things.values()) if (!T.group.visible) { T.group.updateMatrixWorld(true); T.group.traverse(o => { if (!o.isMesh) return; const key = batchKey(o); if (!by.has(key)) by.set(key, { o, list: [] }); by.get(key).list.push(o.geometry.clone().applyMatrix4(o.matrixWorld)) }) }
     for (const { o, list } of by.values()) { const m = new THREE.Mesh(mergeGeometries(list), o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; bulk.add(m); list.forEach(g => g.dispose()) }
     world.add(bulk)
+  }
+  // Keep the old batches visible during a quality switch. A placement change supersedes this work.
+  function* refreshBatches(change, changedBatches) {
+    const by = new Map()
+    for (const T of things.values()) if (!T.group.visible) {
+      T.group.traverse(o => {
+        if (!o.isMesh) return
+        const key = batchKey(o)
+        if (!changedBatches.has(key)) return
+        if (!by.has(key)) by.set(key, [])
+        by.get(key).push(o)
+      })
+      yield
+    }
+    for (const [key, meshes] of by) {
+      const list = []
+      for (const o of meshes) {
+        list.push((change.geometry.get(o) || o.geometry).clone().applyMatrix4(o.matrixWorld))
+        yield
+      }
+      const m = bulk.children.find(o => batchKey(o) === key)
+      change.geometry.set(m, mergeGeometries(list))
+      yield
+    }
   }
   function arrange(s, list) { // rows of things on one shelf; if they do not fit, everything gets a little smaller
     for (let k = 1; k > 0.3; k -= 0.07) {
@@ -179,14 +220,31 @@ export function createViewer(host, options = {}) {
   }
   // where to look for a place: exact spot, or the piece of furniture or room when only that much is known
   function spotOf(place) {
-    if (slots.has(place)) { const s = slots.get(place)[0]; return { ...slotWorld(s), exact: true, F: s.F } }
-    const p = placeOf(place), body = things.get('place:' + place); if (body) return { p: body.group.position.clone().add(V(0, 0.2, 0)), ry: body.group.rotation.y, exact: true, inside: true, F: body.to.s.F }
-    const inner = state.places.filter(q => q.parent === place).map(q => slots.get(q.id)).filter(Boolean).flat(), F = inner.find(s => s.F)
-    if (F) { const c = F.F.group.position.clone(); c.y = sizeOf(F.F.f)[2] / 2; return { p: c, ry: F.F.group.rotation.y, exact: false, F: F.F } }
-    const r = rooms.get(place); if (r) { const m = middle(r.room); return { p: V(m[0], 0.1, m[1]), ry: 0, exact: false, room: place } }
-    return p && p.parent ? spotOf(p.parent) : null
+    for (let id = place, depth = 0; id && depth <= state.places.length; depth++) {
+      const room = rooms.get(id)
+      if (room) { const m = middle(room.room); return { p: V(m[0], 0.1, m[1]), ry: 0, exact: false, room: id } }
+      const s = placement(id, slots, rooms)
+      if (s && !depth) return { ...slotWorld(s), exact: true, F: s.F }
+      const body = things.get('place:' + id)
+      if (body) {
+        const h = footprint(body.to.o)[2] * body.scale
+        return { p: body.group.position.clone().add(V(0, h / 2, 0)), ry: body.group.rotation.y, exact: false, inside: true }
+      }
+      const children = state.places.filter(q => q.parent === id).flatMap(q => slots.get(q.id) || [])
+      const F = sharedPiece(slots.get(id)) || sharedPiece(children)
+      if (F) return { p: F.group.position.clone().add(V(0, sizeOf(F.f)[2] / 2, 0)), ry: F.group.rotation.y, exact: false, F }
+      id = placeOf(id)?.parent
+    }
+    return null
   }
-  function whereIs(id) { const T = things.get('item:' + id); if (T) return { foot: T.group.position.clone(), size: Math.max(...footprint(state.items.find(i => i.id === id)).slice(0, 2)) * T.scale * 0.62 + 0.03, p: V(T.to ? T.group.position.x : 0, T.group.position.y + footprint(state.items.find(i => i.id === id))[2] * T.scale, T.group.position.z), ry: T.group.rotation.y, exact: true, F: T.to.s.F }; const pl = homeOf.get(id); return pl ? spotOf(pl) : null }
+  function whereIs(id) {
+    const T = things.get('item:' + id)
+    if (!T) return spotOf(homeOf.get(id))
+    const [w, d, h] = footprint(T.to.o), foot = T.group.position.clone()
+    const height = T.to.o.look === 'stand' ? Math.min(h, T.to.s.h || h) : h
+    return { foot, size: Math.max(w, d) * T.scale * 0.62 + 0.03,
+      p: foot.clone().add(V(0, height * T.scale, 0)), ry: T.group.rotation.y, exact: true, F: T.to.s.F }
+  }
   function roomOf(place) { for (let p = place, n = 0; p && n < 20; n++) { if (rooms.has(p)) return p; const s = slots.get(p); if (s && s[0].F && s[0].F.room) return s[0].F.room; if (s) { const r = roomAt(layout, s[0].pos[0], s[0].pos[2]); if (r) return r } p = (placeOf(p) || {}).parent } return null }
 
   // ---- marks: search beam, soft frame around a cabinet, route, cables
@@ -195,7 +253,7 @@ export function createViewer(host, options = {}) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), new THREE.MeshBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 5; marks.add(ring)
   let frame3 = null, target = null, routeG = null, cablesG = null, cables = []
   function highlight(what) { // { item } or { place } or null
-    if (frame3) { marks.remove(frame3); frame3 = null } target = what && (what.item ? whereIs(what.item) : spotOf(what.place)); beam.visible = ring.visible = !!(target && target.exact)
+    if (frame3) { marks.remove(frame3); frame3.traverse(o => { o.geometry.dispose(); o.material.dispose() }); frame3 = null } target = what && (what.item ? whereIs(what.item) : spotOf(what.place)); beam.visible = ring.visible = !!(target && target.exact)
    spot.position.copy(target ? target.p : V(0, -9, 0)).add(target ? V(Math.sin(target.ry) * 0.75, 0.35, Math.cos(target.ry) * 0.75) : V(0, 0, 0)); spot.intensity = target && !target.room ? 1.5 : 0;
     if (target && target.exact) { const s = target.size || 0.14; beam.position.copy(target.p).add(V(0, 1.7, 0)); ring.position.copy(target.foot || target.p).add(V(0, 0.004, 0)); ring.scale.setScalar(s) }
     else if (target && target.F) { const [w, d, h] = sizeOf(target.F.f), e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.06, h + 0.06, d + 0.06)), new THREE.LineBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false })); e.position.copy(target.F.group.position).add(V(0, h / 2, 0)); e.rotation.copy(target.F.group.rotation); e.renderOrder = 5; const f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, d + 0.05), new THREE.MeshBasicMaterial({ color: '#ffb454', transparent: true, opacity: 0.1, depthWrite: false })); e.add(f); marks.add(e); frame3 = e }
@@ -209,10 +267,11 @@ export function createViewer(host, options = {}) {
     touch()
   }
   function setCables(list) { // [{ id, from: item, to: item, color, dim, hot, path: plan points along the floor }]
-    if (cablesG) { cablesG.traverse(o => o.geometry && o.geometry.dispose()); marks.remove(cablesG); cablesG = null } cables = list || []
+    if (cablesG) { cablesG.traverse(o => { if (o.isMesh) { if (o.material.isMeshStandardMaterial) o.geometry.dispose(); o.material.dispose() } }); marks.remove(cablesG); cablesG = null } cables = list || []
     if (cables.length) { cablesG = new THREE.Group(); cables.forEach((c, i) => {
-      const a = whereIs(c.from), b = whereIs(c.to); if (!a || !b) return
-      const p = a.p.clone(), q = b.p.clone(); p.y = Math.max(0.03, p.y - 0.06); q.y = Math.max(0.03, q.y - 0.06); const s = (i - (cables.length - 1) / 2) * 0.05, d = q.clone().sub(p).setY(0), L = d.length(); d.normalize(); const n = V(-d.z, 0, d.x).multiplyScalar(s + 0.04)
+      const p = linkPoint(whereIs(c.from)), q = linkPoint(whereIs(c.to))
+      if (!p || !q) return
+      const s = (i - (cables.length - 1) / 2) * 0.05, d = q.clone().sub(p).setY(0), L = d.length(); d.normalize(); const n = V(-d.z, 0, d.x).multiplyScalar(s + 0.04)
       const near = L < 0.9 && Math.abs(p.y - q.y) < 0.25, along = c.path && c.path.filter((r, j, all) => j && j < all.length - 1).map(([x, y]) => V(x, 0.02, y)), pts = along ? [p, V(p.x, 0.04, p.z), ...along, V(q.x, 0.04, q.z), q] : near ? [p, p.clone().lerp(q, 0.3).add(n).setY(Math.min(p.y, q.y) + 0.01), p.clone().lerp(q, 0.7).add(n).setY(Math.min(p.y, q.y) + 0.01), q] : [p, p.clone().addScaledVector(d, 0.16).add(n).setY(p.y * 0.55), p.clone().addScaledVector(d, Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -Math.min(0.4, L * 0.25)).add(n).setY(0.02), q.clone().addScaledVector(d, -0.16).add(n).setY(q.y * 0.55), q]
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), along ? Math.min(600, pts.length * 8) : 60, c.hot ? 0.017 : 0.011, 8), new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.5, emissive: c.color, emissiveIntensity: c.hot ? 0.9 : 0.35, transparent: !!c.dim, opacity: c.dim ? 0.25 : 1 })); m.userData.cable = c.id; m.castShadow = !c.dim; cablesG.add(m)
       if (!c.dim) { const g = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: c.color, transparent: true, opacity: c.hot ? 0.5 : 0.22, depthTest: false, depthWrite: false })); g.renderOrder = 4; g.userData.cable = c.id; cablesG.add(g) } }) // seen through furniture, or half of every cable would be lost behind it
@@ -234,6 +293,7 @@ export function createViewer(host, options = {}) {
   }
   const look3 = (o, p) => { o.updateWorldMatrix(true, false); o.lookAt(p) }
   function setShoot(plan, pick) {
+    if (!plan && drag?.rig) clearPointer()
     if (!plan) { if (!shoot) return; if (through) { through = false; finder.hidden = true; controls.enabled = true } for (const r of rigs.values()) dropRig(r); rigs.clear(); guides.clear(); scene.remove(guides); shoot = null; dress(false); for (const R of rooms.values()) R.light.visible = true; shadows(); return }
     if (!shoot) scene.add(guides)
     shoot = { plan, pick }; const f = frame(plan), S = plan.subject, C = plan.cam, face = plan3(S.pos, f.eye), want = new Map([['subject', S.pose], ['cam', 'c' + C.height], ...plan.lights.map(l => [l.id, l.height + l.tone])]), here = roomAt(layout, ...S.pos)
@@ -267,7 +327,11 @@ export function createViewer(host, options = {}) {
     const k = d.y > 0.05 ? c.y / d.y : 0; return { at: c.clone().addScaledVector(d, D), to: c.clone().addScaledVector(d, -k) } // the target sits on the floor so that panning feels right
   }
   const cloud = (rects, h) => rects.flatMap(([a, b, c, d]) => [a, c].flatMap(x => [b, d].flatMap(z => [V(x, 0, z), V(x, h, z)])))
-  function fly(obj, goal) { anims.push({ obj, a: obj.position.clone(), b: goal.clone(), t: 0, lift: 0.35 }) }
+  function stopFlight(obj) {
+    const i = anims.findIndex(a => a.obj === obj)
+    if (i >= 0) anims.splice(i, 1)
+  }
+  function fly(obj, goal) { stopFlight(obj); anims.push({ obj, a: obj.position.clone(), b: goal.clone(), t: 0, lift: 0.35 }) }
   const anims = []
   function go(p, fast) { if (calm || fast) { camera.position.copy(p.at); controls.target.copy(p.to); camera.lookAt(p.to); controls.update(); flight = null } else flight = { a: camera.position.clone(), b: p.at, c: controls.target.clone(), d: p.to, t: 0 }; touch() }
   let last = { all: true }
@@ -275,7 +339,15 @@ export function createViewer(host, options = {}) {
     last = what; const top = mode === 'top', az = top ? 0 : isoAz, el = top ? 1.5 : layout.view?.el ?? 0.8
     if (what.room && rooms.has(what.room)) return go(pose(cloud(rooms.get(what.room).room.rects, top ? 0 : 1.2), az, top ? 1.5 : 0.92, 1.14), fast)
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
-    if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
+    if (t && !t.room) {
+      const s = t.size ? Math.min(0.72, Math.max(0.26, 2.4 * t.size)) : t.inside ? 0.52 : t.exact ? 0.75 : 1.25
+      const p = t.p, face = t.F || t.inside ? t.ry : az
+      const delta = Math.atan2(Math.sin(az - face), Math.cos(az - face))
+      const a = top ? 0 : face + (Math.abs(delta) < 0.9 ? delta * 0.6 : 0.42 * Math.sign(delta || 1))
+      const low = Math.min(p.y - s * 0.5, t.foot ? t.foot.y - 0.12 : p.y)
+      const points = [p.x - s, p.x + s].flatMap(x => [p.z - s, p.z + s].flatMap(z => [V(x, low, z), V(x, p.y + s * 0.6, z)]))
+      return go(pose(points, a, top ? 1.5 : focusElevation(t)), fast)
+    }
     if (t && t.room) return focus({ room: t.room }, fast)
     const far = top ? [] : tall.filter(T => T.out.dot(dirOf(az, el)) < 0).flatMap(T => cloud([layout.walls[T.i].r], T.h)) // the walls behind stand higher than the cut ones
     last = { all: true }; go(pose([...cloud([...rooms.values()].flatMap(r => r.room.rects), 0.9), ...far], az, el, top ? 1.08 : 1.06), fast)
@@ -297,19 +369,75 @@ export function createViewer(host, options = {}) {
     return null
   }
   const nearest = (F, p) => { const q = F.group.worldToLocal(p.clone()); return [...F.slots].sort((a, b) => Math.abs(a.pos[1] + 0.12 - q.y) + Math.abs(a.pos[0] - q.x) * 0.3 - Math.abs(b.pos[1] + 0.12 - q.y) - Math.abs(b.pos[0] - q.x) * 0.3)[0] }
+  let contextLost = false
+  function clearPointer() {
+    const held = drag, id = down?.id
+    drag = down = null
+    if (held) {
+      controls.enabled = !through
+      if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id)
+    }
+    return held
+  }
+  function cancelPointer(e) {
+    if (!down || (e.pointerId != null && e.pointerId !== down.id)) return
+    const held = clearPointer()
+    if (held?.F && draft) {
+      held.F.f.at = held.start
+      place(held.F); setThings(state); tint()
+    }
+  }
   canvas.addEventListener('pointerdown', e => {
-    down = [e.clientX, e.clientY]; canvas.focus({ preventScroll: true })
+    if (dead || contextLost || drag) return
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.focus({ preventScroll: true })
     if (shoot && !through && e.button === 0) { aim(e); const h = ray.intersectObjects([...rigs.values()].map(r => r.group), true)[0], id = h && h.object.userData.shoot; if (id) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); const at = id === 'subject' || id === 'cam' ? shoot.plan[id].pos : shoot.plan.lights.find(l => l.id === id).pos; drag = { rig: id, dx: at[0] - p.x, dz: at[1] - p.z }; controls.enabled = false; hooks.onShoot && hooks.onShoot(id) } }
-    if (draft && e.button === 0) { const h = hit(e), F = h && h.furniture && furniture.get(h.furniture); draft.pick = F && isObstacle(F.f) ? h.furniture : null; if (draft.pick) { const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p); drag = { F, dx: F.f.at[0] - p.x, dz: F.f.at[1] - p.z }; controls.enabled = false } hooks.onDraft && hooks.onDraft(draftState()); touch() }
+    if (draft && e.button === 0) {
+      const h = hit(e), F = h && h.furniture && furniture.get(h.furniture)
+      draft.pick = F && isObstacle(F.f) ? h.furniture : null
+      if (draft.pick) {
+        const p = V(0, 0, 0); ray.ray.intersectPlane(plane, p)
+        drag = { F, start: [...F.f.at], dx: F.f.at[0] - p.x, dz: F.f.at[1] - p.z }
+        controls.enabled = false
+        try { canvas.setPointerCapture?.(e.pointerId) } catch (error) {
+          clearPointer()
+          if (error.name !== 'NotFoundError') throw error
+        }
+      }
+      hooks.onDraft && hooks.onDraft(draftState()); touch()
+    }
   }, true)
   canvas.addEventListener('pointermove', e => {
+    if (dead || contextLost || (drag && down.id !== e.pointerId)) return
     if (drag && drag.rig) { aim(e); const p = V(0, 0, 0), s = v => Math.round(v * 20) / 20; if (ray.ray.intersectPlane(plane, p)) { const at = [s(p.x + drag.dx), s(p.z + drag.dz)]; if (roomAt(layout, ...at)) hooks.onShoot && hooks.onShoot(drag.rig, at) } return }
-    if (drag) { aim(e); const p = V(0, 0, 0); if (ray.ray.intersectPlane(plane, p)) { const s = v => Math.round(v * 20) / 20; drag.F.f.at = [s(p.x + drag.dx), s(p.z + drag.dz)]; place(drag.F); tint(); shadows(); touch() } return }
+    if (drag) {
+      aim(e)
+      const p = V(0, 0, 0)
+      if (!ray.ray.intersectPlane(plane, p)) return
+      const s = v => Math.round(v * 20) / 20, at = [s(p.x + drag.dx), s(p.z + drag.dz)]
+      if (at[0] === drag.F.f.at[0] && at[1] === drag.F.f.at[1]) return
+      drag.F.f.at = at; place(drag.F); setThings(state); tint()
+      return
+    }
     if (shoot && !through && !e.buttons) { aim(e); canvas.style.cursor = ray.intersectObjects([...rigs.values()].map(r => r.group), true).length ? 'move' : 'grab'; return }
     if (e.buttons || !hooks.onHover) return; const h = hit(e), key = JSON.stringify(h); if (key !== hover) { hover = key; hooks.onHover(h); canvas.style.cursor = h && (h.item || h.place || h.cable || (draft && h.furniture)) ? 'pointer' : 'grab' }
   })
-  addEventListener('pointerup', onUp); function onUp(e) { if (drag && drag.rig) { drag = null; controls.enabled = true; down = null; return } if (drag) { drag = null; controls.enabled = true; setThings(state); hooks.onDraft && hooks.onDraft(draftState()); down = null; return } if (down && e.target === canvas && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5 && !draft && !shoot) hooks.onPick && hooks.onPick(hit(e)); down = null }
+  function onUp(e) {
+    if (!down || down.id !== e.pointerId) return
+    const origin = down, held = clearPointer()
+    if (held) {
+      if (held.F && draft) { setThings(state); hooks.onDraft && hooks.onDraft(draftState()) }
+      return
+    }
+    if (e.target === canvas && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 5 && !draft && !shoot) hooks.onPick && hooks.onPick(hit(e))
+  }
+  addEventListener('pointerup', onUp)
+  addEventListener('pointercancel', cancelPointer)
+  addEventListener('blur', cancelPointer)
+  for (const type of ['pointercancel', 'lostpointercapture', 'blur']) canvas.addEventListener(type, cancelPointer)
+  canvas.addEventListener('webglcontextlost', e => { contextLost = true; cancelPointer(e) })
+  canvas.addEventListener('webglcontextrestored', () => { contextLost = false })
   canvas.addEventListener('keydown', e => {
+    if (dead || contextLost) return
     if (draft && draft.pick && (e.code === 'KeyR')) { rotatePick(); e.preventDefault(); return }
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]
     if (k) { const r = V(1, 0, 0).applyQuaternion(camera.quaternion), f = V(-r.z, 0, r.x).negate(); if (e.shiftKey) { const o = camera.position.clone().sub(controls.target).applyAxisAngle(V(0, 1, 0), -k[0] * 0.18); camera.position.copy(controls.target).add(o) } else { const m = r.multiplyScalar(k[0] * 0.5).addScaledVector(f, -k[1] * 0.5); camera.position.add(m); controls.target.add(m) } flight = null; controls.update(); touch(); e.preventDefault() }
@@ -324,10 +452,10 @@ export function createViewer(host, options = {}) {
   const draftState = () => ({ pick: draft && draft.pick, changes: changes(), clashes: clashes() })
   let tinted = []
   function tint() { tinted.forEach(m => marks.remove(m)); tinted = []; if (!draft) return; const bad = clashes(); for (const id of new Set([...Object.keys(bad), draft.pick].filter(Boolean))) { const F = furniture.get(id), [w, d, h] = sizeOf(F.f), e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.04, h + 0.04, d + 0.04)), new THREE.LineBasicMaterial({ color: bad[id] ? '#ff5b2e' : '#ffc478', depthTest: false, transparent: true })); e.position.set(F.f.at[0], h / 2, F.f.at[1]); e.rotation.y = (F.f.rot || 0) * Math.PI / 180; marks.add(e); tinted.push(e) } }
-  function rotatePick() { const F = furniture.get(draft.pick); F.f.rot = ((F.f.rot || 0) + 90) % 360; place(F); setThings(state); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
+  function rotatePick() { if (drag) return; const F = furniture.get(draft.pick); F.f.rot = ((F.f.rot || 0) + 90) % 360; place(F); setThings(state); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
   function applyVariant(v) { for (const [id, F] of furniture) { const q = v && v[id]; F.f.at = q ? [...q.at] : [...F.home.at]; F.f.rot = q ? q.rot : F.home.rot; place(F) } setThings(state); shadows(); touch() }
-  const startDraft = v => { draft = { pick: null }; applyVariant(v); hooks.onDraft && hooks.onDraft(draftState()) }
-  const stopDraft = v => { draft = null; tint(); applyVariant(v) }
+  const startDraft = v => { clearPointer(); draft = { pick: null }; applyVariant(v); tint(); hooks.onDraft && hooks.onDraft(draftState()) }
+  const stopDraft = v => { clearPointer(); applyVariant(v); draft = null; tint(); bundle(false) }
 
   // ---- lights of rooms
   function setLights(levels) { for (const [id, R] of rooms) R.want = typeof levels === 'function' ? levels(id) : levels[id] ?? 0; if (calm) for (const R of rooms.values()) R.level = R.want; touch() }
@@ -342,9 +470,34 @@ export function createViewer(host, options = {}) {
     if (pace > 0.027) { if (fit > 0.5) fit = Math.max(0.5, fit * Math.min(0.88, Math.sqrt(0.018 / pace))); else if (pace > 0.034 && !lite && options.quality !== 'full') { setQuality('lite'); hooks.onSlow && hooks.onSlow() } frames = 0; pace = 0.02 }
     else if (pace < 0.0185 && fit < 1 && frames > 90) { fit = Math.min(1, fit * 1.12); frames = 0 }
   }
+  // A change can start during a flight. Yield between models and leave their scene nodes in place.
+  // A second switch replaces the iterator. New arrivals already use the requested detail.
+  let detail = null
+  function* updateDetail() {
+    const change = new DetailChange(), changedBatches = new Set()
+    for (const { f, room, group } of furniture.values()) {
+      if (!Kit.needsDetail(group, lite)) continue
+      const k = new Kit(lite)
+      BUILD[f.type](k, f, sizeOf(f))
+      change.stage(group, k.group(room))
+      yield
+    }
+    for (const T of things.values()) {
+      const model = T.group.children[0]
+      if (!Kit.needsDetail(model, lite)) continue
+      change.stage(model, buildThing(T.to.o, appearance(T.to)))
+      if (bulk && !T.group.visible) for (const mesh of model.children) changedBatches.add(batchKey(mesh))
+      yield
+    }
+    if (bulk && changedBatches.size) yield* refreshBatches(change, changedBatches)
+    change.apply()
+    shadows()
+  }
   function setQuality(q) {
     options.quality = q; const next = q === 'lite'; if (next === lite) return; lite = next; samples = options.samples ?? (soft ? 0 : lite ? 28 : 64); renderer.shadowMap.type = lite ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap
-    scene.traverse(o => { if (o.material) o.material.needsUpdate = true }); frames = 0; resize(); shadows()
+    detail = updateDetail()
+    scene.traverse(o => { if (o.material) o.material.needsUpdate = true })
+    frames = 0; resize(false); shadows()
   }
   const touch = () => { dirty = true }, shadows = () => { shade = true; dirty = true }
   const rt = (type, s) => new THREE.WebGLRenderTarget(4, 4, { type, samples: s, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: s !== -1 })
@@ -358,7 +511,7 @@ export function createViewer(host, options = {}) {
     c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(h-.5)/255.,1.);}` })
   const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(quadScene, quadCam) }
   const size = new THREE.Vector2()
-  function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : lite ? 1.25 : 2), devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
+  function resize(refocus = true) { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : lite ? 1.25 : 2), devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (refocus && !moved) focus(last, true); dirty = true }
   let moved = false // free space: the panels cover the edges, so the middle of the picture shifts
   const lens = () => through ? eye : camera
   function view(jx = 0, jy = 0) {
@@ -393,16 +546,29 @@ export function createViewer(host, options = {}) {
   function settle() { n = 0; moon.position.copy(centre).addScaledVector(MOON, 24); for (const R of rooms.values()) R.light.position.copy(R.home); for (const r of rigs.values()) if (r.spot) r.spot.position.copy(r.home); shade = true }
   function tick(now) {
     if (dead) return; raf = requestAnimationFrame(tick); if (!ready) { t0 = now; return } const dt = Math.min(0.25, (now - t0) / 1000); t0 = now; let busy = false
+    if (detail) {
+      const end = performance.now() + 4
+      do { if (detail.next().done) detail = null } while (detail && performance.now() < end)
+    }
     if (flight) { flight.t = Math.min(1, flight.t + dt / 0.95); const k = ease(flight.t); camera.position.lerpVectors(flight.a, flight.b, k); controls.target.lerpVectors(flight.c, flight.d, k); camera.lookAt(controls.target); if (flight.t >= 1) { flight = null; hooks.onArrive && hooks.onArrive() } busy = true } else if (!through && controls.update()) busy = true
     if (!through) cutaway(); if (!through) for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true; stale = true } applyLights()
-    for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
+    for (let i = anims.length - 1; i >= 0; i--) {
+      const a = anims[i]
+      a.t = Math.min(1, a.t + dt / 0.8)
+      a.obj.position.lerpVectors(a.a, a.b, ease(a.t))
+      a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift
+      if (a.t >= 1) anims.splice(i, 1)
+      shade = true; busy = true
+      if (target && (a.t >= 1 || a.obj === things.get('item:' + lastMark?.item)?.group)) highlight(lastMark)
+      if (!anims.length && cables.length) setCables(cables)
+    }
     if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 6) / 6)); dirty = false; idle = 0; gap = 0; plain(busy); if (busy && was) keepUp(dt); was = busy; hooks.onFrame && hooks.onFrame() }
     else if (coarse) { was = false; idle += dt; if (idle > 0.09) { idle = 0; plain(); hooks.onFrame && hooks.onFrame() } }
-    else if (samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
+    else if (!detail && samples && n < samples) { was = false; idle += dt; if (idle > 0.12 && gap-- <= 0) { refine(); cost = cost * 0.8 + dt * 0.2; gap = Math.min(4, Math.round(cost / 0.03) - 1) } }
   }
   let lastMark = null
-  const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true)
+  const ro = new ResizeObserver(() => resize()); ro.observe(host); resize(); applyLights(); focus({ all: true }, true)
   // the graphics driver prepares its programs in the background, meanwhile the panels already answer; a driver that never reports back is not waited for
   let ready = false; const show = () => { if (ready || dead) return; ready = true; dirty = true; canvas.style.opacity = 1 }; canvas.style.opacity = 0; if (!calm) canvas.style.transition = 'opacity .5s'
   setTimeout(() => { if (dead) return; renderer.setRenderTarget(base); const wait = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); wait.then(show, show); setTimeout(show, 6000) }); raf = requestAnimationFrame(tick)
@@ -412,18 +578,20 @@ export function createViewer(host, options = {}) {
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },
     spin: k => { isoAz += k; focus(last) }, setFurniture, startDraft, stopDraft, setShoot, setThrough, rigs: () => Object.fromEntries([...rigs].map(([id, r]) => [id, r.group.userData.top ? r.group.userData.top.getWorldPosition(V(0, 0, 0)) : r.group.position.clone()])), get through() { return through }, setPreview: c => { preview = c; stale = true; dirty = true }, rotatePick, pick: id => { if (draft && (!id || furniture.has(id))) { draft.pick = id || null; tint(); hooks.onDraft && hooks.onDraft(draftState()); touch() } }, applyVariant, draftState,
-    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => whereIs(id)?.p, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
+    at: { room: id => { const R = rooms.get(id), m = R.room.tag || middle(R.room); return V(m[0], 0.35, m[1]) }, item: id => things.has('item:' + id) ? whereIs(id).p : undefined, place: id => spotOf(id)?.p, isExact: id => !!whereIs(id)?.exact }, screen,
     setFinish, async picture() { // the free middle of the picture, or the frame of the planned camera
-      const end = performance.now() + 8000; while (n < samples && performance.now() < end) await new Promise(r => setTimeout(r, 60))
+      const end = performance.now() + 8000; while (!dead && (detail || n < samples) && performance.now() < end) await new Promise(r => setTimeout(r, 60))
+      if (dead) throw new Error('Viewer disposed')
       return new Promise((yes, no) => requestAnimationFrame(() => {
+        if (dead) return no(new Error('Viewer disposed'))
         if (n > 6) { outMat.uniforms.a.value = base.texture; outMat.uniforms.k.value = Math.min(1, (n - 6) / 18); pass(outMat, null) } else plain()
         const k = renderer.getPixelRatio(), [t, r, b, l] = inset, q = through ? [finder.offsetLeft, finder.offsetTop, finder.offsetWidth, finder.offsetHeight] : [l, t, host.clientWidth - l - r, host.clientHeight - t - b], c = document.createElement('canvas'); c.width = Math.round(q[2] * k); c.height = Math.round(q[3] * k)
         c.getContext('2d').drawImage(canvas, q[0] * k, q[1] * k, q[2] * k, q[3] * k, 0, 0, c.width, c.height); c.toBlob(x => x ? yes(x) : no(new Error('empty')), 'image/png')
       }))
     },
-    async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
-    setQuality, stats: () => ({ gpu, n, fit, lite, pace, calls, triangles }), redraw: touch,
-    dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
+    async finish() { while (!dead && (detail || n < (samples || 0))) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
+    setQuality, stats: () => ({ gpu, n, fit, lite, pace, calls, triangles, changingDetail: !!detail }), redraw: touch,
+    dispose() { dead = true; clearPointer(); detail = null; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', cancelPointer); removeEventListener('blur', cancelPointer); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
   }
 }
 let able = null // asked once: every probe would hold a graphics context, and browsers allow only a few

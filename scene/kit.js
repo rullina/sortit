@@ -62,8 +62,32 @@ function shape(key, make) {
 // a plain box minus one hidden face, 0..5 = right, left, top, bottom, front, back
 function without(box, face) { if (face == null) return box; const g = box.toNonIndexed(); for (const [k, a] of Object.entries(g.attributes)) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from([...a.array].filter((_, i) => Math.floor(i / a.itemSize / 6) !== face)), a.itemSize)); return g }
 
+const levels = new WeakMap()
+// Stage geometry off-scene. The renderer and raycaster must see the same level on every frame.
+export class DetailChange {
+  geometry = new Map()
+  groups = new Map()
+
+  stage(current, next) {
+    const meshes = current.children.filter(o => o.isMesh)
+    if (meshes.length !== next.children.length || meshes.some((o, i) => o.material !== next.children[i].material)) {
+      throw new Error('Detail levels must preserve material batches')
+    }
+    meshes.forEach((o, i) => this.geometry.set(o, next.children[i].geometry))
+    this.groups.set(current, levels.get(next))
+  }
+
+  apply() {
+    for (const [mesh, geometry] of this.geometry) {
+      mesh.geometry.dispose()
+      mesh.geometry = geometry
+    }
+    for (const [group, lite] of this.groups) levels.set(group, lite)
+  }
+}
 export class Kit {
-  constructor() { this.parts = new Map(); this.slots = []; this.glows = [] }
+  static needsDetail(group, lite) { return levels.has(group) && levels.get(group) !== lite }
+  constructor(lite = false) { this.lite = lite; this.variable = false; this.parts = new Map(); this.slots = []; this.glows = [] }
   add(geometry, mat, matrix) {
     let g = geometry.index ? geometry.toNonIndexed() : geometry
     if (matrix) g.applyMatrix4(matrix)
@@ -78,22 +102,43 @@ export class Kit {
   }
   // pos is the middle of the bottom face
   box(w, h, d, pos, mat, o = {}) {
-    const r = Math.min(o.r ?? 0.008, 0.48 * Math.min(w, h, d)), seg = r > 0.02 ? 3 : 1
-    const g = r < 0.002 ? shape(`b${w},${h},${d},${o.without ?? ''}`, () => without(new THREE.BoxGeometry(w, h, d), o.without)) : shape(`r${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
+    const r = Math.min(o.r ?? 0.008, 0.48 * Math.min(w, h, d))
+    // Keep tilted bevels and ring cross-sections at their original extrema.
+    const tilted = o.rx || o.ry || o.rz
+    const seg = r > 0.02 && (!this.lite || tilted) ? 3 : 1
+    if (r > 0.02 && !tilted) this.variable = true
+    const g = r < 0.002 ? shape(`b${w},${h},${d},${o.without ?? ''}`, () => without(new THREE.BoxGeometry(w, h, d), o.without)) : shape(`r${seg}:${w.toFixed(4)},${h.toFixed(4)},${d.toFixed(4)},${r.toFixed(4)}`, () => new RoundedBoxGeometry(w, h, d, seg, r))
     g.translate(0, h / 2, 0); return this.add(g, mat, this.at(pos, o))
   }
   cyl(r, h, pos, mat, o = {}) { // o.top = upper radius, o.axis = 'x' | 'z' lies down around pos
-    const g = shape(`c${r},${o.top ?? r},${h},${o.seg || 28}`, () => new THREE.CylinderGeometry(o.top ?? r, r, h, o.seg || 28))
+    if (!o.seg) this.variable = true
+    const radius = Math.max(r, o.top ?? r)
+    const sides = o.seg || (!this.lite ? 28 : radius < 0.02 ? 8 : radius < 0.08 ? 12 : 20)
+    const g = shape(`c${r},${o.top ?? r},${h},${sides}`, () => new THREE.CylinderGeometry(o.top ?? r, r, h, sides))
     if (o.axis === 'x') g.rotateZ(-Math.PI / 2); else if (o.axis === 'z') g.rotateX(Math.PI / 2); else g.translate(0, h / 2, 0)
     return this.add(g, mat, this.at(pos, o))
   }
-  ball(r, pos, mat, scale = [1, 1, 1]) { return this.add(shape(`s${r}`, () => new THREE.SphereGeometry(r, 24, 16)), mat, this.at(pos, { scale })) }
-  ring(r, t, pos, mat, o = {}) { const g = shape(`t${r},${t}`, () => new THREE.TorusGeometry(r, t, 10, 40)); if (!o.up) g.rotateX(Math.PI / 2); return this.add(g, mat, this.at(pos, o)) }
+  ball(r, pos, mat, scale = [1, 1, 1]) {
+    this.variable = true
+    const [sides, rows] = !this.lite ? [24, 16] : r < 0.04 ? [8, 6] : [12, 8]
+    return this.add(shape(`s${r},${sides},${rows}`, () => new THREE.SphereGeometry(r, sides, rows)), mat, this.at(pos, { scale }))
+  }
+  ring(r, t, pos, mat, o = {}) {
+    this.variable = true
+    const sides = 10, steps = !this.lite ? 40 : r < 0.08 ? 20 : 32
+    const g = shape(`t${r},${t},${sides},${steps}`, () => new THREE.TorusGeometry(r, t, sides, steps))
+    if (!o.up) g.rotateX(Math.PI / 2)
+    return this.add(g, mat, this.at(pos, o))
+  }
+  lathe(profile, pos, mat, segments = 32) {
+    const points = profile.map(([radius, y]) => new THREE.Vector2(radius, y))
+    return this.add(new THREE.LatheGeometry(points, segments), mat, this.at(pos))
+  }
   tube(points, r, mat, o = {}) {
     const v = points.map(p => new THREE.Vector3(...p)), path = o.straight ? new THREE.CurvePath() : new THREE.CatmullRomCurve3(v, !!o.closed, 'catmullrom', 0.3)
     if (o.straight) for (let k = 0; k < v.length - 1; k++) path.add(new THREE.LineCurve3(v[k], v[k + 1]))
     this.add(new THREE.TubeGeometry(path, o.seg || (o.straight ? (v.length - 1) * 2 : v.length * 8), r, 8, !!o.closed), mat)
-    if (!o.closed && r > 0.004) for (const p of [v[0], v.at(-1)]) this.ball(r, p.toArray(), mat)
+    if (!o.closed && o.caps !== false && r > 0.004) for (const p of [v[0], v.at(-1)]) this.ball(r, p.toArray(), mat)
     return this
   }
   quad(a, b, c, d, mat) { // counter-clockwise seen from the front
@@ -128,6 +173,7 @@ export class Kit {
       const m = material(name), mesh = new THREE.Mesh(mergeGeometries(list), m.userData.lamp && room ? roomLamp(name, room) : m)
       mesh.castShadow = !m.transparent && !m.userData.lamp; mesh.receiveShadow = !m.transparent; G.add(mesh)
     }
+    if (this.variable) levels.set(G, this.lite)
     return G
   }
 }
