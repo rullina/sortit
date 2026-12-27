@@ -15,6 +15,21 @@ export const newId = p => `${p}-${Date.now().toString(36)}${(counter++).toString
 const supported = data => data && (data.format === undefined || data.format === 'sortit-log') &&
   (data.version === undefined || data.version === 1)
 
+const projections = log => ({ inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log), supplies: foldSupplies(log) })
+
+const strings = values => values == null || (Array.isArray(values) && values.every(v => typeof v === 'string'))
+function validEvent(e) {
+  if (!e?.id || !e.kind || typeof e.kind !== 'string') return false
+  switch (e.kind) {
+    case 'trip.plan': case 'trip.edit':
+      return strings(e.need) && strings(e.wear) && (e.legs == null || (Array.isArray(e.legs) && e.legs.every(l => typeof l?.id === 'string' && l.id)))
+    case 'trip.depart': return strings(e.took) && strings(e.without)
+    case 'kit.save': return strings(e.items) && strings(e.words)
+    default: return true
+  }
+}
+const validBatch = events => Array.isArray(events) && events.every(validEvent)
+
 // storage: { read(): string | null, write(string) } and may throw
 export function createStore(storage, { now = () => new Date().toISOString() } = {}) {
   let log = [], gen = newId('g'), view = null, trouble = null, undoStack = []; const listeners = new Set()
@@ -29,14 +44,22 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     storage.onUnreadable?.()
     return undefined
   }
-  const save = () => { try { storage.write(JSON.stringify({ format: 'sortit-log', version: 1, gen, events: log })); trouble = null; return true } catch { trouble = 'write'; return false } }
+  const save = (events = log, generation = gen, verify = false) => {
+    try {
+      const text = JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events })
+      storage.write(text)
+      if (verify && storage.read() !== text) throw new Error('Replacement was not retained')
+      trouble = null
+      return true
+    } catch { trouble = 'write'; return false }
+  }
   const changed = () => { view = null; for (const f of listeners) f() }
   const first = load(); if (first) { log = first.events; gen = first.gen || gen }
   const store = {
     fresh: !first,
     // gen names one life of the log: starting over or restoring a copy begins a new one
     get log() { return log }, get gen() { return gen }, get trouble() { return trouble },
-    get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log), supplies: foldSupplies(log) } },
+    get view() { return view ||= projections(log) },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
     send(list, note) {
@@ -56,6 +79,41 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       if (!Array.isArray(events) || load() === undefined) return false
       keep?.()
       log = events; gen = as; undoStack = []; save(); changed()
+    },
+    // One recovery slot. Never rotate an occupied copy to make room for a replacement.
+    replaceSafely(events, aside, generation) {
+      if (!validBatch(events)) return false
+      try {
+        if (appendAll([], events, { strict: false }).events.length !== events.length) return false
+        projections(events)
+      } catch { return false }
+      const current = JSON.stringify(log)
+      const unchanged = saved => saved === null ? !log.length : saved && (!saved.gen || saved.gen === gen) && JSON.stringify(saved.events) === current
+      if (!unchanged(load())) return false
+      if (log.some(e => e.source !== 'example' || !String(e.id).startsWith('seed-'))) {
+        let copy
+        try {
+          copy = aside.read()
+        } catch { return false }
+        const empty = copy === null
+        if (empty) {
+          try {
+            if (!aside.keep()) { trouble = 'write'; return false }
+            copy = aside.read()
+          } catch { trouble = 'write'; return false }
+        }
+        if (typeof copy !== 'string') return false
+        // An identical file replay still supersedes pending photo transfers.
+        // A foreign generation also promises the previous log in the recovery menu.
+        if (empty || generation !== undefined || JSON.stringify(events) !== current) {
+          const recovery = readBackup(copy)
+          if (recovery.error || recovery.incomplete || recovery.bad.length || JSON.stringify(recovery.events) !== current) return false
+        }
+      }
+      // Leave a newly verified copy in place if the primary write fails.
+      const next = generation ?? newId('g')
+      if (!unchanged(load()) || !save(events, next, true)) return false
+      log = events; gen = next; undoStack = []; changed(); return true
     },
     // events that reached another copy of the same log. Nothing is lost and nothing is written twice
     merge(events) { if (!Array.isArray(events) || load() === undefined) return 0; const have = new Set(log.map(e => e.id)), extra = events.filter(e => e && e.id && !have.has(e.id)); if (!extra.length) return 0; const t = e => e.at || e.received || ''; log = [...log, ...extra].map((e, i) => [e, i]).sort((a, b) => t(a[0]) < t(b[0]) ? -1 : t(a[0]) > t(b[0]) ? 1 : a[1] - b[1]).map(x => x[0]); save(); changed(); return extra.length },
@@ -101,13 +159,14 @@ export async function createGuardedStore(storage, key, options = {}) {
   })
   store.releaseWriter = () => { revoke(); return done }
   // Check on every call, including handlers captured before release.
-  const { send, undo, merge, replace, sync } = store
+  const { send, undo, merge, replace, replaceSafely, sync } = store
   store.send = (...args) => reason
     ? { ok: false, saved: false, reason, receipts: [], ids: [] }
     : send.apply(store, args)
   store.undo = () => reason ? null : undo.call(store)
   store.merge = events => reason ? 0 : merge.call(store, events)
   store.replace = (...args) => reason ? false : replace.apply(store, args)
+  store.replaceSafely = (...args) => !reason && replaceSafely.apply(store, args)
   store.sync = (...args) => { if (!reason) return sync.apply(store, args) }
   return store
 }
@@ -117,6 +176,12 @@ export function readBackup(text) {
   let data; try { data = JSON.parse(text) } catch { return { error: 'Это не файл sortit: внутри не JSON.' } }
   if (!supported(data)) return { error: 'Не удалось прочитать записи.' }
   const list = Array.isArray(data) ? data : data && data.events; if (!Array.isArray(list)) return { error: 'В файле нет списка событий.' }
-  const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
-  return log.length ? { events: log, bad, ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) } : { error: 'Ни одно событие из файла не подошло.' }
+  try {
+    const { events: log, receipts } = appendAll([], list, { strict: false }), bad = receipts.filter(r => r.reason).map(r => ({ id: r.event, reason: r.reason }))
+    if (log.length && validBatch(log)) {
+      projections(log)
+      return { events: log, bad, ...(log.length !== list.length ? { incomplete: true } : {}), ...(data.photos && typeof data.photos === 'object' ? { photos: data.photos } : {}) }
+    }
+  } catch { /* A stream could not replay this backup. Keep the current home. */ }
+  return { error: 'Ни одно событие из файла не подошло.' }
 }

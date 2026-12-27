@@ -191,8 +191,24 @@ if (!store.readOnly && !store.trouble) { // the one unnamed variant of an earlie
   const moves = local.read('sortit.variant.v1' + suffix), looks = local.read('sortit.finish.v1' + suffix)
   if (moves || looks) { const id = newId('v'); if (store.send({ kind: 'variant.save', variant: id, label: freeName(variantsOf(store.log)), moves, looks }).saved) { local.write('sortit.showing' + suffix, id); for (const k of ['variant', 'finish']) local.write(`sortit.${k}.v1${suffix}`, null) } }
 }
-// the records that were just replaced: a clean start, a copy and the second copy can all be taken back once
-const aside = { read: () => local.read(KEY + suffix + '.here'), put(text) { if (store.readOnly) return false; try { localStorage.setItem(KEY + suffix + '.here', JSON.stringify(text)); return true } catch { return false } }, keep: () => !store.readOnly && store.log.some(e => !String(e.id).startsWith('seed-')) && aside.put(store.export()) }
+// Menu replacement preserves the first recovery copy until it can safely be reused.
+const here = key + '.here'
+const aside = {
+  read() {
+    try {
+      const raw = localStorage.getItem(here)
+      if (raw === null) return null
+      const copy = JSON.parse(raw)
+      if (typeof copy === 'string') return copy
+    } catch { /* an unreadable slot is occupied */ }
+    return undefined
+  },
+  put(text) {
+    if (store.readOnly) return false
+    try { localStorage.setItem(here, JSON.stringify(text)); return true } catch { return false }
+  },
+  keep: () => !store.readOnly && aside.read() === null && aside.put(store.export())
+}
 
 const root = document.getElementById('app'); root.textContent = ''
 const fit = () => { const k = Math.min(1, innerWidth / 1180); root.style.zoom = k } // a narrow window shows the same desktop, only smaller
