@@ -44,8 +44,16 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # browser scenarios, needs Playwright
+node web/check.cjs                                  # all 22, Playwright Chromium, SwiftShader, two workers
+node web/check.cjs --channel chrome --gpu --serial --progress
+node web/check.cjs --case "without 3D the plan still answers"
 ```
+
+Run from the repository root with `playwright` available to Node. If using a shared installation, set `NODE_PATH` to the directory containing `playwright`. Select installed Chrome or Edge with `--channel chrome` or `--channel msedge`. The browser must support sandboxed launch. Set `SHOTS` to a separate directory for screenshots.
+
+`--gpu` removes forced software flags. Check the reported WebGL2 renderer family for fallback or masking. `--serial` runs one scenario at a time. `--progress` shows navigation, response errors, tab readiness and renderer. Contexts allow requests only to the temporary loopback origin.
+
+`--case` takes an exact scenario name. A positional substring still selects matching names. Empty or unmatched selections fail. Only a `FULL` run with 22 passes and exit 0 covers the suite. Assertion totals count executed checks, including one browser error check per completed scenario. Run `node --test web/check.test.js` for the harness alone, without a browser.
 
 ## Known limits
 

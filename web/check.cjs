@@ -1,12 +1,56 @@
 // Walks through the whole site in a browser: node web/check.cjs   (needs playwright, starts its own local server)
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert')
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert')
+const { parseArgs } = require('node:util')
 const root = path.join(__dirname, '..'), shots = process.env.SHOTS, TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' }
-const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) })
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog']
 
-async function open(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), errors = []; p.setDefaultTimeout(15000)
-  p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); await p.goto(url); await p.waitForSelector('.tabs')
+function fileFor(url, base = root, paths = path) {
+  let name
+  try { name = decodeURIComponent(url.split('?')[0]) } catch { return null }
+  if (!name.startsWith('/') || /[\\:\0]/.test(name) || name.split('/').includes('..')) return null
+  return paths.join(base, name.endsWith('/') ? name + 'index.html' : name)
+}
+
+function serve(q, r) {
+  const f = fileFor(q.url)
+  if (!f || !fs.statSync(f, { throwIfNoEntry: false })?.isFile()) { r.writeHead(404); return r.end() }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' })
+  fs.createReadStream(f).on('error', e => r.destroy(e)).pipe(r)
+}
+
+// Report the active viewer's renderer family without device strings or identifiers.
+function renderer() {
+  const gl = window.v?.canvas?.getContext('webgl2')
+  if (!gl) return 'no WebGL2 viewer'
+  const ext = gl.getExtension('WEBGL_debug_renderer_info')
+  if (!ext) return 'masked'
+  const text = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)
+  const family = /SwiftShader|llvmpipe|WARP|Microsoft Basic Render|NVIDIA|AMD|Intel|Apple/i.exec(text)
+  const api = /Direct3D\d+|Vulkan|Metal|OpenGL/i.exec(text)
+  return [family?.[0] || 'unknown', api?.[0]].filter(Boolean).join(' ')
+}
+
+async function open(job, url) {
+  const { browser, step } = job, origin = new URL(url).origin
+  const ctx = job.ctx = await browser.newContext({ viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+  const errors = []
+  await ctx.route('**/*', route => {
+    if (new URL(route.request().url()).origin === origin) return route.continue()
+    errors.push('Blocked nonlocal request')
+    return route.abort()
+  })
+  const p = await ctx.newPage()
+  p.setDefaultTimeout(15000)
+  p.on('pageerror', e => { step('page error'); errors.push(e.message) })
+  p.on('console', m => { if (m.type() === 'error') { step('console error'); errors.push(m.text()) } })
+  p.on('requestfailed', r => step('request failed', r.resourceType(), r.failure()?.errorText?.match(/net::ERR_[A-Z_]+/)?.[0] || 'unknown'))
+  p.on('response', r => { if (r.status() >= 400 || r.request().resourceType() === 'document') step('HTTP', r.status(), r.request().resourceType()) })
+  step('navigate')
+  await p.goto(url)
+  step('loaded, waiting for tabs')
+  await p.waitForSelector('.tabs')
+  step('tabs visible')
+  if (job.diagnose) job.log('Renderer', job.name, await p.evaluate(renderer))
   const t = {
     p, errors, tab: n => p.click(`[role=tab]:has-text("${n}")`), text: s => p.locator(s).allInnerTexts().then(a => a.join('\n')), shot: n => shots && p.screenshot({ path: path.join(shots, n + '.png') }),
     async tell(s) { await p.fill('#command', s); await p.waitForTimeout(60) }, enter: () => p.press('#command', 'Enter'),
@@ -14,7 +58,7 @@ async function open(browser, url) {
   }
   return t
 }
-const TESTS = {
+const scenarios = assert => ({
   async 'phrases, search and memory'(b, url) {
     const t = await open(b, url), { p } = t
     await t.tell('Головку убрал в шкаф'); assert.match(await t.text('.answers'), /Головка Г01 → Студия · Шкаф 01/); await t.enter()
@@ -198,10 +242,66 @@ const TESTS = {
     const t = await open(b, url + '&flat'), { p } = t; await t.tell('Где головка?'); await t.enter(); assert.match(await t.text('.panel.r'), /Полка 03/); assert.equal(await p.locator('.plan2d rect[fill="#ffb454"]').count(), 1); await t.shot('flat'); await t.tab('Сборы'); assert.match(await t.text('.panel.l'), /Прихожая/)
     return t
   }
+})
+
+function plan(args, tests) {
+  const flag = { type: 'boolean' }, value = { type: 'string' }
+  const { values: opt, positionals, tokens } = parseArgs({ args, allowPositionals: true, tokens: true,
+    options: { channel: value, case: value, progress: flag, gpu: flag, serial: flag } })
+  if (tokens.filter(t => t.kind === 'option' && t.name === 'case').length + positionals.length > 1)
+    throw Error('Choose one scenario name or substring')
+  if (opt.channel !== undefined && !['chrome', 'msedge'].includes(opt.channel)) throw Error('Expected --channel chrome or msedge')
+  const filter = opt.case ?? positionals[0], all = Object.entries(tests)
+  const queue = all.filter(([name]) => filter === undefined || (opt.case !== undefined ? name === filter : name.includes(filter)))
+  if (!queue.length || filter?.trim() === '') throw Error('No matching scenarios')
+  return { opt, queue, total: all.length, mode: filter === undefined ? 'FULL' : 'FILTERED' }
 }
-;(async () => {
-  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const url = `http://127.0.0.1:${server.address().port}/web/?n=0&pr=0.3`, only = process.argv[2], browser = await chromium.launch({ env: { ...process.env, LC_ALL: 'C.UTF-8' }, args: GL }); let bad = 0
-  const queue = Object.entries(TESTS).filter(([n]) => !only || n.includes(only)), one = async ([name, run]) => { const s = Date.now(); let t; try { t = await run(browser, url); assert.deepEqual(t.errors, []); console.log('ok  ', name, Math.round((Date.now() - s) / 1000) + ' s') } catch (e) { bad++; console.log('FAIL', name, '\n    ', e.message.split('\n').slice(0, 9).join('\n     '), (e.stack.match(/check\.cjs:\d+:\d+/g) || []).slice(0, 2).join(' ')); if (shots) for (const [i, c] of browser.contexts().entries()) await c.pages()[0]?.screenshot({ path: path.join(shots, `fail-${name.split(' ')[0]}-${i}.png`) }).catch(() => {}) } finally { t && await t.p.context().close() } }
-  await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()) })) // two at a time: software rendering is slow
-  await browser.close(); server.close(); process.exit(bad ? 1 : 0)
-})()
+
+async function main(args, chromium, log = console.log) {
+  let attempted = 0, passed = 0, bad = 0
+  const counted = Object.fromEntries(Object.entries(assert).map(([key, fn]) => [key, (...args) => {
+    attempted++
+    const result = fn(...args)
+    passed++
+    return result
+  }]))
+  const { opt, queue, total, mode } = plan(args, scenarios(counted)), selected = queue.length
+  const workers = opt.serial ? 1 : 2
+  log(mode, selected + '/' + total, 'scenarios', opt.channel || 'chromium', opt.gpu ? 'browser graphics defaults' : 'SwiftShader', 'workers', workers)
+  const server = http.createServer(serve)
+  let browser
+  try {
+    await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok))
+    const url = 'http://127.0.0.1:' + server.address().port + '/web/?n=0&pr=0.3'
+    if (opt.progress) log('Loopback listening, launching browser')
+    browser = await (chromium || require('playwright').chromium).launch({
+      channel: opt.channel, chromiumSandbox: true, env: { ...process.env, LC_ALL: 'C.UTF-8' }, args: opt.gpu ? [] : GL
+    })
+    log('Browser', browser.version())
+    async function one([name, run]) {
+      const start = Date.now()
+      const step = (...args) => { if (opt.progress) log(name, Date.now() - start + 'ms', ...args) }
+      const job = { browser, name, log, step, diagnose: opt.gpu || opt.progress }
+      step('opening context')
+      try {
+        const t = await run(job, url)
+        counted.deepEqual(t.errors, [])
+        log('ok  ', name, Math.round((Date.now() - start) / 1000) + ' s')
+      } catch (e) {
+        bad++
+        log('FAIL', name, '\n    ', e.message.split('\n').slice(0, 9).join('\n     '), (e.stack.match(/check\.cjs:\d+:\d+/g) || []).slice(0, 2).join(' '))
+        if (shots) await job.ctx?.pages()[0]?.screenshot({ path: path.join(shots, 'fail-' + name.replace(/\W+/g, '-') + '.png') })
+          .catch(err => log('Screenshot failed', err.message))
+      } finally { await job.ctx?.close() }
+    }
+    await Promise.all(Array.from({ length: workers }, async () => { while (queue.length) await one(queue.shift()) }))
+  } finally {
+    try { await browser?.close() } finally { server.close() }
+  }
+  log(mode, (selected - bad) + '/' + selected, 'scenarios passed,', passed + '/' + attempted, 'assertions passed/attempted')
+  return bad ? 1 : 0
+}
+
+module.exports = { fileFor, main, plan, scenarios, serve }
+if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code })
+  .catch(e => { console.error(e); process.exitCode = 1 })
