@@ -6,6 +6,7 @@ import { openHome } from './home.js'
 import { connect } from './cloud.js'
 import { Arrange, draftEvents } from './views/arrange.js'
 import { Shoot, startPlan } from './views/shoot.js'
+import { Round } from './views/round.js'
 import { arrange, facts } from '../scene/arrange.js'
 import { shoots } from '../scene/shoot.js'
 import { left, things } from './format.js'
@@ -29,7 +30,7 @@ const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
-  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
+  const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
   const { inv, trips, kits, gear, care } = store.view, moved = facts(store.log), layout = useMemo(() => arrange(home.layout, moved), [home.layout, moved.map(e => e.id).join()])
   const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
@@ -55,7 +56,7 @@ function Site({ home, store, suffix, was }) {
   }
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
-  const go = t => { setTab(t); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
+  const go = t => { setTab(t); setRound(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
@@ -68,7 +69,7 @@ function Site({ home, store, suffix, was }) {
       if (keep === 'real') { if (!send(draftEvents(app, now), 'Так и записано: мебель стоит здесь')) return; next = null } else if (keep === 'variant') next = any ? now : null
       viewer.stopDraft(next); setVariant(next); local.write('sortit.variant.v1' + suffix, next); setDraft(null); if (keep === 'variant') say(any ? 'Вариант показан. Настоящая расстановка осталась в записях.' : 'Мебель снова на настоящих местах')
     }, resetDraft: () => viewer.startDraft(null),
-    plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
+    startRound: () => { go('order'); setRound(true) }, plans, shoot, setShoot, startShoot: id => { const s = id ? { ...plans.get(id), pick: null } : kept.current || startPlan(app); viewer.setMode('iso'); setTags([]); setShoot(JSON.parse(JSON.stringify(s))) }, stopShoot: () => { kept.current = shoot.dirty ? { ...shoot, through: false } : null; viewer.setShoot(null); setShoot(null); viewer.focus({ all: true }) },
     onPick: f => { pickers.current = f }
   }
   // selection is always visible in the scene
@@ -91,7 +92,7 @@ function Site({ home, store, suffix, was }) {
       ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
       <claude-comment></claude-comment>
       <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
-    ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : html`<${View} key=${tab + store.gen} />`}
+    ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
     ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}

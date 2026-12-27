@@ -20,7 +20,7 @@ export default {
     { id: 'lens', label: 'Второй объектив', category: 'Съёмка', look: 'lens', home: 's02', pack: 'lens', fragile: true, seen: [['s02', 24 * 9]] },
     { id: 'mic', label: 'Петлички', aliases: ['микрофоны', 'петличка'], category: 'Звук', look: 'case', home: 's02', pack: 'mic', seen: [['s02', 14]] },
     { id: 'recv', label: 'Приёмник петличек', category: 'Звук', look: 'hub', home: 's02', fits: 'mic', critical: true, sizeMm: [55, 40, 18], massG: 32, seen: [['s02', 14]] },
-    { id: 'stand', label: 'Стойка С01', category: 'Свет', look: 'stand', home: 'corner', pack: 'stand', seen: [['corner', 24 * 3]] },
+    { id: 'stand', label: 'Стойка С01', aliases: ['штатив'], category: 'Свет', look: 'stand', home: 'corner', pack: 'stand', seen: [['corner', 24 * 3]] },
     { id: 'head', label: 'Головка Г01', aliases: ['шаровая головка', 'головка от стойки'], category: 'Свет', look: 'head', home: 's03', fits: 'stand', critical: true, pack: 'head', seen: [['s03', 24 * 9], ['s03', 24 * 3]] },
     { id: 'light1', label: 'Свет Ф01', aliases: ['лампа ф01'], category: 'Свет', look: 'light', home: 's04', pack: 'light', fragile: true, power: { hours: 2 }, seen: [['s04', 24 * 3]] },
     { id: 'light2', label: 'Свет Ф02', aliases: ['лампа ф02'], category: 'Свет', look: 'light', home: 's04', fragile: true, sizeMm: [190, 130, 32], massG: 620, power: { hours: 2 }, seen: [['s04', 24 * 3], ['dock', 3]] },

@@ -63,7 +63,7 @@ const TESTS = {
     await p.click('.panel.r >> text=Изменить'); await p.fill('.modal input >> nth=0', 'Ключи'); await p.click('.modal button[type=submit]'); assert.match(await t.text('.modal'), /уже есть/); await p.keyboard.press('Escape')
     await p.click('button:text-is("Списком")'); await p.fill('.modal textarea', 'Дрель, кладовка\nУдлинитель 2 шт на рабочем столе\nКлей в гараже\nключи - комод'); assert.match(await t.text('.modal'), /уже есть/); await t.shot('list'); await p.click('.modal .btn.main'); assert.equal(await t.state('x => [...x.inv.items.values()].filter(i => ["Дрель", "Удлинитель", "Клей в гараже"].includes(i.label)).length'), 3)
     await t.tab('Квартира'); await p.click('.panel.l .row:has-text("Кладовка")'); await p.click('.panel.r >> text=Новое место'); await p.fill('.modal input', 'Коробка 08'); await p.click('.modal button[type=submit]'); await t.tell('штатив настольный в коробке 08'); await t.enter(); assert.match(await t.text('.panel.r'), /Кладовка · Коробка 08/)
-    await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); const copy = await p.inputValue('textarea'); assert.match(copy, /Штатив настольный/); await p.click('text=Назад'); await p.click('text=Начать со своими вещами'); await p.click('text=Начать чисто'); assert.equal(await t.state('x => x.inv.items.size'), 0); assert.match(await t.text('.panel.r'), /Список пуст/); await t.shot('empty')
+    await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); const copy = await p.inputValue('textarea'); assert.match(copy, /Штатив настольный/); await p.click('text=Назад'); await p.click('text=Начать со своими вещами'); await p.click('text=Начать чисто'); assert.equal(await t.state('x => x.inv.items.size'), 0); assert.match(await t.text('.panel.l'), /Обход квартиры/); await p.click('text=Закончить позже'); await t.tab('Квартира'); assert.match(await t.text('.panel.r'), /Список пуст/); await t.shot('empty')
     await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); await p.fill('textarea', copy); await p.click('text=Вернуть из этого текста'); await p.click('text=Заменить'); assert.ok(await t.state('x => x.inv.items.size > 30'))
     return t
   },
@@ -75,6 +75,14 @@ const TESTS = {
     await p.click('[aria-label^="Уложить: Кроссовки"]'); await p.waitForTimeout(200); assert.equal(await t.state('x => x.L.locate(x.inv, "sneakers").place'), 'me')
     await p.click('text=/Выехать раньше/'); await p.click('.modal button:text-is("Выехать")'); assert.match(await t.text('.panel.l'), /Перед выездом: Саше/); await p.click('[aria-label^="Уложить: Кроссовки"]'); await t.shot('stop'); await p.click('text=Едем дальше'); assert.match(await t.text('.panel.l'), /Перед выездом: студию/)
     return t
+  },
+  async 'the walk through the home and things lent to others'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Порядок'); await p.click('text=Обойти квартиру'); await p.fill('.panel.r textarea', 'зонт, батарейки 4 шт и перчатки'); assert.match(await t.text('.panel.r'), /Зонт[^]*уже в списке[^]*Батарейки 4 шт[^]*новая/); await t.shot('round')
+    await p.click('text=Записать и дальше'); assert.equal((await t.where('umbrella')).place, 's01'); assert.match(await t.text('.panel.l'), /1 из \d+ мест/); assert.match(await t.text('.panel.r'), /Полка 02[^]*Камера А/)
+    await p.click('.panel.r .group .row:has-text("Камера А") >> text=Нет'); await p.click('text=Записать и дальше'); assert.ok(await t.state('x => !!x.L.locate(x.inv, "cam").doubt')); await p.click('text=Закончить позже')
+    await t.tell('Одолжил Саше штатив до пятницы'); assert.match(await t.text('.answers'), /Стойка С01[^]*Саша, вернуть до/); await t.enter(); await p.click('.modal button:text-is("Записать")'); assert.match(await t.text('.panel.r'), /Отдано и чужое[^]*Стойка С01[^]*Саша, до/); await t.shot('loans')
+    await p.click('.row.act:has-text("Стойка С01") >> text=Дома'); assert.equal((await t.where('stand')).place, 'corner'); await t.tell('взял у Лены дрель на неделю'); await t.enter(); await p.click('.modal button:text-is("Записать")'); assert.match(await t.text('.panel.r'), /Дрель[^]*владелец: Лена/)
+    await p.click('.row.act:has-text("Дрель") >> text=Вернули'); assert.match(await t.text('.panel.r'), /чужих нет/); return t
   },
   async 'a shoot planned at home'(b, url) {
     const t = await open(b, url), { p } = t, n = await p.evaluate(() => sortit.log.length), was = await t.where('cam'); await p.click('text=Съёмка дома'); await p.waitForSelector('.shot canvas'); await p.waitForTimeout(1200)

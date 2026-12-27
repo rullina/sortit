@@ -5,6 +5,7 @@ import { contents, childrenOf, locate, partsOf, within } from '../../inventory/i
 import { check, currentLeg, stage } from '../../trips/index.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
+import { Loans } from './loans.js'
 import { things, count, when, left } from '../format.js'
 
 export function HomeView() {
@@ -26,12 +27,13 @@ function Overview() {
   return html`<${Panel} label="Обзор">
     <div class="stats"><div><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></div><div><strong>${away.length}</strong><small>не на месте</small></div><div><strong>${old.length}</strong><small>давно не видели</small></div></div>
     ${!app.home.own && html`<div class="note">Это пример: квартира и вещи выдуманы. Свои можно начать через меню справа вверху.</div>`}
-    ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
+    ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
     ${c && (c.missing.length > 0 ? html`<${Section} title=${trip.title} aside=${html`<button class="link" onClick=${() => app.go('trips')}>Собрать</button>`}><p>${st === 'pack' ? `Осталось взять: ${things(c.missing.length)}${trip.leaveAt ? `, выезд ${left(trip.leaveAt, now)}` : ''}.` : `Обратно ещё не проверено: ${things(c.missing.length)}.`}</p><div class="progress"><i style=${`width:${100 * c.packed.length / Math.max(1, c.packed.length + c.missing.length)}%`}></i></div></${Section}>` : html`<div class="note good"><b>${trip.title}:</b> всё в рюкзаке.</div>`)}
     ${!!apart.length && html`<${Section} title="Хранится отдельно">${apart.map(i => html`<${ItemRow} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`)}</${Section}>`}
     ${!!low.length && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}
     ${!!doubts.length && html`<${Section} title="Искали и не нашли">${doubts.map(i => html`<${ItemRow} id=${i.id} sub=${`не там: ${app.path(locate(inv, i.id).doubt.place)}`} />`)}</${Section}>`}
     ${!!app.plans.size && app.viewer && html`<${Section} title="Планы съёмки">${[...app.plans.values()].map(s => html`<button class="row" key=${s.id} onClick=${() => app.startShoot(s.id)}><${Icon} n="camera" s=${16} /><span><b>${s.title}</b></span></button>`)}</${Section}>`}
+    <${Loans} />
     <${Section} title="Не на своём месте">${away.length ? away.slice(0, 8).map(id => html`<${ItemRow} id=${id} sub=${app.path(locate(inv, id).place)} act=${html`<${Btn} class="small" kind="ghost" title=${`Вернуть сюда: ${app.path(inv.items.get(id).home)}`} onClick=${() => app.report([{ kind: 'seen', item: id, place: inv.items.get(id).home, source: 'tap' }])}>На место</${Btn}>`} />`) : html`<${Empty}>Всё по местам.</${Empty}>`}</${Section}>
   </${Panel}>`
 }

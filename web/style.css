@@ -64,3 +64,4 @@ claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--in
 .slide{display:grid;grid-template-columns:76px 1fr 52px;align-items:center;gap:8px;font-size:13px}.slide input{width:100%;min-height:28px;padding:0;accent-color:var(--amber)}.slide b{text-align:right;font-weight:650}
 .lampcard{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid transparent}.lampcard.on{border-color:var(--amber)}.lampcard header{display:flex;align-items:center;gap:8px}.lampcard header b{flex:1;text-align:left}.lampcard select{min-height:34px}
 .pillset{display:flex;flex-wrap:wrap;gap:6px}.pillset button[aria-pressed=true]{background:var(--amber);color:var(--on-amber)}
+.panel .line{display:flex;justify-content:space-between;gap:12px;padding:5px 2px}.panel .line small{color:var(--mute)}
