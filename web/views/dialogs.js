@@ -8,7 +8,7 @@ import { keepHome, forgetHome } from '../home.js'
 import { seedEvents } from '../seed.js'
 import { saveFile } from '../files.js'
 import { askLabels } from './labels.js'
-import { packPhotos, photoCount, unpackPhotos } from '../photos.js'
+import { canKeep, packPhotos, photoCount, unpackPhotos } from '../photos.js'
 import { COLORS } from '../colors.js'
 import { count, things, lower } from '../format.js'
 import { LOOKS } from '../../scene/things.js'
@@ -110,4 +110,13 @@ export function Menu({ first = null, onClose }) {
     ${app.viewer && html`<${Item} icon="sofa" name=${`Графика: ${light ? 'лёгкая' : 'полная'}`} sub=${light ? 'Тени проще, движение плавнее. Нажмите, чтобы вернуть полную' : 'Если квартира двигается рывками, включите лёгкую'} onClick=${() => { const q = light ? 'full' : 'lite'; graphics(q); app.viewer.setQuality(q); app.say(q === 'lite' ? 'Лёгкая графика включена' : 'Полная графика включена'); onClose() }} />`}
     <${Item} icon="save" name="Копия и данные" sub="Сохранить, вернуть, начать со своими вещами, свой план" onClick=${() => setStep('data')} /></${Modal}>`
 }
-const backup = async app => { try { const name = `sortit-${new Date().toLocaleDateString('sv')}.json`; if (!await saveFile(name, app.store.export(photoCount() ? { photos: await packPhotos() } : undefined), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad'); if (self.claude?.use) return; app.say('Копия скачивается. Если файла нет, возьмите копию текстом.') } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') } }
+const backup = async app => {
+  try {
+    const { gen, log } = app.store, photos = await packPhotos()
+    if (gen !== app.store.gen || log !== app.store.log) throw new Error('Backup changed')
+    const available = canKeep(), name = `sortit-${new Date().toLocaleDateString('sv')}.json`
+    if (!await saveFile(name, app.store.export(Object.keys(photos).length ? { photos } : undefined), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad')
+    if (!available) return app.say('Без фото', 'bad')
+    if (!self.claude?.use) app.say('Копия скачивается. Если файла нет, возьмите копию текстом.')
+  } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') }
+}
