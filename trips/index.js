@@ -296,6 +296,23 @@ export function unpacking(inv, trip) {
   })
 }
 
+// Past lists unfinished unpacking separately from missed return checks.
+// A later trip can pack the item again without reviving a completed task.
+export function unpackingLeft(inv, trip) {
+  if (!trip.closed || !trip.home || currentLeg(trip)) return []
+  return unpacking(inv, trip).filter(({ item, put, pending }) => {
+    if (put || pending || trip.settled.has(item) || trip.unchecked.has(item)) return false
+    const current = locate(inv, item)
+    if (!after(trip, current?.event, trip.closed.id)) return true
+    for (const s of history(inv, item)) {
+      if (!after(trip, s.id, trip.home.id)) break
+      if (s.kind === 'seen' && s.place && !within(inv, s.place, trip.bag) && !doubtful(inv, trip, item, s.id)) return false
+      if (!after(trip, s.id, trip.closed.id)) break
+    }
+    return true
+  }).map(u => u.item)
+}
+
 // A skipped check is distinct from every disposition, including an explicit unsuccessful search.
 export function openEnds(inv, trip) {
   const out = [], pending = outstanding(trip)

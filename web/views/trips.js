@@ -6,7 +6,7 @@ import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
 import { guess } from '../guess.js'
 import { chain, locate, partsOf, within } from '../../inventory/index.js'
-import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
+import { check, currentLeg, stage, due, forgottenParts, unpacking, unpackingLeft, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
 import { homePlacement } from '../../trips/after.js'
 import { Quiet, Sweep } from './after.js'
 import { tour, pathLength, middle } from '../../scene/plan.js'
@@ -22,15 +22,20 @@ const ON_ME = 'me' // things that travel on the person are checked like the rest
 export function TripsView() { const app = useApp(); return app.trip ? html`<${Trip} key=${app.trip.id} trip=${app.trip} />` : html`<${NoTrip} />` }
 
 function NoTrip() {
-  const app = useApp(), { trips, viewer } = app, past = [...trips.values()].filter(t => t.closed)
+  const app = useApp(), { trips, viewer } = app, past = pastRows(app.inv, [...trips.values()])
   useEffect(() => { viewer && viewer.setLights(() => 0.7) }, [viewer])
   return html`<${Panel} side="l" label="Сборы"><h2>Поездок пока нет</h2><p class="muted">Соберите список один раз. Перед выездом и перед дорогой обратно каждая вещь проверяется заново.</p><${Btn} kind="main" class="big" icon="plus" onClick=${() => plan(app)}>Новая поездка</${Btn}><${Btn} class="big" icon="right" onClick=${() => quick(app)}>Выхожу сейчас</${Btn}>${past.length ? html`<${Past} list=${past} />` : ''}</${Panel}>`
 }
+function pastRows(inv, trips) {
+  return trips.filter(t => t.closed).map(t => ({ t, ends: openEnds(inv, t), left: unpackingLeft(inv, t) }))
+}
 function Past({ list }) {
   const app = useApp()
-  return html`<${Section} title="Прошлые">${list.map(t => {
-    const ends = openEnds(app.inv, t), known = ends.filter(e => !e.pending && !e.legacy)
-    return html`<div key=${t.id}><div class="row"><span><b>${t.title}</b><small>${when(t.closed.at, app.now)}${known.length ? ` · не вернулось: ${known.map(e => app.inv.items.get(e.item)?.label || e.item).join(', ')}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => plan(app, null, t)}>Повторить</${Btn}></div><${Obligations} trip=${t} ends=${ends} /></div>`
+  return html`<${Section} title="Прошлые">${list.map(({ t, ends, left }) => {
+    const known = ends.filter(e => !e.pending && !e.legacy)
+    return html`<div key=${t.id}><div class="row"><span><b>${t.title}</b><small>${when(t.closed.at, app.now)}${known.length ? ` · не вернулось: ${known.map(e => app.inv.items.get(e.item)?.label || e.item).join(', ')}` : ''}</small></span><${Btn} class="small" kind="ghost" onClick=${() => plan(app, null, t)}>Повторить</${Btn}></div>
+      ${!!left.length && html`<div class="note warm" data-unload=${t.id}>Разбор не подтверждён (${left.length}): ${left.map(id => app.inv.items.get(id)?.label || id).join(', ')}</div>`}
+      <${Obligations} trip=${t} ends=${ends} /></div>`
   })}</${Section}>`
 }
 
@@ -140,7 +145,7 @@ function Trip({ trip }) {
     const event = homePlacement(inv, trip, u.item)
     if (event) app.report([event])
   }
-  const past = others.filter(t => t.closed && openEnds(inv, t).length)
+  const past = pastRows(inv, others).filter(r => r.ends.length || r.left.length)
   const sharedBag = checking && trip.bag && others.some(t => t.id !== trip.id && !t.closed && !t.home && currentLeg(t) &&
     t.bag && (within(inv, trip.bag, t.bag) || within(inv, t.bag, trip.bag)))
   const leave = () => c.ready ? sendDeparture(app, trip, leg, st === 'pack' ? 'Хорошей поездки. На обратном пути всё проверим заново.' : next ? `Следующая проверка перед выездом: ${next.from || next.label}.` : 'Хорошей дороги.') : app.setDialog({ type: 'custom', body: close => html`<${Leave} trip=${trip} leg=${leg} onClose=${close} />` })
