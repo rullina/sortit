@@ -61,7 +61,11 @@ export function cable(k, c) {
     points.push([0.055 * Math.sin(angle), 0.005 + 0.022 * i / 32, 0.055 * Math.cos(angle)])
   }
   k.tube(points, 0.004, wire, { seg: 56 })
-  k.box(0.019, 0.033, 0.014, [0, 0, -0.055], 'brass', { r: 0.003 })
+  // A folded keeper bridges the coil. Its visible face is also a solid selection target.
+  k.box(0.124, 0.003, 0.032, [0, 0.032, 0], 'brass', flat)
+  for (const side of [-1, 1]) k.box(0.003, 0.032, 0.032, [side * 0.0605, 0, 0], 'brass', flat)
+  k.box(0.032, 0.003, 0.033, [0, 0.035, 0], wire, flat)
+  inset(k, 0, 0.0382, 0, 0.018, 0.006, 'grey')
   for (const [i, side] of [-1, 1].entries()) {
     const y = i ? 0.027 : 0.005
     k.box(0.024, 0.01, 0.018, [side * 0.011, y - 0.005, 0.055], wire, { r: 0.003 })
