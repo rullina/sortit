@@ -44,6 +44,22 @@ test('all frames match a second execution using classic worker imports', () => {
   assert.deepEqual(data.results, ['tee','sweat'].map(id => compare(id,simulate,pileMeasure)))
 })
 
+test('reject collapsed grid edges in an otherwise separated intermediate frame', () => {
+  const spec = specimen('tee')
+  const run = simulate(spec)
+  const grid = new Float32Array(48*3)
+  for (let i=0; i<48; i++) grid.set([2+2*(i%12),13,2+2*Math.floor(i/12)],3*i)
+  run.frames[2] = grid
+  assert.doesNotThrow(() => inspectReplay(run,spec))
+  for (const i of [1,12,13]) {
+    const frame = run.frames[2] = grid.slice()
+    frame.set(grid.subarray(0,3),3*i)
+    assert.throws(() => inspectReplay(run,spec),/Collapsed adjacent edge/)
+    frame[3*i] += .0005
+    assert.throws(() => inspectReplay(run,spec),/Collapsed adjacent edge/)
+  }
+})
+
 test('refuse missing markers, broken contacts and impossible positions', () => {
   assert.throws(() => specimen('other'),/Unknown/)
   const spec = specimen('tee')

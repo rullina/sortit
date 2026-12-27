@@ -35,6 +35,8 @@ Compared with this pin, origin/w08/shake-lab has the same pile, fold and ranking
 
 ## Failure criteria
 
+PR7 allows neighbouring particles to overlap. This trial separately rejects row, column and diagonal neighbours at or below 0.001 cm apart. The threshold catches numerical collapse, without validating stretch or material strain. An injected coincidence at frame 2 escaped the original check on non-neighbours. The regression replaces that frame with a separated grid, then collapses a pair.
+
 All eight full replays matched unmodified final-only pileMeasure scores exactly. The Node classic-worker harness matched all frame values in the same runtime. Snapshots use ±0.005 cm for the rounded table. Independent mean drift and recomputed transport penalty must agree within 1e-8 in their respective units. Check finite coordinates, walls, block and non-neighbour separation every saved frame. Maximum PR7 residual was 0.00000761 cm against its 0.001 cm limit. Negative tests alter contacts, intermediate positions, frame count and scores. The tests do not guarantee cross-engine bit equality, continuous collision resolution or mesh accuracy.
 
 The stiffer preset opens **more** on −90°. B at +180° ends almost closed with all 80 sample rays bare. One setting cannot explain a change across four simultaneous weights. No inference about real fit, protection, damage or safety. Reject the comparison if a replay changes unpredictably, an invalid frame passes or an observer mistakes the proxies for real measurements. Before considering physical predictions, compare repeated filmed dummy turns with tracked edges and vary mesh resolution. Discard directional conclusions if they reverse.

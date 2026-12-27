@@ -30,12 +30,15 @@ function inspectReplay(run, spec) {
       if (point.some((p,a) => p < 1 - eps || p > spec.dims[a] - 1 + eps)) throw Error('Wall breach')
       if (point.every((p,a) => p > block['xyz'[a]] - 1 + eps &&
           p < block['xyz'[a]] + block['whd'[a]] + 1 - eps)) throw Error('Block breach')
-      // Brute force, independent of PR7 spatial bins. Exclude direct grid neighbours as PR7 does.
+      // PR7 permits neighbouring spheres to overlap, but an edge must retain length.
       const a = i/3
       for (let b = 0; b < a; b++) {
-        if (Math.abs(a%width - b%width) <= 1 &&
-            Math.abs(Math.floor(a/width) - Math.floor(b/width)) <= 1) continue
         const sq = (point[0]-f[3*b])**2 + (point[1]-f[3*b+1])**2 + (point[2]-f[3*b+2])**2
+        if (Math.abs(a%width - b%width) <= 1 &&
+            Math.abs(Math.floor(a/width) - Math.floor(b/width)) <= 1) {
+          if (sq <= eps**2) throw Error('Collapsed adjacent edge')
+          continue
+        }
         if (sq < (2-eps)**2) throw Error('Self penetration')
       }
       x += point[0]
