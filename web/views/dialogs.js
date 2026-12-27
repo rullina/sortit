@@ -27,15 +27,50 @@ export function AttachDialog({ item, onClose }) {
   return html`<${Modal} title=${`К чему прикрепили: ${lower(thing.label)}?`} onClose=${onClose}><${Picker} options=${options} placeholder="Вещь-основа" onPick=${o => { onClose(); app.report([{ kind: 'attached', item, to: o.id, source: 'tap' }]) }} /></${Modal}>`
 }
 export function ItemDialog({ id, draft = {}, onClose }) {
-  const app = useApp(), was = id ? app.inv.items.get(id) : { ...draft, home: draft.place || null }, [f, setF] = useState({ label: was.label || '', category: was.category || '', look: was.look || 'box', home: was.home || '', fits: was.fits || '', critical: !!was.critical, soft: !!was.soft, fragile: !!was.fragile, count: was.count ?? 1, supply: !!was.supply, min: was.supply?.min ?? 1, w: was.sizeMm ? was.sizeMm[0] / 10 : '', d: was.sizeMm ? was.sizeMm[1] / 10 : '', h: was.sizeMm ? was.sizeMm[2] / 10 : '', mass: was.massG || '', aliases: (was.aliases || []).join(', '), note: was.note || '', hours: was.power?.hours || '', night: was.perNight || '', last: !!was.last, soon: !!was.soon, a: was.ends?.[0] || '', b: was.ends?.[1] || '', length: was.lengthM || '', carries: was.carries || '', color: was.color || '' }), [error, setError] = useState('')
+  const app = useApp(), { store } = app
+  const [opened] = useState({ id, gen: store?.gen, log: store?.log, inv: app.inv })
+  const was = id ? opened.inv.items.get(id) || {} : { ...draft, home: draft.place || null }
+  const [f, setF] = useState({ label: was.label || '', category: was.category || '', look: was.look || 'box', home: was.home || '', fits: was.fits || '', critical: !!was.critical, soft: !!was.soft, fragile: !!was.fragile, count: was.count ?? 1, supply: !!was.supply, min: was.supply?.min ?? 1, w: was.sizeMm ? was.sizeMm[0] / 10 : '', d: was.sizeMm ? was.sizeMm[1] / 10 : '', h: was.sizeMm ? was.sizeMm[2] / 10 : '', mass: was.massG || '', aliases: (was.aliases || []).join(', '), note: was.note || '', hours: was.power?.hours || '', night: was.perNight || '', last: !!was.last, soon: !!was.soon, a: was.ends?.[0] || '', b: was.ends?.[1] || '', length: was.lengthM || '', carries: was.carries || '', color: was.color || '' }), [error, setError] = useState('')
+  const [initial] = useState(f)
+  const warning = 'Записи изменились в другой вкладке. Проверьте их и повторите действие.'
+  // A restored home can reuse every ID. Within a home, also check for undo and re-creation.
+  const stale = () => {
+    if (opened.gen !== store?.gen || opened.id !== id) return true
+    if (!id) return false
+    const inv = store?.view.inv || app.inv, current = inv.items.get(id)
+    if (!current || current.retired) return true
+    if (current === was) return false
+    const creation = (log, view) => log.find(e => e.kind === 'item.add' && e.item === id && !view.voided.has(e.id))?.id
+    return !store || creation(opened.log, opened.inv) !== creation(store.log, inv) || JSON.stringify(current) !== JSON.stringify(was)
+  }
+  const ready = () => {
+    const conflict = store?.sync()
+    if (store?.trouble === 'read') { setError('Браузер не даёт сохранять данные. Скачайте копию в меню.'); return false }
+    if (conflict || stale()) { setError(warning); return false }
+    return true
+  }
   const set = k => e => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }), cats = [...new Set([...app.inv.items.values()].map(i => i.category).filter(Boolean))].sort(), [wide] = useState(!!(was.power || was.fits || was.aliases?.length || was.note))
+  const fields = f => {
+    const dims = [f.w, f.d, f.h].map(Number)
+    return { label: f.label.trim(), category: f.category.trim() || 'Разное', look: f.look, home: f.home || null, fits: f.fits || null, critical: f.critical, soft: f.soft, fragile: f.fragile, count: Math.max(f.supply ? 0 : 1, Math.round(+f.count) || (f.supply ? 0 : 1)), supply: f.supply ? { ...was.supply, min: Math.max(0, Math.round(+f.min) || 0) } : null, aliases: f.aliases.split(',').map(s => s.trim()).filter(Boolean), note: f.note.trim(), color: f.color || null, power: +f.hours > 0 ? { ...was.power, hours: +f.hours } : null, perNight: +f.night > 0 ? +f.night : null, last: f.last, soon: f.soon, sizeMm: dims.every(v => v > 0) ? dims.map(v => Math.round(v * 10)) : null, massG: +f.mass > 0 ? +f.mass : null, ...(f.look === 'cable' ? { ends: f.a.trim() && f.b.trim() ? [f.a.trim(), f.b.trim()] : null, lengthM: +f.length > 0 ? +f.length : null, carries: f.carries.trim() || null } : {}) }
+  }
   const save = e => {
-    e.preventDefault(); const label = f.label.trim(); if (!label) return setError('Назовите вещь'); const dims = [f.w, f.d, f.h].map(Number); if (dims.some(Boolean) && !dims.every(v => v > 0)) return setError('Нужны все три размера или ни одного')
-    const twin = [...app.inv.items.values()].find(i => !i.retired && i.id !== id && i.label.toLowerCase() === label.toLowerCase()); if (twin) return setError(`«${twin.label}» уже есть. Уточните название, например цвет или номер.`)
-    const it = id || newId('i'), body = { label, category: f.category.trim() || 'Разное', look: f.look, home: f.home || null, fits: f.fits || null, critical: f.critical, soft: f.soft, fragile: f.fragile, count: Math.max(f.supply ? 0 : 1, Math.round(+f.count) || (f.supply ? 0 : 1)), supply: f.supply ? { min: Math.max(0, Math.round(+f.min) || 0) } : null, aliases: f.aliases.split(',').map(s => s.trim()).filter(Boolean), note: f.note.trim(), color: f.color || null, power: +f.hours > 0 ? { hours: +f.hours } : null, perNight: +f.night > 0 ? +f.night : null, last: f.last, soon: f.soon, sizeMm: dims.every(v => v > 0) ? dims.map(v => Math.round(v * 10)) : null, massG: +f.mass > 0 ? +f.mass : null, ...(f.look === 'cable' ? { ends: f.a.trim() && f.b.trim() ? [f.a.trim(), f.b.trim()] : null, lengthM: +f.length > 0 ? +f.length : null, carries: f.carries.trim() || null } : {}) }
+    e.preventDefault()
+    if (!ready()) return
+    const label = f.label.trim(); if (!label) return setError('Назовите вещь'); const dims = [f.w, f.d, f.h].map(Number); if (dims.some(Boolean) && !dims.every(v => v > 0)) return setError('Нужны все три размера или ни одного')
+    const twin = [...(store?.view.inv || app.inv).items.values()].find(i => !i.retired && i.id !== id && i.label.toLowerCase() === label.toLowerCase()); if (twin) return setError(`«${twin.label}» уже есть. Уточните название, например цвет или номер.`)
+    const it = id || newId('i'), body = fields(f)
+    if (id) {
+      // A rename is not a new stock count. Leave untouched and absent properties alone.
+      const before = fields(initial)
+      for (const k of Object.keys(body)) if (JSON.stringify(body[k]) === JSON.stringify(before[k])) delete body[k]
+      if (!Object.keys(body).length) return onClose()
+    }
     const events = id ? [{ kind: 'item.edit', item: id, ...body }] : [{ kind: 'item.add', item: it, ...body }, ...(f.home ? [{ kind: 'seen', item: it, place: f.home, source: 'tap' }] : [])]
     if (app.send(events, id ? `${label}: сохранено` : `${label}: добавлено`)) { onClose(); app.select({ item: it }, true); draft.done && draft.done(it) }
   }
+  const retire = () => { if (ready() && app.send([{ kind: 'item.retire', item: id }], `${was.label}: больше нет в списке`)) { onClose(); app.select({}) } }
+  const issue = stale() ? warning : error
   return html`<${Modal} title=${id ? 'Правка вещи' : 'Новая вещь'} wide onClose=${onClose}><form class="form" onSubmit=${save}>
     <div class="two"><label>Название<input value=${f.label} onInput=${set('label')} placeholder="Как вы её называете" /></label><label>Раздел<input list="cats" value=${f.category} onInput=${set('category')} placeholder="Например, Кабели" /><datalist id="cats">${cats.map(c => html`<option value=${c} />`)}</datalist></label></div>
     <div class="two"><label>${id ? 'Постоянное место' : 'Где лежит'}<select value=${f.home} onChange=${set('home')}><option value="">Не указано</option>${placeOptions(app).map(o => html`<option value=${o.id}>${o.hint ? o.hint + ' · ' : ''}${o.label}</option>`)}</select></label><label>Вид в квартире<select value=${f.look} onChange=${set('look')}>${LOOKS.filter(k => LOOK_NAMES[k]).map(k => html`<option value=${k}>${LOOK_NAMES[k]}</option>`)}</select></label></div>
@@ -49,8 +84,8 @@ export function ItemDialog({ id, draft = {}, onClose }) {
       <div class="lab">Цвет<div class="swatches" role="group" aria-label="Цвет">${COLORS.map(([id, name, hex]) => html`<button type="button" key=${id} title=${name} aria-label=${name} aria-pressed=${f.color === id} style=${`background:${hex}`} onClick=${() => setF({ ...f, color: f.color === id ? '' : id })}></button>`)}</div></div>
       <div class="two"><label>Съёмная часть от<select value=${f.fits} onChange=${set('fits')}><option value="">Самостоятельная вещь</option>${[...app.inv.items.values()].filter(i => !i.retired && i.id !== id).map(i => html`<option value=${i.id}>${i.label}</option>`)}</select></label><label>Другие названия, через запятую<input value=${f.aliases} onInput=${set('aliases')} placeholder="жёлтый кабель, запасной" /></label></div>
       <div class="two"><label>Полная зарядка, ч<input type="number" min="0" step="0.5" value=${f.hours} onInput=${set('hours')} /></label><label>Заметка<input value=${f.note} onInput=${set('note')} /></label></div></details>
-    ${error && html`<div class="note hot" role="alert">${error}</div>`}
-    <div class="bar"><button class="btn main" type="submit">${id ? 'Сохранить' : 'Добавить'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${id && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'item.retire', item: id }], `${was.label}: больше нет в списке`)) { onClose(); app.select({}) } }}>Больше нет</${Btn}>`}</div></form></${Modal}>`
+    ${issue && html`<div class="note hot" role="alert">${issue}</div>`}
+    <div class="bar"><button class="btn main" type="submit">${id ? 'Сохранить' : 'Добавить'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${id && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${retire}>Больше нет</${Btn}>`}</div></form></${Modal}>`
 }
 const KINDS = [['shelf', 'Полка'], ['box', 'Коробка'], ['bag', 'Сумка, рюкзак, чемодан'], ['cabinet', 'Шкаф, стеллаж'], ['surface', 'Поверхность'], ['pocket', 'Карман']]
 export function ListDialog({ onClose }) { // many things at once: the text on the left, what the site understood on the right
