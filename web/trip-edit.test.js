@@ -23,6 +23,8 @@ function editor() {
   const disk = { read: () => raw, write: text => { raw = text } }
   const store = createStore(disk, { now: () => new Date(now).toISOString() })
   const saved = () => createStore(disk).view.trips.get(id)
+  const peer = createStore(disk, { now: () => new Date(now + 1000).toISOString() })
+  const warnings = []
   const open = (mode = 'edit') => {
     const state = [], trip = store.view.trips.get(id)
     let index, closed = false
@@ -31,7 +33,7 @@ function editor() {
       if (!(key in state)) state[key] = initial
       return [state[key], value => { state[key] = value }]
     }
-    const app = { ...store.view, store, now, trip, setTripId: selected => assert.equal(selected, id),
+    const app = { ...store.view, store, now, trip, say: (message, kind) => warnings.push(kind), setTripId: selected => mode === 'edit' ? assert.equal(selected, id) : assert.ok(store.view.trips.has(selected)),
       send(events) { const r = store.send(events); assert.ok(r.ok && r.saved); return true } }
     const env = { html, useApp: () => app, useState, useEffect() {}, Modal: 'Modal', Btn: 'Btn',
       localInput, things, count, legsFor, stopsOf, quantity, newId, planTrip }
@@ -45,7 +47,7 @@ function editor() {
     const submit = () => draw().find(n => n.tag === 'form').props.onSubmit({ preventDefault() {} })
     return { draw, field, input, submit, closed: () => closed }
   }
-  return { open, store, saved }
+  return { open, store, saved, peer, warnings }
 }
 
 test('clearing departure survives reopening and a title-only save', () => {
@@ -96,4 +98,92 @@ test('new and repeated trips suggest tomorrow while edits preserve explicit depa
   assert.ok(view.closed())
   assert.equal(saved().leaveAt, new Date(at).toISOString())
   assert.equal(open().field('datetime-local').value, at)
+})
+
+const precise = '2027-01-05T09:45:56.123Z'
+function scheduled(leaveAt = precise) {
+  const e = editor()
+  assert.ok(e.store.send({ kind: 'trip.edit', trip: id, leaveAt }).saved)
+  assert.equal(e.saved().leaveAt, leaveAt)
+  return e
+}
+
+function titleOnly(leaveAt) {
+  const { open, saved, store } = scheduled(leaveAt)
+  const original = saved(), length = store.log.length, view = open()
+  assert.equal(view.field('datetime-local').value, localInput(leaveAt))
+  view.input(undefined, 'New title')
+  view.submit()
+  assert.equal(store.log.length, length + 1)
+  assert.equal(store.log.at(-1).kind, 'trip.edit')
+  assert.equal(store.log.at(-1).leaveAt, leaveAt)
+  assert.equal(saved().leaveAt, leaveAt)
+  assert.equal(saved().title, 'New title')
+  assert.deepEqual(saved().need, original.need)
+  assert.ok(store.undo())
+  assert.equal(saved().title, original.title)
+  assert.equal(saved().leaveAt, leaveAt)
+}
+
+test('title-only edits retain seconds and milliseconds', () => titleOnly(precise))
+test('title-only edits preserve the original offset verbatim', () => titleOnly('2027-01-05T15:30:00+05:45'))
+
+test('title-only edits keep both instants in a repeated local hour', () => {
+  const prior = process.env.TZ
+  try {
+    process.env.TZ = 'America/New_York'
+    for (const stamp of ['2027-11-07T05:45:00.000Z', '2027-11-07T06:45:00.000Z']) {
+      assert.equal(localInput(stamp), '2027-11-07T01:45')
+      titleOnly(stamp)
+    }
+  } finally {
+    if (prior === undefined) delete process.env.TZ
+    else process.env.TZ = prior
+  }
+})
+
+test('explicit clearing or re-entry replaces an exact departure', () => {
+  for (const value of ['', localInput(precise), '2027-01-06T11:35']) {
+    const { open, saved } = scheduled(), view = open()
+    view.input('datetime-local', '')
+    if (value) view.input('datetime-local', value)
+    view.input(undefined, 'New title')
+    view.submit()
+    assert.equal(saved().leaveAt, value ? new Date(value).toISOString() : null)
+  }
+})
+
+test('new and repeated trip phrases replace the suggestion only when they supply a date', () => {
+  const cases = [['Workshop, 05.01', '2027-01-05T09:00'], ['Workshop', '2026-12-28T16:00']]
+  for (const mode of ['new', 'repeat']) for (const [phrase, expected] of cases) {
+    const { open, saved, store } = scheduled(), view = open(mode)
+    const before = store.log.length
+    view.input(undefined, phrase)
+    view.field(undefined).onKeyDown({ key: 'Enter', preventDefault() {} })
+    assert.equal(view.field('datetime-local').value, expected)
+    assert.equal(store.log.length, before)
+    if (mode === 'new') view.field('checkbox').onChange()
+    view.submit()
+    const event = store.log.at(-1)
+    assert.equal(event.kind, 'trip.plan')
+    assert.equal(event.title, 'Workshop')
+    assert.equal(event.leaveAt, new Date(expected).toISOString())
+    assert.equal(saved().leaveAt, precise)
+  }
+})
+
+test('a stale save warns and cannot replace a newer exact departure', () => {
+  for (const explicit of [false, true]) {
+    const { open, saved, store, peer, warnings } = scheduled(), view = open()
+    view.input(undefined, 'Stale title')
+    if (explicit) view.input('datetime-local', '2027-01-06T11:35')
+    const leaveAt = '2027-01-05T09:45:57.234Z'
+    assert.ok(peer.send({ kind: 'trip.edit', trip: id, leaveAt }).saved)
+    assert.equal(saved().leaveAt, leaveAt)
+    view.submit()
+    assert.deepEqual(warnings, ['bad'])
+    assert.deepEqual(store.log, peer.log)
+    assert.equal(saved().leaveAt, leaveAt)
+    assert.notEqual(saved().title, 'Stale title')
+  }
 })
