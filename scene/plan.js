@@ -95,7 +95,9 @@ export function runner(layout) {
     for (const g of layout.gaps || []) fill(g.r, OPEN, 0.06)
     for (const w of layout.walls) fill(w.r, Infinity)
   }, 0)
-  find.open = path => { let n = 0; path.slice(1).forEach((q, i) => { const p = path[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.ceil(L / 0.05)); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; if (find.cost([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) >= OPEN) n += L / k } }); return n }
+  const walk = (path, see) => path.slice(1).forEach((q, i) => { const p = path[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.ceil(L / 0.05)); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; see(find.cost([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]), L / k) } })
+  find.open = path => { let n = 0; walk(path, (c, d) => { if (c >= OPEN && c < Infinity) n += d }); return n } // metres where people walk
+  find.blocked = path => { let hit = false; walk(path, c => { hit ||= c === Infinity }); return hit } // a wall is in the way
   return find
 }
 export const pathLength = p => p ? p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0) : 0

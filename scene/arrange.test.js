@@ -23,3 +23,7 @@ test('a new piece gets a free place in its room, or none', () => {
   for (const r of layout.rooms) { const f = { id: 'n', type: 'nightstand' }, s = freeSpot(layout, r.id, f); assert.ok(s, r.id); assert.equal(collision(layout, { ...f, ...s }), null) }
   assert.equal(freeSpot(layout, layout.rooms.at(-1).id, { id: 'n', type: 'bed', size: [6, 6, 1] }), null)
 })
+test('a cable keeps to the walls, and a wall in the way is seen', async () => {
+  const { runner, pathLength } = await import('./plan.js'), L = { rooms: [{ id: 'a', rects: [[0, 0, 4, 4]] }, { id: 'b', rects: [[4.2, 0, 8, 4]] }], walls: [[-0.2, -0.2, 8.2, 0], [-0.2, 4, 8.2, 4.2], [-0.2, 0, 0, 4], [8, 0, 8.2, 4], [4, 0, 4.2, 3]].map(r => ({ r })), gaps: [{ r: [4, 3, 4.2, 4] }], furniture: [] }, run = runner(L)
+  const p = run([0.1, 0.2], [3.9, 3.8]), q = run([3.8, 1], [4.5, 1]); assert.ok(run.open(p) < 0.5 && pathLength(p) > 6.5); assert.ok(run.open([[0.1, 0.2], [3.9, 3.8]]) > 4); assert.equal(run.blocked([[3.8, 1], [4.5, 1]]), true); assert.ok(pathLength(q) > 4); assert.equal(run.blocked([[0.5, 1], [3.5, 1]]), false)
+})

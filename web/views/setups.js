@@ -22,15 +22,15 @@ export function lay(app, l) {
   const [p, q] = ids.map(id => v.at.item(id)), a = [p.x, p.z], b = [q.x, q.z], L = Math.hypot(p.x - q.x, p.z - q.z), run = app.run()
   if (L < 0.9 && Math.abs(p.y - q.y) < 0.25) return { near: true, length: L * 1.15 }
   const path = run(a, b), wall = path && [a, ...path, b]
-  return { straight: { length: (L + p.y + q.y) * 1.05, open: run.open([a, b]) }, wall: wall && { path: wall, length: (pathLength(wall) + p.y + q.y) * 1.05, open: run.open(wall) } }
+  return { straight: { length: (L + p.y + q.y) * 1.05, open: run.open([a, b]), blocked: run.blocked([a, b]) }, wall: wall && { path: wall, length: (pathLength(wall) + p.y + q.y) * 1.05, open: run.open(wall) } }
 }
 export function Lay({ link }) {
   const app = useApp(), w = lay(app, link), name = app.inv.items.get(link.id)?.label || link.id; if (!w) return ''
-  const now = w.near ? w : link.route === 'wall' && w.wall || w.straight, better = !w.near && w.wall && w.wall.open < w.straight.open - 0.3, spare = link.lengthM ? link.lengthM - now.length : null, set = route => () => app.send([{ kind: 'link.edit', link: link.id, route }], `${name}: ${route === 'wall' ? 'вдоль стен' : 'напрямую'}`)
-  const Way = (id, title, o) => html`<button class="way" aria-pressed=${now === o} onClick=${set(id)}><b>${title}</b><span>${num(o.length)} м</span><small>${o.open > 0.25 ? `${num(o.open)} м по проходу` : 'проход свободен'}</small></button>`
+  const now = w.near ? w : link.route === 'wall' && w.wall || w.straight, better = !w.near && w.wall && (w.straight.blocked || w.wall.open < w.straight.open - 0.3), spare = link.lengthM ? link.lengthM - now.length : null, set = route => () => app.send([{ kind: 'link.edit', link: link.id, route }], `${name}: ${route === 'wall' ? 'вдоль стен' : 'напрямую'}`)
+  const Way = (id, title, o) => html`<button class="way" aria-pressed=${now === o} onClick=${set(id)}><b>${title}</b><span>${num(o.length)} м</span><small>${o.blocked ? 'сквозь стену' : o.open > 0.25 ? `${num(o.open)} м по проходу` : 'проход свободен'}</small></button>`
   return html`<${Section} title="Как лежит">${better || link.route === 'wall' && w.wall ? html`<div class="ways">${Way('straight', 'Напрямую', w.straight)}${Way('wall', 'Вдоль стен', w.wall)}</div>` : ''}
     <p class=${spare != null && spare < 0 ? 'note hot' : 'muted'}>${link.lengthM ? spare >= 0 ? `Провод ${num(link.lengthM)} м, нужно около ${num(now.length)} м. Запас ${num(spare)} м.` : `Провод ${num(link.lengthM)} м, нужно около ${num(now.length)} м. Так он не дотянется.` : `Нужно около ${num(now.length)} м. Длина этого провода не записана.`}</p>
-    ${better && now === w.straight ? html`<p class="muted">Провод лежит там, где ходят. Вдоль стен на проходе останется ${w.wall.open > 0.25 ? num(w.wall.open) + ' м' : 'почти ничего'}.</p>` : ''}</${Section}>`
+    ${better && now === w.straight ? html`<p class="muted">${w.straight.blocked ? 'Напрямую мешает стена: нужно отверстие или другой путь.' : html`Провод лежит там, где ходят. Вдоль стен на проходе останется ${w.wall.open > 0.25 ? num(w.wall.open) + ' м' : 'почти ничего'}.`}</p>` : ''}</${Section}>`
 }
 
 const progress = (gear, s) => { const steps = assembly(s, gear.links); return [steps.filter(x => x.state === 'on').length, steps.length] }
