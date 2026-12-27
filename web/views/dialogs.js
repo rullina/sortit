@@ -112,10 +112,12 @@ export function Menu({ first = null, onClose }) {
 }
 const backup = async app => {
   try {
-    const { gen, log } = app.store, photos = await packPhotos()
+    let incomplete = false
+    const { gen, log } = app.store, photos = await packPhotos(() => { incomplete = true })
     if (gen !== app.store.gen || log !== app.store.log) throw new Error('Backup changed')
     const available = canKeep(), name = `sortit-${new Date().toLocaleDateString('sv')}.json`
     if (!await saveFile(name, app.store.export(Object.keys(photos).length ? { photos } : undefined), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad')
+    if (incomplete) return // Keep the restore count visible after saving the valid subset.
     if (!available) return app.say('Без фото', 'bad')
     if (!self.claude?.use) app.say('Копия скачивается. Если файла нет, возьмите копию текстом.')
   } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') }

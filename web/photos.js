@@ -59,7 +59,7 @@ export function openPhotos(home, store = window.sortit) {
       scope.db?.close()
       for (const id of scope.urls.keys()) forget(scope, id)
     }
-    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map(), imports: new Set(), importVersion: 0 }
+    scope = { home, store, gen: store.gen, revision: ++revision, urls: new Map(), imports: new Set(), importVersion: 0, incomplete: 0 }
     scope.ready = load(scope)
     tell()
   }
@@ -116,13 +116,14 @@ export async function dropPhoto(id, active) {
   const s = scope
   return write(s, id, owner(s, id), null, active)
 }
-export async function packPhotos() {
-  const s = scope
+export async function packPhotos(onIncomplete) {
+  const s = scope, incomplete = s.incomplete
   await s.ready
   // The restored log is visible while its pictures are still decoding.
   while (current(s) && s.imports.size) await Promise.all(s.imports)
   const version = s.importVersion
   if (!current(s) || s.failedRead) throw new Error('Photo read interrupted')
+  if (incomplete !== s.incomplete) onIncomplete?.()
   if (!s.db) return {}
   const out = new Map()
   // Recheck disk for changes made in other tabs.
@@ -145,7 +146,11 @@ export async function unpackPhotos(all) {
   const task = restore(s, all)
   s.importVersion++
   s.imports.add(task)
-  try { return await task } finally { s.imports.delete(task) }
+  try {
+    const n = await task
+    if (n !== Object.keys(all || {}).length) s.incomplete++
+    return n
+  } finally { s.imports.delete(task) }
 }
 async function restore(s, all) {
   let n = 0
