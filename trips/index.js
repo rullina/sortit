@@ -1,6 +1,6 @@
 // W06 · Trips and returns. Reads the shared event log plus W02 projections, never writes item records.
 // A trip has legs. Every leg starts with nothing proven: each thing has to be checked again before leaving.
-import { locate, within, partsOf, ordered, history } from '../inventory/index.js'
+import { chain, locate, within, partsOf, ordered, history } from '../inventory/index.js'
 
 export const LEGS = [{ id: 'out', label: 'Туда' }, { id: 'back', label: 'Обратно' }]
 // how a due thing may legitimately not come back. open = still an obligation
@@ -10,13 +10,13 @@ export const SETTLE = {
 }
 
 export function fold(events) {
-  const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of)), done = new Set()
+  const trips = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
   // Shared event order also works for untimed v1 records and equal timestamps.
-  const evidence = { order: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
-  for (const { e, t } of ordered(events)) {
-    if (voided.has(e.id) || done.has(e.id)) continue
-    done.add(e.id)
-    evidence.order.set(e.id, done.size)
+  const evidence = { order: new Map(), detached: new Map(), absences: new Map(), origins: new Map(), tripCount: 0 }
+  for (const { e, t, seq } of ordered(events)) {
+    if (voided.has(e.id) || evidence.order.has(e.id)) continue
+    evidence.order.set(e.id, { seq, at: e.at || e.received })
+    if (e.kind === 'detached') evidence.detached.set(e.item, e.id)
     if (e.kind === 'absent') {
       const list = evidence.absences.get(e.item) || []
       list.push({ id: e.id, place: e.place })
@@ -30,7 +30,11 @@ export function fold(events) {
     }
     const trip = trips.get(e.trip); if (!trip) continue
     switch (e.kind) {
-      case 'trip.edit': for (const k of ['title', 'leaveAt', 'bag', 'nights']) if (e[k] !== undefined) trip[k] = e[k]; if (e.legs && e.legs.length > 1 && !trip.departed.size) trip.legs = e.legs; break
+      case 'trip.edit':
+        if (e.bag !== undefined && e.bag !== trip.bag) trip.bagChanged = e.id
+        for (const k of ['title', 'leaveAt', 'bag', 'nights']) if (e[k] !== undefined) trip[k] = e[k]
+        if (e.legs && e.legs.length > 1 && !trip.departed.size) trip.legs = e.legs
+        break
       case 'trip.qty': if (e.n > 1) trip.qty[e.item] = Math.round(e.n); else delete trip.qty[e.item]; break
       case 'trip.wear': e.on === false ? trip.wear.delete(e.item) : trip.wear.add(e.item); break
       case 'trip.need': trip.need = e.on === false ? trip.need.filter(i => i !== e.item) : [...new Set([...trip.need, e.item])]; break
@@ -101,7 +105,15 @@ export function due(trip, leg) {
   return list
 }
 
-const after = (trip, id, since) => trip.evidence.order.get(id) > trip.evidence.order.get(since)
+function after(trip, id, since) {
+  const mark = trip.evidence.order.get(id), boundary = trip.evidence.order.get(since)
+  if (!mark || !boundary) return false
+  if (mark.at && boundary.at) {
+    const elapsed = Date.parse(mark.at) - Date.parse(boundary.at)
+    if (elapsed !== 0) return elapsed > 0
+  }
+  return mark.seq > boundary.seq
+}
 const known = s => s && Object.hasOwn(SETTLE, s.as)
 function doubtful(inv, trip, id, l) {
   // Inventory v1 retains only the latest search. An unrelated search cannot clear an earlier contradiction.
@@ -113,15 +125,22 @@ function proven(inv, trip, leg, id, depth = 0) {
   const l = locate(inv, id), k = legIndex(trip, leg)
   if (!l || depth > 9 || k < 0 || doubtful(inv, trip, id, l) || inv.items.get(id)?.retired) return false
   const mark = l.attached ? inv.hosts.get(id) : l
-  if (mark.leg !== leg) return false
-  if (mark.trip === undefined) {
-    if (trip.evidence.tripCount !== 1) return false // only unambiguous v1 marks
-  } else {
-    const start = k ? trip.departed.get(trip.legs[k - 1].id)?.id : trip.planId
-    if (mark.trip !== trip.id || !after(trip, l.event, start)) return false
-  }
+  const { order, detached, tripCount } = trip.evidence
+  const start = k ? trip.departed.get(trip.legs[k - 1].id)?.id : trip.planId
+  if (!order.has(start) || !order.has(l.event) || mark.leg !== leg) return false
+  if (mark.trip === undefined ? tripCount !== 1 : mark.trip !== trip.id) return false
+  // Undated single-trip v1 observations may precede the plan or departure.
+  const legacy = mark.trip === undefined && !order.get(l.event).at && !order.get(start).at
+  if (!legacy && !after(trip, l.event, start)) return false
   if (l.attached) return proven(inv, trip, leg, mark.to, depth + 1)
-  return l.kind === 'packed' && (within(inv, l.place, trip.bag) || (l.place === 'me' && inv.places.get('me')?.type === 'person'))
+  if (l.kind !== 'packed' || (detached.has(id) && !after(trip, l.event, detached.get(id)))) return false
+  if (l.place === 'me') return inv.places.get('me')?.type === 'person'
+  if (!trip.bag || (trip.bagChanged && !after(trip, l.event, trip.bagChanged))) return false
+  for (const p of chain(inv, l.place)) {
+    if (p.id === trip.bag) return true // moving the whole bag preserves its contents
+    if (p.moved && !after(trip, l.event, p.moved.id)) return false
+  }
+  return false
 }
 
 // An exception can authorize leaving without claiming that every item is present.
