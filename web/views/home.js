@@ -79,7 +79,7 @@ function Overview({ work, c }) {
         </div>
         <${CheckProgress} c=${c} />
         ${reminder && html`<p class="reminder"><${Icon} n="bag" s=${17} /><span><b>${inv.items.get(reminder.item)?.label || reminder.item}</b>
-          <small>${reminder.hostPacked ? 'Проверьте съёмную часть отдельно.' : 'Осталось проверить эту вещь.'} ${reminder.last?.doubt ? 'По последней записи не нашли.' : st === 'pack' && !reminder.last?.place ? 'Место неизвестно.' : ''}</small></span></p>`}
+          <small>${reminder.hostPacked ? 'Проверьте съёмную часть отдельно.' : 'Осталось проверить эту вещь.'} ${reminder.last?.doubt ? 'Место под вопросом.' : st === 'pack' && !reminder.last?.place ? 'Место неизвестно.' : ''}</small></span></p>`}
         ${st === 'pack' && !!c.missing.length && html`<${NextStep} trip=${trip} />`}
       ` : trip ? html`<h2>${trip.title}</h2>
         <${Btn} kind="main" icon="bag" onClick=${() => app.go('trips')}>${trip.home ? 'Разобрать дома' : 'К поездке'}</${Btn}>` : html`
@@ -100,9 +100,9 @@ function Overview({ work, c }) {
     <${Start} />
     ${!!apart.length && html`<${Section} title="Хранится отдельно"><${More} list=${apart} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`съёмная часть вещи: ${inv.items.get(i.fits).label}`} />`} /></${Section}>`}
     ${!!low.length && !trip.leaveAt && html`<${Section} title="Зарядить к выезду" aside=${html`<button class="link" onClick=${() => app.go('wires')}>План</button>`}>${low.map(id => html`<${ItemRow} id=${id} sub=${`было ${Math.round(gear.readings.get(id).level * 100)}%, ${when(gear.readings.get(id).at, now)}`} />`)}</${Section}>`}
-    ${!!doubts.length && html`<${Section} title="Искали и не нашли"><${More} list=${doubts} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} sub=${`не там: ${app.path(locate(inv, i.id).doubt.place)}`} />`} /></${Section}>`}
+    ${!!doubts.length && html`<${Section} title="Нужно уточнить место"><${More} list=${doubts} row=${i => html`<${ItemRow} key=${i.id} id=${i.id} />`} /></${Section}>`}
     ${!!app.plans.size && app.viewer && html`<${Section} title="Планы съёмки">${[...app.plans.values()].map(s => html`<button class="row" key=${s.id} onClick=${() => app.startShoot(s.id)}><${Icon} n="camera" s=${16} /><span><b>${s.title}</b></span></button>`)}</${Section}>`}
     <${Loans} />
-    <${Section} title="Не на своём месте">${away.length ? html`<${More} list=${away} row=${id => html`<${ItemRow} key=${id} id=${id} sub=${app.path(locate(inv, id).place)} act=${html`<${Btn} class="small" kind="ghost" title=${`Вернуть сюда: ${app.path(inv.items.get(id).home)}`} onClick=${() => app.report([{ kind: 'seen', item: id, place: inv.items.get(id).home, source: 'tap' }])}>На место</${Btn}>`} />`} />` : html`<${Empty}>По записям возвращать нечего.</${Empty}>`}</${Section}>
+    <${Section} title="Не на своём месте">${away.length ? html`<${More} list=${away} row=${id => html`<${ItemRow} key=${id} id=${id} sub=${locate(inv, id).doubt ? 'Место под вопросом' : app.path(locate(inv, id).place)} act=${html`<${Btn} class="small" kind="ghost" title=${`Вернуть сюда: ${app.path(inv.items.get(id).home)}`} onClick=${() => app.report([{ kind: 'seen', item: id, place: inv.items.get(id).home, source: 'tap' }])}>На место</${Btn}>`} />`} />` : html`<${Empty}>По записям возвращать нечего.</${Empty}>`}</${Section}>
   </${Panel}>`
 }

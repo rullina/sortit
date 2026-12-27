@@ -7,7 +7,8 @@ import { when } from './format.js'
 
 export function evidence(inv, id) {
   const last = locate(inv, id)
-  if (last?.doubt) return { kind: 'disputed', title: 'Место под вопросом', hint: 'По последнему адресу вещь не нашли. Нужна новая запись.' }
+  // A failed check may concern a host or predate its move. Never infer the search site.
+  if (last?.doubt) return { kind: 'disputed', title: 'Место под вопросом', hint: 'Уточните, где вещь сейчас.' }
   if (!last?.place) return { kind: 'unknown', title: 'Место неизвестно', hint: 'Запишите место, когда увидите вещь.' }
   if (chain(inv, last.place).some(p => p.type === 'person'))
     return { kind: 'person', title: 'Запись связана с человеком', hint: 'Уточните у него, где вещь сейчас.' }

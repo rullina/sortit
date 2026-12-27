@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { createStore } from './store.js'
 import { seedEvents } from './seed.js'
 import demo from './demo.js'
+import { locate } from '../inventory/index.js'
 import { check, depart, SETTLE } from '../trips/index.js'
 
 // Resolve the same vendored UI modules as the offline page. No renderer is needed.
@@ -47,8 +48,30 @@ test('The guide never borrows a shelf from the usual home or a disputed attachme
   send({ kind: 'attached', item: 'head', to: 'stand' })
   assert.equal(inspect().kind, 'host')
   send({ kind: 'absent', item: 'stand', place: 'corner' })
-  assert.equal(inspect().kind, 'uncertain')
+  assert.equal(inspect().kind, locate(read().inv, 'head').doubt ? 'disputed' : 'uncertain')
   assert.equal(inspect().path, undefined)
+})
+
+test('A failed check never assigns a search site to an attached part after the host moves', () => {
+  const { send, read, pack } = setup()
+  pack('stand')
+  send({ kind: 'attached', item: 'head', to: 'stand' })
+  send({ kind: 'absent', item: 'stand', place: 'bag' })
+  const host = evidence(read().inv, 'head')
+  assert.equal(host.path, undefined)
+  // Older inventory versions expose host doubt only through the host.
+  assert.ok(['disputed', 'uncertain'].includes(host.kind))
+  assert.doesNotMatch(host.hint, /не нашли|адресу/)
+
+  send({ kind: 'absent', item: 'head', place: 'bag' })
+  send({ kind: 'seen', item: 'stand', place: 'cab' })
+  const { inv, c } = read(), last = locate(inv, 'head'), info = evidence(inv, 'head')
+  assert.equal(last.place, 'cab')
+  assert.equal(last.doubt.place, 'bag')
+  assert.equal(info.kind, 'disputed')
+  assert.equal(info.path, undefined)
+  assert.equal(info.hint, 'Уточните, где вещь сейчас.')
+  assert.equal(reviewPage(inv, c, 'head', true).hint, info.hint)
 })
 
 test('People, including nested loans, and missing records never offer a room target', () => {
