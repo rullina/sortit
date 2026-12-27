@@ -1,5 +1,9 @@
 # W07 · Loose garments under gravity
 
+Open [the offline lab](index.html) in a downloaded checkout. Try **Loose kit → Release** to see the folded shirt fall without turning the bag. Compare **First fall**, **Mid-turn** and **End** during a 90° turn. Switch on **Particles** to examine collision geometry. Change turn duration and surface grip to recalculate the trajectory.
+
+[Reproduction, test results and limits](checklist.md) · [Independent acceptance fixture](control.md)
+
 Owner boundary: packing/pile only. Treat the existing planner poses as read-only fixtures. Use synthetic inputs. No inventory writes or changes to the transport ranking.
 
 ## Acceptance
