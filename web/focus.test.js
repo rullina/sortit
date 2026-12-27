@@ -5,7 +5,8 @@ import { seedEvents } from './seed.js'
 import demo from './demo.js'
 import { locate } from '../inventory/index.js'
 import { check, depart } from '../trips/index.js'
-import { roomWork, light, canPin, usable } from './focus.js'
+import { selectionMark } from './evidence.js'
+import { roomWork, light, usable } from './focus.js'
 
 function setup() {
   let disk
@@ -26,7 +27,7 @@ function setup() {
       return null
     }
     const list = check(inv, trip)
-    return { inv, trip, list, work: roomWork(inv, trip, list, roomOf), pin: canPin(locate(inv, 'head')) }
+    return { inv, trip, list, work: roomWork(inv, trip, list, roomOf), pin: !!selectionMark(inv, { item: 'head' })?.exact }
   }
   const pack = (item, leg = 'out') => send({ kind: 'packed', trip: demo.trip.trip, leg, item, place: item === 'head' ? 'front' : 'bag' })
   return { read, send, pack, store, reopen }
@@ -79,7 +80,7 @@ test('Reading the display never records a move. No trip or no sightings leaves a
   assert.equal(roomWork(inv, trip, { missing: [{ item: 'head', last: null }] }, () => 'studio').size, 0)
   const none = roomWork(inv, null, null)
   assert.equal(light(none, 'studio'), light(none, 'kitchen'))
-  assert.equal(canPin(null), false)
+  assert.equal(selectionMark(inv, { item: 'unknown' }), null)
 })
 
 test('A host disputed on its shelf does not give an attached part a room, a pin or a completed check', () => {

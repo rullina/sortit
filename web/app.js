@@ -18,7 +18,7 @@ import { finished, finishOf, mergeFinish } from '../scene/finish.js'
 import { freeName, variantsOf } from '../scene/variants.js'
 import { savePicture } from './files.js'
 import { left, things } from './format.js'
-import { canPin, usable } from './focus.js'
+import { selectionMark, viewerMark, pinPoint } from './evidence.js'
 import { Stage } from './stage.js'
 import { Command } from './command.js'
 import { Menu, PlaceDialog, ItemDialog, ListDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
@@ -68,7 +68,8 @@ function Site({ home, store, suffix, was }) {
     const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
   }
   const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
-  const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
+  const jumpTo = useRef(null), previous = useRef(null)
+  const select = (s, jump) => { jumpTo.current = jump ? s : null; setSel(s || {}); if (jump && tab !== 'home' && tab !== 'things') go('home') }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); if (t !== tab || round || dress || journal) setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
@@ -94,9 +95,19 @@ function Site({ home, store, suffix, was }) {
   }
   // a moment in the past is only drawn, everything else goes on with today
   const old = useMemo(() => { if (!past) return null; const log = until(store.log, past), inv = project(log), l = arrange(home.layout, facts(log)); return { inv, layout: JSON.stringify(l.furniture) === JSON.stringify(layout.furniture) ? layout : l, finish: finished(home.layout, finishOf(log)) } }, [past, store.log, layout])
-  // selection is always visible in the scene
-  const mark = tab === 'wires' ? null : sel.item && usable(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
-  useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
+  // Focus only the committed selection, after Stage updates the viewer's objects.
+  const drawn = old?.inv || inv, mark = tab === 'wires' ? null : selectionMark(drawn, sel)
+  const follow = !draft && !shoot && !round && !dress && !journal && !old && (tab === 'home' || tab === 'things')
+  useEffect(() => {
+    const jump = jumpTo.current === sel, last = previous.current
+    if (jump) jumpTo.current = null
+    previous.current = follow && viewer ? mark : null
+    if (!viewer) return
+    const target = viewerMark(viewer, mark)
+    viewer.highlight(target)
+    const changed = last?.item && last.item === sel.item && (last.location !== mark?.location || last.exact !== mark?.exact)
+    if (follow && (jump || changed)) viewer.focus(target || (!sel.item && sel.room ? { room: sel.room } : { all: true }))
+  }, [viewer, drawn, sel, tab, follow, variant, layout])
   const homeView = tab === 'home' && !draft && !shoot && !round && !journal && !dress
   const overview = homeView && !sel.item && !sel.room && !sel.place
   useEffect(() => {
@@ -110,7 +121,7 @@ function Site({ home, store, suffix, was }) {
   const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
   const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, shop = supplies.list.filter(s => s.low).length, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
   const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
-  const pins = [...tags, ...(mark?.item && canPin(locate(inv, mark.item)) ? [{ key: 'pin', at: v => v.at.isExact(mark.item) ? v.at.item(mark.item) : null, body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
+  const pins = [...tags, ...(mark?.exact || mark?.place ? [{ key: 'pin', at: v => pinPoint(v, mark), body: html`<div class="pinned">${mark.item ? drawn.items.get(mark.item).label : drawn.places.get(mark.place)?.label}</div>` }] : [])]
   return html`<${App.Provider} value=${app}>
     <${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) => setShoot(s => s && movePiece(s, id, at))} />
     <header class="top" data-view=${overview ? 'overview' : homeView ? 'selection' : tab}>
