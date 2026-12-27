@@ -25,8 +25,20 @@ function geometry(item, catalog) {
   }
   if (item.sizeMm != null && (!dimensions(item.sizeMm) || item.sizeMm.some(v => v > 2000))) return null
   const like = item.pack || likely(item), t = like && THINGS.find(x => x.id === like), cm = item.sizeMm && item.sizeMm.map(v => v / 10)
-  if (t) return { ...resolve(t, { ...(cm ? { size: cm } : {}), ...(item.massG ? { kg: item.massG / 1000 } : {}) }), ...(item.soon ? { soon: true } : {}), ...(item.fragile ? { fragile: true } : {}), id: item.id, name: item.label }
+  if (t) {
+    const rigid = !t.soft || item.soft === false
+    if (!cm && t.soft && rigid) return null // A folded sample gives no rigid dimensions.
+    const kg = item.massG ? item.massG / 1000 : t.kg
+    const unit = { id: item.id, name: item.label, kg, soon: item.soon || t.soon, fragile: item.fragile || t.fragile }
+    // Edited exteriors prove neither a sample cavity nor a pocket assignment.
+    // Use the full rigid box in every allowed turn, never a scaled display mesh.
+    if (cm && rigid) {
+      const box = custom({ ...unit, size: cm, color: COLORS[item.color] || t.color })
+      return { ...box, ...unit, lay: t.lay || box.lay, first: t.first, last: t.last, must: t.must }
+    }
+    return { ...resolve(t, cm ? { size: cm, nests: false } : {}), ...unit }
+  }
   if (!cm) return null
-  const c = custom({ id: item.id, name: item.label, size: cm.map(v => Math.max(1, v)), kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
+  const c = custom({ id: item.id, name: item.label, size: item.soft ? cm.map(v => Math.max(1, v)) : cm, kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
   const v = c.size[0] * c.size[1] * c.size[2]; return { ...c, ...(item.soon ? { soon: true } : {}), volume: v, min: v * (c.minShare || 1) }
 }
