@@ -12,7 +12,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 ## How it fits together
 
 - `store.js` keeps the log in localStorage, merges other tabs and exports a backup. Every action is an event, undo is an event too.
-- `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit. The same module reads a pasted list, one thing per line, and shows what it understood before adding.
+- `inventory`, `trips`, `equipment` and `care` turn the log into answers. `capture` turns a Russian phrase into a proposal. It writes only when one thing and one place fit. A thing it does not know is offered as new. The same module reads a pasted list, one thing per line, and shows what it understood before adding.
 - `stage.js` holds the [3D home](../scene/README.md). Views say which rooms have work, and only those are lit. Without WebGL the same data shows on a flat plan.
 - `views/arrange.js` is where the furniture is put as it really stands. The layout file is only the start.
 - `views/shoot.js` plans a shoot at home: a person, a camera, up to four lights and the picture through the lens. A saved plan is a `shoot.*` event and moves nothing. Things are written down as brought only by their own button.
@@ -23,6 +23,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `views/notes.js` takes a text dictated elsewhere and pasted here. Every line shows what was understood and can be changed or left out before anything is written.
 - `views/prepare.js` shows the way to the door by the clock: charging, laundry, cables, collecting, the last round, and trips that want the same thing or bag. The rules are in `trips/prepare.js`, all times are estimates.
 - `views/dress.js` answers what to put on. `care/outfits.js` keeps outfits, says which are clean and at hand, and offers another thing of the same kind. In the evening each thing goes back or to the wash. Of a counted thing, such as socks, only one becomes worn.
+- `guess.js` reads a picture, a section, cloth and a colour from the name of a new thing, and names a sample thing of similar size. The bag uses that size only until the real one is written down, and says so.
 - `views/after.js` has the look around before leaving a stop, a welcome after a pause of five days, and the question about a trip whose time has passed. The rules are in `trips/after.js`. Silence is never read as an answer.
 - `views/supplies.js` is the list to buy. `care/supplies.js` reads the amounts of a thing from the log, estimates when it runs out from the pace of use, and hears phrases such as «кончились салфетки».
 - `care/clothes.js` keeps clean, worn and washing apart from where a thing lies. `care/howto.js` holds ready chores with a technique and its source.
@@ -42,7 +43,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 
 ```sh
 node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
-SHOTS=/tmp/shots node web/check.cjs [name]   # nineteen browser scenarios, needs Playwright
+SHOTS=/tmp/shots node web/check.cjs [name]   # twenty browser scenarios, needs Playwright
 ```
 
 ## Known limits

@@ -4,7 +4,8 @@ import { newId } from '../store.js'
 import { readNotes } from '../../capture/notes.js'
 import { locate } from '../../inventory/index.js'
 import { STATES, wearable } from '../../care/clothes.js'
-import { lookOf, placeOptions } from './dialogs.js'
+import { placeOptions } from './dialogs.js'
+import { guess, lookOf } from '../guess.js'
 import { lendEvents, peopleOf } from './loans.js'
 import { plan } from './trips.js'
 import { count, when } from '../format.js'
@@ -24,7 +25,7 @@ function Notes({ start, onClose }) {
     const people = new Map(), names = new Map(), events = writes.flatMap(r => {
       const at = r.at == null ? {} : { at: new Date(r.at).toISOString() }, said = { utterance: r.text, source: 'text' }
       if (r.kind === 'move') return [r.move ? { ...r.event, ...said, ...at } : { kind: 'seen', item: r.item, place: r.place, ...said, ...at }]
-      if (r.kind === 'new') { const key = r.name.trim().toLowerCase(), old = names.get(key), item = old || newId('i'); names.set(key, item); return [...(old ? [] : [{ kind: 'item.add', item, label: r.name.trim(), category: 'Разное', look: lookOf(r.name), ...(r.place ? { home: r.place } : {}), ...at }]), ...(r.place ? [{ kind: 'seen', item, place: r.place, ...said, ...at }] : [])] }
+      if (r.kind === 'new') { const key = r.name.trim().toLowerCase(), old = names.get(key), item = old || newId('i'); names.set(key, item); return [...(old ? [] : [{ kind: 'item.add', item, label: r.name.trim(), ...guess(r.name.trim()), ...(r.place ? { home: r.place } : {}), ...at }]), ...(r.place ? [{ kind: 'seen', item, place: r.place, ...said, ...at }] : [])] }
       if (r.kind === 'cloth') return r.items.map(item => ({ kind: 'cloth.set', item, state: r.state, utterance: r.text, ...at }))
       if (r.kind === 'lost') { const l = locate(inv, r.items[0]); return l?.place ? [{ kind: 'absent', item: r.items[0], place: l.place, ...said, ...at }] : [] }
       if (r.loan.dir === 'out') return lendEvents(inv, { ...r.loan, utterance: r.text, at: at.at }, people)

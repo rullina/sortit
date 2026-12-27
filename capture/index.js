@@ -192,7 +192,7 @@ export function parseList(text, { items = [], places = [] }) {
     let line = raw.replace(/^\s*(?:[-–—•*]|\d+[.)]|\[.?\])\s+/, '').trim(); if (!line) continue
     if (/:$/.test(line)) { const said = line.slice(0, -1).trim(); head = { said, spots: find(said) }; continue }
     line = line.replace(/[.,;]+$/, ''); const at = split(line); let name = at.name, count = 1
-    name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue
+    name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/^(\d{1,3})\s+(?:шт\.?\s+)?(?=[а-яё]{3})/i, (_, a) => { count = +a; return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue // "4 батарейки"
     const place = at.said ? at : head || at, label = name[0].toUpperCase() + name.slice(1), twin = known.get(norm(label)), first = taken.get(norm(label))
     const row = { label, count: Math.max(1, count), said: place.said, place: place.spots.length === 1 ? place.spots[0].id : null, options: place.spots.length > 1 ? place.spots.map(p => p.id) : [], known: twin ? twin.id : null }
     if (first) Object.assign(first, { ...row, count: Math.max(first.count, row.count) }); else { taken.set(norm(label), row); rows.push(row) }

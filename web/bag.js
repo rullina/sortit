@@ -1,5 +1,6 @@
 // Adapter to packing/ (W07). Turns the list of a trip into things its solver understands and shows the result in its own viewer.
 import * as THREE from 'three'
+import { similar } from './guess.js'
 import { html, useEffect, useRef, useState, Icon, Btn, Modal } from './ui.js'
 
 const COLORS = { ink: '#22252e', royal: '#4c6fe0', linen: '#efe9dc', peach: '#f4a98d', teal: '#3f9c90', orange: '#ff5b2e', yellow: '#ffc533', navy: '#31416f', grey: '#8d93a0', lilac: '#a995d6', red: '#b8433c', steel: '#c4c9cd' }
@@ -11,8 +12,9 @@ const load = () => ready ||= (async () => {
   canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками'); window.View.init(canvas, {})
 })()
 let canvas = null
+const likely = i => !i.pack && !i.sizeMm ? similar(i.label) : null // no size yet: a similar sample thing, and the page says so
 export function toPack(item) { // sizes come from the item when it has them, otherwise from the sample catalogue
-  const { THINGS, resolve, custom } = window.Catalog, t = item.pack && THINGS.find(x => x.id === item.pack), cm = item.sizeMm && item.sizeMm.map(v => v / 10)
+  const { THINGS, resolve, custom } = window.Catalog, like = item.pack || likely(item), t = like && THINGS.find(x => x.id === like), cm = item.sizeMm && item.sizeMm.map(v => v / 10)
   if (t) return { ...resolve(t, { ...(cm ? { size: cm } : {}), ...(item.massG ? { kg: item.massG / 1000 } : {}) }), id: item.id, name: item.label }
   if (!cm) return null
   const c = custom({ id: item.id, name: item.label, size: cm.map(v => Math.max(0.5, v)), kg: (item.massG || 200) / 1000, color: COLORS[item.color] || item.color || '#8d93a0', soft: item.soft, fragile: item.fragile })
@@ -47,7 +49,7 @@ export function BagView({ items, inside, kind = 'backpack', compact }) {
       View.setLayout({ placed: full.placed, items: list, things: by, pockets: r.parts.pockets, nested: r.parts.nested }); View.update(full.placed, list, 0)
       const pk = p => ({ id: p.id, how: POCKET[p.pocket] }), first = r.parts.pockets.filter(p => p.pocket === 'sleeve').map(pk), rest = r.parts.pockets.filter(p => p.pocket !== 'sleeve').map(pk)
       const steps = [...first, ...full.placed.map(q => { const t = list[q.i], f = t.soft && t.forms[t.shapes[q.si].form], z = (q.z + q.zTop) / 2 / bag.H; return { id: t.id, how: [f && f.name, q.z < 1.5 ? 'на дно' : z > 0.7 ? 'наверх' : 'в середину', (q.y + q.d / 2) / bag.D > 0.6 ? 'к спине' : (q.y + q.d / 2) / bag.D < 0.4 ? 'к передней стенке' : ''].filter(Boolean).join(', '), fold: f && f.text } }), ...rest]
-      setPlan({ steps, left: r.left, unknown, by, kg: things.reduce((a, t) => a + t.kg, 0), squeeze: r.p }); setBusy('')
+      setPlan({ steps, left: r.left, unknown, likely: items.filter(i => likely(i) && toPack(i)), by, kg: things.reduce((a, t) => a + t.kg, 0), squeeze: r.p }); setBusy('')
     }).catch(e => { console.warn(e); if (!dead) setBusy('Объёмный рюкзак сейчас недоступен. Список работает.') })
     return () => { dead = true; clearInterval(playing.current); canvas && canvas.remove() }
   }, [sign, kind])
@@ -63,6 +65,7 @@ export function BagView({ items, inside, kind = 'backpack', compact }) {
     ${plan && html`<div class="player"><${Btn} kind="ghost" class="small" icon="left" aria-label="Предыдущий шаг" onClick=${() => go(-1)} /><${Btn} class="small grow" icon=${play ? 'pause' : 'play'} onClick=${() => { if (!play && step == null) setStep(0); setPlay(!play) }}>${play ? 'Пауза' : 'Как уложить'}</${Btn}><${Btn} kind="ghost" class="small" icon="right" aria-label="Следующий шаг" onClick=${() => go(1)} /></div>`}
     ${cur && html`<div class="note" role="status"><b>${step + 1} из ${n}. ${plan.by.get(cur.id).name}</b><br />${cur.how[0].toUpperCase() + cur.how.slice(1)}.${cur.fold ? ' ' + cur.fold : ''}</div>`}
     ${plan && !cur && !!plan.left.length && html`<div class="note hot"><b>Не помещается:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}. Это лучшая из найденных раскладок, а не доказательство: попробуйте чемодан или уберите что-то.</div>`}
+    ${plan && !cur && !!plan.likely.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.likely.map(i => i.label).join(', ')}. Измерьте и впишите в карточку вещи, тогда раскладка станет точнее.</div>`}
     ${plan && !cur && !!plan.unknown.length && html`<div class="note"><b>Без размеров:</b> ${plan.unknown.map(i => i.label).join(', ')}. В раскладке их нет.</div>`}`
 }
 // the same list tried in every bag, the smallest one first

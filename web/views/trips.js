@@ -4,6 +4,7 @@ import { Panel } from './cards.js'
 import { BagView, Compare } from '../bag.js'
 import { planTrip } from '../../capture/plan.js'
 import { newId } from '../store.js'
+import { guess } from '../guess.js'
 import { locate, partsOf, within } from '../../inventory/index.js'
 import { check, currentLeg, stage, due, forgottenParts, unpacking, openEnds, depart, route, legsFor, stopsOf, quantity, trouble, substitutes, lastTaken, SETTLE } from '../../trips/index.js'
 import { Quiet, Sweep } from './after.js'
@@ -103,7 +104,7 @@ function Leave({ trip, leg, onClose }) {
 }
 function Gain({ trip, leg, onClose }) {
   const app = useApp(), [name, setName] = useState('')
-  const save = e => { e.preventDefault(); const label = name.trim(); if (!label) return; const id = newId('i'); if (app.send([{ kind: 'item.add', item: id, label, category: 'Разное', look: 'box' }, { kind: 'trip.gain', trip: trip.id, item: id, leg }], `${label}: теперь тоже едет домой`)) onClose() }
+  const save = e => { e.preventDefault(); const label = name.trim(); if (!label) return; const id = newId('i'); if (app.send([{ kind: 'item.add', item: id, label, ...guess(label) }, { kind: 'trip.gain', trip: trip.id, item: id, leg }], `${label}: теперь тоже едет домой`)) onClose() }
   return html`<${Modal} title="Появилось в поездке" onClose=${onClose}><form class="form" onSubmit=${save}><label>Покупка, подарок или чужая вещь<input value=${name} onInput=${e => setName(e.target.value)} /></label><div class="bar"><button class="btn main" type="submit">Добавить</button><${Btn} onClick=${onClose}>Отмена</${Btn}></div></form></${Modal}>`
 }
 function TripForm({ trip, from, phrase = '', onClose }) {

@@ -31,7 +31,7 @@ const sentences = text => text.replace(/\r/g, '').split(/\n+|(?<=[.!?;])\s+(?=[^
 const PRONOUN = /(^|\s)(ее|её|его|их)(?=[\s,.!]|$)/i, OPEN = /^\s*(а\s+)?(нет|потом|затем|еще|ещё|и|ну|короче|так|значит|слушай|запиши|отметь)(\s*[,:]?\s+)/i
 
 // "купил отвёртку" names an Отвёртка. A guess, the form lets it be corrected
-function called(name, text) {
+export function called(name, text) {
   const own = text.match(/[a-zа-яё0-9-]+/gi) || [], back = w => own.find(o => o.toLowerCase().replaceAll('ё', 'е') === w) || w
   const s = name.split(' ').map(back).map(w => w.length < 4 ? w : w.replace(/ую$/, 'ая').replace(/юю$/, 'яя').replace(/([^аеиоуыэюяё])у$/i, '$1а').replace(/([ьийлнр])ю$/i, '$1я')).join(' '); return s[0].toUpperCase() + s.slice(1)
 }

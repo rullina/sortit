@@ -2,7 +2,8 @@
 import { html, useApp, useState, Modal, Btn, Section, More } from '../ui.js'
 import { newId } from '../store.js'
 import { locate } from '../../inventory/index.js'
-import { lookOf, placeOptions } from './dialogs.js'
+import { placeOptions } from './dialogs.js'
+import { guess, lookOf } from '../guess.js'
 import { ItemRow } from './cards.js'
 import { lower } from '../format.js'
 
@@ -16,7 +17,7 @@ const dayOf = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', mon
 // people: names already added in the same batch of events
 export function lendEvents(inv, { item, name, who, due = null, utterance, at }, people = new Map()) {
   const old = peopleOf(inv).find(p => lower(p.label) === lower(who))?.id || people.get(lower(who)), place = old || newId('who'), id = item || newId('i'); people.set(lower(who), place)
-  return [...(old ? [] : [{ kind: 'place.add', place, parent: null, label: who, type: 'person', at }]), ...(item ? [] : [{ kind: 'item.add', item: id, label: name, category: 'Разное', look: lookOf(name), at }]), { kind: 'seen', item: id, place, source: 'tap', at, ...(utterance ? { utterance } : {}) }, { kind: 'item.edit', item: id, due, at }].map(e => { const { at: t, ...x } = e; return t ? e : x })
+  return [...(old ? [] : [{ kind: 'place.add', place, parent: null, label: who, type: 'person', at }]), ...(item ? [] : [{ kind: 'item.add', item: id, label: name, ...guess(name), at }]), { kind: 'seen', item: id, place, source: 'tap', at, ...(utterance ? { utterance } : {}) }, { kind: 'item.edit', item: id, due, at }].map(e => { const { at: t, ...x } = e; return t ? e : x })
 }
 export function LoanDialog({ draft = {}, onClose }) { // draft comes from a phrase or from a thing's card
   const app = useApp(), { inv } = app, [f, setF] = useState({ dir: draft.dir || 'out', item: draft.item || (draft.name && !draft.options?.length ? NEW : ''), name: draft.name || '', who: draft.who || '', due: input(draft.due), place: '' }), [error, setError] = useState(''), set = k => e => setF({ ...f, [k]: e.target.value }), out = f.dir === 'out'

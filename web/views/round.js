@@ -1,7 +1,7 @@
 // A walk through the whole home: stand in front of a shelf, say what lies there, go on. It can be stopped at any shelf and continued later.
 import { html, useApp, useEffect, useMemo, useRef, useState, Btn, Icon, Section } from '../ui.js'
 import { Panel } from './cards.js'
-import { lookOf } from './dialogs.js'
+import { guess } from '../guess.js'
 import { newId } from '../store.js'
 import { childrenOf, contents, locate } from '../../inventory/index.js'
 import { parseList } from '../../capture/index.js'
@@ -25,7 +25,7 @@ export function Round({ onDone }) {
   if (!spot) return html`<${Panel} label="Обход"><p>В квартире пока нет мест.</p><${Btn} onClick=${onDone}>Закрыть</${Btn}></${Panel}>`
   const next = () => { const rest = [...list.slice(k + 1), ...list.slice(0, k)].find(s => !done(s)); if (rest) setAt(rest.place); else { app.say('Обход закончен: все места записаны'); onDone() } }
   const save = () => {
-    const put = rows.flatMap(r => { const item = r.known || newId('i'); return [...(r.known ? [] : [{ kind: 'item.add', item, label: r.label, category: 'Разное', look: lookOf(r.label), home: spot.place, count: r.count }]), { kind: 'seen', item, place: spot.place, source: 'round' }] }), named = new Set(rows.map(r => r.known))
+    const put = rows.flatMap(r => { const item = r.known || newId('i'); return [...(r.known ? [] : [{ kind: 'item.add', item, label: r.label, ...guess(r.label), home: spot.place, count: r.count }]), { kind: 'seen', item, place: spot.place, source: 'round' }] }), named = new Set(rows.map(r => r.known))
     const stay = here.filter(i => !named.has(i.id)).map(i => gone[i.id] ? { kind: 'absent', item: i.id, place: spot.place, source: 'round' } : { kind: 'seen', item: i.id, place: spot.place, source: 'round' }), n = rows.length + here.filter(i => !named.has(i.id) && !gone[i.id]).length
     if (app.send([...put, ...stay, { kind: 'zone.checked', zone: spot.place }], `${app.path(spot.place)}: ${n ? things(n) : 'пусто'}`)) next()
   }
