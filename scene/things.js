@@ -45,8 +45,8 @@ const L = {
 }
 export const LOOKS = Object.keys(L)
 export const footprint = item => { const d = (L[item.look] || L.small)[0]; return item.look === 'stand' || !item.sizeMm ? d : item.sizeMm.map(v => v / 1000) }
-export function buildThing(item, options = {}) {
-  const k = new Kit(), [size, paint] = L[item.look] || L.small; paint(k, item.color, options)
-  const g = k.group(); if (item.sizeMm && item.look !== 'stand') { const s = item.sizeMm.map((v, i) => Math.min(2.2, Math.max(0.45, v / 1000 / size[i]))); g.scale.set(s[0], s[2], s[1]) }
+export function buildThing(item, options = {}, existing) {
+  const k = new Kit(options.lite), [size, paint] = L[item.look] || L.small; paint(k, item.color, options)
+  const g = k.group(undefined, existing); if (item.sizeMm && item.look !== 'stand') { const s = item.sizeMm.map((v, i) => Math.min(2.2, Math.max(0.45, v / 1000 / size[i]))); g.scale.set(s[0], s[2], s[1]) }
   return g
 }
