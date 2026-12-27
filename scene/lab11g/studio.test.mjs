@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {fixture} from './fixture.mjs'
 import {readTrip,visible,anchor,resolveHit,camera,interpolate,projection} from './model.mjs'
 import {serve,routes,verify,receipts} from './serve.mjs'
@@ -67,6 +68,37 @@ test('camera fits both resolutions, including moved cabinet, pocket and interrup
       assert.deepEqual(interpolate(mid,camera('cab'),1),camera('cab'))
       assert.deepEqual(camera('s03',0),camera('s03'))
     }
+  }
+})
+test('room frames every corner of the furniture at both buffer sizes',()=>{
+  for(const [w,h] of [[960,600],[720,540]]){
+    for(const offset of [0,.2]){
+      const cam=camera('room',offset,w,h)
+      for(const {key,p,size,movable,id} of fixture.parts){
+        if(id==='room')continue
+        for(let b=0;b<8;b++){
+          const corner=p.map((v,i)=>v+(movable&&i===0?offset:0)+(b&(1<<i)?1:-1)*size[i]/2)
+          const [x,y,z]=projection(corner,cam)
+          assert.ok(x>0&&x<w&&y>0&&y<h&&z>cam.near&&z<cam.far,JSON.stringify({key,w,h,x,y,z}))
+        }
+      }
+    }
+  }
+})
+test('only the Babylon runtime gets a module-local storage guard, licenses and pins stay intact',async t=>{
+  const {server,url}=await serve()
+  t.after(()=>server.close())
+  for(const {file,bytes,sha256} of receipts){
+    const res=await fetch(url+'vendor/'+file)
+    assert.equal(res.status,200)
+    const body=Buffer.from(await res.arrayBuffer())
+    assert.equal(Number(res.headers.get('content-length')),body.length)
+    if(file==='babylon/babylon.js'){
+      assert.equal(body.length,9118177)
+      assert.equal(createHash('sha256').update(body).digest('hex'),'0d0b7e4177388b0100bafb9d08ed0a8f5382c1ee64f1e403689f52f3a4637470')
+      assert.equal(body.subarray(0,-bytes).toString(),'// Sortit 11G modified module scope to disable storage probe\nconst localStorage=undefined;\n')
+    }else assert.equal(body.length,bytes)
+    assert.equal(createHash('sha256').update(body.subarray(-bytes)).digest('base64'),sha256)
   }
 })
 test('loopback serves only allowlisted files and detects offline package changes',async t=>{

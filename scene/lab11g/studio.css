@@ -70,6 +70,15 @@ details{max-width:54%;text-align:right}
 details p{text-align:left}
 #licenses a{margin-left:15px;display:inline-block}
 [hidden]{display:none!important}
+@media(min-width:1161px) and (max-height:800px){
+  header{min-height:50px}
+  .intro{margin:6px 0}
+  h1{font-size:33px}
+  aside{padding:18px}
+  .tools{margin-top:10px}
+  #explain{margin:12px 0}
+  #focus{margin-bottom:14px}
+}
 @media(max-width:1160px){.grid{grid-template-columns:minmax(0,1fr) 292px;gap:16px}aside{padding:18px}.tools button,nav a{padding:9px;font-size:12px}header{gap:9px}.intro{margin:18px 0}}
 @media(max-width:920px){header{flex-wrap:wrap;padding:10px 0}nav{margin:0}.introcopy{display:none}.grid{grid-template-columns:1fr}aside{display:block}.pager{margin-top:12px}.stage{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

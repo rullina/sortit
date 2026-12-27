@@ -25,7 +25,7 @@ export function resolveHit(keys,f){
 }
 export function camera(view,offset=0,width=960,height=600){
   const poses={
-    room:[[1.58,2.15,3.42],[0,.90,.04]],
+    room:[[1.58,2.15,3.72],[0,.90,.04]],
     cab:[[-.25+offset,1.31,3.26],[-.78+offset,.895,-.12]],
     s03:[[-.47+offset,1.19,.99],[-.78+offset,1.063,-.05]],
     front:[[.491,.972,.722],[.44,.905,.235]],

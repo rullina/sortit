@@ -9,6 +9,9 @@ export const ids=['three','babylon','playcanvas','current']
 export const tree=id=>resolve(root,'trees','11g-'+['00-studio','01-three','02-babylon','03-playcanvas','04-current'][ids.indexOf(id)+1])
 export const receipts=JSON.parse(readFileSync(resolve(here,'manifest.json')))
 const mime={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2'}
+const babylonPath='/vendor/babylon/babylon.js'
+const storageGuard=Buffer.from('// Sortit 11G modified module scope to disable storage probe\nconst localStorage=undefined;\n')
+const guardedSHA256='0d0b7e4177388b0100bafb9d08ed0a8f5382c1ee64f1e403689f52f3a4637470'
 export function routes(){
   const files=new Map()
   for(const f of ['index.html','studio.mjs','model.mjs','fixture.mjs','studio.css','manifest.json'])
@@ -43,6 +46,10 @@ export async function serve(){
     if(!file)return fail(404)
     let b
     try{b=readFileSync(file)}catch{return fail(404)}
+    if(path===babylonPath){
+      b=Buffer.concat([storageGuard,b])
+      if(createHash('sha256').update(b).digest('hex')!==guardedSHA256)return fail(500)
+    }
     res.writeHead(200,{
       'Content-Type':(mime[extname(file)]||'text/plain')+(file.endsWith('.woff2')?'':'; charset=utf-8'),
       'Cache-Control':'no-store','Content-Length':b.length,'X-Content-Type-Options':'nosniff',
