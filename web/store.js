@@ -4,6 +4,7 @@ import { fold as foldTrips, foldKits } from '../trips/index.js'
 import { fold as foldGear } from '../equipment/index.js'
 import { fold as foldCare } from '../care/index.js'
 import { foldClothes } from '../care/clothes.js'
+import { foldOutfits } from '../care/outfits.js'
 
 export const KEY = 'sortit.log.v1'
 let counter = 0
@@ -20,7 +21,7 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     fresh: !first,
     // gen names one life of the log: starting over or restoring a copy begins a new one
     get log() { return log }, get gen() { return gen }, get trouble() { return trouble },
-    get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log) } },
+    get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log) } },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
     send(list, note) {

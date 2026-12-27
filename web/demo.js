@@ -40,6 +40,9 @@ export default {
     { id: 'tee', label: 'Футболка белая', category: 'Одежда', look: 'shirt', color: 'linen', home: 'w02', pack: 'tee1', soft: true, seen: [['w02', 24 * 2]] },
     { id: 'tee2', label: 'Футболка синяя', category: 'Одежда', look: 'shirt', color: 'royal', home: 'w02', pack: 'tee3', soft: true, seen: [['w02', 24 * 2]] },
     { id: 'jacket', label: 'Лёгкий пуховик', category: 'Одежда', look: 'jacket', home: 'w01', pack: 'jacket', soft: true, seen: [['w01', 24 * 12]] },
+    { id: 'jeans', label: 'Джинсы', category: 'Одежда', look: 'pants', color: 'navy', home: 'w03', soft: true, sizeMm: [300, 250, 45], massG: 620, seen: [['w03', 24 * 2]] },
+    { id: 'chinos', label: 'Бежевые брюки', category: 'Одежда', look: 'pants', color: '#dccaa8', home: 'w03', soft: true, sizeMm: [300, 250, 40], massG: 450, seen: [['w03', 24 * 9]] },
+    { id: 'hat', label: 'Шапка', category: 'Одежда', look: 'hat', color: 'orange', home: 'w01', soft: true, sizeMm: [200, 180, 60], massG: 90, seen: [['w01', 24 * 12]] },
     { id: 'socks', label: 'Носки', category: 'Одежда', look: 'socks', home: 'w03', pack: 'sock1', soft: true, count: 6, perNight: 1, seen: [['w03', 24 * 2]] },
     { id: 'towel', label: 'Полотенце', category: 'Одежда', look: 'towel', home: 'w04', pack: 'towel', soft: true, seen: [['w04', 24 * 7]] },
     { id: 'wash', label: 'Косметичка', category: 'Уход', look: 'pouch', home: 'basin', pack: 'wash', seen: [['basin', 9]] },
@@ -73,5 +76,6 @@ export default {
     { kit: 'shoot', label: 'Съёмка на выезде', words: ['интервью'], items: ['cam', 'lens', 'mic', 'recv', 'stand', 'head', 'light2', 'batt', 'charger', 'lap', 'keys', 'bottle'] },
     { kit: 'night', label: 'Ночёвка', items: ['tee', 'socks', 'wash', 'brush', 'charger', 'keys', 'pass'] }
   ],
+  outfits: [{ outfit: 'day', label: 'На каждый день', items: ['tee', 'jeans', 'socks', 'sneakers'] }, { outfit: 'set', label: 'На съёмку', items: ['tee2', 'chinos', 'socks', 'sneakers'] }, { outfit: 'cold', label: 'Когда холодно', items: ['hat', 'jacket', 'tee', 'jeans', 'socks', 'sneakers'] }],
   trip: { trip: 'demo-trip', title: 'Съёмка интервью', bag: 'bag', leave: '18:00', need: ['cam', 'mic', 'recv', 'stand', 'head', 'light2', 'batt', 'lap', 'tee', 'brush', 'keys', 'bank'] }
 }

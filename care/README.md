@@ -6,6 +6,7 @@
 - `service` prescribes nothing until model and manual are known.
 
 - `clothes.js` records clean, worn and washing (`cloth.set`). Silence means unknown.
+- `outfits.js` keeps clothes worn together (`outfit.save`, `outfit.worn`). `choice` puts ready ones first, longest unworn on top.
 - `howto.js` offers ready chores. Their intervals are starting points to edit, each names its source or says there is none.
 
 `index.js` has no default intervals: they come from the owner, a manual or a chosen ready chore. Run `node --test 'care/*.test.js'`.
