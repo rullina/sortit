@@ -27,7 +27,8 @@ export function fold(events) {
       }
       continue
     }
-    evidence.order.set(e.id, { seq, at: e.at || e.received })
+    // Keep raw receipt fields for v1. Rank already includes inherited times, precise instants and ties.
+    evidence.order.set(e.id, { seq, at: e.at || e.received, rank: evidence.order.size })
     if (e.kind === 'detached') evidence.detached.set(e.item, e.id)
     if (e.kind === 'place.move') evidence.lastMove = e.id
     if (e.kind === 'absent') {
@@ -162,12 +163,7 @@ export function due(trip, leg) {
 
 function after(trip, id, since) {
   const mark = trip.evidence.order.get(id), boundary = trip.evidence.order.get(since)
-  if (!mark || !boundary) return false
-  if (mark.at && boundary.at) {
-    const elapsed = Date.parse(mark.at) - Date.parse(boundary.at)
-    if (elapsed !== 0) return elapsed > 0
-  }
-  return mark.seq > boundary.seq
+  return !!mark && !!boundary && mark.rank > boundary.rank
 }
 const known = s => s && Object.hasOwn(SETTLE, s.as)
 const settles = (trip, s, leg) => known(s) && legIndex(trip, s.leg) >= 0 && legIndex(trip, s.leg) <= legIndex(trip, leg)
