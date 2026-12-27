@@ -91,18 +91,41 @@ function recordedPlaces(log, list, gone) {
   return paths
 }
 
+// Require reciprocal membership. A partial sync or stray pointer cannot authorize a correction.
+const marked = e => Object.hasOwn(e, 'journalAction')
+function actionGroups(list) {
+  const byId = new Map(), groups = new Map()
+  for (const { e } of list) {
+    if (marked(e)) groups.set(e.id, null) // isolated until every link checks out
+    byId.set(e.id, byId.has(e.id) ? null : e)
+  }
+  for (const [id, e] of byId) {
+    const peers = e?.journalAction
+    if (!Array.isArray(peers) || !id || typeof id !== 'string' || peers.length >= byId.size) continue
+    if (new Set(peers).size !== peers.length || peers.some(p => !p || typeof p !== 'string' || byId.get(p)?.journalAction !== id)) continue
+    groups.set(id, e)
+    for (const peer of peers) groups.set(peer, e)
+  }
+  return groups
+}
+
 // newest first. t is when it happened, wrote is when it was written down
 export function entries(log) {
-  const gone = new Set(log.filter(e => e.kind === 'void').map(e => e.of)), name = names(log), out = [], list = ordered(log).filter(x => x.e.kind !== 'void'), first = list.find(x => x.e.source === 'example')?.t
-  const paths = recordedPlaces(log, list, gone)
+  const gone = new Set(log.filter(e => e.kind === 'void').map(e => e.of)), name = names(log), out = [], list = ordered(log).filter(x => x.e.kind !== 'void'), first = list.find(x => !marked(x.e) && x.e.source === 'example')?.t
+  const paths = recordedPlaces(log, list, gone), groups = actionGroups(list)
   const last = new Map() // entry by the moment of writing: events of one action may lie apart when they speak about different times
   for (const { e, t } of list) {
-    const w = e.received ? Date.parse(e.received) : null, seeded = e.source === 'example' && t === first, key = seeded ? 'start' : e.source === 'example' ? `${t}|${e.kind}|${e.trip || e.task || e.outfit || e.kit || e.link || ''}` : w; let g = key == null ? null : last.get(key) || (typeof key === 'number' ? last.get(key - 1) || last.get(key - 2) : null)
+    const w = e.received ? Date.parse(e.received) : null, seeded = !marked(e) && e.source === 'example' && t === first
+    const leader = groups.get(e.id)
+    // Separate corrected members while keeping the rest of the action together.
+    const key = groups.has(e.id) ? (gone.has(e.id) ? leader?.journalAction : leader)
+      : seeded ? 'start' : e.source === 'example' ? `${t}|${e.kind}|${e.trip || e.task || e.outfit || e.kit || e.link || ''}` : w
+    let g = key == null ? null : last.get(key) || (typeof key === 'number' ? last.get(key - 1) || last.get(key - 2) : null)
     if (g && !seeded && !!g.gone !== gone.has(e.id)) g = null
     if (!g) { g = { id: e.id, t, wrote: w, events: [], gone: gone.has(e.id), start: seeded }; out.push(g) }
     if (key != null) last.set(key, g); g.events.push(e); if (t > g.t && !seeded) g.t = t
   }
-  for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, (_, e) => paths.get(e.id)); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind)) }
+  for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, (_, e) => paths.get(e.id)); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind) && groups.get(e.id) !== null) }
   return out.sort((a, b) => a.t < b.t ? 1 : a.t > b.t ? -1 : 0)
 }
 export const until = (log, t) => { const ok = new Set(ordered(log).filter(x => x.t <= t).map(x => x.e.id)); return log.filter(e => e.kind === 'void' || ok.has(e.id)) } // a later correction holds for the past too
