@@ -4,14 +4,32 @@ import { ordered, locate, within, atHome } from '../inventory/index.js'
 const DAY = 864e5
 export function fold(events) {
   const tasks = new Map(), done = new Map(), devices = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  // A later selective undo must not rebind an untagged manual to an earlier model.
+  const modelHistory = new Map(), undoneSoFar = new Set()
   for (const { e, t } of ordered(events)) {
+    if (e.kind === 'void') undoneSoFar.add(e.of)
+    if (e.kind === 'device.set' && e.model !== undefined) {
+      if (!modelHistory.has(e.device)) modelHistory.set(e.device, [])
+      modelHistory.get(e.device).push(e)
+    }
     if (voided.has(e.id)) continue
     if (e.kind === 'care.task') tasks.set(e.task, { id: e.task, label: e.label, zone: e.zone ?? null, days: e.days ?? null, minutes: e.minutes ?? null, item: e.item ?? null, how: e.how, howto: e.howto ?? null, basis: e.basis ?? null, since: t })
     if (e.kind === 'care.edit' && tasks.has(e.task)) for (const k of ['label', 'zone', 'days', 'minutes', 'how', 'howto']) if (e[k] !== undefined) tasks.get(e.task)[k] = e[k]
     if (e.kind === 'care.drop') tasks.delete(e.task)
     if (e.kind === 'care.done') done.set(e.task, t)
     if (e.kind === 'zone.checked') done.set('zone:' + e.zone, t)
-    if (e.kind === 'device.set') devices.set(e.device, { ...devices.get(e.device), id: e.device, ...Object.fromEntries(['label', 'model', 'manual', 'furniture'].filter(k => e[k] !== undefined).map(k => [k, e[k]])) })
+    if (e.kind === 'device.set') {
+      const device = { ...devices.get(e.device), id: e.device }
+      // A model edit expires the previous selection. A replacement can travel with the edit.
+      if (e.model !== undefined && e.model !== device.model) device.manual = null
+      for (const k of ['label', 'model', 'manual', 'furniture']) if (e[k] !== undefined) device[k] = e[k]
+      if (e.manual && e.manual.model === undefined && e.model === undefined) {
+        const models = modelHistory.get(e.device) || []
+        while (models.length && undoneSoFar.has(models.at(-1).id)) models.pop()
+        if (models.at(-1)?.model !== device.model) device.manual = null
+      }
+      devices.set(e.device, device)
+    }
   }
   return { tasks, done, devices }
 }
@@ -65,8 +83,13 @@ export function homeHints(inv, places, min = 3, recent = 5) {
 }
 
 // ---- service: nothing is prescribed for a device whose exact model and manual are unknown
-export function service(device) {
-  if (!device.model) return { step: 'identify model', lubrication: false, tasks: [] }
-  if (!device.manual) return { step: 'find manual', lubrication: false, tasks: [] }
-  return { step: 'follow manual', lubrication: (device.manual.tasks || []).some(t => t.kind === 'lubrication'), tasks: device.manual.tasks || [] }
+export function service({ model, manual }) {
+  if (typeof model !== 'string' || !model.trim()) return { step: 'identify model', lubrication: false, tasks: [] }
+  // Legacy selections can omit the model tag. An explicit tag must match exactly.
+  const tasks = manual?.tasks
+  if ((manual?.model !== undefined && manual.model !== model) || !Array.isArray(tasks) ||
+      tasks.some(t => typeof t?.kind !== 'string' || !t.kind.trim())) {
+    return { step: 'find manual', lubrication: false, tasks: [] }
+  }
+  return { step: 'follow manual', lubrication: tasks.some(t => t.kind === 'lubrication'), tasks }
 }
