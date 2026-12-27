@@ -156,16 +156,25 @@ if (store.fresh) store.replace(seedEvents(home.seed))
 if (!store.trouble) { // migrate both halves together, only after a durable receipt
   const variant = 'sortit.variant.v1' + suffix, finish = 'sortit.finish.v1' + suffix
   try {
-    const moves = JSON.parse(localStorage.getItem(variant)), looks = JSON.parse(localStorage.getItem(finish))
+    const a = localStorage.getItem(variant), b = localStorage.getItem(finish)
+    const moves = JSON.parse(a), looks = JSON.parse(b)
     if (moves || looks) {
-      const id = newId('v'), result = store.send({ kind: 'variant.save', variant: id, label: freeName(variantsOf(store.log)), moves, looks })
-      if (result.ok && result.saved) {
-        local.write('sortit.showing' + suffix, id)
-        local.write(variant, null)
-        local.write(finish, null)
+      const variants = variantsOf(store.log)
+      // A restart may leave both legacy keys, or just the second, after the log was saved.
+      const saved = store.log.findLast(e => e.kind === 'variant.save' && e.migration === 'layout-v1' &&
+        variants.has(e.variant) && (a === null || JSON.stringify(e.moves) === JSON.stringify(moves)) &&
+        JSON.stringify(e.looks) === JSON.stringify(looks))
+      const id = saved?.variant || newId('v')
+      const result = saved || store.send({ kind: 'variant.save', variant: id, label: freeName(variants), moves, looks, migration: 'layout-v1' })
+      if (saved || (result.ok && result.saved)) {
+        localStorage.setItem('sortit.showing' + suffix, JSON.stringify(id))
+        if (localStorage.getItem(variant) === a && localStorage.getItem(finish) === b) {
+          localStorage.removeItem(variant)
+          localStorage.removeItem(finish)
+        }
       }
     }
-  } catch { /* keep both original keys for recovery */ }
+  } catch { /* leave remaining legacy keys available for recovery */ }
 }
 if (store.trouble) status.tell('Браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad')
 // One recovery copy. Never overwrite it if the previous value cannot be read for rollback.
