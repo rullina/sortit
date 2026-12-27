@@ -410,6 +410,10 @@ class OrbitControls extends EventDispatcher {
 
 		this.dispose = function () {
 
+			// Sortit local patch. A held Control key also registers a temporary keyup listener.
+			document.removeEventListener( 'keydown', interceptControlDown, { capture: true } );
+			document.removeEventListener( 'keyup', interceptControlUp, { capture: true } );
+
 			scope.domElement.removeEventListener( 'contextmenu', onContextMenu );
 
 			scope.domElement.removeEventListener( 'pointerdown', onPointerDown );
