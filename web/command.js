@@ -1,6 +1,6 @@
 // One line for asking and telling. It shows what it understood before anything is written.
 import { html, useEffect, useRef, useState, useApp, Icon, Btn } from './ui.js'
-import { parse } from '../capture/index.js'
+import { parse, stems } from '../capture/index.js'
 import { locate } from '../inventory/index.js'
 import { called, whenSaid } from '../capture/notes.js'
 import { isTrip } from '../capture/plan.js'
@@ -16,6 +16,30 @@ import { guess } from './guess.js'
 import { askNotes } from './views/notes.js'
 
 const norm = s => s.toLowerCase().replaceAll('ё', 'е')
+function search(text, parsed, items, places, path) {
+  const [p] = parsed, asking = p?.status === 'find'
+  if (!text || parsed.length > 1 || !asking && (p?.verb || p?.places?.length || ['future', 'negated'].includes(p?.status))) return null
+  const query = text.replace(/\?+$/, '').trim(), q = norm(query)
+  // A weak word match must never substitute Adapter 1 or 600 for Adapter 6.
+  // Keep the parser's number-to-noun binding and its normalization of shelf codes.
+  const codes = /\d/.test(q) ? stems(q).filter(t => /\d/.test(t)) : []
+  const agrees = name => {
+    if (!codes.length) return true
+    const tokens = stems(name)
+    return codes.every(t => t.endsWith('@') ? tokens.some(x => x.startsWith(t)) : tokens.includes(t))
+  }
+  const names = e => [e.label, e.code, ...(e.aliases || [])].filter(Boolean)
+  const matches = e => e.id === query || q.length > 1 && names(e).some(s => norm(s).includes(q) && agrees(s))
+  let things = items.filter(i => matches(i) || !codes.length && q.length > 1 && norm(i.category || '').includes(q))
+  let spots = places.filter(matches)
+  if (!things.length && !spots.length) {
+    if (!asking && !p?.items?.length) return null
+    things = p.items.filter(i => names(i).some(agrees))
+    if (asking) spots = p.places.filter(s => names(s).some(agrees) || agrees(path(s.id)))
+  }
+  spots = spots.slice(0, 5)
+  return { status: 'find', items: things.slice(0, 7 - spots.length), places: spots }
+}
 const cableFacts = i => {
   if (i.look !== 'cable') return ''
   const { ends, lengthM, carries } = i
@@ -29,9 +53,11 @@ export function Command() {
   const items = [...inv.items.values()].filter(i => !i.retired), places = [...inv.places.values()].filter(p => p.parent)
   useEffect(() => { const k = e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.current.focus() } }; const out = e => { if (!box.current.contains(e.target)) setOpen(false) }; addEventListener('keydown', k); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out) } }, [])
   useEffect(() => { if (app.ask) { setText(app.ask.text); setOpen(true); input.current.focus() } }, [app.ask])
-  const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }, read = text.trim() ? parse(said.at == null ? text : said.rest, { items, places }) : [], bare = read.length === 1 && !read[0].verb && !read[0].places?.length && !['find', 'future', 'negated'].includes(read[0].status) || read.length === 0
-  const q = norm(text.trim()), named = bare && q.length > 1 ? { items: items.filter(i => norm([i.label, i.category, ...(i.aliases || [])].join(' ')).includes(q)).slice(0, 7), places: places.filter(p => norm(p.label).includes(q)).slice(0, 5) } : null
-  const listing = named && (named.items.length || named.places.length) ? named : bare && read[0]?.items?.length ? { items: read[0].items, places: [] } : null
+  const said = whenSaid(text), told = said.at == null ? {} : { at: new Date(said.at).toISOString() }
+  const parsed = text.trim() ? parse(said.at == null ? text : said.rest, { items, places }) : []
+  const matches = search(text.trim(), parsed, items, places, app.path)
+  const listing = matches && (matches.items.length || matches.places.length) ? matches : null
+  const read = matches && !listing ? [matches] : parsed
   const close = () => { setText(''); setOpen(false); input.current.blur() }
   const show = s => { close(); app.select(s, true) }
   const write = (ps, extra) => { const events = ps.map(p => ({ ...(extra ? { ...p, ...extra } : p), utterance: text.trim(), source: 'text', ...told })); if (app.report(events)) close() }
