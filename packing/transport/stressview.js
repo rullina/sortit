@@ -32,7 +32,10 @@ function createStressView(config,registry,bag,test){
  // The diagnostic mesh shares the original buffers. Only its shader receives
  // deformation uniforms. Normal packing, previews and picking remain untouched.
  const vertexShader=`
- uniform vec3 center,span;
+ uniform vec3 center,span,foldOrigin,foldHalf,wrinkle;
+ uniform mat3 foldBasis;
+ varying vec3 viewPos;
+ varying float wrinkled;
  uniform float amount,rise,offset,squeeze,softness,sense,closing;
  varying vec3 N;
  varying float value;
@@ -46,6 +49,17 @@ function createStressView(config,registry,bag,test){
     tint=vec3(1.);
    #endif
    vec3 p=(modelMatrix*vec4(position,1.)).xyz;
+   wrinkled=min(1.,length(wrinkle)*5.);
+   if(wrinkled>0.){
+     // Fold the knit, seams and collar in the same garment frame.
+     // Keep this surface detail inside the solver's changing envelope.
+     vec3 q=((p-foldOrigin)*foldBasis)/foldHalf;
+     vec3 wave=sin(10.*q+2.1*q.yzx+.6*cos(5.*q.zxy));
+     vec3 pinch=wrinkle.yzx*(.55+.45*wave.yzx)+wrinkle.zxy*(.55+.45*wave.zxy);
+     q*=1.-.82*pinch;
+     q+=.36*wrinkle*wave*max(vec3(0.),1.-abs(q));
+     p=foldOrigin+foldBasis*(clamp(q,-1.,1.)*foldHalf);
+   }
    vec3 v=2.*(p-center)/span;
    float d=length(v.xz);
    float side=clamp(.5+.5*sense*v.y,0.,1.);
@@ -59,7 +73,8 @@ function createStressView(config,registry,bag,test){
    p.xz+=fold*v.xz*(1.-edge)*(.21+.21*creases);
    value=clamp(.74*side+.22*local+.016*creases,0.,1.);
    N=normalize(normalMatrix*normal);
-   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+   viewPos=(viewMatrix*vec4(p,1.)).xyz;
+   gl_Position=projectionMatrix*vec4(viewPos,1.);
  }`;
  const fragmentShader=`
  uniform float amount,intensity,alpha,kind;
@@ -67,10 +82,14 @@ function createStressView(config,registry,bag,test){
  uniform sampler2D fabric;
  uniform vec2 repeatUV;
  varying vec3 N,tint;
+ varying vec3 viewPos;
+ varying float wrinkled;
  varying vec2 tex;
  varying float value;
  void main(){
    vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
+   vec3 facet=cross(dFdx(viewPos),dFdy(viewPos));
+   if(wrinkled>0.&&dot(facet,facet)>1.e-12)n=normalize(mix(n,normalize(facet),.72*wrinkled));
    float sun=max(0.,dot(n,normalize(vec3(-.55,.79,.53))));
    float rim=max(0.,dot(n,normalize(vec3(.86,.51,-.52))));
    float edge=pow(clamp(1.-abs(n.z),0.,1.),3.);
@@ -109,6 +128,7 @@ function createStressView(config,registry,bag,test){
  function block(center,span,softness){
    return {center,span,lo:center.y-span.y/2,hi:center.y+span.y/2,
      uniforms:{center:unif(center),span:unif(span),softness:unif(softness),
+       foldBasis:unif(new T.Matrix3()),foldOrigin:unif(new V()),foldHalf:unif(new V(1,1,1)),wrinkle:unif(new V()),
        intensity:unif(0),offset:unif(0),squeeze:unif(0),closing:unif(0)}}
  }
  function copy(src,record,isBag=false){
@@ -137,7 +157,7 @@ function createStressView(config,registry,bag,test){
    return clone
  }
  const shell=block(new V(0,height/2,0),new V(width,height,depth),.14);
- copy(bag,shell,true);
+ const bagModel=copy(bag,shell,true);
  for(const [id,{m,u,pos}] of registry){
    const last=finals.get(id)||u;
    const c=new V(last.x+last.w*.5-W*.5,last.y+last.h*.5-H*.5,last.z+last.d*.5-D*.5);
@@ -152,6 +172,21 @@ function createStressView(config,registry,bag,test){
    item.model=copy(m,item);
    item.initial=pos;item.orientation=m.quaternion.clone();
    item.model.position.copy(pos);item.track=tracks.get(id)||[];
+   // Completed turns are cardinal. Convert each strain to mesh coordinates
+   // once, so that a later tip rotates existing creases with the garment.
+   const rot=item.orientation.clone();
+   function localSize(size){
+     const s=new V(...size).applyQuaternion(rot.clone().invert());
+     return s.set(abs(s.x),abs(s.y),abs(s.z))
+   }
+   item.original=localSize([u.w,u.h,u.d]);
+   item.folds=[];
+   for(const e of item.track){
+     if(e.angle)rot.premultiply(new T.Quaternion().setFromAxisAngle(e.axis,e.angle));
+     if(!e.fold)continue;
+     e.factor=localSize(e.fold.after).divide(localSize(e.fold.before));
+     item.folds.push(e);
+   }
    levels.push(item)
  }
  levels.sort((a,b)=>a.lo-b.lo);
@@ -246,9 +281,13 @@ function createStressView(config,registry,bag,test){
  const ease=v=>{v=min(1,max(0,v));return v*v*(3-2*v)};
  // Replay ordered event segments in bag axes before rotating into the impact frame.
  const delta=new T.Quaternion(),half=new V(W*.5,0,D*.5);
- function pose(r,time){
+ const foldRotation=new T.Quaternion(),foldMatrix=new T.Matrix4();
+ function pose(r,time,isolated=false){
    const obj=r.model;
    obj.position.copy(r.initial);obj.quaternion.copy(r.orientation);
+   obj.scale.setScalar(1);
+   const uniforms=r.uniforms,crease=uniforms.wrinkle.value;
+   crease.setScalar(0);
    for(const m of r.track){
      if(time<=m.t0)break;
      const s=ease((time-m.t0)/max(.000001,m.t1-m.t0));
@@ -258,8 +297,22 @@ function createStressView(config,registry,bag,test){
        obj.position.copy(m.from).sub(m.pivot).applyQuaternion(delta).add(m.pivot)
      }else obj.position.lerpVectors(m.from,m.to,s);
      if(s===1)obj.position.copy(m.to);
+     if(m.factor)for(const k of ['x','y','z']){
+       obj.scale[k]*=1+(m.factor[k]-1)*s;
+       crease[k]+=max(0,1-m.factor[k])*s;
+     }
      obj.position.sub(half);
      if(time<m.t1)break
+   }
+   if(isolated){
+     obj.position.set(0,H/2,0);
+     obj.quaternion.copy(r.orientation);
+   }
+   if(r.folds.length){
+     uniforms.foldHalf.value.copy(r.original).multiply(obj.scale).multiplyScalar(.5);
+     foldRotation.multiplyQuaternions(frameRoot.quaternion,obj.quaternion);
+     uniforms.foldBasis.value.setFromMatrix4(foldMatrix.makeRotationFromQuaternion(foldRotation));
+     uniforms.foldOrigin.value.copy(obj.position).add(oriented.position).applyQuaternion(frameRoot.quaternion).add(frameRoot.position);
    }
  }
  // A visible path follows the centre of a shifting part, including its pivot arc.
@@ -280,7 +333,22 @@ function createStressView(config,registry,bag,test){
  }
  const ext=new V(),box=new T.Matrix4(),bounds=[width+7,height+lift,depth+7,height*.5];
  const top=settle(test);
- function frame(t,p){
+ function frame(t,p,focus){
+   const solo=focus&&levels.find(r=>r.id===focus&&r.folds.length);
+   floor.visible=paths.visible=bagModel.visible=!solo;
+   for(const r of levels)r.model.visible=!solo||r===solo;
+   if(solo){
+     pointers.visible=false;
+     for(const pin of markers)pin.visible=false;
+     if(press)press.visible=false;
+     amount.value=rise.value=0;
+     frameRoot.quaternion.identity();frameRoot.position.y=0;
+     const cursor=p*solo.folds.length,i=min(Math.floor(cursor),solo.folds.length-1),e=solo.folds[i];
+     pose(solo,e.t0+(cursor-i)*(e.t1-e.t0),true);
+     const radius=max(...solo.original.toArray())*1.25;
+     bounds[0]=bounds[2]=radius;bounds[1]=radius*.63;bounds[3]=0;
+     return;
+   }
    const mid=motion?.midpoint??.5;
    const ramp=(start,duration)=>min(1,max(0,(p-start)/duration));
    const turning=flip?.5*(ease(p/.14)+ease((p-.30)/.10)):ease(p/.20);

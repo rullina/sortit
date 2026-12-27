@@ -198,7 +198,7 @@ function createStudio(canvas,events){
    for(const [o,visible] of returnPose.visibility)o.visible=visible;
    returnPose=null;update(true)
  }
- function stress(test,progress=1){
+ function stress(test,progress=1,focus=null){
    if(!test){endStress();return}
    if(!bag||!config)return;
    if(diagnostic&&diagnostic.test!==test)endStress();
@@ -211,7 +211,7 @@ function createStudio(canvas,events){
      world.add(diagnostic.group);
      yaw=diagnostic.yaw;pitch=diagnostic.pitch;zoom=1
    }
-   diagnostic.frame(test,clamp(progress,0,1));update()
+   diagnostic.frame(test,clamp(progress,0,1),focus);update()
  }
  function fit(){
    const alt=view!=='bag',small=w<610;

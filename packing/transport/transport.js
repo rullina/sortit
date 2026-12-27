@@ -4,7 +4,7 @@ const settleTransport=typeof module!=='undefined'?require('./tumble.js').settleP
 function evaluateTransport(list,c,cache={}){
   const loadN=Math.max(0,c.loadKg??20)*9.81,fallM=Math.max(0,c.dropCm??60)/100;
   const dims=[c.W,c.H,c.D],faces=[['left','right'],['bottom','top'],['back','front']];
-  const geometryKey=JSON.stringify([dims,c.settle!==false,list.map(o=>[o.id,o.x,o.y,o.z,o.w,o.h,o.d,o.g,o.wrap,o.turn,o.fi,o.restrained])]);
+  const geometryKey=JSON.stringify([dims,c.settle!==false,c.crumple!==false,list.map(o=>[o.id,o.x,o.y,o.z,o.w,o.h,o.d,o.g,o.wrap,o.turn,o.fi,o.restrained])]);
   if(cache.key!==geometryKey){cache.key=geometryKey;cache.poses={}}
   const project=list=>list.map(o=>({
     id:o.id,kg:o.g*.001,pos:[o.x,o.y,o.z],size:[o.w,o.h,o.d],

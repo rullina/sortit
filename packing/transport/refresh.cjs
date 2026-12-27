@@ -17,6 +17,9 @@ if(require.main===module){
  const s=require('./solver.js'),layout=s.plan(s.initial),{count,options}=layout.transport;
  const {motion}=options[0].tests.find(t=>t.face==='top'&&t.type==='drop');
  assert.deepEqual([layout.miss,layout.list.length,count,options[0].tests.length,s.initial.dropCm,motion.moved,motion.moves.filter(m=>m.angle).map(m=>m.id)],[['cam'],8,72,12,60,8,['pouch']],'Fixture changed. Review report text and still frames.');
+ assert.equal(motion.crumpled,6);
+ const tee=motion.moves.find(m=>m.id==='tee'&&m.fold).fold;
+ assert.equal(tee.after[0].toFixed(1),'10.6');
  const marker=/<!--viewer-begin-->[\s\S]*?<!--viewer-end-->/;
  const report=read('report.html');
  assert(marker.test(report));

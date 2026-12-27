@@ -4,7 +4,7 @@ Open [the illustrated report](report.html) or [the planner](Sortit%20Pack.html) 
 
 The handoff example excludes the camera. Personal carry needs a closed, restrained case, a single reserved wrap and an unloaded top. Testing overload never grants permission to stack baggage on the kit. These synthetic examples do not predict damage, prove optimality or record an item as actually packed.
 
-See [the next experiments](NEXT.md) and [the turnover rules](tumble.md). Open [the inversion replay](Sortit%20Pack.html#roll) to scrub from the original arrangement through settling to impact.
+Open [the cloth close-up](Sortit%20Pack.html#cloth) to scrub the two stages of garment deformation. Select another textile in the results or return to the whole bag. See [the next experiments](NEXT.md) and [the turnover rules](tumble.md). Open [the inversion replay](Sortit%20Pack.html#roll) to scrub from the original arrangement through settling to impact.
 
 The report embeds stills from the sample scene. Run `node refresh.cjs` to replace its 3D code after a planner update. Recheck the stills and captions if the fixture changes.
 
@@ -15,6 +15,7 @@ Run in this directory. No packages or network required.
 ```sh
 node make.cjs
 node refresh.cjs
+node cloth.test.cjs
 node tumble.test.cjs
 node speed.test.cjs
 node transport.test.cjs
