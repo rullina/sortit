@@ -186,6 +186,14 @@ else (()=>{
  const clamp=(a,l,h)=>Math.max(l,Math.min(a,h));
  let yaw=.37,pitch=.38,zoom=1,kit='release',degrees=90,seconds=1.2,grip=.55;
  let motion,geometry,frame=0,playing=false,slow=true,last=0,skins=[],heights=[],job=0;
+ let shaking=location.hash==='#shake',kind='car',power=1,seed=21,tiltTool=false,live=null,tracked;
+ let speedChosen=false;
+ const descriptions={
+  carry:'A walking rhythm with a gentle swing and uneven footsteps.',
+  car:'Road vibration, sideways sway and four irregular bumps.',
+  throw:'Rough airport handling with two tosses and abrupt landings.'
+ };
+ const limit=()=>motion?motion.frames.length-1:165;
  function parsePlan(){
   if(!location.hash.startsWith('#plan='))return null;
   try{
@@ -224,9 +232,10 @@ else (()=>{
  }
  function camera(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
-  const tall=degrees!==0;
+  const tall=degrees!==0||shaking||motion?.manual;
   const scaleFactor=Math.hypot(...dims)/Math.hypot(...standard);
-  const width=(tall?79:72)*scaleFactor,height=(tall?79:52)*scaleFactor;
+  const room=shaking&&kind==='throw'?Math.max(86,68*scaleFactor+36*power):0;
+  const width=Math.max((tall?79:72)*scaleFactor,room),height=Math.max((tall?79:52)*scaleFactor,room);
   const scale=Math.min(w/width,h/height)*zoom;
   Object.assign(cam,{left:-w/scale/2,right:w/scale/2,top:h/scale/2,bottom:-h/scale/2});
   cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(150);
@@ -234,9 +243,93 @@ else (()=>{
  }
  new ResizeObserver(()=>{renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);camera()}).observe(canvas);
  let drag;
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
- canvas.onpointermove=e=>{if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=clamp(drag[3]+(e.clientY-drag[1])*.009,-1.52,1.52);camera()};
- canvas.onlostpointercapture=()=>drag=null;
+ const rot=new T.Matrix4();
+ function transform(q){
+  const m=rot.makeRotationFromQuaternion(q).elements;
+  return [m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10],0,0,0]
+ }
+ function setPose(m){
+  rot.set(...m.slice(0,3),0,...m.slice(3,6),0,...m.slice(6,9),0,0,0,0,1);
+  root.quaternion.setFromRotationMatrix(rot);
+  root.position.set(m[9],m[10],m[11]);
+  shadow.position.y=m[10]-extent(m)-.85
+ }
+ function extent(m){
+  return (Math.abs(m[3])*dims[0]+Math.abs(m[4])*dims[1]+Math.abs(m[5])*dims[2])/2
+ }
+ function heightAt(f,m){
+  let h=0;
+  for(let k=tracked.start;k<tracked.start+tracked.count;k++){
+   for(let j=0;j<3;j++)h+=(f[3*k+j]-dims[j]/2)*m[3+j]
+  }
+  return h/tracked.count+extent(m)
+ }
+ function beginTilt(){
+  play(false);
+  if(live){live.hold=true;return}
+  const q=root.quaternion.clone(),m=transform(q),initial=motion.frames[Math.round(frame)];
+  live={q,target:q.clone(),hold:true,time:performance.now(),rest:0,
+   step:pileRun({list:pileFixtures[kit],degrees:0,grip,dims,initial,live:m})};
+  motion={...motion,manual:true,angles:[0],frames:[initial],poses:[m]};
+  heights=[heightAt(initial,m)];frame=0;
+  $('first').hidden=true;$('middle').textContent='Midpoint';
+  $('again').disabled=true;
+  for(const el of document.querySelectorAll('footer button,#time'))el.disabled=true
+ }
+ function tiltTick(t){
+  const l=live;
+  if(t-l.time<20)return;
+  const steps=Math.min(3,Math.floor((t-l.time)/20));
+  l.time=Math.max(l.time+20*steps,t-19);
+  for(let k=0;k<steps;k++){
+   // Cap angular speed so a large pointer jump cannot teleport a wall.
+   l.q.rotateTowards(l.target,.051);l.step(transform(l.q));
+   l.q.rotateTowards(l.target,.051);
+   const m=transform(l.q),f=l.step(m);
+   motion.frames.push(f);motion.poses.push(m);heights.push(heightAt(f,m));
+   if(limit()>165){motion.frames.shift();motion.poses.shift();heights.shift()}
+   l.rest=!l.hold&&l.q.angleTo(l.target)<.0001?l.rest+1:0
+  }
+  $('time').max=limit();
+  plot();seek(limit());
+  if(l.rest>=65){
+   live=null;
+   $('again').disabled=false;
+   for(const el of document.querySelectorAll('footer button,#time'))el.disabled=false;
+   play(false);seek(limit())
+  }
+ }
+ $('dragBag').onclick=()=>{
+  tiltTool=!tiltTool;$('dragBag').setAttribute('aria-pressed',tiltTool);
+  $('how').textContent=tiltTool?'Drag to tilt · Tap Tilt bag again to orbit':'Left drag · Orbit   Middle drag · Tilt bag   Wheel · Zoom'
+ };
+ canvas.onpointerdown=e=>{
+  if(drag||e.button>1)return;
+  e.preventDefault();
+  const bag=e.button===1||e.shiftKey||tiltTool;
+  if(bag&&!motion)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,bag}
+ };
+ canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.bag){
+   yaw=drag.yaw-dx*.009;pitch=clamp(drag.pitch+dy*.009,-1.52,1.52);camera();return
+  }
+  if(!dx&&!dy)return;
+  if(!drag.began){beginTilt();drag.began=true}
+  drag.x=e.clientX;drag.y=e.clientY;
+  const axis=new V(dy,0,-dx).normalize().applyQuaternion(cam.quaternion);
+  live.target.premultiply(new T.Quaternion().setFromAxisAngle(axis,Math.hypot(dx,dy)*.011)).normalize()
+ };
+ function release(e){
+  if(drag?.id!==e.pointerId)return;
+  if(live&&drag.began)live.hold=false;
+  drag=null
+ }
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
+ canvas.onauxclick=e=>e.preventDefault();
  canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-.001*e.deltaY),.6,2.6);camera()};
  $('reset').onclick=()=>{yaw=.37;pitch=.38;zoom=1;camera()};
  $('shell').onclick=()=>{shell.visible=!shell.visible;$('shell').textContent=shell.visible?'Hide bag':'Show bag';camera()};
@@ -248,7 +341,11 @@ else (()=>{
   spheres.visible=!spheres.visible;$('particles').setAttribute('aria-pressed',spheres.visible);
   if(motion)seek(frame)
  };
- const point=(v,i)=>[(i/165*288+6).toFixed(2),(65-58*v/Math.hypot(dims[0],dims[1])).toFixed(2)];
+ const point=(v,i)=>[(i/Math.max(1,limit())*288+6).toFixed(2),(65-58*v/Math.hypot(...dims)).toFixed(2)];
+ function plot(){
+  $('curve').setAttribute('d','M'+heights.map(point).join('L'));
+  $('reading').textContent='Start '+heights[0].toFixed(1)+' cm   →   '+(live?.hold?'Now ':'End ')+heights.at(-1).toFixed(1)+' cm'
+ }
  function ready(r){
   motion=r;inside.clear();geometry=pileGeometry(T,r.bodies,dims);
   spheres.count=r.frames[0].length/3;
@@ -261,21 +358,26 @@ else (()=>{
   });
   const tee=r.bodies.find(b=>b.id==='tee')||r.bodies.find(b=>!b.fixed);
   $('height').previousElementSibling.querySelector('b').textContent=tee.id==='tee'?'Orange shirt':catalog[tee.id].name;
+  tracked=tee;
   heights=r.frames.map((f,i)=>{
+   if(r.poses)return heightAt(f,r.poses[i]);
    const a=r.angles[i],c=Math.cos(a),s=Math.sin(a);
    let total=0;
    for(let k=tee.start;k<tee.start+tee.count;k++)total+=(f[3*k]-dims[0]/2)*s+(f[3*k+1]-dims[1]/2)*c;
    return total/tee.count+dims[0]/2*Math.abs(s)+dims[1]/2*Math.abs(c)
   });
-  $('curve').setAttribute('d','M'+heights.map(point).join('L'));
-  $('reading').textContent='Start '+heights[0].toFixed(1)+' cm   →   End '+heights.at(-1).toFixed(1)+' cm';
+  plot();$('time').max=limit();$('again').disabled=false;
   $('message').hidden=true;seek(0);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play(true)
  }
  function seek(x){
   if(!motion)return;
-  frame=clamp(x,0,165);const i=Math.round(frame),theta=motion.angles[i];
-  root.rotation.z=theta;shadow.position.y=-dims[0]/2*Math.abs(Math.sin(theta))-dims[1]/2*Math.abs(Math.cos(theta))-.85;
+  frame=clamp(x,0,limit());const i=Math.round(frame),theta=motion.angles[i];
+  if(motion.poses)setPose(motion.poses[i]);
+  else{
+   root.position.set(0,0,0);root.rotation.set(0,0,theta);
+   shadow.position.y=-dims[0]/2*Math.abs(Math.sin(theta))-dims[1]/2*Math.abs(Math.cos(theta))-.85
+  }
   const positions=motion.frames[i],planes=spheres.visible?null:geometry.planesAt(positions);
   for(const [k,obj] of skins.entries()){
    const b=motion.bodies[k];
@@ -291,25 +393,29 @@ else (()=>{
   $('height').textContent=h.toFixed(1)+' cm';
   $('point').setAttribute('cx',pt[0]);$('point').setAttribute('cy',pt[1]);
   $('time').value=i;$('clock').textContent=(i/50).toFixed(2)+'s';
-  $('mode').textContent=(degrees?Math.abs(Math.round(theta*180/Math.PI))+'°  ·  ':'')+(i===0?'Starting position':i===165?'End of run':degrees&&i>12&&i<12+seconds*50?'Turning':'Settling');
+  const label=motion.manual?'Free tilt':shaking?$('shakeTypes').querySelector('[aria-pressed=true]').lastChild.textContent:degrees?Math.abs(Math.round(theta*180/Math.PI))+'°':'Release';
+  const state=live?(live.hold?'Live':'Settling'):i===0?'Starting position':i===limit()?'End of run':motion.manual?'Replay':shaking&&i<133?'Shaking':!shaking&&degrees&&i>12&&i<12+seconds*50?'Turning':'Settling';
+  $('mode').textContent=label+'  ·  '+state;
+  if(!playing)$('play').textContent=frame>=limit()?'↻ Replay':'▶ Play';
   camera()
  }
  function play(on){
   playing=on;last=performance.now();
-  $('play').textContent=on?'Ⅱ Pause':frame>=165?'↻ Replay':'▶ Play'
+  $('play').textContent=on?'Ⅱ Pause':frame>=limit()?'↻ Replay':'▶ Play'
  }
  function tick(t){
   requestAnimationFrame(tick);
+  if(live){tiltTick(t);return}
   if(!playing||!motion)return;
   seek(frame+Math.max(0,Math.min(80,t-last))*(slow?.017:.05));last=t;
-  if(frame>=165)play(false)
+  if(frame>=limit())play(false)
  }
  requestAnimationFrame(tick);
- $('play').onclick=()=>{if(!motion)return;if(frame>=165)seek(0);play(!playing)};
+ $('play').onclick=()=>{if(!motion)return;if(frame>=limit())seek(0);play(!playing)};
  $('time').oninput=e=>{play(false);seek(+e.target.value)};
  $('first').onclick=()=>{play(false);seek(10)};
- $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
- for(const [id,v] of [['start',0],['middle',1],['end',2]])$(id).onclick=()=>{play(false);seek(v===1?(degrees?12+seconds*25:10):v?165:0)};
+ $('slow').onclick=()=>{speedChosen=true;slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+ for(const [id,v] of [['start',0],['middle',1],['end',2]])$(id).onclick=()=>{play(false);seek(v===1?(motion?.manual||shaking?limit()/2:degrees?12+seconds*25:10):v?limit():0)};
  const copy={
   plan:['Recommended layout','This replay starts from the selected packing plan. Change grip or direction to explore a different turnover.'],
   release:['Let the shirt fall','A folded shirt starts on its edge with a slight lean. Watch it buckle under gravity before the turn even starts.'],
@@ -320,14 +426,32 @@ else (()=>{
  const cache=new Map();
  const url=URL.createObjectURL(new Blob([pileFolds.toString(),'\n',pileRun.toString(),'\nonmessage=e=>{const r=pileRun(e.data);postMessage(r,r.frames.map(f=>f.buffer))}'],{type:'text/javascript'}));
  let worker;
- function load(){
+ $('turnMode').onclick=()=>{shaking=false;load()};
+ $('shakeMode').onclick=()=>{
+  shaking=true;
+  if(motion?.manual&&!live)load(motion.frames.at(-1),motion.poses.at(-1));
+  else load()
+ };
+ $('again').onclick=()=>{if(!motion||live)return;seed++;load(motion.frames.at(-1),motion.poses.at(-1))};
+ function load(initial,base){
+  live=null;drag=null;
+  if(!speedChosen){slow=!shaking;$('slow').setAttribute('aria-pressed',slow)}
+  for(const el of document.querySelectorAll('footer button,#time'))el.disabled=false;
+  $('again').disabled=true;
   play(false);motion=null;const token=++job;
   worker?.terminate();
   setupBag(kit==='plan'?custom.dims:standard);
   [$('title').textContent,$('intro').textContent]=copy[kit];
-  $('first').hidden=kit!=='release'||!degrees;
-  $('middle').textContent=degrees?'Mid-turn':'0.2 s';
-  for(const [key,val] of Object.entries({kit,angle:degrees,sec:seconds,grip})){
+  $('turnBox').hidden=shaking;$('shakeBox').hidden=!shaking;
+  $('turnMode').setAttribute('aria-pressed',!shaking);$('shakeMode').setAttribute('aria-pressed',shaking);
+  $('shakeNote').textContent=descriptions[kind]+' Illustrative motion.';
+  if(shaking){
+   $('title').textContent=$('kits').querySelector('[data-kit="'+kit+'"]').textContent;
+   $('intro').textContent=initial?'Continuing from the previous pile. Pick a preset to start from the packed layout.':'Each preset starts from the packed layout. Tilt the bag at any time with a middle drag.'
+  }
+  $('first').hidden=shaking||kit!=='release'||!degrees;
+  $('middle').textContent=shaking?'Mid-shake':degrees?'Mid-turn':'0.2 s';
+  for(const [key,val] of Object.entries({kit,angle:degrees,sec:seconds,grip,kind,power})){
    for(const el of document.querySelectorAll('[data-'+key+']')){
     el.setAttribute('aria-pressed',el.dataset[key]==val);
     if(key==='sec')el.disabled=!degrees;
@@ -335,18 +459,25 @@ else (()=>{
      if(key==='kit'){kit=el.dataset.kit;degrees=kit==='plan'?custom.degrees:kit==='personal'?180:90}
      else if(key==='angle')degrees=+el.dataset.angle;
      else if(key==='sec')seconds=+el.dataset.sec;
+     else if(key==='kind')kind=el.dataset.kind;
+     else if(key==='power')power=+el.dataset.power;
      else grip=+el.dataset.grip;
      load()
     }
    }
   }
-  const spec={list:pileFixtures[kit],degrees,seconds,grip,dims},key=JSON.stringify(spec);
-  if(cache.has(key)){ready(cache.get(key));return}
+  const spec={list:pileFixtures[kit],degrees:shaking?0:degrees,seconds,grip,dims};
+  const key=JSON.stringify([spec,shaking?{kind,power,seed}:null]);
+  if(!initial&&cache.has(key)){ready(cache.get(key));return}
+  if(shaking){spec.path=shakePath(kind,seed,power,base);spec.initial=initial}
   $('message').hidden=false;
   function done(r){
    if(job!==token)return;
-   if(cache.size>=5)cache.delete(cache.keys().next().value);
-   cache.set(key,r);ready(r)
+   if(!initial){
+    if(cache.size>=5)cache.delete(cache.keys().next().value);
+    cache.set(key,r)
+   }
+   ready(r)
   }
   try{
    worker=new Worker(url);worker.onmessage=e=>done(e.data);
