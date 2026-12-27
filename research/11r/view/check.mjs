@@ -10,7 +10,7 @@ const source = '2155444f6d7597b64202627a297b8b1f1c65eeb1'
 assert.equal(scene.source, source)
 assert.deepEqual([...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]), [
   'vendor/three.js', 'vendor/babylon.js', 'fixture/data.js', 'fixture/maps.js',
-  'three.js', 'babylon.js', 'state.js', 'view.js'
+  'three.js', 'babylon.js', 'state.js', 'selection.js', 'view.js'
 ])
 assert.match(html, /connect-src 'none'/)
 assert.doesNotMatch(html, /https?:\/\//)
@@ -20,7 +20,8 @@ const surface = scene.nodes.findIndex(n => n.type === 'Mesh' && !n.item && !n.fu
 assert.ok([head, cabinet, surface].every(i => i >= 0))
 const flush = () => new Promise(done => setImmediate(done))
 
-async function boot(fault = '') {
+export async function boot(fault = '', guarded = false) {
+  let sample = () => [head, cabinet]
   let width = 560, resize, pause = false, resolve
   const disposed = [], draws = [], initial = []
   class Element {
@@ -51,19 +52,21 @@ async function boot(fault = '') {
         if (fault !== 'resize') canvas.width = canvas.height = frame.width
       },
       // Stale head deliberately injected first. The host must suppress it in coarse mode.
-      pick: () => [head, cabinet],
+      pick: (x, y) => sample(canvas.id, x, y),
       project: () => [width * .452, width * .474],
       dispose: () => disposed.push(canvas.id)
     }
   }
   const context = {
-    document, ArrayBuffer, setTimeout, clearTimeout, apartmentBinary: new ArrayBuffer(0),
+    document, URLSearchParams, location: { search: guarded ? '?reflections=1&selection=1&shadows=1' : '' },
+    ArrayBuffer, setTimeout, clearTimeout, apartmentBinary: new ArrayBuffer(0),
     apartmentScene: fault === 'missing' ? undefined : scene, buildMaps: () => scene.maps,
     createThree: factory, createBabylon: factory,
     ResizeObserver: class { constructor(callback) { resize = callback } observe() {} }
   }
   context.window = context
-  runInNewContext(read('state.js') + '\n;\n' + read('view.js'), context)
+  const policy = fault === 'policy' ? '' : read('selection.js')
+  runInNewContext([read('state.js'), policy, read('view.js')].join('\n;\n'), context)
   const viewer = context.viewer11R
   assert.equal(viewer.snapshot().ready, false)
   if (!fault) {
@@ -77,7 +80,10 @@ async function boot(fault = '') {
     elements, disposed, draws, initial, viewer, model: context.apartmentView,
     pause: () => { pause = true }, resume: () => resolve(),
     resize: size => { width = size; resize() },
-    key: (key, shiftKey = false) => document.events.keydown({ key, shiftKey, target: elements.three, preventDefault() {} })
+    setSample: fn => { sample = fn },
+    assess: context.selection11R?.assess,
+    key: (key, shiftKey = false, target = elements.three) =>
+      document.events.keydown({ key, shiftKey, target, preventDefault() {} })
   }
 }
 
@@ -103,6 +109,7 @@ assert.equal(el['three-pin'].hidden, false)
 assert.equal(snapshot().frame.camera.fov, 24)
 key('Enter')
 assert.equal(snapshot().selection.three.id, 'head')
+assert.equal(snapshot().selection.decision, undefined)
 assert.equal(snapshot().selection.babylon.id, 'head')
 const x = snapshot().selection.x
 key('ArrowLeft', true)
@@ -161,3 +168,126 @@ for (const fault of ['webgl', 'missing', 'resize']) {
   if (fault === 'webgl') assert.deepEqual(test.disposed, ['three'])
 }
 console.log('PASS · real fixture, mock DOM and renderers · shared inputs and frames, startup, interrupted draws, stale-head rejection, ID picks, keyboard, reset, resize, room levels, unavailable paths and disposal.')
+
+const trial = await boot('', true)
+const { elements: panes, viewer: lab, setSample, assess } = trial
+const decision = () => lab.snapshot().selection?.decision
+const result = () => lab.snapshot().selection
+const checkLocation = coarse => {
+  const { location, pins } = lab.snapshot()
+  assert.equal(location.place, coarse ? 'cab' : 's03')
+  assert.equal(location.point === null, coarse)
+  assert.equal(pins.three === null, coarse)
+  assert.equal(pins.babylon === null, coarse)
+}
+assert.equal(panes.hint.hidden, true)
+assert.equal(panes['selection-guide'].hidden, false)
+assert.equal(lab.pick('three', 10, 10), null)
+panes.three.click()
+assert.equal(decision().reason, 'unavailable')
+assert.equal(result().three, null)
+assert.equal(panes['three-hit'].textContent, 'Unavailable')
+checkLocation(true)
+setSample(() => [cabinet])
+panes.babylon.click()
+assert.equal(decision().candidate.id, 'cabinet')
+assert.equal(decision().queries, 10)
+assert.deepEqual(Object.keys(decision().candidate), ['kind', 'id'])
+checkLocation(true)
+trial.key('3')
+await flush()
+assert.equal(result(), null)
+for (const pane of [panes.babylon, panes.three]) {
+  let calls = 0
+  setSample(() => { calls++; return [head, cabinet] })
+  trial.key('Enter', false, pane)
+  assert.equal(result().from, pane.id)
+  assert.equal(decision().candidate.id, 'head')
+  assert.equal(calls, 10)
+  assert.equal(panes.decision.textContent, 'Candidate only · head')
+  assert.match(panes.spoken.textContent, /Candidate only/)
+  const { x, y } = result()
+  trial.key('ArrowRight', true, pane)
+  assert.equal(result(), null)
+  assert.doesNotMatch(panes.decision.textContent, /head/)
+  trial.key(' ', false, pane)
+  assert.equal(result().x, x + .5)
+  assert.equal(result().y, y)
+  trial.key('Escape', false, pane)
+  assert.equal(result(), null)
+  checkLocation(false)
+}
+const scenarios = [
+  [() => [], 'miss', null, null],
+  [() => [surface, head], 'surface', null, null],
+  [n => n === 'three' ? [head] : [surface, head], 'disagree', 'head', null],
+  [n => n === 'three' ? [head] : [cabinet], 'disagree', 'head', 'cabinet'],
+  [n => n === 'three' ? [] : [head], 'disagree', null, 'head'],
+  [n => n === 'three' ? undefined : [head], 'unavailable', null, 'head'],
+  [() => [null, head], 'unavailable', null, null],
+  [() => [-1, head], 'unavailable', null, null],
+  [(n, x) => x === 55 ? [head] : [cabinet], 'edge', 'head', 'head'],
+  [(n, x) => x === 55 ? [head] : undefined, 'unavailable', 'head', 'head']
+]
+for (const [fn, reason, left, right] of scenarios) {
+  setSample(fn)
+  panes.babylon.click()
+  assert.equal(decision().reason, reason)
+  assert.equal(decision().candidate, null)
+  assert.equal(result().three?.id ?? null, left)
+  assert.equal(result().babylon?.id ?? null, right)
+  checkLocation(false)
+}
+setSample(() => [head])
+panes.babylon.click()
+assert.equal(decision().candidate.id, 'head')
+trial.pause()
+trial.key('4')
+assert.equal(lab.snapshot().ready, false)
+assert.equal(result(), null)
+panes.babylon.click()
+assert.equal(result(), null)
+assert.doesNotMatch(panes.spoken.textContent, /head/)
+checkLocation(true)
+trial.key('l')
+trial.key('1')
+trial.resize(523)
+trial.resume()
+await flush()
+checkLocation(true)
+setSample(n => n === 'three' ? [cabinet, head] : [cabinet])
+panes.three.click()
+assert.equal(decision().reason, 'unavailable')
+assert.equal(result().three, null)
+assert.equal(result().babylon.id, 'cabinet')
+assert.doesNotMatch(panes.spoken.textContent, /head/)
+checkLocation(true)
+trial.key('r')
+await flush()
+assert.equal(result(), null)
+assert.equal(lab.snapshot().location.place, 's03')
+assert.equal(lab.snapshot().frame.task, 'one')
+panes.three.events.webglcontextlost()
+assert.equal(result(), null)
+assert.equal(panes.decision.textContent, 'Picking unavailable')
+const missing = await boot('policy', true)
+assert.match(missing.viewer.snapshot().error, /Missing selection/)
+assert.equal(missing.viewer.snapshot().ready, false)
+
+const frame = { width: 640, height: 640, coarse: false }
+const opts = { frame, x: 50, y: 50 }
+const object = { kind: 'item', id: 'head', node: head }
+for (const mode of ['three', 'babylon']) {
+  const seen = []
+  const hit = assess({ ...opts, mode, pick(n) { seen.push(n); return object } })
+  assert.deepEqual(seen, Array(5).fill(mode))
+  assert.equal(hit.candidate.id, 'head')
+}
+for (const invalid of [{ mode: 'auto' }, { radius: 0 }, { radius: NaN }, { x: 640 }, { y: Infinity }]) {
+  assert.equal(assess({ ...opts, ...invalid }).reason, 'unavailable')
+}
+assert.equal(assess({ ...opts, x: 0, pick: () => object }).reason, 'edge')
+assert.equal(assess({ ...opts, frame: { ...frame, coarse: true }, pick: () => object }).reason, 'unavailable')
+assert.equal(assess({ ...opts, pick: n => n === 'three' ? object : { ...object, kind: 'place' } }).reason, 'disagree')
+assert.equal(assess({ ...opts, pick: n => n === 'three' ? object : { ...object, node: head + 1 } }).reason, 'stable')
+console.log('PASS · opt-in and default, independent single and paired picks, coarse and precise, stale stacks, missing hits, occlusion, edge, both keyboard paths, interrupted redraw, loss and reset.')

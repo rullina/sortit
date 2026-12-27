@@ -3,6 +3,12 @@
   const $ = id => document.getElementById(id)
   const names = ['three', 'babylon']
   const engines = {}
+  const guarded = new URLSearchParams(window.location.search).get('selection') === '1'
+  const prompt = 'Compare hits · location stays fixed'
+  if (guarded) {
+    $('hint').hidden = true
+    $('selection-guide').hidden = $('decision').hidden = false
+  }
   const scene = window.apartmentScene
   const model = window.apartmentView
   const targets = names.map($)
@@ -14,6 +20,7 @@
   function clearPick() {
     selection = cursor = null
     $('spoken').textContent = ''
+    if (guarded) $('decision').textContent = error ? 'Picking unavailable' : prompt
     for (const name of names) {
       $(name + '-cross').hidden = true
       $(name + '-hit').textContent = ''
@@ -121,6 +128,7 @@
 
   function pick(name, x, y) {
     if (!ready || !names.includes(name) || !(x >= 0 && x < frame.width && y >= 0 && y < frame.height)) return null
+    if (guarded) return guardedPick(name, x, y) ?? null
     return model.hit(scene, frame, engines[name].pick(x, y))
   }
 
@@ -129,16 +137,47 @@
     for (const name of names) place($(name + '-cross'), ...cursor)
   }
 
+  function guardedPick(name, x, y) {
+    // A stale or invalid stack must never expose the object behind it.
+    const nodes = engines[name].pick(x, y)
+    if (!Array.isArray(nodes)) return undefined
+    if (!nodes.length) return null
+    if (nodes.some(i => !Number.isInteger(i) || !model.hit(scene, frame, [i]))) return undefined
+    return model.hit(scene, frame, [nodes[0]])
+  }
+
   function inspect(from, x, y) {
     if (!ready) return
     try {
       setCursor(x, y)
       selection = { from, x: cursor[0], y: cursor[1] }
+      const centers = {}
       for (const name of names) {
-        const hit = selection[name] = pick(name, ...cursor)
-        $(name + '-hit').textContent = !hit ? 'No hit' : hit.id == null ? 'Surface' : hit.kind + ' · ' + hit.id
+        const hit = centers[name] = guarded ? guardedPick(name, ...cursor) : pick(name, ...cursor)
+        selection[name] = hit ?? null
+        $(name + '-hit').textContent = hit === undefined ? 'Unavailable'
+          : !hit ? 'No hit' : hit.id == null ? 'Surface' : hit.kind + ' · ' + hit.id
+        if (hit === undefined) (selection.unavailable ??= []).push(name)
       }
       $('spoken').textContent = 'Three.js ' + $('three-hit').textContent + '. Babylon.js ' + $('babylon-hit').textContent
+      if (guarded) {
+        const sample = (name, u, v) => u === selection.x && v === selection.y
+          ? centers[name]
+          : guardedPick(name, u, v)
+        const result = selection.decision = window.selection11R.assess({
+          frame, x: selection.x, y: selection.y, pick: sample
+        })
+        const message = {
+          disagree: 'Hits differ · try another spot',
+          miss: 'No hit',
+          surface: 'Surface · try another view',
+          unavailable: 'Incomplete hits · try again',
+          edge: 'Uncertain · Shift + arrows, then Enter',
+          stable: 'Candidate only · ' + result.candidate?.id
+        }[result.reason]
+        $('decision').textContent = message
+        $('spoken').textContent += '. ' + message
+      }
     } catch (e) { fail(e) }
   }
 
@@ -154,7 +193,7 @@
     const delta = ({ arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] })[key]
     if (delta) {
       event.preventDefault()
-      const step = event.shiftKey ? 1 : 12
+      const step = event.shiftKey ? (guarded ? .5 : 1) : 12
       clearPick()
       setCursor(x + delta[0] * step, y + delta[1] * step)
     } else if (key === 'enter' || key === ' ') {
@@ -178,6 +217,7 @@
   async function start() {
     $('retry').addEventListener('click', () => window.location.reload())
     $('help').addEventListener('click', () => $('guide').showModal())
+    if (guarded && !window.selection11R?.assess) throw new Error('Missing selection check.')
     if (!model || scene?.version !== 1 || scene?.rooms?.length !== 6) throw new Error('Missing or incompatible scene.')
     for (const id of [...model.poses, ...model.tasks, 'reset']) {
       $(id).addEventListener('click', () => request(id))

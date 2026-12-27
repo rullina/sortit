@@ -13,6 +13,7 @@
   <script defer src="three.js"></script>
   <script defer src="babylon.js"></script>
   <script defer src="state.js"></script>
+  <script defer src="selection.js"></script>
   <script defer src="view.js"></script>
 </head>
 <body>
@@ -87,6 +88,7 @@
         <span id="spoken" class="sr"></span>
       </div>
       <span id="hint">Click either view to compare IDs.</span>
+      <span id="decision" hidden style="margin-left:auto"></span>
       <button id="help" aria-haspopup="dialog">Keys &amp; controls</button>
     </footer>
     <dialog id="guide" aria-labelledby="guide-title">
@@ -94,6 +96,7 @@
       <p>Use the four camera buttons or press <kbd>1</kbd>–<kbd>4</kbd>. The last two also change the simulated location of the detachable head G01. The cabinet view removes its exact position.</p>
       <p><kbd>L</kbd> switches the studio between one task and none. Room levels are relative. Bright surfaces alone do not indicate work.</p>
       <p id="keys">Click either canvas to compare picks at the same pixel. With a canvas focused, move the target with the arrow keys, hold Shift for fine steps and press Enter to pick. Escape clears the pick.</p>
+      <p id="selection-guide" hidden>Pane headings show raw hits. A candidate needs the same ID in both views at the center and four points ⅛ pixel away. Picks never change the observation. For thin objects, hold Shift and use the arrow keys for half-pixel steps. Press Enter to compare raw hits again. If a surface blocks it, change the view.</p>
       <p><kbd>R</kbd> restores the apartment, one task and the shelf location. Nothing is saved.</p>
       <form method="dialog"><button autofocus>Close</button></form>
     </dialog>
