@@ -2,7 +2,7 @@
 import { light, roomWork, usable } from '../focus.js'
 import { html, useApp, useEffect, useMemo, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
-import { contents, childrenOf, locate, within } from '../../inventory/index.js'
+import { chain, contents, childrenOf, locate, within } from '../../inventory/index.js'
 import { check, currentLeg, stage } from '../../trips/index.js'
 import { strays } from '../../care/index.js'
 import { powerState } from '../../equipment/index.js'
@@ -124,8 +124,11 @@ function Meter({ list }) {
 // Opening a clue selects the item without recording a check.
 function Find({ m, outbound }) {
   const app = useApp(), { inv } = app, { item, last } = m, thing = inv.items.get(item)
+  // Show the pocket without implying the travel bag is still in its usual room.
+  const inBag = app.trip.bag && last?.place && within(inv, last.place, app.trip.bag)
+  const from = inBag ? chain(inv, app.trip.bag).length - 1 : 1
   const clue = last?.doubt ? 'По последней записи не нашли.' : !outbound ? 'Перед дорогой обратно'
-    : usable(inv, item, last) ? app.path(last.place, 0) : 'Место неизвестно.'
+    : usable(inv, item, last) ? app.path(last.place, from) : 'Место неизвестно.'
   const name = thing?.label || item
   const seen = outbound && usable(inv, item, last) ? when(last.at, app.now) : ''
   const old = last?.at && app.now - new Date(last.at) > 14 * 864e5
