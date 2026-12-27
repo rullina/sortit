@@ -4,6 +4,7 @@ Append-only event log. `append(events, event)` returns a receipt: `accepted`, `d
 
 - `place` in an event names where. `at` is when it happened. Late reports are ordered by `at`, so an old message never overrides a newer one.
 - A cabinet-only report never inherits the old shelf. `refines` narrows one named report.
+- `absent` records a search that found nothing. The last place stays, marked with `doubt`.
 - An attached part follows its host until it is seen on its own.
 - Other streams keep events with a dotted kind (`trip.*`, `care.*`, `link.*`, `charge.*`) in the same log. This module stores them unread.
 

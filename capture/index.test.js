@@ -53,3 +53,8 @@ test('stems join the forms people say', () => {
   for (const [a, b] of [['головку', 'головка'], ['петличек', 'петлички'], ['полке', 'полка'], ['ключами', 'ключи'], ['носок', 'носки'], ['третья', '3'], ['03', '3'], ['К04', 'к4']]) assert.equal(stem(a), stem(b), a)
 })
 test('empty text is nothing', () => assert.deepEqual(p('  '), []))
+test('"all" covers every match, the first word outweighs a description', () => {
+  const list = [{ id: 'a', label: 'Кабель А' }, { id: 'b', label: 'Кабель Б' }, { id: 'c', label: 'Батарея', aliases: ['батарея кабеля'] }]
+  assert.deepEqual(parse('все кабели убрал в рюкзак', { items: list, places }).map(r => [r.event.item, r.event.place]), [['a', 'bag'], ['b', 'bag']])
+  assert.deepEqual(parse('кабель убрал в рюкзак', { items: list, places })[0].items.map(i => i.id), ['a', 'b'])
+})

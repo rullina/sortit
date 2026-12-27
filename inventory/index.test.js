@@ -68,3 +68,8 @@ test('a place with things in it is not removed', () => {
   assert.equal(append(log, { id: 'x', kind: 'place.retire', place: 'cab' }).reason, 'has-places')
   assert.equal(append(log, { id: 'x', kind: 'place.retire', place: 's03' }).status, 'accepted')
 })
+test('looking and not finding keeps the last place and marks it doubtful', () => {
+  let log = feed([...until('obs1'), { id: 'n', kind: 'absent', item: 'head', place: 'cab' }]), l = locate(project(log), 'head')
+  assert.equal(l.place, 's03'); assert.equal(l.doubt.id, 'n')
+  log = feed([...log, { id: 'f', kind: 'seen', item: 'head', place: 's03' }]); assert.equal(locate(project(log), 'head').doubt, null)
+})

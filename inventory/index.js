@@ -2,10 +2,10 @@
 // Everything is an append-only log of events. State is always rebuilt from the log.
 // Pure functions, no DOM, no storage. See README.md.
 
-export const KINDS = ['place.add', 'place.edit', 'place.move', 'place.retire', 'item.add', 'item.edit', 'item.retire', 'seen', 'packed', 'attached', 'detached', 'void']
+export const KINDS = ['place.add', 'place.edit', 'place.move', 'place.retire', 'item.add', 'item.edit', 'item.retire', 'seen', 'packed', 'absent', 'attached', 'detached', 'void']
 
-const PLACE_FIELDS = ['label', 'short', 'type', 'code', 'note', 'scene']
-const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category']
+const PLACE_FIELDS = ['label', 'type', 'code', 'aliases', 'note', 'look', 'color']
+const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power']
 const pick = (from, fields) => Object.fromEntries(fields.filter(k => from[k] !== undefined).map(k => [k, from[k]]))
 
 // ---- order of events: by the time something happened, then by the order it reached us
@@ -23,7 +23,7 @@ const same = (a, b) => {
   return clean(a) === clean(b)
 }
 
-export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), voided: new Set() })
+export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), doubts: new Map(), voided: new Set() })
 
 // ---- can this event be accepted on top of the current state? null = yes, otherwise a reason
 export function objection(state, e) {
@@ -61,6 +61,7 @@ export function objection(state, e) {
       }
       return null
     }
+    case 'absent': return !item(e.item) ? 'unknown-item' : !place(e.place) ? 'unknown-place' : null
     case 'attached':
       if (!item(e.item) || !item(e.to)) return 'unknown-item'
       for (let h = e.to, n = 0; h && n < 99; h = state.hosts.get(h)?.to, n++) if (h === e.item) return 'cycle'
@@ -86,10 +87,11 @@ function apply(state, e, t) {
       const list = state.sightings.get(e.item) || []
       if (!list.length) state.sightings.set(e.item, list)
       list.push({ id: e.id, kind: e.kind, place: e.place, at: t, timed: !!(e.at || e.received), ...pick(e, ['leg', 'trip', 'utterance', 'source', 'refines', 'evidence']) })
-      state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
+      state.doubts.delete(e.item); state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
       break
     }
-    case 'attached': state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
+    case 'absent': state.doubts.set(e.item, { place: e.place, id: e.id, at: t }); break // looked there and did not find it. Not a proof of loss
+    case 'attached': state.doubts.delete(e.item); state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
     case 'detached': state.hosts.delete(e.item); break
   }
 }
@@ -128,17 +130,17 @@ export const within = (state, id, ancestor) => chain(state, id).some(p => p.id =
 // Last known location. It is a focus for a search, never a proof that the thing is there.
 // exact = the place has no numbered parts that the report left open.
 export function locate(state, id) {
-  const host = state.hosts.get(id)
+  const host = state.hosts.get(id), doubt = state.doubts.get(id) || null
   if (host) {
     const at = locate(state, host.to)
-    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true }
+    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt }
   }
   const list = state.sightings.get(id)
   if (!list || !list.length) return null
   const last = list[list.length - 1]
   let before = null
   for (let k = list.length - 2; k >= 0 && !before; k--) if (list[k].place !== last.place) before = list[k]
-  return { place: last.place, exact: !childrenOf(state, last.place).length, event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before }
+  return { place: last.place, exact: !childrenOf(state, last.place).length, event: last.id, kind: last.kind, at: last.timed ? last.at : null, leg: last.leg, trip: last.trip, utterance: last.utterance, before, doubt: doubt && within(state, last.place, doubt.place) ? doubt : null }
 }
 
 export const history = (state, id) => [...(state.sightings.get(id) || [])].reverse()

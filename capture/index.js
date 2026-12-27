@@ -48,6 +48,7 @@ function score(entity, tokens, weights) { // how many of the spoken words this e
       if (!isNumber(t)) wordHit = true
     }
     if (!wordHit) continue
+    if (tokens.includes(f.find(t => !isNumber(t)))) s += 0.3 // the first word names the thing, later words describe it
     const clash = f.filter(isNumber).some(n => !tokens.includes(n) && tokens.some(t => isNumber(t) && noun(t) === noun(n)))
     if (clash) s -= 0.9
     best = Math.max(best, s)
@@ -81,7 +82,7 @@ function segments(text) {
   for (const sentence of text.split(/[.;!\n]+/)) {
     for (const raw of sentence.split(/,|\s+и\s+|\s+а\s+|\s+затем\s+/)) {
       const ws = words(raw); if (!ws.length) continue
-      const seg = { verb: null, item: [], weights: [], place: [], host: [], home: false, future: false, negated: false, text: raw.trim(), start: out.length === 0 || !verb }
+      const seg = { verb: null, item: [], weights: [], place: [], host: [], all: false, home: false, future: false, negated: false, text: raw.trim(), start: out.length === 0 || !verb }
       let mode = 'item', weight = 1
       ws.forEach((w, k) => {
         const v = verbOf(w)
@@ -89,6 +90,7 @@ function segments(text) {
         if (w === 'не') { if (ws[k + 1] && (verbOf(ws[k + 1]) || /^(наш|могу)/.test(ws[k + 1]))) seg.negated = true; return }
         if (/^(потерял|потеряла|пропал|пропала)$/.test(w)) { seg.negated = true; return }
         if (v) { seg.verb = v; mode = 'item'; weight = 1; return }
+        if (w === 'все') { seg.all = true; return }
         if (w === 'домой' || (w === 'место' && seg.place.length === 0 && ws.slice(0, k).includes('на'))) { seg.home = true; return }
         if (PLACE_PREP.has(w)) { mode = 'place'; return }
         if (w === 'к' || w === 'ко') { mode = 'host'; return }
@@ -135,8 +137,12 @@ export function parse(text, ctx) {
   for (let k = segs.length - 2; k >= 0; k--) if (!segs[k].place.length && !segs[k].home && !segs[k].host.length) { segs[k].place = segs[k + 1].place; segs[k].home = segs[k + 1].home; segs[k].host = segs[k + 1].host; segs[k].verb ||= segs[k + 1].verb; segs[k].future ||= segs[k + 1].future; segs[k].negated ||= segs[k + 1].negated }
   for (let k = 1; k < segs.length; k++) { segs[k].future ||= segs[k - 1].future; if (!segs[k].place.length && !segs[k].home && !segs[k].host.length) { segs[k].place = segs[k - 1].place; segs[k].home = segs[k - 1].home } }
 
-  return segs.filter(s => s.item.length || s.verb).map(s => {
-    const found = top(items.map(i => [i, score(i, s.item, s.weights)])), base = { text: s.text, verb: s.verb }
+  return segs.filter(s => s.item.length || s.verb).flatMap(s => {
+    const found = top(items.map(i => [i, score(i, s.item, s.weights)]))
+    return s.all && found.length > 1 ? found.map(i => propose(s, [i])) : propose(s, found)
+  })
+  function propose(s, found) {
+    const base = { text: s.text, verb: s.verb }
     if (s.future) return { ...base, status: 'future', items: found }
     if (s.negated) return { ...base, status: 'negated', items: found }
     if (!s.item.length) return { ...base, status: 'unknown', items: [], name: '' }
@@ -151,7 +157,7 @@ export function parse(text, ctx) {
     const spots = s.home ? (found.length === 1 && found[0].home ? places.filter(p => p.id === found[0].home) : []) : where
     const ok = found.length === 1 && spots.length === 1
     return { ...base, status: ok ? 'ready' : 'pending', ask: found.length > 1 ? 'item' : 'place', items: found, places: spots, event: ok ? { kind: 'seen', item: found[0].id, place: spots[0].id } : null }
-  })
+  }
 }
 function spoken(s) { // the name as it was said, for a thing we do not know yet
   const keep = []; let skip = false

@@ -32,6 +32,13 @@ export function fold(events) {
   return trips
 }
 
+// named sets of things that usually travel together
+export function foldKits(events) {
+  const kits = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  for (const { e } of ordered(events)) if (!voided.has(e.id)) { if (e.kind === 'kit.save') kits.set(e.kit, { id: e.kit, label: e.label, items: [...(e.items || [])] }); if (e.kind === 'kit.drop') kits.delete(e.kit) }
+  return kits
+}
+
 const legIndex = (trip, leg) => trip.legs.findIndex(l => l.id === leg)
 
 // the leg being prepared now, or null when the last one has left

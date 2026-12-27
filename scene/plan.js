@@ -22,13 +22,14 @@ function apart(P, Q) { // separating axis test for two convex shapes
 }
 const FLAT = new Set(['rug', 'mat', 'curtain', 'pendant', 'ringlamp', 'string', 'picture', 'upper', 'hooks', 'keyrail', 'mirror', 'books', 'monitor'])
 export const isObstacle = f => !FLAT.has(f.type)
+const SEAT = new Set(['chair', 'office', 'stools']), TOP = new Set(['table', 'round', 'desk']), tucked = (a, b) => (SEAT.has(a.type) && TOP.has(b.type)) || (SEAT.has(b.type) && TOP.has(a.type))
 // what a piece of furniture bumps into: 'wall', 'outside' or the id of another piece
 export function collision(layout, f) {
   if (!isObstacle(f)) return null
   const P = corners(f, -0.01)
   if (P.some(([x, y]) => !roomAt(layout, x, y))) return 'outside'
   for (const w of layout.walls) { const [a, b, c, d] = w.r; if (!apart(P, [[a, b], [c, b], [c, d], [a, d]])) return 'wall' }
-  for (const o of layout.furniture) if (o.id !== f.id && isObstacle(o) && !apart(P, corners(o, -0.01))) return o.id
+  for (const o of layout.furniture) if (o.id !== f.id && isObstacle(o) && !tucked(f, o) && !apart(P, corners(o, -0.01))) return o.id
   return null
 }
 

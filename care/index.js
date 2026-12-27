@@ -39,7 +39,7 @@ export function nextZone(inv, care, zones, now, stale = 14) {
       const l = locate(inv, i.id), place = l && l.place ? l.place : i.home
       if (!place || !within(inv, place, z)) continue
       const newest = [l && l.at, checked].filter(Boolean).sort().at(-1), age = newest ? (Date.parse(now) - Date.parse(newest)) / DAY : Infinity
-      const why = !l ? 'never-seen' : age >= stale ? 'old' : !l.exact && !checked ? 'coarse' : null
+      const why = !l ? 'never-seen' : l.doubt ? 'not-found' : age >= stale ? 'old' : !l.exact && !checked ? 'coarse' : null
       if (why) things.push({ item: i.id, why })
     }
     return { zone: z, things, weight: things.reduce((a, t) => a + (inv.items.get(t.item).critical ? 3 : 1), 0) }
