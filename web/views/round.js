@@ -50,7 +50,7 @@ export function Round({ onDone }) {
     const events = shelfEvents(review, explicit)
     if (!events.length) return
     app.store.sync()
-    if (app.store.view.inv !== inv) { app.say('С тех пор изменилось', 'bad'); return }
+    if (app.store.trouble === 'read' || app.store.view.inv !== inv) { app.say('С тех пор изменилось', 'bad'); return }
     const seen = events.filter(e => e.kind === 'seen').length, missing = events.filter(e => e.kind === 'absent').length
     const note = [app.path(spot.place), seen && `Есть: ${seen}`, missing && `Там не нашли: ${missing}`, !seen && !missing && 'пусто', !all && pending && `Не проверено: ${pending}`].filter(Boolean).join(' · ')
     if (app.send(events, note)) next()
