@@ -22,17 +22,40 @@ nav{gap:5px;flex-wrap:wrap}nav button{flex:1;white-space:nowrap}.section{padding
 @media(max-width:940px){header{height:auto;flex-wrap:wrap;padding:10px 14px}main{display:block;height:auto}.stage{height:72dvh;min-height:480px}aside{border-left:none;padding:24px 5%}.stage>.line{padding:16px 14px 0}footer{padding:5px 12px 16px}.steps button,button{font-size:12px;padding:7px 9px}header nav{width:100%;order:3}.hint{font-size:11px}#play{min-width:78px}.playback{gap:8px}.steps{gap:5px}#mode{font-size:14px}}
 button:disabled{opacity:.45;cursor:default}
 @media(max-width:560px){.stage>.line>.line{gap:4px;flex-wrap:wrap;justify-content:flex-end}.stage>.line button{padding:6px 9px;font-size:11px}.stage>.line .hint{display:none}.steps{flex-wrap:wrap}}
+#tools{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#tools button{padding:8px 10px}
+#actions{margin-top:17px;padding:4px;background:#0b1328;border-radius:14px}
+#actions button{font-size:14px;border:0}
+#actions button[aria-pressed=false]{background:transparent}
+#actions button:hover{box-shadow:inset 0 0 0 1px var(--gold)}
+#shakeTypes button{padding:8px 4px;font-size:12px}
+#shakeTypes svg{display:block;width:25px;height:25px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#shakeNote{min-height:42px;margin:10px 0}
+#again{width:100%;background:#173c46;color:var(--aqua);margin-top:12px}
+#scene:active{cursor:grabbing}
+#dragBag[aria-pressed=true]{background:var(--aqua)}
+#message{pointer-events:none}
+#actions button,#shakeTypes button{transition:background .14s ease}
+@media(max-width:1150px){.stage>.line{flex-wrap:wrap}.stage>.line #tools{justify-content:flex-start}}
+@media(max-width:560px){.stage>.line .hint{display:block}#tools button{padding:5px 7px;font-size:11px}}
 </style></head>
 <body><header><strong>sortit<b>•</b></strong><nav id="kits">
 <button data-kit="release">Loose kit</button><button data-kit="handoff">Packed bag</button><button data-kit="personal">Camera</button><button data-kit="probe">One shirt</button>
-</nav><span class="kicker">W07 &nbsp; / &nbsp; Physics lab</span></header>
-<main><div class="stage"><div class="line"><div><div id="mode"></div><span class="hint">Drag to orbit · Scroll to zoom</span></div><div class="line"><button id="particles" aria-pressed="false">Particles</button><button id="shell">Hide bag</button><button id="reset">Reset view</button></div></div>
+</nav><span class="kicker">W08 &nbsp; / &nbsp; Physics lab</span></header>
+<main><div class="stage"><div class="line"><div><div id="mode"></div><span class="hint" id="how">Left drag · Orbit &nbsp; Middle drag · Tilt bag &nbsp; Wheel · Zoom</span></div><div id="tools"><button id="dragBag" aria-pressed="false" title="Middle drag or Shift + left drag also turns the bag">Tilt bag</button><button id="particles" aria-pressed="false">Particles</button><button id="shell">Hide bag</button><button id="reset">Reset view</button></div></div>
 <canvas id="scene" aria-label="3D bag and loose clothing"></canvas><span id="message">Computing motion…</span>
 <footer><div class="steps"><button id="start">Before</button><button id="first">First fall</button><button id="middle">Mid-turn</button><button id="end">End</button><button id="slow" aria-pressed="true">Slow motion</button></div>
 <div class="playback"><button id="play">▶ Play</button><input type="range" aria-label="Simulation time" min="0" max="165" value="0" id="time"><output id="clock">0.00s</output></div></footer></div>
 <aside><section class="section"><div class="kicker">Gravity & contact</div><h1 id="title"></h1><p id="intro"></p></section>
-<section class="section"><h2>Turn the bag</h2><nav id="turn"><button data-angle="0">Release</button><button data-angle="-90">↶ 90°</button><button data-angle="90">90° ↷</button><button data-angle="180">180°</button></nav>
-<h2>Turn duration</h2><nav id="duration"><button data-sec=".6">0.6 s</button><button data-sec="1.2">1.2 s</button><button data-sec="1.8">1.8 s</button></nav>
+<section class="section"><nav id="actions"><button id="turnMode" aria-pressed="true">Turn</button><button id="shakeMode" aria-pressed="false">Shake</button></nav>
+<div id="turnBox"><h2>Turn the bag</h2><nav id="turn"><button data-angle="0">Release</button><button data-angle="-90">↶ 90°</button><button data-angle="90">90° ↷</button><button data-angle="180">180°</button></nav>
+<h2>Turn duration</h2><nav id="duration"><button data-sec=".6">0.6 s</button><button data-sec="1.2">1.2 s</button><button data-sec="1.8">1.8 s</button></nav></div>
+<div id="shakeBox" hidden><h2>Handling</h2><nav id="shakeTypes">
+<button data-kind="carry"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m6 12 2-3 4-2 4 4h4M12 7l-2 7 4 3 1 5m-5-8-2 5-4 2"/><rect x="17" y="13" width="5" height="6" rx="1"/></svg>Hand carry</button>
+<button data-kind="car"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5 2 2v6H2v-6l2-2h16M5 14h2m10 0h2M4 18v2h2v-2m12 0v2h2v-2M2 9l2 1m18-1-2 1"/></svg>Car ride</button>
+<button data-kind="throw"><svg aria-hidden="true" viewBox="0 0 24 24"><g transform="rotate(26 14 13)"><rect x="7" y="7" width="14" height="12" rx="2"/><path d="M11 7V4h6v3m-6 1v10m6-10v10"/></g><path d="M1 6h4M2 10h2m-3 4h1"/></svg>Baggage toss</button></nav>
+<p id="shakeNote"></p><h2>Intensity</h2><nav><button data-power=".6">Light</button><button data-power="1">Normal</button><button data-power="1.5">Hard</button></nav>
+<button id="again">Shake again from the end</button><p class="hint" style="margin-top:8px">Replay repeats the same motion. Shake again adds a new pattern to the settled pile.</p></div>
 <h2>Surface grip</h2><nav id="grip"><button data-grip=".18">Slippery</button><button data-grip=".55">Regular</button><button data-grip=".78">High</button></nav></section>
 <section class="section"><div class="stat"><div><b>Orange shirt</b><br><small>Centre above support</small></div><strong id="height"></strong></div>
 <svg id="chart" viewBox="0 0 300 70" preserveAspectRatio="none"><path id="curve" fill="none" stroke="#74e3cf" stroke-width="2"/><circle id="point" fill="#ffbd61" r="4"/></svg>

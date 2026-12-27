@@ -1160,6 +1160,10 @@ function pileRun(spec){
   }
  }
  const N=nodes.length,P=new Float64Array(nodes.flatMap(o=>o.point)),last=P.slice(),old=P.slice();
+ if(spec.initial){
+  if(spec.initial.length!==P.length||!spec.initial.every(Number.isFinite))throw Error('Invalid starting pose');
+  P.set(spec.initial);last.set(P)
+ }
  const data=new Float64Array(edges),inv=nodes.map(o=>o.m);
  const skin=1,diam=2*max(rad,...nodes.map(n=>n.r))+skin;
  const cells=D.map(side=>Math.ceil(side/diam)+2);
@@ -1366,12 +1370,27 @@ function pileRun(spec){
   if(!finalOnly||t===ticks*dt){frames.push(f);angles.push(angle(t))}
   for(let i=0;i<P.length;i++)last[i]+=P[i]-predicted[i];
  }
- save(0);
- for(let step=1;step<=ticks;step++){
-  const t=step*dt,theta=angle(t),prev=angle(t-dt),back=angle(t-2*dt);
+ // Transform both Verlet samples through world space into the new bag frame.
+ // A moving origin contributes real inertial acceleration on all three axes.
+ function advance(step,m,p,q){
+  const t=step*dt;
+  old.set(P);
+  if(m){
+   const cz=D[2]/2;
+   const ox=p[9]+.992*(p[9]-q[9])-m[9],oy=p[10]+.992*(p[10]-q[10])-m[10]-981*dt*dt,oz=p[11]+.992*(p[11]-q[11])-m[11];
+   for(let i=0;i<P.length;i+=3){
+    const x=P[i]-cx,y=P[i+1]-cy,z=P[i+2]-cz,lx=last[i]-cx,ly=last[i+1]-cy,lz=last[i+2]-cz;
+    const u=ox+1.992*(p[0]*x+p[1]*y+p[2]*z)-.992*(q[0]*lx+q[1]*ly+q[2]*lz);
+    const v=oy+1.992*(p[3]*x+p[4]*y+p[5]*z)-.992*(q[3]*lx+q[4]*ly+q[5]*lz);
+    const w=oz+1.992*(p[6]*x+p[7]*y+p[8]*z)-.992*(q[6]*lx+q[7]*ly+q[8]*lz);
+    P[i]=cx+m[0]*u+m[3]*v+m[6]*w;
+    P[i+1]=cy+m[1]*u+m[4]*v+m[7]*w;
+    P[i+2]=cz+m[2]*u+m[5]*v+m[8]*w
+   }
+  }else{
+  const theta=angle(t),prev=angle(t-dt),back=angle(t-2*dt);
   const a=cos(prev-theta),b=sin(prev-theta),c=cos(back-theta),d=sin(back-theta);
   const gx=-981*dt*dt*sin(theta),gy=-981*dt*dt*cos(theta);
-  old.set(P);
   for(let i=0;i<P.length;i+=3){
    const x=P[i]-cx,y=P[i+1]-cy,lx=last[i]-cx,ly=last[i+1]-cy;
    const u=a*x-b*y,v=b*x+a*y;
@@ -1379,13 +1398,26 @@ function pileRun(spec){
    P[i+1]=cy+v+.992*(v-d*lx-c*ly)+gy;
    P[i+2]+=.992*(P[i+2]-last[i+2])
   }
+  }
   last.set(old);
   for(let it=0;it<5;it++){
    fabric();bend();volume();contacts();for(const b of hard)rigidFit(b);walls()
   }
   if(!(step%2))save(t)
  }
- return {frames,angles,bodies,rad,rate:50,contactError}
+ const path=spec.path;
+ save(0);
+ if(spec.live){
+  let prev=spec.live,back=prev,step=0;
+  frames.length=angles.length=0;
+  return m=>{
+   advance(++step,m,prev,back);back=prev;prev=m;
+   angles.length=0;
+   return frames.pop()
+  }
+ }
+ for(let s=1;s<=ticks;s++)advance(s,path?.[s],path?.[s-1],path?.[max(0,s-2)]);
+ return {frames,angles,bodies,rad,rate:50,contactError,poses:path?.filter((_,i)=>!(i%2))}
 }
 if(typeof module!=='undefined')module.exports=pileRun;
 </script>
