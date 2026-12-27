@@ -11,12 +11,25 @@ export const ItemRow = ({ id, sub, act, on }) => { const app = useApp(), i = app
 export function ItemCard({ id }) {
   const app = useApp(), { inv, trip, now } = app, i = inv.items.get(id), l = locate(inv, id), host = l?.attached && inv.items.get(l.via), parts = partsOf(inv, id), riders = attachedTo(inv, id).filter(a => a.fits !== id), leg = trip && !trip.home && currentLeg(trip), [all, setAll] = useState(false), loan = loans(inv, now).find(x => x.item === id)
   if (!i || i.retired) return html`<${Panel} label="Вещь"><${Back} title="Этой вещи больше нет в списке" /></${Panel}>`
-  const inTrip = trip && leg && due(trip, leg).includes(id), hist = history(inv, id), links = app.gear.links.filter(k => k.id === id || k.from.split('.')[0] === id || k.to.split('.')[0] === id), old = l?.at && now - new Date(l.at) > 14 * 864e5
+  const inTrip = trip && leg && due(trip, leg).includes(id), hist = history(inv, id), links = app.gear.links.filter(k => k.id === id || k.from.split('.')[0] === id || k.to.split('.')[0] === id)
+  const mounts = []
+  let sighting = l
+  while (sighting?.attached) {
+    // A missing timestamp can inherit the previous event's sort time. Read only this link's own evidence.
+    const event = app.store.log.find(e => e.id === sighting.event)
+    mounts.push({ label: inv.items.get(sighting.via).label, at: event?.at || event?.received })
+    sighting = locate(inv, sighting.via)
+  }
+  const old = [...mounts, sighting].some(s => s?.at && now - new Date(s.at) > 14 * 864e5)
   const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
     <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
     <${Photo} id=${id} label=${i.label} />
-    ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
+    ${l ? html`<div><p class="path">
+      ${host ? `На вещи: ${host.label} · ${when(mounts[0].at, now)}` : app.path(l.place)}
+      ${mounts.slice(1).map((m, n) => html`<small>${mounts[n].label} → ${m.label} · ${when(m.at, now)}</small>`)}
+      <small>${host && `${mounts.at(-1).label}: `}${host && (sighting ? app.path(sighting.place) + ' · ' : 'место неизвестно')}${sighting && when(sighting.at, now)}${sighting && !sighting.exact ? ' · точная полка не названа' : ''}</small>
+    </p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
     ${old && !l.doubt && html`<div class="note">Запись старая. Если увидите вещь, подтвердите место.</div>`}
     ${l && !host && html`<div class="bar"><${Btn} class="small" icon="check" onClick=${() => app.report([{ kind: 'seen', item: id, place: l.place, source: 'tap' }], `${i.label}: всё ещё там`)}>Всё ещё там</${Btn}><${Btn} class="small" onClick=${() => app.report([{ kind: 'absent', item: id, place: l.place, source: 'tap' }])}>Там нет</${Btn}></div>`}
