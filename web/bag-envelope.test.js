@@ -1,0 +1,96 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { toPack } from './bag-input.js'
+import { fit, preview, request, status } from './bag-plan.js'
+import { searchLane } from './bag-search.js'
+import { specOf } from './bags.js'
+
+const require = createRequire(import.meta.url)
+const { packing: p, asset } = require('../contracts/v1/room-trip.json')
+const Catalog = require('../packing/things.js'), Solver = require('../packing/solver.js')
+const item = { id: p.item, label: 'G01', pack: 'head', sizeMm: asset.sizeMm, massG: p.massG,
+  envelopeMm: p.envelopeMm, pocket: p.pocket, rotation: p.rotation }
+const compartment = { innerMm: p.innerMm, clearOpeningMm: p.clearOpeningMm }
+const bag = (edit = {}) => ({ look: 'backpack', pockets: [{ id: p.pocket, ...compartment, ...edit }] })
+const convert = i => toPack(i, Catalog)
+function run(place, items = [item]) {
+  const input = request(items, convert), spec = specOf(place, Catalog.BAGS)
+  const r = Solver.solve(spec, input.things, { ms: 30, seed: 7 })
+  const plan = preview(input, spec, r, Solver)
+  assert.deepEqual([...plan.steps.map(s => s.id), ...r.left].sort(), input.things.map(i => i.id).sort())
+  return { state: status(input, r), fit: fit(input, r), plan, r, spec, input }
+}
+
+test('v1 protected G01 uses neither the visual proxy nor the catalogue sample', () => {
+  const before = structuredClone(item)
+  const yes = run(bag()), no = run(bag({ clearOpeningMm: p.narrowOpeningMm }))
+  assert.deepEqual([yes.fit, no.fit], p.expected)
+  assert.equal(yes.plan.kg, 0.23)
+  assert.deepEqual(yes.r.parts.pockets[0].sizeMm, p.envelopeMm)
+  assert.equal(yes.r.parts.pockets[0].pocket, p.pocket)
+  assert.deepEqual(no.r.left, [p.item])
+  assert.deepEqual(no.r.parts.main, [])
+  assert.deepEqual(no.plan.steps, [])
+  assert.deepEqual(item, before)
+})
+
+test('each opening and interior axis accepts equality and blocks a 1 mm deficit', () => {
+  for (const [key, size] of [['clearOpeningMm', [80, 90]], ['innerMm', [80, 90, 80]]]) {
+    assert.equal(run(bag({ [key]: size })).fit, 'candidate')
+    for (let j = 0; j < size.length; j++) {
+      const smaller = size.map((v, i) => v - (i === j))
+      assert.equal(run(bag({ [key]: smaller })).fit, 'blocked')
+    }
+  }
+  const turn = bag({ clearOpeningMm: [90, 80] })
+  assert.equal(run(turn).fit, 'blocked')
+  const xy = run(turn, [{ ...item, rotation: 'xy' }])
+  assert.equal(xy.fit, 'candidate')
+  assert.deepEqual(xy.r.parts.pockets[0].sizeMm, [90, 80, 80])
+})
+
+test('missing or malformed constraints cannot use a sample, switch pocket or fall back to main', () => {
+  for (const key of ['clearOpeningMm', 'innerMm']) {
+    for (const value of [undefined, null, '90', [], ['80', 100], [81.1, 100], [Infinity, 100], [80, 90, -1]]) {
+      assert.equal(run(bag({ [key]: value })).fit, 'unknown')
+    }
+  }
+  for (const place of [{}, { pockets: null }, { pockets: {} }, { pockets: [null] },
+    { pockets: [...bag().pockets, ...bag().pockets] }, bag({ id: 'side' })]) assert.equal(run(place).fit, 'unknown')
+  for (const edit of [{ envelopeMm: null }, { envelopeMm: [80, 90] }, { envelopeMm: [80, 90, 0] },
+    { rotation: null }, { rotation: 'any' }, { pocket: '' }, { pocket: 'side' }]) {
+    assert.equal(run(bag(), [{ ...item, ...edit }]).fit, 'unknown')
+  }
+  const sample = { id: 'bank', pack: 'bank', label: 'Battery' }
+  assert.equal(run({}, [sample]).fit, 'estimate')
+  assert.equal(run(bag(), [sample]).fit, 'unknown')
+  assert.equal(run(bag(), [{ ...item, n: 2 }]).fit, 'partial')
+})
+
+test('main aperture preserves sub-centimetre sizes, fixed turns and exact edges', () => {
+  const { pocket, ...main } = item
+  const odd = { ...main, envelopeMm: [81, 89, 79] }
+  const place = { innerMm: [81, 89, 79], clearOpeningMm: [81, 89] }
+  const yes = run(place, [odd])
+  assert.equal(yes.fit, 'candidate')
+  assert.equal(yes.plan.layout.placed[0].w, 8.1)
+  assert.equal(run({ ...place, clearOpeningMm: [80, 89] }, [odd]).fit, 'blocked')
+  assert.equal(run({ ...place, innerMm: [81, 89, 78] }, [odd]).fit, 'blocked')
+  assert.equal(run({ ...place, innerMm: null }, [odd]).fit, 'unknown')
+  const xy = run({ ...compartment, clearOpeningMm: [89, 81] }, [{ ...odd, rotation: 'xy' }])
+  assert.equal(xy.fit, 'candidate')
+  assert.equal(xy.plan.layout.placed[0].w, 8.9)
+  const zero = Solver.solve(yes.spec, yes.input.things, { ms: 0 })
+  assert.equal(fit(yes.input, zero), 'timeout')
+  assert.deepEqual(zero.left, [item.id])
+})
+
+test('bag and comparison searches invalidate the cached candidate when an opening changes', async () => {
+  const input = request([item], convert), lane = searchLane(() => { throw Error('flat') }, Solver)
+  const check = async place => fit(input, await lane.solve(specOf(place, Catalog.BAGS), input.things, 50))
+  assert.equal(await check(bag()), 'candidate')
+  assert.equal(await check(bag({ clearOpeningMm: p.narrowOpeningMm })), 'blocked')
+  assert.equal(await check(bag({ clearOpeningMm: null })), 'unknown')
+  assert.equal(await check(bag()), 'candidate')
+})
