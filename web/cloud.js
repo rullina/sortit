@@ -52,7 +52,7 @@ export async function connect(store, db, { device, aside, started = nothing, aga
       inherited = null
       lastGen = gen
     } finally { applying = false }
-    onReplaced(!!previous)
+    onReplaced(!!previous && !!aside)
     if (previous) onForeign(previous)
     return true
   }

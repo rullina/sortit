@@ -93,10 +93,22 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       return data
     } catch { trouble = 'read'; return undefined }
   }
-  const save = (events = log, generation = gen) => {
-    if (trouble === 'read') return false
+  // null means another writer changed the bytes. Only an I/O failure may leave
+  // this action pending for the next save.
+  const preflight = () => {
+    if (trouble === 'read' && primary === null) return false
+    let current
+    try { current = storage.read() } catch {
+      // A transient denial may hide a newer log. Recheck for conflict only.
+      trouble = 'read'
+      try { current = storage.read() } catch { return false }
+    }
+    if (current !== primary) { trouble = 'read'; return null }
+    return trouble !== 'read'
+  }
+  const save = (events, generation = gen, ready = preflight()) => {
+    if (!ready) return ready
     try {
-      if (storage.read() !== primary) { trouble = 'read'; return false }
       const text = JSON.stringify({ format: 'sortit-log', version: 1, gen: generation, events })
       storage.write(text); primary = text; trouble = null; pendingVoids.length = 0; return true
     } catch { trouble = 'write'; return false }
@@ -121,7 +133,10 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       if (conflict) return reject(conflict)
       if (hasDependents(log, events)) return reject('dependent-events')
       const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return reject(bad.reason, receipts)
-      log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
+      const saved = save(next)
+      if (saved === null) return reject('generation-changed')
+      log = next
+      const ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
       if (!saved) {
         const voids = events.filter((e, i) => e.kind === 'void' && receipts[i].status === 'accepted')
         if (voids.length) pendingVoids.push({ voids, action: undoing, index: undoStack.length })
@@ -163,7 +178,8 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     replace(events, as = newId('g')) {
       if (!validBatch(events)) { trouble = 'read'; return false }
       try { projections(events) } catch { trouble = 'read'; return false }
-      log = events; gen = as; undoStack = []; pendingVoids.length = 0; save(); changed()
+      if (save(events, as) === null) return false
+      log = events; gen = as; undoStack = []; pendingVoids.length = 0; changed()
     },
     // Menu replacements need both the promised recovery copy and a durable new log.
     replaceSafely(events, aside, next = newId('g')) {
@@ -187,7 +203,9 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
       // Untimed reports follow the preceding event, including the item's creation.
       const next = ordered([...log, ...extra]).map(({ e }) => e)
       try { projections(next) } catch { trouble = 'read'; return 0 }
-      log = reconcile(next); save(); changed(); return extra.length
+      const ready = preflight()
+      if (ready === null) return 0
+      log = reconcile(next); save(log, gen, ready); changed(); return extra.length
     },
     export: more => JSON.stringify({ format: 'sortit-log', version: 1, exported: now(), events: log, ...more }, null, 1)
   }
