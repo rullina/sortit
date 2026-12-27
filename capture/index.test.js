@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { parse, parseList, stem } from './index.js'
+import { readNotes } from './notes.js'
 
 const d = JSON.parse(readFileSync(new URL('../contracts/v1/room-trip.json', import.meta.url)))
 const places = [...d.places, { id: 's01', parent: 'cab', label: 'Полка 01' }, { id: 'cab2', parent: 'room', label: 'Шкаф 02' }, { id: 't03', parent: 'cab2', label: 'Полка 03' }, { id: 'desk', parent: 'room', label: 'Стол' }]
@@ -37,6 +38,21 @@ test('several things in one phrase', () => {
 test('plans, refusals and losses write nothing', () => {
   for (const t of ['надо убрать головку в шкаф 01', 'Завтра положу камеру в рюкзак', 'положу головку в рюкзак']) { const r = one(t); assert.equal(r.status, 'future', t); assert.equal(r.event, undefined) }
   assert.equal(one('не положил головку в рюкзак').status, 'negated'); assert.equal(one('потерял камеру').status, 'negated'); assert.equal(one('не нашёл головку').status, 'negated')
+})
+test('a denied destination cannot move a thing or report it missing', () => {
+  for (const text of ['Головку положил не в передний карман', 'головка не на столе', 'камеру вернул не домой']) {
+    const r = one(text)
+    assert.equal(r.status, 'negated', text)
+    assert.equal(r.event, undefined)
+    assert.deepEqual(r.items, [])
+    assert.deepEqual(readNotes(text, { items, places }).map(row => row.kind), ['skip'])
+  }
+  assert.deepEqual(one('Головку положил в передний карман').event, { kind: 'seen', item: 'head', place: 'front' })
+  assert.equal(one('не нашёл головку').items[0].id, 'head')
+  for (const text of ['стойку и головку положил не в рюкзак', 'стойку положил не в рюкзак и головку']) {
+    assert.deepEqual(p(text).map(r => r.status), ['negated', 'negated'])
+  }
+  assert.equal(one('головку положил в рюкзак, не в передний карман').event.place, 'bag')
 })
 test('questions are searches', () => {
   assert.equal(one('Где головка от стойки?').items[0].id, 'head'); assert.equal(one('где камера').items[0].id, 'cam')

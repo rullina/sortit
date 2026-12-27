@@ -87,7 +87,12 @@ function segments(text) {
       ws.forEach((w, k) => {
         const v = verbOf(w)
         if (FUTURE.test(w)) { seg.future = true; return }
-        if (w === 'не') { if (ws[k + 1] && (verbOf(ws[k + 1]) || /^(наш|могу)/.test(ws[k + 1]))) seg.negated = true; return }
+        if (w === 'не') {
+          const next = ws[k + 1]
+          if (PLACE_PREP.has(next) || next === 'домой') seg.deniedPlace = true
+          else if (next && (verbOf(next) || /^(наш|могу)/.test(next))) seg.negated = true
+          return
+        }
         if (/^(потерял|потеряла|пропал|пропала)$/.test(w)) { seg.negated = true; return }
         if (v) { seg.verb = v; mode = 'item'; weight = 1; return }
         if (w === 'все') { seg.all = true; return }
@@ -129,13 +134,32 @@ export function parse(text, ctx) {
   // "в шкаф, на третью полку": a segment with only a place refines the one before it
   segs = segs.reduce((out, s) => {
     const prev = out.at(-1)
-    if (prev && !s.item.length && s.place.length && prev.place.length && prev.item.length) { prev.place.push(...s.place); return out }
+    if (prev && !s.item.length && s.place.length && prev.place.length && prev.item.length) {
+      if (!s.deniedPlace) prev.place.push(...s.place)
+      return out
+    }
     if (s.item.length || s.place.length || s.home || s.host.length) out.push(s)
     return out
   }, [])
   // a list shares the place named after it, otherwise the one named before it
-  for (let k = segs.length - 2; k >= 0; k--) if (!segs[k].place.length && !segs[k].home && !segs[k].host.length) { segs[k].place = segs[k + 1].place; segs[k].home = segs[k + 1].home; segs[k].host = segs[k + 1].host; segs[k].verb ||= segs[k + 1].verb; segs[k].future ||= segs[k + 1].future; segs[k].negated ||= segs[k + 1].negated }
-  for (let k = 1; k < segs.length; k++) { segs[k].future ||= segs[k - 1].future; if (!segs[k].place.length && !segs[k].home && !segs[k].host.length) { segs[k].place = segs[k - 1].place; segs[k].home = segs[k - 1].home } }
+  const needsPlace = s => !s.place.length && !s.home && !s.host.length
+  const sharePlace = (s, other) => {
+    s.place = other.place
+    s.home = other.home
+    s.deniedPlace ||= other.deniedPlace
+  }
+  for (let k = segs.length - 2; k >= 0; k--) if (needsPlace(segs[k])) {
+    const s = segs[k], next = segs[k + 1]
+    sharePlace(s, next)
+    s.host = next.host
+    s.verb ||= next.verb
+    s.future ||= next.future
+    s.negated ||= next.negated
+  }
+  for (let k = 1; k < segs.length; k++) {
+    segs[k].future ||= segs[k - 1].future
+    if (needsPlace(segs[k])) sharePlace(segs[k], segs[k - 1])
+  }
 
   return segs.filter(s => s.item.length || s.verb).flatMap(s => {
     const found = top(items.map(i => [i, score(i, s.item, s.weights)]))
@@ -144,6 +168,9 @@ export function parse(text, ctx) {
   function propose(s, found) {
     const base = { text: s.text, verb: s.verb }
     if (s.future) return { ...base, status: 'future', items: found }
+    // A denied destination says nothing about absence at the last known place.
+    // Notes treat a negated proposal with one item as a loss report.
+    if (s.deniedPlace) return { ...base, status: 'negated', items: [] }
     if (s.negated) return { ...base, status: 'negated', items: found }
     if (!s.item.length) return { ...base, status: 'unknown', items: [], name: '' }
     const where = s.place.length ? placeCandidates(s.place, places) : []
