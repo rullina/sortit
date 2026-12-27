@@ -23,7 +23,21 @@ const same = (a, b) => {
   return clean(a) === clean(b)
 }
 
-export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), doubts: new Map(), voided: new Set() })
+export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), detached: new Set(), doubts: new Map(), voided: new Set() })
+
+// The same walk validates a proposed link and resolves an existing one. The nearest failed check wins.
+function traceHost(state, part, to) {
+  const visited = new Set([part])
+  let doubt = state.doubts.get(part)
+  while (!visited.has(to)) {
+    visited.add(to)
+    doubt ??= state.doubts.get(to)
+    const next = state.hosts.get(to)
+    if (!next) return { id: to, doubt: doubt ?? null }
+    to = next.to
+  }
+  return null
+}
 
 // ---- can this event be accepted on top of the current state? null = yes, otherwise a reason
 export function objection(state, e) {
@@ -64,8 +78,7 @@ export function objection(state, e) {
     case 'absent': return !item(e.item) ? 'unknown-item' : !place(e.place) ? 'unknown-place' : null
     case 'attached':
       if (!item(e.item) || !item(e.to)) return 'unknown-item'
-      for (let h = e.to, n = 0; h && n < 99; h = state.hosts.get(h)?.to, n++) if (h === e.item) return 'cycle'
-      return null
+      return traceHost(state, e.item, e.to) ? null : 'cycle'
     case 'detached': return !item(e.item) ? 'unknown-item' : state.hosts.has(e.item) ? null : 'not-attached'
     case 'void': return e.of ? null : 'no-event'
     default: return String(e.kind || '').includes('.') ? null : 'unknown-kind' // other streams keep their own kinds in the same log
@@ -74,7 +87,8 @@ export function objection(state, e) {
 
 // ---- one step of the replay. Late events that no longer apply are skipped, never thrown
 function apply(state, e, t) {
-  if (objection(state, e)) return
+  const reason = objection(state, e)
+  if (reason) return reason
   switch (e.kind) {
     case 'place.add': state.places.set(e.place, { id: e.place, parent: e.parent ?? null, ...pick(e, PLACE_FIELDS) }); break
     case 'place.edit': Object.assign(state.places.get(e.place), pick(e, PLACE_FIELDS)); break
@@ -87,7 +101,7 @@ function apply(state, e, t) {
       const list = state.sightings.get(e.item) || []
       if (!list.length) state.sightings.set(e.item, list)
       list.push({ id: e.id, kind: e.kind, place: e.place, at: t, timed: !!(e.at || e.received), ...pick(e, ['leg', 'trip', 'utterance', 'source', 'refines', 'evidence']) })
-      state.doubts.delete(e.item); state.hosts.delete(e.item) // seen on its own: whatever it was attached to no longer speaks for it
+      state.doubts.delete(e.item); state.hosts.delete(e.item); state.detached.delete(e.item)
       break
     }
     case 'absent': {
@@ -96,28 +110,52 @@ function apply(state, e, t) {
       if (focus && within(state, focus, e.place)) state.doubts.set(e.item, { place: e.place, id: e.id, at: t })
       break
     }
-    case 'attached': state.doubts.delete(e.item); state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
-    case 'detached': state.hosts.delete(e.item); break
+    case 'attached': state.doubts.delete(e.item); state.detached.delete(e.item); state.hosts.set(e.item, { to: e.to, id: e.id, at: t, ...pick(e, ['leg', 'trip', 'utterance']) }); break
+    case 'detached':
+      // Removing a part says nothing about its destination. Keep prior observations only in history.
+      state.hosts.delete(e.item); state.detached.add(e.item); state.doubts.delete(e.item); break
   }
 }
 
-export function project(events) {
+export function project(events) { return replay(events) }
+
+function replay(events, skipped) {
   const state = empty()
   const list = ordered(events)
   for (const { e } of list) if (e.kind === 'void') state.voided.add(e.of)
   const seen = new Set()
   for (const { e, t } of list) {
     if (seen.has(e.id) || state.voided.has(e.id)) continue
-    seen.add(e.id); apply(state, e, t)
+    seen.add(e.id)
+    const reason = apply(state, e, t)
+    if (reason && skipped) skipped.set(e.id, reason)
   }
   return state
+}
+
+const relationship = e => e?.kind === 'attached' || e?.kind === 'detached'
+
+// A later sighting may already have broken the link. Check late reports against the corrected past.
+function checkEvent(events, state, e, last) {
+  const t = e?.at || e?.received
+  if (!relationship(e) || !t || t >= (last ?? ordered(events).at(-1)?.t ?? '')) return objection(state, e)
+  const skipped = new Map()
+  replay([...events, e], skipped)
+  if (skipped.has(e.id)) return skipped.get(e.id)
+  // A late link must not turn an already accepted later link into a cycle.
+  if (e.kind === 'attached' && skipped.size) {
+    const prior = new Map()
+    replay(events, prior)
+    for (const [id, reason] of skipped) if (reason === 'cycle' && !prior.has(id)) return reason
+  }
+  return null
 }
 
 // ---- append with a receipt. The caller may say "saved" only when status is accepted or duplicate
 export function append(events, e, state = project(events)) {
   const known = events.find(x => x.id === e.id)
   if (known) return same(known, e) ? { status: 'duplicate', events, event: known.id } : { status: 'conflict', events, event: known.id, reason: 'same-id-other-content' }
-  const reason = e.kind === 'void' ? (events.some(x => x.id === e.of) ? null : 'unknown-event') : objection(state, e)
+  const reason = e.kind === 'void' ? (events.some(x => x.id === e.of) ? null : 'unknown-event') : checkEvent(events, state, e)
   if (reason) return { status: 'rejected', events, event: e.id, reason }
   return { status: 'accepted', events: [...events, e], event: e.id }
 }
@@ -129,7 +167,7 @@ export function appendAll(events, list, { strict = true } = {}) {
   const fresh = () => { if (stale) { state = project(out); stale = false } return state }
   for (const e of list) {
     const old = e && known.get(e.id); if (old) { receipts.push(same(old, e) ? { status: 'duplicate', event: e.id } : { status: 'conflict', event: e.id, reason: 'same-id-other-content' }); continue }
-    let reason = e && e.kind === 'void' && e.id ? (known.has(e.of) ? null : 'unknown-event') : objection(strict ? fresh() : state, e)
+    let reason = e && e.kind === 'void' && e.id ? (known.has(e.of) ? null : 'unknown-event') : checkEvent(out, strict || relationship(e) ? fresh() : state, e, last)
     if (reason && stale && e && e.kind !== 'void') reason = objection(fresh(), e)
     if (reason) { receipts.push({ status: 'rejected', event: e && e.id, reason }); continue }
     out.push(e); known.set(e.id, e); receipts.push({ status: 'accepted', event: e.id }); const t = e.at || e.received || last
@@ -151,11 +189,20 @@ export const within = (state, id, ancestor) => chain(state, id).some(p => p.id =
 // Last known location. It is a focus for a search, never a proof that the thing is there.
 // exact = the place has no numbered parts that the report left open. A box or a bag standing there is not such a part.
 export function locate(state, id) {
-  const host = state.hosts.get(id), doubt = state.doubts.get(id) || null
+  const host = state.hosts.get(id)
   if (host) {
-    const at = locate(state, host.to)
-    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt: doubt ?? at?.doubt ?? null }
+    if (state.items.get(id)?.retired) return null
+    const root = traceHost(state, id, host.to)
+    if (!root) return null
+    const at = directLocation(state, root.id)
+    return { ...(at || { place: null, exact: false, before: null }), via: host.to, event: host.id, at: host.at, attached: true, doubt: root.doubt }
   }
+  return directLocation(state, id)
+}
+
+function directLocation(state, id) {
+  if (state.detached?.has(id) || state.items.get(id)?.retired) return null
+  const doubt = state.doubts.get(id) || null
   const list = state.sightings.get(id)
   if (!list || !list.length) return null
   const last = list[list.length - 1]
