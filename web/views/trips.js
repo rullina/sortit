@@ -106,12 +106,15 @@ function Trip({ trip }) {
   const ends = openEnds(inv, trip), pending = id => ends.find(e => e.pending && e.item === id)
   const settle = id => resolve(app, trip, id, pending(id))
   const past = others.filter(t => t.closed && openEnds(inv, t).length)
+  const sharedBag = checking && trip.bag && others.some(t => t.id !== trip.id && !t.closed && !t.home && currentLeg(t) &&
+    t.bag && (within(inv, trip.bag, t.bag) || within(inv, t.bag, trip.bag)))
   const leave = () => c.ready ? sendDeparture(app, trip, leg, st === 'pack' ? 'Хорошей поездки. На обратном пути всё проверим заново.' : next ? `Следующая проверка перед выездом: ${next.from || next.label}.` : 'Хорошей дороги.') : app.setDialog({ type: 'custom', body: close => html`<${Leave} trip=${trip} leg=${leg} onClose=${close} />` })
   const forgot = st === 'pack' ? forgottenParts(inv, trip) : [], all = (checking ? list : lastTaken(trip)).map(id => inv.items.get(id)).filter(Boolean), items = all.filter(i => !trip.wear.has(i.id)).map(i => trip.qty[i.id] > 1 ? { ...i, n: trip.qty[i.id] } : i), inside = new Set(checking ? c.packed : st === 'road' ? items.map(i => i.id) : unpacking(inv, trip).filter(u => !u.put && !u.pending && !trip.settled.has(u.item)).map(u => u.item)), left3 = checking ? c.missing.length : stops.reduce((a, s) => a + s.list.length, 0), total = checking ? list.length : all.length
   const at = st === 'pack' ? 0 : st === 'return' ? trip.legs.indexOf(here) : steps.length - (st === 'road' ? 2 : 1), packed = items.filter(i => inside.has(i.id)).length, bag = inv.places.get(trip.bag)
   return html`<${Panel} side="l" label=${trip.title}>
       <header style="display:flex;gap:8px;align-items:flex-start"><span class="grow"><h2>${trip.title}</h2><small>${st === 'pack' ? trip.leaveAt ? `${when(trip.leaveAt, now)} · ${left(trip.leaveAt, now)}` : 'время выезда не задано' : st === 'unpack' ? 'вы дома' : `выехали ${when([...trip.departed.values()].at(-1).at, now)}`}</small></span><button class="mini" aria-label="Изменить поездку" onClick=${() => plan(app, trip)}><${Icon} n="edit" s=${16} /></button><button class="mini" aria-label="Новая поездка" onClick=${() => plan(app)}><${Icon} n="plus" s=${16} /></button></header>
       ${app.open.length > 1 && html`<div class="chips">${app.open.map(t => html`<button aria-pressed=${t.id === trip.id} onClick=${() => app.setTripId(t.id)}>${t.title}</button>`)}</div>`}
+      ${sharedBag && html`<div class="note">Сумка или карман используются в нескольких поездках. Перемещение туда сохраняет только место. Выберите поездку и отметьте вещь в её списке.</div>`}
       <div class="steps" style=${`grid-template-columns:repeat(${steps.length},1fr)`}>${steps.map((s, i) => html`<span title=${s} class=${i === at ? 'now' : i < at ? 'past' : ''}>${s}</span>`)}</div>
       <${Quiet} trip=${trip} />
       ${st === 'pack' && html`<${NextStep} trip=${trip} />`}
