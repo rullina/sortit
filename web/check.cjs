@@ -1,0 +1,80 @@
+// Walks through the whole site in a browser: node web/check.cjs   (needs playwright, starts its own local server)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert')
+const root = path.join(__dirname, '..'), shots = process.env.SHOTS, TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' }
+const server = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) })
+const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+
+async function open(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), errors = []; p.setDefaultTimeout(15000)
+  p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text())); await p.goto(url); await p.waitForSelector('.tabs')
+  const t = {
+    p, errors, tab: n => p.click(`[role=tab]:has-text("${n}")`), text: s => p.locator(s).allInnerTexts().then(a => a.join('\n')), shot: n => shots && p.screenshot({ path: path.join(shots, n + '.png') }),
+    async tell(s) { await p.fill('#command', s); await p.waitForTimeout(60) }, enter: () => p.press('#command', 'Enter'),
+    state: f => p.evaluate(`(async () => { const L = await import('../inventory/index.js'), T = await import('../trips/index.js'), { inv, trips, gear, care } = sortit.view; return (${f})({ L, T, inv, trips, gear, care, trip: [...trips.values()][0] }) })()`), where: id => t.state(`x => { const l = x.L.locate(x.inv, ${JSON.stringify(id)}); return l && { place: l.place, exact: l.exact, kind: l.kind, leg: l.leg, via: l.via } }`).then(o => JSON.parse(JSON.stringify(o)))
+  }
+  return t
+}
+const TESTS = {
+  async 'phrases, search and memory'(b, url) {
+    const t = await open(b, url), { p } = t
+    await t.tell('Головку убрал в шкаф'); assert.match(await t.text('.answers'), /Головка Г01 → Студия · Шкаф 01/); await t.enter()
+    assert.deepEqual(await t.where('head'), { place: 'cab', exact: false, kind: 'seen' }) // the older shelf is history now
+    assert.equal(await p.evaluate(() => v.at.isExact('head')), false, 'no precise marker when only the cabinet is known'); assert.match(await t.text('.panel.r'), /точная полка не названа/); await t.shot('coarse')
+    await t.tell('Убрал чёрный кабель'); assert.match(await t.text('.answers'), /Какая именно вещь/); assert.match(await t.text('.answers'), /Кабель К01[^]*Кабель К02/); const n = await p.evaluate(() => sortit.log.length); await t.enter(); assert.equal(await p.evaluate(() => sortit.log.length), n, 'ambiguity writes nothing'); await p.keyboard.press('Escape')
+    await t.tell('Завтра уберу камеру в рюкзак'); assert.match(await t.text('.answers'), /Похоже на план/); await t.enter(); assert.equal((await t.where('cam')).place, 's02')
+    await t.tell('Где паспорт?'); assert.match(await t.text('.answers'), /Паспорт[^]*Студия · Комод/); await t.enter(); assert.match(await t.text('.panel.r h2'), /Паспорт/)
+    await p.reload(); await p.waitForSelector('.tabs'); assert.equal((await t.where('head')).place, 'cab', 'survives a reload')
+    await p.click('.row:has-text("Головка Г01")'); await p.click('text=Там нет'); assert.match(await t.text('.panel.r'), /Там не нашли/); await p.click('.toast >> text=Отменить'); assert.doesNotMatch(await t.text('.panel.r'), /Там не нашли/)
+    return t
+  },
+  async 'one trip there and back'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Сборы'); const put = n => p.click(`[aria-label="Уложить: ${n}"]`), miss = () => t.state('x => x.T.check(x.inv, x.trip).missing.map(m => m.item)')
+    await t.shot('pack'); await put('Стойка С01'); assert.ok((await miss()).includes('head'), 'the stand does not speak for its head')
+    for (const n of ['Камера А', 'Петлички', 'Приёмник петличек', 'Свет Ф02', 'Аккумуляторы, 4 шт.', 'Ноутбук', 'Футболка белая', 'Зубная щётка', 'Ключи', 'Павербанк']) { await put(n); if (await p.locator('.modal').count()) await p.click('text=Лежит в рюкзаке отдельно') }
+    assert.deepEqual(await miss(), ['head']); await p.click('text=Выехать раньше'); assert.match(await t.text('.modal'), /Головка Г01[^]*нельзя забыть/); await p.click('text=Вернуться к сборам')
+    await t.tell('Головку положил в передний карман'); await t.enter(); assert.deepEqual(await t.where('head'), { place: 'front', exact: true, kind: 'packed', leg: 'out' }); await t.shot('ready')
+    await p.click('button:has-text("Выезжаем")'); const back = await miss(); assert.equal(back.length, 12, 'nothing is proven on the way back')
+    await p.reload(); await p.waitForSelector('.steps .now:has-text("Обратно")'); assert.equal((await miss()).length, 12)
+    await put('Стойка С01'); assert.ok((await miss()).includes('head')); await put('Головка Г01'); await p.click('.modal .btn.main'); assert.ok(!(await miss()).includes('head')); assert.equal((await t.where('head')).via, 'stand')
+    await p.click('[aria-label="Не едет обратно: Зубная щётка"]'); await p.click('text=Оставлено на месте')
+    await p.click('text=Появилось в поездке'); await p.fill('.modal input', 'Кружка с фестиваля'); await p.click('.modal button[type=submit]'); await put('Кружка с фестиваля')
+    for (const n of ['Камера А', 'Петлички', 'Приёмник петличек', 'Свет Ф02', 'Аккумуляторы, 4 шт.', 'Ноутбук', 'Футболка белая', 'Ключи']) { await put(n); if (await p.locator('.modal').count()) await p.click('text=Лежит в рюкзаке отдельно') }
+    assert.deepEqual(await miss(), ['bank']); await t.shot('return'); await p.click('text=Уехать без них'); await p.click('.modal button:has-text("Выехать")')
+    await p.click('text=Я дома'); await t.shot('unpack'); await p.click('.group .row:has-text("Кружка с фестиваля")'); await p.click('.modal [role=option] >> text=Столешница')
+    for (let i = 0; i < 20 && await p.locator('.panel.l .group .row').count(); i++) await p.locator('.panel.l .group .row').first().click()
+    assert.equal((await t.where('cam')).place, 's02'); await p.click('text=Закрыть поездку'); await p.waitForSelector('text=Поездок пока нет'); assert.match(await t.text('.panel.l'), /не вернулось: .*(Зубная щётка|Павербанк)/); await t.shot('closed')
+    return t
+  },
+  async 'a new trip from a set'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Сборы'); await p.click('[aria-label="Новая поездка"]'); await p.fill('.modal input >> nth=0', 'К друзьям'); await p.click('text=Одна ночь'); assert.match(await t.text('.modal'), /Что берём: 7 вещей/); await t.shot('plan'); await p.click('text=Начать сборы'); assert.match(await t.text('.panel.l h2'), /К друзьям/)
+    await p.click('[aria-label="Изменить поездку"]'); await p.click('.modal label:has-text("Паспорт")'); await p.click('text=Сохранить >> nth=-1'); assert.equal(await t.state('x => x.trips.get([...x.trips.keys()].at(-1)).need.length'), 6)
+    return t
+  },
+  async 'wires, power, order'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Провода'); await p.click('.row:has-text("Кабель К02")'); assert.match(await t.text('.panel.l'), /Ноутбук потеряет сигнал от: камера А/); assert.match(await t.text('.panel.r'), /заряд неизвестен/); await t.shot('wires')
+    await p.click('.panel.r .row:has-text("Павербанк") >> text=Указать'); await p.fill('.modal input[type=range]', '50'); await p.click('text=Поставить на зарядку'); assert.match(await t.text('.panel.r'), /примерно 50%[^]*стоит на зарядке/)
+    await p.click('text=Записать подключение'); await p.selectOption('.modal select >> nth=0', 'c04'); await p.selectOption('.modal select >> nth=1', 'cam'); await p.selectOption('.modal select >> nth=2', 'lap'); await p.click('.modal button[type=submit]'); await p.click('.group .row:has-text("Кабель К02")'); assert.match(await t.text('.panel.l'), /Ничего не прервётся/)
+    await t.tab('Порядок'); assert.match(await t.text('.panel.r'), /Точная модель неизвестна/); await p.click('[aria-label="Сделано: Вернуть вещи со столов"]'); assert.ok(await t.state('x => x.care.done.has("reset")')); await t.shot('order')
+    await p.click('button:has-text("Проверить")'); while (await p.locator('button:text-is("Тут")').count()) await p.locator('button:text-is("Тут")').first().click(); await t.shot('zone'); await p.click('text=Готово')
+    return t
+  },
+  async 'things and places can be added and edited'(b, url) {
+    const t = await open(b, url), { p } = t; await t.tab('Вещи'); await p.click('button:has-text("Добавить")'); await p.fill('.modal input >> nth=0', 'Штатив настольный'); await p.selectOption('.modal select >> nth=0', 's05'); await p.click('.modal button[type=submit]'); assert.match(await t.text('.panel.r'), /Штатив настольный[^]*Полка 05/); await t.shot('things')
+    await p.click('.panel.r >> text=Изменить'); await p.fill('.modal input >> nth=0', 'Ключи'); await p.click('.modal button[type=submit]'); assert.match(await t.text('.modal'), /уже есть/); await p.keyboard.press('Escape')
+    await t.tab('Квартира'); await p.click('.panel.l .row:has-text("Кладовка")'); await p.click('.panel.r >> text=Новое место'); await p.fill('.modal input', 'Коробка 08'); await p.click('.modal button[type=submit]'); await t.tell('штатив настольный в коробке 08'); await t.enter(); assert.match(await t.text('.panel.r'), /Кладовка · Коробка 08/)
+    await p.click('text=Примерить мебель'); await p.click('.dock >> text=Отмена'); assert.equal(await p.evaluate(() => localStorage.getItem('sortit.variant.v1')), null)
+    await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); const copy = await p.inputValue('textarea'); assert.match(copy, /Штатив настольный/); await p.click('text=Назад'); await p.click('text=Начать со своими вещами'); await p.click('text=Начать чисто'); assert.equal(await t.state('x => x.inv.items.size'), 0); assert.match(await t.text('.panel.r'), /Список пуст/); await t.shot('empty')
+    await p.click('[aria-label="Меню"]'); await p.click('text=Копия текстом'); await p.fill('textarea', copy); await p.click('text=Вернуть из этого текста'); await p.click('text=Заменить'); assert.ok(await t.state('x => x.inv.items.size > 30'))
+    return t
+  },
+  async 'without 3D the plan still answers'(b, url) {
+    const t = await open(b, url + '&flat'), { p } = t; await t.tell('Где головка?'); await t.enter(); assert.match(await t.text('.panel.r'), /Полка 03/); assert.equal(await p.locator('.plan2d rect[fill="#ffb454"]').count(), 1); await t.shot('flat'); await t.tab('Сборы'); assert.match(await t.text('.panel.l'), /Прихожая/)
+    return t
+  }
+}
+;(async () => {
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const url = `http://127.0.0.1:${server.address().port}/web/?n=0&pr=0.3`, only = process.argv[2], browser = await chromium.launch({ args: GL }); let bad = 0
+  const queue = Object.entries(TESTS).filter(([n]) => !only || n.includes(only)), one = async ([name, run]) => { const s = Date.now(); let t; try { t = await run(browser, url); assert.deepEqual(t.errors, []); console.log('ok  ', name, Math.round((Date.now() - s) / 1000) + ' s') } catch (e) { bad++; console.log('FAIL', name, '\n    ', e.message.split('\n').slice(0, 9).join('\n     '), (e.stack.match(/check\.cjs:\d+:\d+/g) || []).slice(0, 2).join(' ')); if (shots) for (const [i, c] of browser.contexts().entries()) await c.pages()[0]?.screenshot({ path: path.join(shots, `fail-${name.split(' ')[0]}-${i}.png`) }).catch(() => {}) } finally { t && await t.p.context().close() } }
+  await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()) })) // two at a time: software rendering is slow
+  await browser.close(); server.close(); process.exit(bad ? 1 : 0)
+})()

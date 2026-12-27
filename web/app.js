@@ -1,0 +1,102 @@
+// The whole site: one log, five views of it, one 3D home behind them.
+import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn } from './ui.js'
+import { createStore, KEY } from './store.js'
+import { seedEvents } from './seed.js'
+import { openHome } from './home.js'
+import { left, things } from './format.js'
+import { Stage } from './stage.js'
+import { Command } from './command.js'
+import { Menu, PlaceDialog, ItemDialog, PlaceEditor, AttachDialog } from './views/dialogs.js'
+import { HomeView } from './views/home.js'
+import { ThingsView } from './views/things.js'
+import { TripsView } from './views/trips.js'
+import { WiresView } from './views/wires.js'
+import { OrderView } from './views/order.js'
+import { pathLabel, within, locate } from '../inventory/index.js'
+import { currentLeg, check, stage, due } from '../trips/index.js'
+import { dueTasks } from '../care/index.js'
+import { walker, middle } from '../scene/plan.js'
+
+const TABS = [['home', 'Квартира', 'home', HomeView], ['things', 'Вещи', 'box', ThingsView], ['trips', 'Сборы', 'bag', TripsView], ['wires', 'Провода', 'wire', WiresView], ['order', 'Порядок', 'broom', OrderView]]
+const REASONS = { cycle: 'Так вещь окажется внутри самой себя.', 'not-empty': 'Сначала переложите вещи отсюда.', 'has-places': 'Внутри ещё есть полки или коробки.', 'unknown-place': 'Такого места больше нет.', 'unknown-item': 'Такой вещи больше нет.', 'no-label': 'Нужно название.' }
+const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, write: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { /* the site works without it, only forgets the variant */ } } }
+
+function Site({ home, store, suffix }) {
+  const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
+  const [tab, setTab] = useState(TABS.some(t => t[0] === hash) ? hash : 'home'), [sel, setSel] = useState({}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [variant, setVariant] = useState(() => local.read('sortit.variant.v1' + suffix)), [draft, setDraft] = useState(null), [tripId, setTripId] = useState(null), pickers = useRef(null), timer = useRef(0)
+  useEffect(() => { const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
+  const { inv, trips, kits, gear, care } = store.view, layout = home.layout
+  const open = [...trips.values()].filter(t => !t.closed).sort((a, b) => (a.home ? 1 : 0) - (b.home ? 1 : 0) || String(a.leaveAt || '9').localeCompare(String(b.leaveAt || '9'))), trip = trips.get(tripId) && !trips.get(tripId).closed ? trips.get(tripId) : open[0] || null
+  const say = (text, kind, undo) => { clearTimeout(timer.current); setToast({ text, kind, undo, key: Date.now() }); timer.current = setTimeout(() => setToast(null), kind === 'bad' ? 9000 : 6500) }
+  const path = (id, from = 1) => id && inv.places.has(id) ? pathLabel(inv, id, ' · ', from) : ''
+  const send = (events, note) => {
+    const r = store.send(events, note)
+    if (!r.ok) { say(REASONS[r.reason] || 'Эту запись нельзя добавить: ' + r.reason, 'bad'); return false }
+    if (!r.saved) say('Записано только до закрытия вкладки: браузер не даёт сохранять данные. Скачайте копию в меню.', 'bad'); else if (note) say(note, 'ok', true)
+    return true
+  }
+  // A report about a place. Inside the bag of the trip being prepared it is also a check of this leg
+  const report = (events, note) => {
+    const leg = trip && !trip.home ? currentLeg(trip) : null, extra = [], out = events.map(e => {
+      const { status, ...x } = e; if (!leg) return x
+      if (x.kind === 'attached') return { ...x, leg, trip: trip.id }
+      if (x.kind !== 'seen' || !trip.bag || !within(inv, x.place, trip.bag)) return x
+      if (!due(trip, leg).includes(x.item)) extra.push(leg === trip.legs[0].id ? { kind: 'trip.need', trip: trip.id, item: x.item } : { kind: 'trip.gain', trip: trip.id, item: x.item, leg })
+      return { ...x, kind: 'packed', leg, trip: trip.id }
+    })
+    const one = events[0], name = inv.items.get(one.item)?.label, text = note || (events.length > 1 ? `Записано: ${things(events.length)}` : one.kind === 'absent' ? `${name}: там нет` : one.kind === 'attached' ? `${name}: на ${inv.items.get(one.to)?.label}` : one.kind === 'detached' ? `${name}: отдельно` : `${name}: ${path(one.place)}`)
+    const ok = send([...extra, ...out], text + (extra.length ? '. Добавлено в список поездки' : '')); if (ok && events.length === 1 && tab === 'home' && one.item) setSel({ item: one.item }); return ok
+  }
+  const undo = () => { const u = store.undo(); say(u ? 'Отменено' : 'Отменять нечего') }
+  const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
+  const go = t => { setTab(t); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } history.replaceState(null, '', '#' + t) }
+  const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread])
+  const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
+  const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
+  const app = {
+    store, inv, trips, kits, gear, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
+    askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
+    startDraft: () => { setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) }, stopDraft: keep => { const v = keep ? viewer.draftState().changes : variant, next = v && Object.keys(v).length ? v : null; viewer.stopDraft(next); setVariant(next); local.write('sortit.variant.v1' + suffix, next); setDraft(null); if (keep) say(next ? 'Вариант расстановки сохранён. Исходная осталась.' : 'Мебель на исходных местах') }, resetDraft: () => viewer.startDraft(null),
+    onPick: f => { pickers.current = f }
+  }
+  // selection is always visible in the scene
+  const mark = tab === 'wires' ? null : sel.item && locate(inv, sel.item) ? { item: sel.item } : sel.place ? { place: sel.place } : null
+  useEffect(() => { viewer && viewer.highlight(mark) }, [viewer, inv, mark?.item, mark?.place, variant, layout])
+  useEffect(() => { viewer && viewer.setInset([70, 360, 58, tab === 'things' ? 612 : 328]) }, [viewer, tab])
+  useEffect(() => {
+    const k = e => { const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName); if (e.key === 'Escape' && !dialog && !typing) { if (draft) app.stopDraft(false); else { setSel({}); viewer && viewer.focus({ all: true }) } } if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !typing && !dialog) { e.preventDefault(); undo() } }
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
+  })
+  const picked = h => { if (pickers.current && pickers.current(h)) return; if (!h) return; if (h.cable) { go('wires'); setSel({ item: h.cable }) } else if (h.item) select({ item: h.item }, true); else if (h.place) select({ place: h.place }, true); else if (h.room) select({ room: h.room }, true) }
+  const lack = trip && !trip.home && currentLeg(trip) ? check(inv, trip).missing.length : 0, chores = dueTasks(care, new Date(now).toISOString()).filter(t => t.due).length, badge = { trips: lack, order: chores }
+  const View = TABS.find(t => t[0] === tab)[3], st = trip && stage(trip)
+  const pins = [...tags, ...(mark?.item ? [{ key: 'pin', at: v => v.at.item(mark.item), body: html`<div class="pinned">${inv.items.get(mark.item).label}</div>` }] : mark?.place ? [{ key: 'pin', at: v => v.at.place(mark.place), body: html`<div class="pinned">${inv.places.get(mark.place)?.label}</div>` }] : [])]
+  return html`<${App.Provider} value=${app}>
+    <${Stage} layout=${layout} variant=${draft ? undefined : variant} tags=${draft ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} />
+    <header class="top"><div class="logo">sortit<i></i></div>
+      <nav class="tabs glass" role="tablist" aria-label="Разделы">${TABS.map(([id, label, icon]) => html`<button role="tab" key=${id} aria-selected=${tab === id} onClick=${() => go(id)}><${Icon} n=${icon} />${label}${badge[id] ? html`<em>${badge[id]}</em>` : ''}</button>`)}</nav>
+      <${Command} />
+      ${trip ? html`<button class="next glass" onClick=${() => go('trips')} style="padding-right:16px"><${Icon} n="clock" /><span><b>${trip.title}</b><br /><small>${st === 'pack' ? trip.leaveAt ? `выезд ${left(trip.leaveAt, now)}` : 'время не задано' : st === 'return' ? 'сборы обратно' : st === 'road' ? 'дорога домой' : 'разобрать дома'}</small></span></button>` : html`<span style="margin-left:auto"></span>`}
+      <button class="iconbtn glass" aria-label="Меню" onClick=${() => setDialog({ type: 'menu' })}><${Icon} n="dots" /></button></header>
+    <${View} key=${tab} />
+    ${draft ? html`<div class="dock"><div class="glass" style="align-items:center;gap:8px;padding:8px 10px 8px 16px"><span>${draft.pick ? html`<b>${layout.furniture.find(f => f.id === draft.pick)?.label || 'Предмет'}</b>${draft.clashes[draft.pick] ? ' упирается' : ' встаёт'}` : 'Потяните мебель мышью'}</span><${Btn} class="small" icon="turn" disabled=${!draft.pick} onClick=${() => viewer.rotatePick()}>Повернуть</${Btn}><${Btn} class="small" onClick=${app.resetDraft}>Как было</${Btn}><${Btn} class="small" onClick=${() => app.stopDraft(false)}>Отмена</${Btn}><${Btn} class="small" kind="main" disabled=${Object.keys(draft.clashes || {}).length > 0} onClick=${() => app.stopDraft(true)}>Оставить</${Btn}></div></div>`
+      : viewer && html`<${Dock} app=${app} />`}
+    ${toast && html`<div class=${`toast glass ${toast.kind || ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
+    ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: ItemDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
+  </${App.Provider}>`
+}
+const Custom = ({ body, onClose }) => body(onClose)
+function Dock({ app }) {
+  const { viewer, tab } = app, [mode, setMode] = useState(viewer.mode), change = m => { viewer.setMode(m); setMode(m) }
+  return html`<div class=${`dock ${tab === 'things' ? 'wide' : ''}`}><div class="glass" role="group" aria-label="Вид"><button aria-pressed=${mode === 'iso'} onClick=${() => change('iso')}>Объём</button><button aria-pressed=${mode === 'top'} onClick=${() => change('top')}>Сверху</button></div>
+    <div class="glass"><button aria-label="Приблизить" onClick=${() => viewer.zoom(0.75)}><${Icon} n="plus" s=${16} /></button><button aria-label="Отдалить" onClick=${() => viewer.zoom(1.33)}><${Icon} n="minus" s=${16} /></button>${mode === 'iso' && html`<button aria-label="Повернуть" onClick=${() => viewer.spin(Math.PI / 4)}><${Icon} n="turn" s=${16} /></button>`}<button onClick=${() => viewer.focus({ all: true })}>Вся квартира</button></div>
+    ${tab === 'home' && mode === 'iso' && html`<div class="glass"><button onClick=${app.startDraft}><${Icon} n="sofa" s=${16} />Примерить мебель</button></div>`}</div>`
+}
+
+const home = await openHome(), suffix = home.layout.id ? '.' + home.layout.id : ''
+const store = createStore({ read: () => localStorage.getItem(KEY + suffix), write: v => localStorage.setItem(KEY + suffix, v) })
+if (store.fresh) { try { const raw = localStorage.getItem(KEY + suffix); if (raw) localStorage.setItem(KEY + suffix + '.broken', raw) } catch { /* nothing to rescue */ } }
+if (store.fresh) store.replace(seedEvents(home.seed))
+window.sortit = store
+const root = document.getElementById('app'); root.textContent = ''
+render(html`<${Site} home=${home} store=${store} suffix=${suffix} />`, root)

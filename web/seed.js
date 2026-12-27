@@ -9,6 +9,8 @@ export function seedEvents(seed, now = Date.now()) {
   for (const s of sightings) push({ kind: 'seen', item: s.item, place: s.place, at: at(s.ago), ...(s.utterance ? { utterance: s.utterance } : {}) })
   for (const a of seed.attached || []) push({ kind: 'attached', item: a.item, to: a.to, at: at(a.ago) })
   for (const l of seed.links || []) push({ kind: 'link.add', ...l })
+  for (const c of seed.chargers || []) push({ kind: 'charger.set', charger: c.id, label: c.label, channels: c.channels })
+  for (const { id, ...d } of seed.devices || []) push({ kind: 'device.set', device: id, ...d })
   for (const r of seed.readings || []) push({ kind: 'charge.reading', item: r.item, level: r.level, at: at(r.ago) })
   for (const c of seed.charging || []) push({ kind: 'charge.start', item: c.item, channel: c.channel, at: at(c.ago) })
   for (const { done, ...t } of seed.care || []) { push({ kind: 'care.task', ...t }); if (done != null) push({ kind: 'care.done', task: t.task, at: at(done) }) }

@@ -5,7 +5,7 @@ const device = port => port.split('.')[0]
 
 // ---- state from the shared log
 export function fold(events) {
-  const links = new Map(), readings = new Map(), charging = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  const links = new Map(), readings = new Map(), charging = new Map(), chargers = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
   for (const { e, t } of ordered(events)) {
     if (voided.has(e.id)) continue
     if (e.kind === 'link.add') links.set(e.link, { id: e.link, from: e.from, to: e.to, carries: e.carries, route: e.route, lengthM: e.lengthM, label: e.label, at: t })
@@ -13,8 +13,9 @@ export function fold(events) {
     if (e.kind === 'charge.reading') readings.set(e.item, { level: e.level, at: t })
     if (e.kind === 'charge.start') charging.set(e.item, { channel: e.channel, at: t })
     if (e.kind === 'charge.stop') charging.delete(e.item)
+    if (e.kind === 'charger.set') { if (e.channels > 0) chargers.set(e.charger, { id: e.charger, label: e.label, channels: e.channels }); else chargers.delete(e.charger) }
   }
-  return { links: [...links.values()], readings, charging }
+  return { links: [...links.values()], readings, charging, chargers: [...chargers.values()] }
 }
 
 // ---- signal

@@ -3,7 +3,7 @@ import { ordered, locate, within, atHome } from '../inventory/index.js'
 
 const DAY = 864e5
 export function fold(events) {
-  const tasks = new Map(), done = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
+  const tasks = new Map(), done = new Map(), devices = new Map(), voided = new Set(events.filter(e => e.kind === 'void').map(e => e.of))
   for (const { e, t } of ordered(events)) {
     if (voided.has(e.id)) continue
     if (e.kind === 'care.task') tasks.set(e.task, { id: e.task, label: e.label, zone: e.zone ?? null, days: e.days ?? null, minutes: e.minutes ?? null, item: e.item ?? null, how: e.how, basis: e.basis ?? null, since: t })
@@ -11,8 +11,9 @@ export function fold(events) {
     if (e.kind === 'care.drop') tasks.delete(e.task)
     if (e.kind === 'care.done') done.set(e.task, t)
     if (e.kind === 'zone.checked') done.set('zone:' + e.zone, t)
+    if (e.kind === 'device.set') devices.set(e.device, { ...devices.get(e.device), id: e.device, ...Object.fromEntries(['label', 'model', 'manual', 'furniture'].filter(k => e[k] !== undefined).map(k => [k, e[k]])) })
   }
-  return { tasks, done }
+  return { tasks, done, devices }
 }
 
 // ---- what is due. Being late does not pile up: one task is one task however many times it was missed

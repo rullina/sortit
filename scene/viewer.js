@@ -179,13 +179,13 @@ export function createViewer(host, options = {}) {
   }
 
   // ---- camera
-  let flight = null, mode = 'iso', isoAz = layout.view?.az ?? -0.52
+  let inset = [0, 0, 0, 0], flight = null, mode = 'iso', isoAz = layout.view?.az ?? -0.52
   const dirOf = (az, el) => V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
   function pose(points, az, el, pad = 1.08) { // distance at which all points fit the free part of the canvas
     const d = dirOf(az, el), c = points.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / points.length), cam = camera.clone(); cam.position.copy(c).add(d.clone().multiplyScalar(20)); cam.lookAt(c); cam.updateMatrixWorld()
     const inv = cam.matrixWorldInverse, t = Math.tan(camera.fov * Math.PI / 360), q = points.map(p => p.clone().applyMatrix4(inv)); let xs = q.map(p => p.x), ys = q.map(p => p.y); const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2
-    const right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion); c.addScaledVector(right, cx).addScaledVector(up, cy); let D = 2.4
-    for (const p of q) D = Math.max(D, (Math.abs(p.x - cx) / (t * camera.aspect) + p.z + 20) * pad, (Math.abs(p.y - cy) / t + p.z + 20) * pad)
+    const right = V(1, 0, 0).applyQuaternion(cam.quaternion), up = V(0, 1, 0).applyQuaternion(cam.quaternion); c.addScaledVector(right, cx).addScaledVector(up, cy); let D = 2.4; const fx = Math.max(0.3, 1 - (inset[1] + inset[3]) / Math.max(1, host.clientWidth)), fy = Math.max(0.3, 1 - (inset[0] + inset[2]) / Math.max(1, host.clientHeight))
+    for (const p of q) D = Math.max(D, (Math.abs(p.x - cx) / (t * camera.aspect * fx) + p.z + 20) * pad, (Math.abs(p.y - cy) / (t * fy) + p.z + 20) * pad)
     const k = d.y > 0.05 ? c.y / d.y : 0; return { at: c.clone().addScaledVector(d, D), to: c.clone().addScaledVector(d, -k) } // the target sits on the floor so that panning feels right
   }
   const cloud = (rects, h) => rects.flatMap(([a, b, c, d]) => [a, c].flatMap(x => [b, d].flatMap(z => [V(x, 0, z), V(x, h, z)])))
@@ -199,7 +199,7 @@ export function createViewer(host, options = {}) {
     const t = what.item ? whereIs(what.item) : what.place ? spotOf(what.place) : null
     if (t && !t.room) { const s = t.exact ? 0.75 : 1.25, p = t.p, face = t.F ? t.ry : az, a = top ? 0 : face + (Math.abs(Math.atan2(Math.sin(az - face), Math.cos(az - face))) < 0.9 ? (az - face) * 0.6 : 0.42 * Math.sign(Math.sin(az - face) || 1)); return go(pose([V(p.x - s, p.y - s * 0.5, p.z - s), V(p.x + s, p.y + s * 0.6, p.z + s), V(p.x - s, p.y, p.z + s), V(p.x + s, p.y, p.z - s)], a, top ? 1.5 : t.exact ? 0.62 : 0.5), fast) }
     if (t && t.room) return focus({ room: t.room }, fast)
-    last = { all: true }; go(pose(cloud([box], 0.6), az, el, 1.04), fast)
+    last = { all: true }; go(pose(cloud([box], 0.6), az, el, 0.98), fast)
   }
   controls.addEventListener('start', () => { flight = null; hooks.onGrab && hooks.onGrab() }); controls.addEventListener('change', () => touch())
 
@@ -266,16 +266,17 @@ export function createViewer(host, options = {}) {
   const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(quadScene, quadCam) }
   const size = new THREE.Vector2()
   function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; const pr = Math.min(options.pixelRatio || (soft ? 1 : 2), devicePixelRatio || 1); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); renderer.getDrawingBufferSize(size); for (const t of [base, one, sum, sum2]) t.setSize(size.x, size.y); camera.aspect = w / h; view(); if (!moved) focus(last, true); dirty = true }
-  let inset = [0, 0, 0, 0], moved = false // free space: the panels cover the edges, so the middle of the picture shifts
+  let moved = false // free space: the panels cover the edges, so the middle of the picture shifts
   function view(jx = 0, jy = 0) { const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight; camera.setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h) }
   controls.addEventListener('start', () => { moved = true })
   function cutaway() { const d = camera.position.clone().sub(controls.target).setY(0).normalize(), flat = camera.position.clone().sub(controls.target).normalize().y > 0.95; for (const T of tall) T.want = flat || d.dot(T.out) > -0.05 ? 0 : 1 }
   const once = () => { for (const l of [moon, ...[...rooms.values()].map(R => R.light)]) l.shadow.needsUpdate = true }
-  function plain() { hemi.intensity = 0.62; dome.intensity = 0; moon.intensity = 0.85; if (shade) { once(); shade = false } view(); renderer.setRenderTarget(base); renderer.render(scene, camera); outMat.uniforms.k.value = 0; pass(outMat, null) }
+  const ambient = () => { let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
+  function plain() { const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 0.85 * k; if (shade) { once(); shade = false } view(); renderer.setRenderTarget(base); renderer.render(scene, camera); outMat.uniforms.k.value = 0; pass(outMat, null) }
   const lit = () => [...rooms.values()].filter(R => R.level > 0.02)
   function refine() { // one more sample
     if (n === 0) { renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear() } n++
-    const u = HALTON(n, 2), q = HALTON(n, 3), el = Math.asin(0.2 + 0.8 * u), az = q * 6.2832; dome.position.copy(centre).addScaledVector(dirOf(az, el), 24); dome.shadow.needsUpdate = true; dome.intensity = 1.05; hemi.intensity = 0.1
+    const u = HALTON(n, 2), q = HALTON(n, 3), el = Math.asin(0.2 + 0.8 * u), az = q * 6.2832; dome.position.copy(centre).addScaledVector(dirOf(az, el), 24); dome.shadow.needsUpdate = true; dome.intensity = 1.05 * ambient(); hemi.intensity = 0.1 * ambient()
     moon.position.copy(centre).addScaledVector(MOON.clone().add(V((HALTON(n, 5) - 0.5) * 0.16, 0, (HALTON(n, 7) - 0.5) * 0.16)).normalize(), 24); moon.shadow.needsUpdate = true
     const on = lit(); on.forEach((R, i) => { if (on.length < 3 || (i + n) % 3 === 0 || n < 3) { const a = HALTON(n + i * 7, 5) * 6.2832, s = Math.sqrt(HALTON(n + i * 7, 3)) * 0.24; R.light.position.copy(R.home).add(V(Math.cos(a) * s, (HALTON(n + i, 7) - 0.5) * 0.2, Math.sin(a) * s)); R.light.shadow.needsUpdate = true } })
     view(HALTON(n, 2) - 0.5, HALTON(n, 3) - 0.5); renderer.setRenderTarget(one); renderer.render(scene, camera); addMat.uniforms.a.value = sum.texture; addMat.uniforms.b.value = one.texture; pass(addMat, sum2); [sum, sum2] = [sum2, sum]
@@ -288,7 +289,7 @@ export function createViewer(host, options = {}) {
     cutaway(); for (const T of tall) if (T.up !== T.want) { T.up = calm ? T.want : T.want > T.up ? Math.min(1, T.up + dt * 4) : Math.max(0, T.up - dt * 4); T.full.visible = T.up > 0; T.cut.visible = T.up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * T.up); for (const g of T.with) g.visible = T.up > 0.6; shade = true; busy = true }
     for (const R of rooms.values()) if (R.level !== R.want) { const s = dt * 2.6; R.level = Math.abs(R.want - R.level) <= s ? R.want : R.level + Math.sign(R.want - R.level) * s; busy = true } applyLights()
     for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; a.t = Math.min(1, a.t + dt / 0.8); a.obj.position.lerpVectors(a.a, a.b, ease(a.t)); a.obj.position.y += Math.sin(a.t * Math.PI) * a.lift; if (a.t >= 1) anims.splice(i, 1); shade = true; busy = true; if (a.t >= 1 && target) highlight(lastMark) }
-    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, (camera.position.distanceTo(controls.target) - 5) / 5)); dirty = false; idle = 0; plain(); hooks.onFrame && hooks.onFrame() }
+    if (busy || dirty) { if (n) settle(); beam.material.uniforms.k.value = Math.min(1, Math.max(0, ((target ? camera.position.distanceTo(target.p) : 0) - 4) / 5)); dirty = false; idle = 0; plain(); hooks.onFrame && hooks.onFrame() }
     else if (samples && n < samples) { idle += dt; if (idle > 0.12) { const s = performance.now(); refine(); slow = slow * 0.9 + (performance.now() - s) * 0.1 } }
   }
   let lastMark = null

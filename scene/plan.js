@@ -33,6 +33,14 @@ export function collision(layout, f) {
   return null
 }
 
+// a small binary heap of [cost, cell]
+function push(q, e) { let i = q.push(e) - 1; while (i) { const p = (i - 1) >> 1; if (q[p][0] <= e[0]) break; q[i] = q[p]; i = p } q[i] = e }
+function pop(q) {
+  const top = q[0], e = q.pop(); if (!q.length) return top
+  for (let i = 0; ;) { let k = 2 * i + 1; if (k >= q.length) { q[i] = e; break } if (k + 1 < q.length && q[k + 1][0] < q[k][0]) k++; if (q[k][0] >= e[0]) { q[i] = e; break } q[i] = q[k]; i = k }
+  return top
+}
+
 // ---- walking routes: A* on a 10 cm grid over floors and doorways, a little away from walls and furniture
 const STEP = 0.1
 export function walker(layout) {
@@ -51,16 +59,17 @@ export function walker(layout) {
   }
   return (from, to) => {
     const s = cell(from), t = cell(to); if (s < 0 || t < 0) return null
-    const g = new Float32Array(W * H).fill(Infinity), back = new Int32Array(W * H).fill(-1), open = [[0, s]], h = c => Math.hypot(c % W - t % W, (c / W | 0) - (t / W | 0))
+    const g = new Float64Array(W * H).fill(Infinity), shut = new Uint8Array(W * H), back = new Int32Array(W * H).fill(-1), open = [[0, s]], h = c => Math.hypot(c % W - t % W, (c / W | 0) - (t / W | 0))
     g[s] = 0
     while (open.length) {
-      let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i
-      const c = open[k][1]; open[k] = open.at(-1); open.pop(); if (c === t) break
+      const c = pop(open)[1]; if (c === t) break
+      if (shut[c]) continue
+      shut[c] = 1
       const cx = c % W, cy = c / W | 0
       for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
         const a = cx + p, b = cy + q, n = b * W + a; if ((!p && !q) || a < 0 || b < 0 || a >= W || b >= H || cost[n] === Infinity) continue
         if (p && q && (cost[cy * W + a] === Infinity || cost[b * W + cx] === Infinity)) continue
-        const v = g[c] + Math.hypot(p, q) * cost[n]; if (v < g[n] - 1e-6) { g[n] = v; back[n] = c; open.push([v + h(n), n]) }
+        const v = g[c] + Math.hypot(p, q) * cost[n]; if (!shut[n] && v < g[n]) { g[n] = v; back[n] = c; push(open, [v + h(n), n]) }
       }
     }
     if (g[t] === Infinity) return null
