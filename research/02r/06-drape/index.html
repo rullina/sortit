@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<title>Fold study · Sortit</title>
+<script defer src="view.js"></script>
+<main>
+  <header><b><span class="mark">≋</span> Sortit</b><span>Fabric study &nbsp; / &nbsp; 02.6</span><span class="local">Synthetic · Offline</span></header>
+  <section class="intro">
+    <div>
+      <h1>When a fold lets go</h1>
+      <p>Same mass, same fold. Different resistance to bending and shear.</p>
+    </div>
+    <div id="turns" role="group" aria-label="Turn angle">
+      <button data-turn="0" aria-pressed="false">+90°</button>
+      <button data-turn="1" aria-pressed="false">−90°</button>
+      <button data-turn="2" aria-pressed="true">+180°</button>
+      <button data-turn="3" aria-pressed="false">−180°</button>
+    </div>
+  </section>
+  <div id="cards">
+    <article>
+      <h2><span>A</span> Light knit</h2>
+      <canvas width="1000" height="490" role="img" aria-label="Light knit and fixed block in bag coordinates"></canvas>
+      <div class="stats"><div>Edge gap<strong>—</strong></div><div>Centre drift<strong>—</strong></div><div>End bare sites<strong>—</strong></div></div>
+    </article>
+    <article>
+      <h2><span>B</span> Stiffer knit</h2>
+      <canvas width="1000" height="490" role="img" aria-label="Stiffer knit and fixed block in bag coordinates"></canvas>
+      <div class="stats"><div>Edge gap<strong>—</strong></div><div>Centre drift<strong>—</strong></div><div>End bare sites<strong>—</strong></div></div>
+    </article>
+  </div>
+  <section class="player">
+    <button id="play">Replay</button>
+    <div class="track"><canvas id="chart" width="1680" height="100" aria-hidden="true"></canvas>
+      <input id="time" type="range" min="0" max="165" value="165" step="1" aria-label="Replay time">
+    </div>
+    <span id="clock">3.30 s</span>
+    <button id="reset">Reset</button>
+  </section>
+  <p id="status" role="status">Simulating eight turns on this device…</p>
+  <details>
+    <summary>How to read the replay</summary>
+    <p>White dots mark the loose ends of each folded swatch. The plot tracks their average 3D separation across four rows, solid for A and dashed for B. The slider steps through 0.02 s frames. Use arrows, Home or End, or click a position.</p>
+    <p>The 29 × 19 × 14 cm box stays in view as gravity turns. Each 100 g swatch begins on a fixed 8 × 6 × 10 cm block. Centre drift measures movement from the initial position. Bare sites count sample rays on the final downward face of the block that miss all cloth particles. A hit can be far from the block. These proxies cannot establish fit, protection or damage.</p>
+  </details>
+  <footer>PR7 pile &amp; transport &nbsp; · &nbsp; 1.2 s turn &nbsp; · &nbsp; Grip 0.55 &nbsp; · &nbsp; No real fit or safety assessment</footer>
+</main>
+</html>
