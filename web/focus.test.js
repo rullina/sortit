@@ -108,3 +108,17 @@ test('Unmapped sightings stay in the checklist. A room can be lit independently 
   assert.ok(light(work, 'studio') > light(work, 'kitchen'))
   assert.equal(list.missing.length, 2)
 })
+
+test('A loan filed inside a room keeps the item pending without an apartment cue', () => {
+  const { pack, send, reopen } = setup()
+  pack('stand')
+  send({ kind: 'place.add', place: 'loan', type: 'person', label: 'Borrower', parent: 'studio' })
+  send({ kind: 'seen', item: 'head', place: 'loan' })
+  const { inv, work, list } = reopen()
+  assert.equal(locate(inv, 'head').place, 'loan')
+  assert.equal(usable(inv, 'head'), false)
+  assert.equal(work.size, 0)
+  assert.deepEqual(list.missing.map(m => m.item), ['head'])
+  send({ kind: 'seen', item: 'head', place: 'cab' })
+  assert.deepEqual(reopen().work.get('studio'), ['head'])
+})
