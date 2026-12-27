@@ -1,6 +1,6 @@
 // Dialogs: choosing a place, adding a thing or a place, attaching a part, and everything about the file with data.
 import { KIND, kindOf, wrongSize } from '../bags.js'
-import { html, useApp, useState, useRef, Modal, Picker, Btn, Icon } from '../ui.js'
+import { html, Licenses, useApp, useState, useRef, Modal, Picker, Btn, Icon } from '../ui.js'
 import { childrenOf, within, contents, chain } from '../../inventory/index.js'
 import { newId, readBackup } from '../store.js'
 import { parseList } from '../../capture/index.js'
@@ -108,6 +108,8 @@ export function Menu({ first = null, onClose }) {
     <${Item} icon="clock" name="Журнал" sub="Все записи по дням и квартира, какой она была" onClick=${() => { onClose(); app.startJournal() }} />
     <${Item} icon="list" name="Вставить надиктованное" sub="Длинный текст из заметок или чата" onClick=${() => { onClose(); setTimeout(() => window.dispatchEvent(new Event('sortit-notes'))) }} /><${Item} icon="pin" name="Обойти квартиру" sub="Записать, что где лежит, место за местом" onClick=${() => { onClose(); app.startRound() }} /><${Item} icon="list" name="Бирки для печати" sub="Номера на шкафы, полки, коробки и провода" onClick=${() => askLabels(app)} />
     ${app.viewer && html`<${Item} icon="sofa" name=${`Графика: ${light ? 'лёгкая' : 'полная'}`} sub=${light ? 'Тени проще, движение плавнее. Нажмите, чтобы вернуть полную' : 'Если квартира двигается рывками, включите лёгкую'} onClick=${() => { const q = light ? 'full' : 'lite'; graphics(q); app.viewer.setQuality(q); app.say(q === 'lite' ? 'Лёгкая графика включена' : 'Полная графика включена'); onClose() }} />`}
-    <${Item} icon="save" name="Копия и данные" sub="Сохранить, вернуть, начать со своими вещами, свой план" onClick=${() => setStep('data')} /></${Modal}>`
+    <${Item} icon="save" name="Копия и данные" sub="Сохранить, вернуть, начать со своими вещами, свой план" onClick=${() => setStep('data')} />
+    <${Licenses} />
+  </${Modal}>`
 }
 const backup = async app => { try { const name = `sortit-${new Date().toLocaleDateString('sv')}.json`; if (!await saveFile(name, app.store.export(photoCount() ? { photos: await packPhotos() } : undefined), 'application/json')) return app.say('Здесь файлы не скачиваются. Возьмите копию текстом.', 'bad'); if (self.claude?.use) return; app.say('Копия скачивается. Если файла нет, возьмите копию текстом.') } catch { app.say('Скачать не вышло. Возьмите копию текстом.', 'bad') } }
