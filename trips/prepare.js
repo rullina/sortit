@@ -1,9 +1,19 @@
 // What to start and when, counted backwards from the moment of leaving. Times are estimates and are named so.
 import { check, stage } from './index.js'
 import { locate } from '../inventory/index.js'
+import { plan } from '../equipment/index.js'
 
 export const TIMES = { pick: 1.5, last: 10, unplug: 3 } // minutes: one thing, the last round, one cable
 const H = 36e5, M = 6e4
+// Reserve time from the last reading. A running timer cannot confirm a new level.
+const validLevel = n => Number.isFinite(n) && n >= 0 && n <= 1
+export function chargePlan(items, gear, hoursLeft) {
+  const batteries = items.filter(i => i.power).map(({ id, power }) => {
+    const level = gear.readings.get(id)?.level
+    return { id, level: validLevel(level) ? level : null, hours: Number.isFinite(power.hours) && power.hours > 0 ? power.hours : null }
+  })
+  return plan(batteries, gear.chargers, hoursLeft)
+}
 // charge: result of equipment.plan for the needed batteries. on: ids already standing on a charger. wash: { dirty: [ids], washing: [[id, ready at]], hours }
 // two devices may be joined by a cable when they share a place or both stand in the open. One of them on a shelf says no
 export const together = (inv, a, b) => { const [p, q] = [a, b].map(id => locate(inv, id)?.place); return p === q || [p, q].every(x => inv.places.get(x)?.type === 'surface') }
@@ -15,9 +25,17 @@ export function prepare(inv, trip, { now, charge = null, on = new Set(), wash = 
   const plugged = links.filter(l => { const [a, b] = [l.from, l.to].map(p => p.split('.')[0]); return [a, b, l.id].some(id => missing.includes(id)) && together(inv, a, b) })
   const pickAt = lastAt - min(first.length * TIMES.pick), plugAt = pickAt - min(plugged.length * TIMES.unplug)
   if (charge) {
-    const jobs = charge.jobs.filter(j => j.status === 'in-time' || j.status === 'late'), idle = jobs.filter(j => !on.has(j.id) && missing.includes(j.id)), short = jobs.filter(j => j.status === 'late'), unknown = charge.jobs.filter(j => j.unknown).map(j => j.id)
-    if (idle.length) add('charge', Math.min(...idle.map(j => now + Math.max(0, leave - now - charge.ends * H) + j.start * H)), idle.map(j => j.id), { unknown: unknown.filter(id => idle.some(j => j.id === id)), short: [] })
-    if (short.length) add('short', now, short.map(j => j.id), { short: short.map(j => ({ id: j.id, reach: j.reach })), late: true })
+    const jobs = charge.jobs
+    const idle = j => !on.has(j.id) && missing.includes(j.id)
+    const start = jobs.filter(j => (j.status === 'in-time' || j.status === 'late') && idle(j))
+    const short = jobs.filter(j => j.status === 'late')
+    const verify = jobs.filter(j => j.status === 'no-charger' || j.status === 'unknown-time' || j.status === 'in-time' && !idle(j))
+    if (start.length) add('charge', Math.min(...start.map(j => now + Math.max(0, leave - now - charge.ends * H) + j.start * H)), start.map(j => j.id), { unknown: start.filter(j => j.unknown).map(j => j.id), short: [] })
+    if (short.length) add('short', now, short.map(j => j.id), { short: short.map(j => ({ id: j.id, reach: j.unknown || !validLevel(j.reach) ? null : j.reach })), late: true })
+    if (verify.length) add('verify', now, verify.map(j => j.id), {
+      jobs: verify.map(({ id, status, unknown }) => ({ id, status, unknown })),
+      late: verify.some(j => j.status !== 'in-time')
+    })
   }
   if (wash.dirty.length) add('wash', pickAt - wash.hours * H, wash.dirty)
   const wet = wash.washing.filter(([, at]) => at > pickAt); if (wet.length) add('wet', now, wet.map(x => x[0]), { late: true })

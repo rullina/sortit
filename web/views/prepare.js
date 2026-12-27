@@ -1,9 +1,8 @@
 // The way to the door, by the clock: what to start, until when, and what will not make it.
 import { unplug } from './setups.js'
 import { html, useApp, Icon, Btn, Modal } from '../ui.js'
-import { prepare, conflicts } from '../../trips/prepare.js'
+import { prepare, chargePlan, conflicts } from '../../trips/prepare.js'
 import { currentLeg, due } from '../../trips/index.js'
-import { levelNow, plan } from '../../equipment/index.js'
 import { cleanCount, dryAt, wearable, DRY_HOURS } from '../../care/clothes.js'
 import { clock, count, lower, things, when } from '../format.js'
 
@@ -12,12 +11,12 @@ export const isLate = (inv, trip) => m => trip.wear.has(m.item) || !!inv.items.g
 export const notClean = (app, trip, id) => { const i = app.inv.items.get(id), s = app.clothes.get(id); return wearable(i) && s && s.state !== 'clean' && cleanCount(app.clothes, i) < (trip.qty[id] || 1) ? s : null }
 export function prepFor(app, trip) {
   const { inv, gear, now } = app, leg = currentLeg(trip); if (!trip.leaveAt || leg !== trip.legs[0].id) return null
-  const need = due(trip, leg).map(id => inv.items.get(id)).filter(Boolean), power = need.filter(i => i.power?.hours), rest = Math.max(0, (Date.parse(trip.leaveAt) - now) / 36e5), not = need.map(i => [i.id, notClean(app, trip, i.id)]).filter(x => x[1])
+  const need = due(trip, leg).map(id => inv.items.get(id)).filter(Boolean), rest = Math.max(0, (Date.parse(trip.leaveAt) - now) / 36e5), not = need.map(i => [i.id, notClean(app, trip, i.id)]).filter(x => x[1])
   return prepare(inv, trip, { now, links: gear.links, late: isLate(inv, trip), on: new Set(gear.charging.keys()),
-    charge: gear.chargers.length && power.length ? plan(power.map(i => ({ id: i.id, hours: i.power.hours, level: levelNow(gear, i, now) })), gear.chargers, rest) : null,
+    charge: chargePlan(need.filter(i => !trip.settled.has(i.id)), gear, rest),
     wash: { dirty: not.filter(x => x[1].state === 'worn').map(x => x[0]), washing: not.filter(x => x[1].state === 'wash').map(([id, s]) => [id, dryAt(s)]), hours: DRY_HOURS.wash + DRY_HOURS.dry } })
 }
-const TITLES = { charge: 'Поставить на зарядку', short: 'Не зарядится полностью', wash: 'Постирать и высушить', wet: 'Может не высохнуть', unplug: 'Отсоединить провода', pick: 'Собрать по комнатам', last: 'Взять в последний момент' }
+const TITLES = { charge: 'Поставить на зарядку', short: 'На зарядку может не хватить времени', verify: 'Проверить заряд', wash: 'Постирать и высушить', wet: 'Может не высохнуть', unplug: 'Отсоединить провода', pick: 'Собрать по комнатам', last: 'Взять в последний момент' }
 const title = s => s.id === 'wash' && s.late ? 'Не успеет высохнуть' : TITLES[s.id]
 const until = (s, now) => s.id === 'short' || s.id === 'wet' || s.id === 'wash' && s.late ? '' : s.by <= now ? 'пора' : `до ${new Date(s.by).toDateString() === new Date(now).toDateString() ? clock(s.by) : when(s.by, now)}`
 
@@ -30,9 +29,13 @@ function Schedule({ id, onClose }) {
   const app = useApp(), { inv, now } = app, trip = app.trips.get(id), p = trip && prepFor(app, trip), name = i => inv.items.get(i)?.label || i
   if (!p) return html`<${Modal} title="План по времени" onClose=${onClose}><p class="muted">Этот выезд уже начался или у него нет времени.</p></${Modal}>`
   const mark = (s, state, text) => app.send(s.items.map(item => ({ kind: 'cloth.set', item, state })), text), back = trip.need, spare = [...inv.items.values()].filter(i => !i.retired && ['charger', 'bank'].includes(i.look) && !back.includes(i.id)).slice(0, 2)
+  const wires = () => { onClose(); app.go('wires') }
+  const verify = { 'no-charger': 'не указано подходящее зарядное место', 'unknown-time': 'время зарядки неизвестно', 'in-time': 'проверьте показание перед выездом' }
+  const backup = () => html`<small>Если берёте запасную зарядку, проверьте совместимость.</small>${spare.length > 0 && html`<div class="choice">${spare.map(i => html`<${Btn} class="small" icon="plus" onClick=${() => app.send([{ kind: 'trip.need', trip: id, item: i.id }], `${i.label}: в списке поездки`)}>Взять: ${lower(i.label)}</${Btn}>`)}</div>`}`
   const body = s => ({
-    charge: () => html`<small>${s.items.map(name).join(', ')}.${s.unknown.length ? ` Заряд неизвестен: ${s.unknown.map(name).join(', ')}, считаю с нуля.` : ''}</small><div class="choice"><${Btn} class="small" icon="bolt" onClick=${() => app.send(s.items.map(item => ({ kind: 'charge.start', item })), `На зарядке: ${s.items.map(name).join(', ')}`)}>Поставлено</${Btn}><${Btn} class="small" kind="ghost" onClick=${() => { onClose(); app.go('wires') }}>Что за чем</${Btn}></div>`,
-    short: () => html`<small>${s.short.map(x => `${name(x.id)}: к выезду около ${Math.round(x.reach * 100)}%`).join('. ')}.</small>${spare.length ? html`<div class="choice">${spare.map(i => html`<${Btn} class="small" icon="plus" onClick=${() => app.send([{ kind: 'trip.need', trip: id, item: i.id }], `${i.label}: в списке поездки`)}>Взять: ${lower(i.label)}</${Btn}>`)}</div>` : back.some(i => ['charger', 'bank'].includes(inv.items.get(i)?.look)) ? html`<small>Зарядка уже в списке, можно дозарядить в дороге.</small>` : ''}`,
+    charge: () => html`<small>${s.items.map(name).join(', ')}.${s.unknown.length ? ` Заряд неизвестен: ${s.unknown.map(name).join(', ')}. В плане заложен полный цикл.` : ''} Проверьте совместимость.</small><div class="choice"><${Btn} class="small" icon="bolt" onClick=${() => app.send(s.items.map(item => ({ kind: 'charge.start', item })), `На зарядке: ${s.items.map(name).join(', ')}`)}>Поставлено</${Btn}><${Btn} class="small" kind="ghost" onClick=${wires}>Что за чем</${Btn}></div>`,
+    short: () => html`<small>${s.short.map(x => `${name(x.id)}: ${x.reach == null ? 'заряд неизвестен' : `по последнему замеру к выезду около ${Math.floor(x.reach * 100)}%`}`).join('. ')}.</small><div class="choice"><${Btn} class="small" kind="ghost" onClick=${wires}>Уточнить заряд</${Btn}></div>${backup()}`,
+    verify: () => html`<small>${s.jobs.map(j => `${name(j.id)}: ${j.unknown ? 'заряд неизвестен, ' : ''}${verify[j.status]}`).join('. ')}.</small><div class="choice"><${Btn} class="small" kind="ghost" onClick=${wires}>Проверить в разделе «Провода»</${Btn}></div>${s.late && !p.steps.some(step => step.id === 'short') && backup()}`,
     wash: () => html`<small>${s.items.map(name).join(', ')}. Стирка и сушка вместе займут примерно ${DRY_HOURS.wash + DRY_HOURS.dry} ч.${s.late ? ' Замену, если она есть, предложит список поездки.' : ''}</small><div class="choice"><${Btn} class="small" onClick=${() => mark(s, 'wash', 'Записал: стирается')}>Уже стирается</${Btn}><${Btn} class="small" kind="ghost" onClick=${() => mark(s, 'clean', 'Записал: чистое')}>Уже чистое</${Btn}></div>`,
     wet: () => html`<small>${s.items.map(name).join(', ')}. Стирка началась поздно, сушка занимает примерно ${DRY_HOURS.dry} ч.</small><div class="choice"><${Btn} class="small" onClick=${() => mark(s, 'clean', 'Записал: высохло')}>Уже сухое</${Btn}></div>`,
     unplug: () => html`<small>${s.items.map(name).join(', ')}. Эти вещи сейчас подключены. Сайт запомнит, что куда было воткнуто, и после поездки поможет собрать обратно.</small><div class="choice"><${Btn} class="small" onClick=${() => app.send(unplug(app, trip, app.gear.links.filter(l => s.items.includes(l.id))), 'Отключено. Схема запомнена')}>Отсоединено</${Btn}><${Btn} class="small" kind="ghost" onClick=${() => { onClose(); app.go('wires'); app.select({ item: s.items[0] }) }}>Показать провода</${Btn}></div>`,
