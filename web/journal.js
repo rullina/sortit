@@ -1,5 +1,5 @@
 // The log told in words: what was written down together is one entry. Nothing here changes the log.
-import { ordered } from '../inventory/index.js'
+import { empty, locate, objection, ordered, pathLabel, project } from '../inventory/index.js'
 import { SETTLE } from '../trips/index.js'
 import { STATES } from '../care/clothes.js'
 import { count, things } from './format.js'
@@ -14,9 +14,13 @@ export function names(log) { // every name that was ever given, also of what is 
 }
 const some = (list, n = 3) => list.length <= n + 1 ? list.join(', ') : `${list.slice(0, n).join(', ')} и ещё ${list.length - n}`
 export function describe(events, name, path) {
-  const by = k => events.filter(e => e.kind === k), one = k => by(k)[0], say = id => name.get(id) || 'вещь', items = l => some([...new Set(l.map(e => say(e.item)))]), at = e => path(e.place) || say(e.place); let e
+  const by = k => events.filter(e => e.kind === k), one = k => by(k)[0], say = id => name.get(id) || 'вещь', items = l => some([...new Set(l.map(e => say(e.item)))]), at = e => path(e.place, e) || say(e.place); let e
   if (e = one('trip.plan')) return `Новая поездка «${e.title}», ${things((e.need || []).length)}`
-  if (e = one('trip.depart')) return `${say(e.trip)}: ${e.leg === 'out' ? 'выезд' : e.leg === 'back' ? 'домой' : 'дальше'}, с собой ${things((e.took || []).length)}${e.without?.length ? `, без ${count(e.without.length, 'вещи', 'вещей', 'вещей')}` : ''}`
+  if (e = one('trip.depart')) {
+    const n = e.without?.length, leg = e.leg === 'out' ? 'выезд' : e.leg === 'back' ? 'домой' : 'дальше'
+    const omitted = !n ? '' : e.leg === 'out' ? `, без ${count(n, 'вещи', 'вещей', 'вещей')}` : `, не проверено: ${things(n)}`
+    return `${say(e.trip)}: ${leg}, с собой ${things((e.took || []).length)}${omitted}`
+  }
   if (e = one('trip.home')) return `${say(e.trip)}: дома`
   if (e = one('trip.close')) return `${say(e.trip)}: закрыта`
   if (e = one('trip.look')) return `${SPOTS.find(s => s.id === e.spot)?.label || 'Место'}: ${e.on === false ? 'посмотреть ещё раз' : 'осмотрено'}`
@@ -28,11 +32,11 @@ export function describe(events, name, path) {
   if (one('furn.edit')) return `Расстановка: ${some([...new Set(by('furn.edit').map(x => say(x.furn)))])}`
   if (one('finish.set')) return 'Новая отделка стен или пола'
   if (e = one('item.add')) return `Новые вещи: ${items(by('item.add'))}`
-  if (e = one('place.add')) return by('place.add').every(x => x.type === 'person') && one('seen') ? `${say(one('seen').item)}: ${say(e.place)}` : `Новое место: ${some(by('place.add').map(x => say(x.place)))}`
+  if (e = one('place.add')) return by('place.add').every(x => x.type === 'person') && one('seen') ? `${say(one('seen').item)}: ${e.label || say(e.place)}` : `Новое место: ${some(by('place.add').map(x => x.label || say(x.place)))}`
   if (e = one('cloth.set')) return `${items(by('cloth.set'))}: ${e.state === 'clean' ? 'чистое' : STATES[e.state]}`
   if (one('link.add')) return `Подключено: ${some(by('link.add').map(x => say(x.link)))}`
   if (one('link.cut')) return `Отключено: ${some(by('link.cut').map(x => say(x.link)))}`
-  if (e = one('zone.checked')) return `Проверено место: ${path(e.zone) || say(e.zone)}`
+  if (e = one('zone.checked')) return `Проверено место: ${path(e.zone, e) || say(e.zone)}`
   if (one('care.done')) return `Сделано: ${some(by('care.done').map(x => say(x.task)))}`
   if (e = one('charge.start') || one('charge.stop')) return `${items(by(e.kind))}: ${e.kind === 'charge.start' ? 'на зарядке' : 'снято с зарядки'}`
   if (e = one('charge.reading')) return `${say(e.item)}: ${Math.round(e.level * 100)}%`
@@ -48,9 +52,49 @@ export function describe(events, name, path) {
   const rest = { 'item.edit': 'карточка изменена', 'place.edit': 'место изменено', 'place.move': 'место переставлено', 'place.retire': 'места больше нет', 'link.edit': 'подключение изменено', 'kit.save': 'набор сохранён', 'outfit.save': 'образ сохранён', 'outfit.drop': 'образ убран', 'setup.drop': 'схема забыта', 'care.task': 'новое дело', 'care.edit': 'дело изменено', 'care.drop': 'дело убрано', 'shoot.save': 'план съёмки', 'shoot.drop': 'план съёмки убран', 'variant.save': 'вариант квартиры сохранён', 'variant.name': 'вариант квартиры назван', 'variant.drop': 'вариант квартиры удалён', 'charger.set': 'зарядные места', 'device.set': 'модель записана' }
   e = events[0]; const id = e.item || e.link || e.place || e.trip || e.outfit || e.kit || e.setup || e.task || e.shoot || e.variant || e.charger || e.device; return `${name.get(id) || ''}: ${rest[e.kind] || (String(e.kind).startsWith('trip.') ? 'поездка изменена' : 'запись')}`.replace(/^: ./, m => m[2].toUpperCase())
 }
+const placeName = (state, id) => state.places.get(id)?.type === 'person' ? state.places.get(id).label : pathLabel(state, id)
+export function spot(state, id) {
+  const l = locate(state, id)
+  return l?.place ? placeName(state, l.place) || 'место, которого больше нет' : 'неизвестно'
+}
+
+// Resolve place labels in event order. Never use today's hierarchy for an earlier report.
+function recordedPlaces(log, list, gone) {
+  const state = empty(), paths = new Map(), seen = new Set()
+  // A correction can restore contents and invalidate retirement. Ask W02 once if needed.
+  const lastAdd = new Map()
+  for (const { e } of list) if (e.kind === 'place.add' && !gone.has(e.id)) lastAdd.set(e.place, e)
+  let current
+  for (const { e } of list) {
+    if (seen.has(e.id)) continue
+    seen.add(e.id)
+    if (e.kind === 'seen' || e.kind === 'packed' || e.kind === 'zone.checked') {
+      paths.set(e.id, placeName(state, e.zone || e.place))
+      continue
+    }
+    if (!e.kind.startsWith('place.') || gone.has(e.id) || objection(state, e)) continue
+    const place = state.places.get(e.place)
+    if (e.kind === 'place.add') {
+      if (lastAdd.get(e.place) === e) lastAdd.delete(e.place)
+      state.places.set(e.place, { id: e.place, parent: e.parent, label: e.label, type: e.type })
+    }
+    if (e.kind === 'place.move') place.parent = e.to
+    if (e.kind === 'place.edit') {
+      if (e.label !== undefined) place.label = e.label
+      if (e.type !== undefined) place.type = e.type
+    }
+    if (e.kind === 'place.retire') {
+      const reused = lastAdd.has(e.place)
+      if (reused || !(current ||= project(log)).places.has(e.place)) state.places.delete(e.place)
+    }
+  }
+  return paths
+}
+
 // newest first. t is when it happened, wrote is when it was written down
-export function entries(log, path) {
+export function entries(log) {
   const gone = new Set(log.filter(e => e.kind === 'void').map(e => e.of)), name = names(log), out = [], list = ordered(log).filter(x => x.e.kind !== 'void'), first = list.find(x => x.e.source === 'example')?.t
+  const paths = recordedPlaces(log, list, gone)
   const last = new Map() // entry by the moment of writing: events of one action may lie apart when they speak about different times
   for (const { e, t } of list) {
     const w = e.received ? Date.parse(e.received) : null, seeded = e.source === 'example' && t === first, key = seeded ? 'start' : e.source === 'example' ? `${t}|${e.kind}|${e.trip || e.task || e.outfit || e.kit || e.link || ''}` : w; let g = key == null ? null : last.get(key) || (typeof key === 'number' ? last.get(key - 1) || last.get(key - 2) : null)
@@ -58,7 +102,7 @@ export function entries(log, path) {
     if (!g) { g = { id: e.id, t, wrote: w, events: [], gone: gone.has(e.id), start: seeded }; out.push(g) }
     if (key != null) last.set(key, g); g.events.push(e); if (t > g.t && !seeded) g.t = t
   }
-  for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, path); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind)) }
+  for (const g of out) { const k = g.events[0].kind; g.text = g.start ? `Пример: ${things(g.events.filter(e => e.kind === 'item.add').length)} и места для них` : describe(g.events, name, (_, e) => paths.get(e.id)); g.icon = ICON[g.events.some(e => e.kind.startsWith('trip.')) ? 'trip' : k] || ICON[k.split('.')[0]] || 'edit'; g.said = g.events.find(e => e.utterance)?.utterance || null; g.items = [...new Set(g.events.map(e => e.item).filter(Boolean))]; g.late = g.wrote != null && g.wrote - Date.parse(g.t) > 6e5; g.loose = !g.gone && !g.start && g.events.every(e => LOOSE.has(e.kind)) }
   return out.sort((a, b) => a.t < b.t ? 1 : a.t > b.t ? -1 : 0)
 }
 export const until = (log, t) => { const ok = new Set(ordered(log).filter(x => x.t <= t).map(x => x.e.id)); return log.filter(e => e.kind === 'void' || ok.has(e.id)) } // a later correction holds for the past too

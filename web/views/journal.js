@@ -1,21 +1,20 @@
 // The journal: every record in plain words, and the home as it was at that moment.
 import { html, useApp, useEffect, useMemo, useState, Btn, Icon, Empty } from '../ui.js'
 import { Panel } from './cards.js'
-import { entries, until } from '../journal.js'
-import { locate, project } from '../../inventory/index.js'
+import { entries, spot, until } from '../journal.js'
+import { project } from '../../inventory/index.js'
 import { clock, count, when } from '../format.js'
 
 const day = t => new Date(t).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })
 export function Journal({ onDone }) {
   const app = useApp(), { inv, store, viewer, now } = app, [q, setQ] = useState(''), [max, setMax] = useState(60), [pick, setPick] = useState(null), [play, setPlay] = useState(false), [sure, setSure] = useState(false)
-  const all = useMemo(() => entries(store.log, app.path), [store.log]), norm = s => s.toLowerCase().replaceAll('ё', 'е'), list = q.trim() ? all.filter(g => norm(`${g.text} ${g.said || ''} ${g.items.map(i => inv.items.get(i)?.label).join(' ')}`).includes(norm(q.trim()))) : all, k = pick ? all.findIndex(g => g.id === pick) : -1, cur = all[k] || null
+  const all = useMemo(() => entries(store.log), [store.log]), norm = s => s.toLowerCase().replaceAll('ё', 'е'), list = q.trim() ? all.filter(g => norm(`${g.text} ${g.said || ''} ${g.items.map(i => inv.items.get(i)?.label).join(' ')}`).includes(norm(q.trim()))) : all, k = pick ? all.findIndex(g => g.id === pick) : -1, cur = all[k] || null
   const then = useMemo(() => cur ? project(until(store.log, cur.t)) : null, [cur?.t, store.log])
   useEffect(() => { app.setPast(cur ? cur.t : null) }, [cur?.t]); useEffect(() => () => { app.setPast(null); app.setTags([]); viewer && viewer.focus({ all: true }) }, [viewer])
   useEffect(() => { viewer && viewer.setLights(() => 0.85); app.setTags(cur ? cur.items.slice(0, 6).filter(i => then.items.has(i)).map(i => ({ key: 'j-' + i, at: v => v.at.item(i), body: html`<div class="end" style="transform:translate(-50%,-150%)">${inv.items.get(i)?.label || ''}</div>` })) : []) }, [viewer, cur?.id, then])
   const go = i => { setSure(false); const g = all[i]; setPick(g ? g.id : null); if (g) setTimeout(() => document.querySelector('.entry[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }), 40) }
   useEffect(() => { if (!play) return; if (k <= 0) { if (k === 0) setTimeout(() => setPlay(false), 900); else go(Math.min(all.length - 1, 24)); if (k === 0) return } const t = setTimeout(() => go(k - 1), 1100); return () => clearTimeout(t) }, [play, k])
   const drop = () => { if (!sure) return setSure(true); setSure(false); if (app.send(cur.events.map(e => ({ kind: 'void', of: e.id })), 'Эта запись больше не считается')) setPick(null) }
-  const spot = (state, id) => { const l = locate(state, id); return l?.place ? app.path(l.place, 2) || app.path(l.place) || 'место, которого больше нет' : 'неизвестно' }
   const diff = then ? [...inv.items.values()].filter(i => !i.retired || then.items.has(i.id) && !then.items.get(i.id).retired).map(i => ({ i, was: then.items.has(i.id) && !then.items.get(i.id).retired ? spot(then, i.id) : null, is: i.retired ? null : spot(inv, i.id) })).filter(d => d.was !== d.is) : []
   let last = ''
   return html`<${Panel} side="l" label="Журнал" foot=${html`<div class="bar"><${Btn} class="grow" icon=${play ? 'pause' : 'play'} disabled=${all.length < 2} onClick=${() => { if (!play && k <= 0) go(Math.min(all.length - 1, 24)); setPlay(!play) }}>${play ? 'Пауза' : 'Проиграть'}</${Btn}><${Btn} onClick=${onDone}>Закрыть</${Btn}></div>`}>
