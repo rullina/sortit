@@ -92,3 +92,34 @@ claude-comment{--claude-height:46px;--claude-radius:16px;--claude-color:var(--in
 .chips.four{flex-wrap:nowrap;gap:4px}.chips.four button{flex:auto;padding:0 8px;font-size:12.5px;white-space:nowrap}
 details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summary{cursor:pointer;color:var(--mute);font-weight:650}details.more>*+*{margin-top:12px}
 .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.sides figure{margin:0;display:grid;gap:10px;align-content:start}.sides figure>div{min-height:170px;border-radius:14px;background:var(--soft);display:grid;place-items:center;overflow:hidden}.sides img{width:100%;display:block}.sides figcaption{display:grid;gap:4px;justify-items:start}.sides small{display:block}
+
+/* Personal inventory uses the same panels, controls and light as the room. */
+[data-personal] .top{gap:10px}
+[data-personal] .top .tabs button{padding:0 10px}
+[data-personal] .command{max-width:500px}
+[data-personal] .add-thing{flex:none}
+[data-personal] .next{display:none}
+[data-personal] .top .iconbtn{flex:none;margin-left:auto}
+[data-personal] .panel.r:has(.personal-intro){bottom:auto;max-height:calc(100% - 94px)}
+.personal-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.personal-heading h2{font-size:22px}
+.personal-intro,.pricecard,.personal-list{display:grid;gap:12px;overflow-wrap:anywhere}
+.personal-list{gap:18px}
+.personal-intro,.pricecard{border-radius:16px;padding:16px;background:linear-gradient(120deg,#343c65bb,#242848c9);border:1px solid var(--line)}
+.personal-intro strong{font-size:29px;line-height:1.18;letter-spacing:-.04em}
+.pricecard{gap:4px}
+.pricecard b{font-size:20px}
+.personal-list .bar select{width:124px}
+.personal-list .line b:last-child{text-align:right}
+.personal-list progress{width:100%;height:7px;accent-color:var(--amber)}
+.personal-list .personal-heading>b{white-space:nowrap}
+.intake .bar .note{width:100%}
+.intake .more .bar{align-items:center}
+.intake .bar .grow{flex:1;width:auto}
+[data-personal] .modal a.btn{text-decoration:none}
+
+.solar summary,.solar a{color:var(--amber)!important}
+.solar input[type=range]{accent-color:var(--amber);width:100%}
+.solar .two{grid-template-columns:1.15fr 1fr}
+.solar .two input,.solar .two select{padding:0 6px}
+[data-personal] .panel.l:not(.wide):has(.sec:only-child){bottom:auto;max-height:calc(100% - 100px)}

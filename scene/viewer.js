@@ -408,6 +408,32 @@ export function createViewer(host, options = {}) {
   setTimeout(() => { if (dead) return; renderer.setRenderTarget(base); const wait = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); wait.then(show, show); setTimeout(show, 6000) }); raf = requestAnimationFrame(tick)
   const screen = p => { const q = p.clone().project(lens()); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
   return {
+    showPatches(entries) {
+      const old = scene.getObjectByName('sun-study')
+      if (old) {
+        scene.remove(old)
+        for (const mesh of old.children) { mesh.geometry.dispose(); mesh.material.dispose() }
+      }
+      const group = new THREE.Group()
+      group.name = 'sun-study'
+      for (const {id,patches} of entries) {
+        const room = layout.rooms.find(r => r.id === id)
+        if (!room) continue
+        const [a,b,c,d] = room.rects[0]
+        for (const patch of patches) {
+          const shape = new THREE.Shape(patch.map(([x,y]) => new THREE.Vector2(a+x*(c-a),b+y*(d-b))))
+          const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({
+            color:'#ffce68',transparent:true,opacity:0.84,side:THREE.DoubleSide,depthWrite:false,toneMapped:false
+          }))
+          mesh.rotation.x = Math.PI/2
+          mesh.position.y = 0.012
+          mesh.raycast = () => {}
+          group.add(mesh)
+        }
+      }
+      if (entries.length) scene.add(group)
+      touch()
+    },
     canvas, soft, layout, setThings, setLights, setRoute, setCables, zoom, roomOf, hasSlot: id => slots.has(id), highlight: w => { lastMark = w; return highlight(w) },
     focus: (w, fast) => { moved = false; focus(w, fast) }, setInset: v => { inset = v; view(); if (!moved) focus(last, true) },
     setMode: m => { mode = m; controls.enableRotate = m !== 'top'; moved = false; focus(last) }, get mode() { return mode },

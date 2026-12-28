@@ -38,16 +38,21 @@ function card(data) {
 function list(state) {
   return [...state.items.values()].reverse().map(item => {
     const place = state.places.get(locate(state, item.id)?.place)?.label ?? ''
-    return { ...item, place, year: item.purchased.slice(0, 4) }
+    return { ...item, ...(item.sizeMm && {sizeMm:[item.sizeMm[0],item.sizeMm[2],item.sizeMm[1]]}), count: item.count ?? 1, traits: item.traits || [], place, year: (item.purchased || '').slice(0, 4) }
   })
 }
 
-export function openLedger(path) {
+export function openLedger(path, base = []) {
   const db = new DatabaseSync(path)
   db.exec('PRAGMA busy_timeout=4000; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS ledger(seq INTEGER PRIMARY KEY, body TEXT NOT NULL)')
   const all = db.prepare('SELECT body FROM ledger ORDER BY seq')
   const insert = db.prepare('INSERT INTO ledger(body) VALUES(?)')
-  const log = () => all.all().map(row => JSON.parse(row.body))
+  const log = () => [...base, ...all.all().map(row => {
+    const e = JSON.parse(row.body)
+    // The original card API takes W,H,D. Scene and packing events use W,D,H.
+    if (!e.received && e.sizeMm && e.sizeSource !== undefined) e.sizeMm = [e.sizeMm[0],e.sizeMm[2],e.sizeMm[1]]
+    return e
+  })]
   function read(events = log()) {
     return { revision: events.length, rows: list(project(events)) }
   }
@@ -56,9 +61,33 @@ export function openLedger(path) {
     try {
       const events = log()
       check(cmd?.revision === events.length, 'Список изменился. Сверьте данные с новой версией в другой вкладке.', 409)
+      if (cmd.action === 'append') {
+        const batch = cmd.events
+        check(Array.isArray(batch) && batch.length && batch.length <= 1000, 'Проверьте размер записи.')
+        const protectedIds = new Set(base.map(e => e.id))
+        for (const e of batch) {
+          check(typeof e?.id === 'string' && e.id && typeof e.kind === 'string' &&
+            Number.isFinite(Date.parse(e.received)) && !protectedIds.has(e.of), 'Некорректная запись.')
+          if (e.kind === 'item.add' || e.kind === 'item.edit') {
+            for (const field of ['purchaseKop', 'valueKop']) {
+              const v = e[field]
+              check(v == null || (Number.isSafeInteger(v) && v >= 0), 'Проверьте сумму.')
+            }
+            if (e.purchased != null) datePart(e.purchased)
+            if (e.traits != null) card({ label: 'item', traits: e.traits, modelUrl: e.modelUrl, productUrl: e.productUrl })
+          }
+        }
+        const result = appendAll(events, batch)
+        check(result.receipts.every(r => r.status === 'accepted'), 'Действие отклонено. Сверьте записи.')
+        const rows = list(project(result.events)).filter(r => !r.retired)
+        for (const key of ['purchaseKop','valueKop']) stats(rows, key, 'place')
+        for (const e of batch) insert.run(JSON.stringify(e))
+        db.exec('COMMIT')
+        return { revision: result.events.length }
+      }
       const state = project(events), item = cmd.id || randomUUID(), prev = state.items.get(item)
       check(cmd.id === undefined || prev, 'Карточка не найдена.')
-      const at = new Date(Math.max(Date.now(), events.length ? Date.parse(events.at(-1).at) : 0)).toISOString()
+      const at = new Date(Math.max(Date.now(), events.length ? (Date.parse(events.at(-1).at || events.at(-1).received) || 0) : 0)).toISOString()
       const batch = []
       const push = e => batch.push({ id: randomUUID(), at, ...e })
       if (cmd.action === 'archive') {
@@ -70,9 +99,9 @@ export function openLedger(path) {
       } else {
         check(cmd.action === 'save' && cmd.data && !prev?.retired, 'Проверьте действие с карточкой.')
         // A partial edit must preserve all omitted fields, including the last sighting.
-        const next = card({ ...prev, ...cmd.data })
+        const next = card({ ...prev, ...(prev?.sizeMm && {sizeMm:[prev.sizeMm[0],prev.sizeMm[2],prev.sizeMm[1]]}), ...cmd.data })
         if (!prev && !cmd.allowDuplicate)
-          check(![...state.items.values()].some(i => !i.retired && fold(i.label) === fold(next.label) && fold(i.model) === fold(next.model)),
+          check(![...state.items.values()].some(i => !i.retired && fold(i.label) === fold(next.label) && fold(i.model || '') === fold(next.model)),
             'Похожая вещь уже есть. Добавить ещё одну отдельную карточку?', 422)
         next.valuedAt = next.valueKop === null ? null : next.valueKop === prev?.valueKop ? prev.valuedAt : at
         push({ kind: prev ? 'item.edit' : 'item.add', item, ...next })
@@ -92,7 +121,8 @@ export function openLedger(path) {
           }
         }
       }
-      const result = appendAll(events, batch)
+      const normalized = batch.map(e => e.sizeMm ? {...e,sizeMm:[e.sizeMm[0],e.sizeMm[2],e.sizeMm[1]]} : e)
+      const result = appendAll(events, normalized)
       check(result.receipts.every(r => r.status === 'accepted'), 'Не удалось записать все изменения.')
       const view = read(result.events)
       for (const key of ['purchaseKop', 'valueKop']) stats(view.rows.filter(r => !r.retired), key, 'place')
@@ -104,5 +134,5 @@ export function openLedger(path) {
       throw error
     }
   }
-  return { read, write, db, close: () => db.close() }
+  return { log, read, write, db, close: () => db.close() }
 }

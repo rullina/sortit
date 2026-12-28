@@ -95,3 +95,26 @@ test('loopback API denies foreign origins and returns a reopenable SQLite backup
   const restored = openLedger(path)
   try { assert.deepEqual(restored.read(),await (await get('/api')).json()) } finally { restored.close() }
 })
+
+test('app and card API share one history, including legacy dimension order', t => {
+  const store = openLedger(':memory:', [{kind:'place.add',id:'seed',place:'home',label:'Дом',at:'2000-01-01T00:00:00Z'}])
+  t.after(store.close)
+  const item = store.write({action:'save',revision:1,data:{label:'Прибор',sizeMm:[111,222,333],purchaseKop:0}}).changed
+  assert.deepEqual(store.log().at(-1).sizeMm,[111,333,222])
+  const events = [{kind:'item.edit',item,received:new Date().toISOString(),id:'e',sizeMm:[15,25,35]}]
+  assert.deepEqual(store.write({action:'append',revision:2,events}),{revision:3})
+  assert.throws(()=>store.write({action:'append',revision:2,events}),{status:409})
+  const row = store.read().rows[0]
+  assert.deepEqual(row.sizeMm,[15,35,25])
+  assert.equal(row.purchaseKop,0)
+  const edited = store.write({action:'save',revision:3,id:item,data:{note:'OK'}})
+  assert.deepEqual(edited.rows[0].sizeMm, row.sizeMm)
+  assert.deepEqual(store.read().rows[0].sizeMm, row.sizeMm)
+})
+test('reject an incomplete app transaction without leaking the first item', t => {
+  const s = setup(t)
+  const received = new Date().toISOString()
+  const events = [{kind:'item.add',label:'Тест',item:'i',id:'a',received},{kind:'seen',place:'unknown',item:'i',id:'b',received}]
+  assert.throws(()=>s.write({action:'append',revision:0,events}))
+  assert.deepEqual(s.read(),{rows:[],revision:0})
+})

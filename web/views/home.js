@@ -1,5 +1,7 @@
 // The home itself. Lamps show where you are looking, the right side says what deserves attention.
 import { html, useApp, useEffect, useState, Icon, Btn, Section, Empty, More } from '../ui.js'
+import { SunStudy } from './sun.js'
+import { rub, stats } from '../valuation.js'
 import { Panel, ItemCard, PlaceCard, ItemRow } from './cards.js'
 import { contents, childrenOf, locate, partsOf, within } from '../../inventory/index.js'
 import { check, currentLeg, stage } from '../../trips/index.js'
@@ -19,7 +21,7 @@ export function HomeView() {
 function Rooms({ room }) {
   const app = useApp(), { inv, layout, sel } = app, at = sel.place || (sel.item && locate(inv, sel.item)?.place)
   const Place = (p, depth) => { const n = contents(inv, p.id, true).length, kids = childrenOf(inv, p.id), open = at && within(inv, at, p.id) && kids.length; return html`<button key=${p.id} class=${`row ${sel.place === p.id ? 'on' : ''}`} style=${`min-height:36px;padding-left:${14 + depth * 16}px`} onClick=${() => app.select({ place: p.id }, true)}><${Icon} n=${p.type === 'bag' ? 'bag' : p.type === 'box' ? 'box' : 'pin'} s=${15} /><span>${p.label}</span><span class="n">${n || ''}</span></button>${open ? kids.map(k => Place(k, depth + 1)) : ''}` }
-  return html`<${Panel} side="l" label="Комнаты"><${Section} title="Комнаты" aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
+  return html`<${Panel} side="l" label="Комнаты"><${Section} title=${app.home.personal && !layout.daylight ? "Комнаты · пример" : "Комнаты"} aside=${html`<button class="link" onClick=${() => app.editPlace(null, sel.place || room || layout.rooms[0].id)}>Добавить место</button>`}>
     ${layout.rooms.map(r => { const n = contents(inv, r.id, true).length, open = room === r.id; return html`<div key=${r.id}><button class=${`row ${sel.room === r.id ? 'on' : ''}`} aria-expanded=${open} onClick=${() => open && sel.room ? (app.select({}), app.viewer?.focus({ all: true })) : app.select({ room: r.id }, true)}><span class=${`dot ${!room || open ? 'lit' : ''}`}></span><span><b>${inv.places.get(r.id)?.label || r.label}</b></span><span class="n">${n || ''}</span></button>${open && childrenOf(inv, r.id).map(p => Place(p, 0))}</div>` })}</${Section}></${Panel}>`
 }
 const HIDE = 'sortit.start.hidden', hidden = () => { try { return !!localStorage.getItem(HIDE) } catch { return false } }
@@ -34,6 +36,18 @@ function Overview() {
   const app = useApp(), { inv, trip, gear, now } = app, live = [...inv.items.values()].filter(i => !i.retired), away = strays(inv, p => inv.places.get(p)?.type === 'person' || trip && trip.bag && within(inv, p, trip.bag)), st = trip && stage(trip), c = trip && !trip.home && currentLeg(trip) ? check(inv, trip) : null
   const apart = live.filter(i => i.critical && i.fits && inv.items.get(i.fits) && !inv.items.get(i.fits).retired && !locate(inv, i.id)?.attached && locate(inv, i.id)?.place !== locate(inv, i.fits)?.place), doubts = live.filter(i => locate(inv, i.id)?.doubt), old = live.filter(i => { const l = locate(inv, i.id); return !l || !l.at || now - new Date(l.at) > 14 * 864e5 })
   const low = trip && c ? trip.need.filter(id => inv.items.get(id)?.power && ['low', 'partial'].includes(powerState(gear.readings.get(id))) && !gear.charging.has(id)) : []
+  if (app.home.personal && !trip) {
+    const total = stats(live.map(i=>({...i,count:i.count??1})), 'purchaseKop','category')
+    return html`<${Panel} label="Обзор"><div class="personal-intro">
+      <button class="personal-heading" onClick=${()=>app.showThings(null)}><h2>Мои вещи</h2><${Icon} n="right" /></button>
+      ${live.length ? html`<strong>${total.priced ? rub(total.total) : things(total.units)}</strong>
+        <small>${total.priced ? 'Сумма покупок · с ценой '+total.priced+' из '+live.length : 'Всего в списке'}</small>` :
+        html`<p>Добавьте первую вещь. Для начала хватит названия.</p>`}
+    </div>
+    ${!!live.length && html`<${Section} title="Недавно добавлены">${live.slice(-5).reverse().map(i=>html`<${ItemRow} key=${i.id} id=${i.id} sub=${app.path(locate(inv,i.id)?.place) || 'Место не указано'} />`)}</${Section}>`}
+    <button class="link" onClick=${app.startJournal}>Журнал изменений</button>
+    ${app.layout.daylight ? html`<small>${app.layout.caption}<br/>По плану квартиры · без расстановки мебели</small><${SunStudy} />` : html`<small>План квартиры для примера. В списке только ваши вещи.</small>`}</${Panel}>`
+  }
   return html`<${Panel} label="Обзор">
     <${Back} /><${Start} /><div class="stats"><button onClick=${() => app.showThings(null)}><strong>${live.length}</strong><small>${things(live.length).replace(/^\d+ /, '')}</small></button><button onClick=${() => app.showThings('away')}><strong>${away.length}</strong><small>не на месте</small></button><button onClick=${() => app.showThings('old')}><strong>${old.length}</strong><small>давно не видели</small></button></div>
     ${!live.length && html`<div class="note good"><b>Список пуст.</b> Напишите сверху, например «ключи лежат на столе», или <button class="link" onClick=${() => app.editItem(null)}>добавьте вещь</button>. Быстрее всего <button class="link" onClick=${app.startRound}>обойти квартиру</button> полка за полкой или вставить <button class="link" onClick=${() => app.setDialog({ type: 'list' })}>целый список</button>.</div>`}
