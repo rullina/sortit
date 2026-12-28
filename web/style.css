@@ -150,3 +150,12 @@ details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summ
 .inside-nav{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px}
 .inside-nav select{width:280px}
 .inside>small{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#0c1021bb;border-radius:16px;color:white;padding:8px 14px;pointer-events:none}
+
+.window-look{display:flex;align-items:center;justify-content:space-between;color:#b7e4ff;padding:0 5px;font-size:14px}
+.inside-hud{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:11px 15px;align-items:center;white-space:nowrap;cursor:auto;color:#f0f6ff}
+.inside-hud small{display:block;color:#c2cde5;margin-top:3px}
+.inside-credit{position:absolute;bottom:4px;right:6px;color:#eee;background:#07152b99;font-size:11px;padding:3px 7px;border-radius:7px}
+@media(max-width:700px){.inside-hud,.inside-nav{flex-wrap:wrap;width:calc(100% - 18px);justify-content:center;gap:6px}.inside-nav select{width:100%;order:-1}.inside-hud{font-size:13px}.inside-hud div{text-align:center;width:100%}.inside-hud .btn{font-size:12px;padding:6px}}
+
+.stage[aria-busy=true]::after{content:'Загружаю 3D-план…';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#151b32;padding:14px 20px;border-radius:14px;color:#d7e8ff;pointer-events:none}
+.stage[aria-busy=true]~.tag{visibility:hidden}

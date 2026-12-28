@@ -7,7 +7,8 @@ export async function openHome() {
   if (document.documentElement.hasAttribute('data-personal')) {
     const layout = await (await fetch('/layout')).json()
     const addInterior = layout.interior ? (await import('/interior.js')).addInterior : null
-    return { personal:true, layout, seed:bareSeed(layout), addInterior }
+    const yard = layout.yard ? await fetch('/yard.json').then(res=>res.ok ? res.json() : null).catch(()=>null) : null
+    return { personal:true, layout, seed:bareSeed(layout), addInterior, yard }
   }
   if (window.SORTIT_HOME) return { ...window.SORTIT_HOME, own: true }
   const file = new URLSearchParams(location.search).get('home') // ?home=home/my.json, a file next to the page that Git ignores

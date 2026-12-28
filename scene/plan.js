@@ -84,6 +84,8 @@ export const walker = layout => router(layout, fill => {
   for (const f of layout.furniture) if (isObstacle(f)) { fill(box(f), v => v < Infinity ? 5 : v, 0.18); fill(box(f), v => v < Infinity ? 40 : v) }
   for (const g of layout.gaps || []) fill(g.r, 1, 0.06)
   for (const w of layout.walls) fill(w.r, Infinity)
+  // Account for the open leaf and leave room for the smoothed route around its tip.
+  for (const d of layout.routeDoors || []) fill(d.r, Infinity, 0.16)
 })
 // a cable that nobody trips over: along the walls and behind the furniture, across the open floor only when there is no other way
 const OPEN = 7

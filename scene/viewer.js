@@ -1,6 +1,7 @@
 // W04 · The home in 3D. Draws a layout and the things in it, moves the camera, turns room lights on and off.
 // It never decides where anything is: places come from the inventory, the scene only shows them.
 import * as THREE from 'three'
+import { courtyard } from './courtyard.js'
 import { MapControls } from './vendor/MapControls.js'
 import { Kit, material, lampsOf } from './kit.js'
 import { BUILD, sizeOf } from './furniture.js'
@@ -26,6 +27,9 @@ export function createViewer(host, options = {}) {
   const soft = /swiftshader|llvmpipe|software/i.test(gpu); let lite = options.quality === 'lite', samples = options.samples ?? (soft ? 0 : lite ? 28 : 64)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = lite ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#13172c')
+  const yard = personal && options.yard ? courtyard(options.yard) : null
+  if (yard) scene.add(yard.group)
+  const basePlates = []
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 120), controls = new MapControls(camera, canvas)
   Object.assign(controls, { enableDamping: !calm, dampingFactor: 0.12, minDistance: 2.2, maxDistance: 46, maxPolarAngle: 1.36, zoomToCursor: true, screenSpacePanning: false })
   const world = new THREE.Group(), wallsG = new THREE.Group(), furnG = new THREE.Group(), thingsG = new THREE.Group(), marks = new THREE.Group(); world.add(wallsG, furnG, thingsG, marks); scene.add(world)
@@ -56,8 +60,9 @@ export function createViewer(host, options = {}) {
   // ---- ground: a pool of blue light around the house
   { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), q = g.createRadialGradient(256, 256, 30, 256, 256, 256); q.addColorStop(0, '#3a4675'); q.addColorStop(0.28, '#2b345c'); q.addColorStop(0.62, '#1b2140'); q.addColorStop(1, '#13172c'); g.fillStyle = q; g.fillRect(0, 0, 512, 512)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4.4, spanXZ * 4.4), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.3, 1.3, 1.3) })); pool.rotation.x = -Math.PI / 2; pool.position.copy(centre).setY(-0.24); scene.add(pool)
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4, spanXZ * 4), new THREE.ShadowMaterial({ opacity: 0.6, color: '#02040c' })); sh.rotation.x = -Math.PI / 2; sh.position.copy(centre).setY(-0.235); sh.receiveShadow = true; scene.add(sh) }
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4.4, spanXZ * 4.4), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.3, 1.3, 1.3) })); pool.rotation.x = -Math.PI / 2; pool.position.copy(centre).setY(-0.24); if (yard) { pool.material.transparent=true; pool.material.opacity=.36; pool.material.depthWrite=false }
+    scene.add(pool); basePlates.push(pool)
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(spanXZ * 4, spanXZ * 4), new THREE.ShadowMaterial({ opacity: 0.6, color: '#02040c' })); sh.rotation.x = -Math.PI / 2; sh.position.copy(centre).setY(-0.235); sh.receiveShadow = true; scene.add(sh); basePlates.push(sh) }
 
   // ---- floors, walls, doors
   const floors = [], tall = []; let skin = layout // the finish may change, the shape does not
@@ -81,8 +86,11 @@ export function createViewer(host, options = {}) {
       const y1 = Math.min(head, top), mid = (o.from + o.to) / 2, L = o.to - o.from, n = o.panes || 2
       const bar = (u, l, y, h, t = 0.05, m = 'white') => alongX ? k.box(l, h, t, [a + u, y, (b + d) / 2], m, { r: 0.004 }) : k.box(t, h, l, [(a + c) / 2, y, b + u], m, { r: 0.004 })
       bar(mid, L + 0.04, sill - 0.02, 0.03, th + 0.1); bar(mid, L, sill + 0.01, 0.045); if (top >= head) bar(mid, L, head - 0.045, 0.045)
-      for (let i = 0; i <= n; i++) bar(o.from + 0.022 + (L - 0.044) * i / n, 0.044, sill, y1 - sill)
-      bar(mid, L, sill, y1 - sill, 0.008, o.clear ? 'glass' : 'sky'); x = o.to
+      for (let i = 0; i <= n; i++) {
+        const t = o.divisions?.[i] ?? i / n
+        bar(o.from + 0.022 + (L - 0.044)*t, 0.044, sill, y1 - sill)
+      }
+      bar(mid, L, sill, y1 - sill, 0.008, yard ? 'pane' : o.clear ? 'glass' : 'sky'); x = o.to
     }
     put(x, len, 0, top); if (len > x) cap(x, len, top)
   }
@@ -95,7 +103,13 @@ export function createViewer(host, options = {}) {
       wallsG.add(T.cut, T.full); T.cut.visible = false; tall.push(T)
     })
     for (const d of layout.doors || []) { // hinge, closed direction, opening angle
-      const k = new Kit(), h = LOW - 0.03, w = d.w || 0.8; k.box(w, h, 0.04, [w / 2, 0.01, 0], d.mat || 'door', { r: 0.006 }); if (d.glass !== false) k.box(w - 0.2, h * 0.5, 0.046, [w / 2, h * 0.44, 0], 'frost', { r: 0.004 }); for (const z of [-1, 1]) k.cyl(0.011, 0.1, [w - 0.09, h * 0.4, z * 0.045], 'brass', { axis: 'x' })
+      const k = new Kit(), h = LOW - 0.03, w = d.w || 0.8
+      if (d.clear) {
+        k.box(w,h*.4,.04,[w/2,.01,0],d.mat)
+        for(const x of [.032,w-.032]) k.box(.064,h*.6,.04,[x,.01+h*.4,0],d.mat)
+        k.box(w,.038,.04,[w/2,h-.028,0],d.mat)
+        k.box(w-.128,h*.6-.038,.008,[w/2,.01+h*.4,0],yard?'pane':'glass')
+      } else k.box(w, h, 0.04, [w / 2, 0.01, 0], d.mat || 'door', { r: 0.006 }); if (!d.clear && d.glass !== false) k.box(w - 0.2, h * 0.5, 0.046, [w / 2, h * 0.44, 0], 'frost', { r: 0.004 }); for (const z of [-1, 1]) k.cyl(0.011, 0.1, [w - 0.09, h * 0.4, z * 0.045], 'brass', { axis: 'x' })
       const g = k.group(); g.position.set(d.at[0], 0, d.at[1]); g.rotation.y = ({ e: 0, n: 90, w: 180, s: 270 }[d.dir] + (d.open || 0)) * Math.PI / 180; wallsG.add(g); leaves.push(g)
     }
     lowG = low.group(); wallsG.add(lowG) }
@@ -121,11 +135,16 @@ export function createViewer(host, options = {}) {
     for (const s of k.slots) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ ...s, F }) }
   }
   layout.furniture.forEach(build)
+  const routeDoors=[]
   if (options.addInterior) {
     const details = new THREE.Group()
     details.name = 'interior'
     world.add(details)
     options.addInterior(THREE, details, layout, furniture, slots)
+    for (const {id,angle} of layout.routeDoors || []) {
+      const leaf=details.getObjectByName(id)
+      if (leaf) routeDoors.push({leaf,rest:leaf.rotation.y,open:angle*Math.PI/180})
+    }
   }
   function unbuild(id) {
     const F = furniture.get(id), R = rooms.get(F.room); furniture.delete(id); furnG.remove(F.group); F.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); if (R && o.isSprite) R.glows = R.glows.filter(s => s !== o) })
@@ -216,6 +235,10 @@ export function createViewer(host, options = {}) {
     touch(); return target
   }
   function setRoute(legs) {
+    if (routeDoors.length) {
+      for (const {leaf,rest,open} of routeDoors) leaf.rotation.y=legs?.length?open:rest
+      shadows()
+    }
     if (routeG) { marks.remove(routeG); routeG = null }
     if (legs && legs.length) { routeG = new THREE.Group(); const mat = new THREE.MeshBasicMaterial({ color: '#ffb454', transparent: true, opacity: 0.95 }), dot = new THREE.CapsuleGeometry(0.026, 0.09, 3, 8); dot.rotateX(Math.PI / 2)
       const pts = []; for (const leg of legs) { const c = new THREE.CatmullRomCurve3(leg.map(([x, y]) => V(x, 0.05, y))), L = c.getLength(), n = Math.max(1, Math.round(L / 0.24)); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; pts.push([c.getPointAt(t), c.getTangentAt(t)]) } }
@@ -235,13 +258,17 @@ export function createViewer(host, options = {}) {
   }
 
   // ---- a planned shoot: the person, the camera and the lights are only a drawing, the real things stay where they are
-  let inspection = null, shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
+  let inspection = null, shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.08, yard ? 480 : 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
   const plan3 = (p, y) => V(p[0], y, p[1])
   function innerWalls() { // indoors walls are full height, with a ceiling: the camera must not look over them
     const k = new Kit(), H = Math.max(TALL, ...layout.walls.map(w => w.h || 0)); skin.walls.forEach(w => { if (isLow(w)) wallPiece(k, w, H) }); for (const { r: [a, b, c, d] } of layout.gaps || []) k.box(c - a, H - 2.05, d - b, [(a + c) / 2, 2.05, (b + d) / 2], 'plaster', { r: 0 })
     const g = k.group(), c = new Kit(); layout.rooms.forEach(r => r.rects.forEach(([a, b, e, d]) => c.box(e - a + 0.24, 0.04, d - b + 0.24, [(a + e) / 2, H, (b + d) / 2], 'white', { r: 0 }))); const top = c.group(); top.traverse(o => { o.castShadow = false }); g.add(top); g.visible = false; wallsG.add(g); setEnv(0.35); return g
   }
   function dress(on) { // the home as the shooting camera sees it, and back
+    if (yard) {
+      yard.indoor(on)
+      for (const plate of basePlates) plate.visible=!on
+    }
     inner ||= innerWalls(); inner.visible = on; lowG.visible = !on; marks.visible = !on; guides.visible = !on; const c = rigs.get('cam'); if (c) c.group.visible = !on
     for (const g of leaves) g.scale.y = on ? 2.03 / (LOW - 0.03) : 1
     for (const T of tall) { const up = on ? 1 : T.up; T.full.visible = up > 0; T.cut.visible = up === 0; T.full.scale.y = Math.max(0.01, LOW / T.h + (1 - LOW / T.h) * up); for (const g of T.with) g.visible = up > 0.6 }
@@ -424,10 +451,14 @@ export function createViewer(host, options = {}) {
   let lastMark = null
   const ro = new ResizeObserver(resize); ro.observe(host); resize(); applyLights(); focus({ all: true }, true)
   // the graphics driver prepares its programs in the background, meanwhile the panels already answer; a driver that never reports back is not waited for
-  let ready = false; const show = () => { if (ready || dead) return; ready = true; dirty = true; canvas.style.opacity = 1 }; canvas.style.opacity = 0; if (!calm) canvas.style.transition = 'opacity .5s'
+  let ready = false; const show = () => { if (ready || dead) return; ready = true; dirty = true; canvas.style.opacity = 1; host.removeAttribute("aria-busy") }; host.setAttribute("aria-busy","true"); canvas.style.opacity = 0; if (!calm) canvas.style.transition = 'opacity .5s'
   setTimeout(() => { if (dead) return; renderer.setRenderTarget(base); const wait = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); wait.then(show, show); setTimeout(show, 6000) }); raf = requestAnimationFrame(tick)
   const screen = p => { const q = p.clone().project(lens()); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
   return {
+    exteriorPoses() {
+      return Object.fromEntries([...furniture].map(([id,{f}])=>[id,[...f.at,f.rot||0]]))
+    },
+    setWeather(state) { if (yard) { yard.update(state); touch() } },
     inspect(preset) {
       if (shoot || draft) return
       inspection = preset
@@ -495,7 +526,7 @@ export function createViewer(host, options = {}) {
     },
     async finish() { while (n < (samples || 0)) await new Promise(r => setTimeout(r, 30)) }, // for pictures and tests
     setQuality, stats: () => ({ gpu, n, fit, lite, pace, calls, triangles }), redraw: touch,
-    dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
+    dispose() { dead = true; yard?.dispose(); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('pointerup', onUp); controls.dispose(); renderer.dispose(); finder.remove(); canvas.remove() }
   }
 }
 let able = null // asked once: every probe would hold a graphics context, and browsers allow only a few

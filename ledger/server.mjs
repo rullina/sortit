@@ -11,7 +11,7 @@ import { openLedger } from './store.mjs'
 import { check } from './core.mjs'
 
 const mime = { '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.glb':'model/gltf-binary' }
-export function service(path, { site, base, layout, sun, outside, interior, weather } = {}) {
+export function service(path, { site, base, layout, sun, outside, interior, weather, yard } = {}) {
   const ledger = openLedger(path, base)
   const server = createServer(async (req, res) => {
     const origin = 'http://127.0.0.1:' + server.address().port
@@ -40,6 +40,7 @@ export function service(path, { site, base, layout, sun, outside, interior, weat
         res.setHeader('Content-Type', mime[extname(route)])
         return res.end(readFileSync(join(site,route)))
       }
+      if (yard && req.method === 'GET' && route === '/yard.json') return respond(yard)
       if (weather && req.method === 'GET' && route === '/weather') return respond(await weather())
       if (outside && req.method === 'GET' && route.split('?')[0] === '/outside') {
         res.setHeader('Content-Type','text/html; charset=utf-8')
@@ -98,9 +99,10 @@ export async function installed(site, path) {
   const sun = layout.daylight && readFileSync(join(profile,'sun.mjs'))
   const optional = name => existsSync(join(profile,name)) ? readFileSync(join(profile,name)) : null
   const outside = optional('outside.html'), interior = optional('interior.js')
+  const yard = JSON.parse(optional('yard.json') || 'null')
   const city = JSON.parse(optional('weather.json') || 'null')
   const weather = weatherReader(city)
-  Object.assign(layout,{outside:!!outside,interior:!!interior,weather:!!weather,utcOffset:city?.utcOffset ?? 0})
+  Object.assign(layout,{yard:!!yard,outside:!!outside,interior:!!interior,weather:!!weather,utcOffset:city?.utcOffset ?? 0})
   const origin = Date.UTC(2000,0,1)
   // Preserve IDs of pre-furniture room events. New shelves keep stable IDs across reordering.
   const base = seedEvents(bareSeed({...layout,furniture:[]}),origin)
@@ -109,7 +111,7 @@ export async function installed(site, path) {
     if (!previous.has(e.place)) base.push({...e,id:'fixture:'+e.place})
   }
   if (new Set(base.map(e=>e.place)).size !== base.length) throw Error('Duplicate place in profile')
-  return service(path, { site, base, layout, sun, outside, interior, weather })
+  return service(path, { site, base, layout, sun, outside, interior, weather, yard })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
