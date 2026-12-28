@@ -1,5 +1,6 @@
 // The whole site: one log, five views of it, one 3D home behind them.
 import { html, render, App, useState, useEffect, useMemo, useRef, Icon, Btn } from './ui.js'
+import { Inside, Outside } from './views/outside.js'
 import { PersonalEditor } from './views/personal.js'
 import { personalStorage } from './personal.js'
 import { createStore, newId, KEY } from './store.js'
@@ -40,6 +41,7 @@ const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } 
 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
+  const [lamps, setLamps] = useState(false)
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
   Object.assign(memo, { tab, sel }); useEffect(() => { status.tell = say; const off = store.subscribe(() => bump(n => n + 1)), t = setInterval(() => setNow(Date.now()), 20000), s = e => e.key === KEY + suffix && store.sync(); addEventListener('storage', s); return () => { off(); clearInterval(t); removeEventListener('storage', s) } }, [])
@@ -72,12 +74,22 @@ function Site({ home, store, suffix, was }) {
   const undo = () => { const u = store.undo(); if (u) setSel({}); say(u ? 'Отменено' : store.undoable ? 'Не удалось отменить. Сверьте записи.' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
   const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
+  useEffect(() => {
+    const follow = () => {
+      const target = location.hash.slice(1)
+      if (target !== tab && TABS.some(([id]) => id === target)) go(target)
+    }
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [tab, viewer])
   const spread = useMemo(() => variant ? { ...layout, furniture: layout.furniture.map(f => variant[f.id] ? { ...f, ...variant[f.id] } : f) } : layout, [layout, variant]), walk = useMemo(() => { let w; return (a, b) => (w ||= walker(spread))(a, b) }, [spread]), run = useMemo(() => { let r; return () => r ||= runner(spread) }, [spread])
   const roomOf = place => { for (let p = inv.places.get(place); p; p = inv.places.get(p.parent)) if (layout.rooms.some(r => r.id === p.id)) return p.id; return null }
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
+  useEffect(() => { if (personal) viewer?.setLamps(lamps) },[lamps,viewer])
   const app = {
+    lamps, setLamps, fly: params => setDialog({type:'outside',params}),
     store, aside, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, variants: options, showing: shown?.id || null, showVariant,
@@ -120,7 +132,7 @@ function Site({ home, store, suffix, was }) {
     ${draft && viewer ? html`<${Arrange} draft=${draft} />` : shoot && viewer ? html`<${Shoot} />` : round ? html`<${Round} key=${'round' + store.gen} onDone=${() => setRound(false)} />` : journal ? html`<${Journal} key=${'journal' + store.gen} onDone=${() => setJournal(false)} />` : dress ? html`<${Dress} key=${'dress' + store.gen} onDone=${() => setDress(false)} />` : html`<${View} key=${tab + store.gen} />`}
     ${!draft && !(shoot && shoot.through) && viewer && html`<${Dock} app=${app} />`}
     ${toast && html`<div class=${`toast glass ${toast.kind || ''} ${tab === 'things' ? 'wide' : ''}`} key=${toast.key} role="status">${toast.text}${toast.undo && html`<${Btn} class="small" kind="ghost" icon="undo" onClick=${undo}>Отменить</${Btn}>`}<button class="mini" aria-label="Скрыть" onClick=${() => setToast(null)}><${Icon} n="x" s=${15} /></button></div>`}
-    ${dialog && html`<${{ menu: Menu, place: PlaceDialog, item: personal ? PersonalEditor : ItemDialog, details: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
+    ${dialog && html`<${{ inside: Inside, outside: Outside, menu: Menu, place: PlaceDialog, item: personal ? PersonalEditor : ItemDialog, details: ItemDialog, list: ListDialog, spot: PlaceEditor, attach: AttachDialog, custom: Custom }[dialog.type]} ...${dialog} onClose=${() => setDialog(null)} />`}
   </${App.Provider}>`
 }
 const movePiece = (s, id, at) => { if (!at) return s.pick === id ? s : { ...s, pick: id }; const p = s.plan; return { ...s, pick: id, dirty: true, plan: id === 'subject' || id === 'cam' ? { ...p, [id]: { ...p[id], pos: at } } : { ...p, lights: p.lights.map(l => l.id === id ? { ...l, pos: at } : l) } } }

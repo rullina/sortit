@@ -17,6 +17,8 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), ease = t => t < 0.5 ? 4 * t *
 const HALTON = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }
 
 export function createViewer(host, options = {}) {
+  const personal = !!options.personal
+  let lampsEnabled = !personal
   const layout = options.layout, hooks = options, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Объёмная модель квартиры. Стрелки двигают, плюс и минус меняют масштаб'); host.append(canvas)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
@@ -34,14 +36,20 @@ export function createViewer(host, options = {}) {
   const sunLike = (color, intensity, size) => { const l = new THREE.DirectionalLight(color, intensity); l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.025; l.shadow.autoUpdate = false; const r = spanXZ * 0.78; Object.assign(l.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 60 }); l.target.position.copy(centre); scene.add(l, l.target); return l }
   const moon = sunLike('#9dbcff', 1.25, soft ? 1024 : 2048), dome = sunLike('#8ea6ff', 0, 1024)
   const MOON = V(-0.62, 1, 0.5).normalize(); moon.position.copy(centre).addScaledVector(MOON, 24); dome.position.copy(centre).addScaledVector(V(0, 1, 0.01), 24)
+  if (personal) {
+    hemi.color.set('#f9fbff')
+    hemi.groundColor.set('#dfdfdb')
+    moon.color.set('#fffefa')
+    dome.color.set('#f9fbff')
+  }
   const rooms = new Map()
   layout.rooms.forEach((r, i) => {
     const m = middle(r), at = r.lamp || [m[0], m[1], 2.0], l = new THREE.PointLight(r.tint || '#ffbd7c', 0, r.reach || 7, 1.7)
     l.position.set(at[0], at[2], at[1]); l.castShadow = i < 8; l.shadow.mapSize.set(soft ? 256 : 512, soft ? 256 : 512); l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.camera.near = 0.08; l.shadow.autoUpdate = false; scene.add(l)
     rooms.set(r.id, { room: r, light: l, home: l.position.clone(), power: r.power ?? 15, level: 1, want: 1, glows: [] })
   })
-  const env = new THREE.Scene(); env.background = new THREE.Color('#101736')
-  for (const [c, k, p, s] of [['#ffcf96', 3, [4, 6, 3], 5], ['#7f98ff', 2.4, [-7, 4, -3], 6], ['#ffffff', 1.2, [0, 9, -5], 5]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); q.position.set(...p); q.lookAt(0, 0, 0); env.add(q) }
+  const env = new THREE.Scene(); env.background = new THREE.Color(personal ? '#60646a' : '#101736')
+  for (const [c, k, p, s] of [['#ffcf96', 3, [4, 6, 3], 5], ['#7f98ff', 2.4, [-7, 4, -3], 6], ['#ffffff', 1.2, [0, 9, -5], 5]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: new THREE.Color(personal ? '#fafafa' : c).multiplyScalar(personal ? k * 0.68 : k), side: THREE.DoubleSide })); q.position.set(...p); q.lookAt(0, 0, 0); env.add(q) }
   const pm = new THREE.PMREMGenerator(renderer), envMap = pm.fromScene(env, 0.03).texture; scene.environment = envMap; pm.dispose()
   const setEnv = k => { scene.traverse(o => { if (o.material && o.material.isMeshStandardMaterial) o.material.envMapIntensity = o.material.metalness > 0.4 ? 1.5 : k }) }
 
@@ -113,6 +121,12 @@ export function createViewer(host, options = {}) {
     for (const s of k.slots) { if (!slots.has(s.place)) slots.set(s.place, []); slots.get(s.place).push({ ...s, F }) }
   }
   layout.furniture.forEach(build)
+  if (options.addInterior) {
+    const details = new THREE.Group()
+    details.name = 'interior'
+    world.add(details)
+    options.addInterior(THREE, details, layout, furniture, slots)
+  }
   function unbuild(id) {
     const F = furniture.get(id), R = rooms.get(F.room); furniture.delete(id); furnG.remove(F.group); F.group.traverse(o => { if (o.isMesh) o.geometry.dispose(); if (R && o.isSprite) R.glows = R.glows.filter(s => s !== o) })
     for (const T of tall) T.with = T.with.filter(g => g !== F.group); for (const [p, list] of slots) { const left = list.filter(s => s.F !== F); left.length ? slots.set(p, left) : slots.delete(p) }
@@ -196,7 +210,7 @@ export function createViewer(host, options = {}) {
   let frame3 = null, target = null, routeG = null, cablesG = null, cables = []
   function highlight(what) { // { item } or { place } or null
     if (frame3) { marks.remove(frame3); frame3 = null } target = what && (what.item ? whereIs(what.item) : spotOf(what.place)); beam.visible = ring.visible = !!(target && target.exact)
-   spot.position.copy(target ? target.p : V(0, -9, 0)).add(target ? V(Math.sin(target.ry) * 0.75, 0.35, Math.cos(target.ry) * 0.75) : V(0, 0, 0)); spot.intensity = target && !target.room ? 1.5 : 0;
+   spot.position.copy(target ? target.p : V(0, -9, 0)).add(target ? V(Math.sin(target.ry) * 0.75, 0.35, Math.cos(target.ry) * 0.75) : V(0, 0, 0)); spot.intensity = lampsEnabled && target && !target.room ? 1.5 : 0;
     if (target && target.exact) { const s = target.size || 0.14; beam.position.copy(target.p).add(V(0, 1.7, 0)); ring.position.copy(target.foot || target.p).add(V(0, 0.004, 0)); ring.scale.setScalar(s) }
     else if (target && target.F) { const [w, d, h] = sizeOf(target.F.f), e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.06, h + 0.06, d + 0.06)), new THREE.LineBasicMaterial({ color: '#ffc478', transparent: true, depthTest: false })); e.position.copy(target.F.group.position).add(V(0, h / 2, 0)); e.rotation.copy(target.F.group.rotation); e.renderOrder = 5; const f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, d + 0.05), new THREE.MeshBasicMaterial({ color: '#ffb454', transparent: true, opacity: 0.1, depthWrite: false })); e.add(f); marks.add(e); frame3 = e }
     touch(); return target
@@ -221,7 +235,7 @@ export function createViewer(host, options = {}) {
   }
 
   // ---- a planned shoot: the person, the camera and the lights are only a drawing, the real things stay where they are
-  let shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
+  let inspection = null, shoot = null, through = false, inner = null, preview = null, stale = false; const eye = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 60), rigs = new Map(), guides = new THREE.Group(), finder = document.createElement('div'); finder.className = 'finder'; finder.hidden = true; host.append(finder); guides.renderOrder = 6
   const plan3 = (p, y) => V(p[0], y, p[1])
   function innerWalls() { // indoors walls are full height, with a ceiling: the camera must not look over them
     const k = new Kit(), H = Math.max(TALL, ...layout.walls.map(w => w.h || 0)); skin.walls.forEach(w => { if (isLow(w)) wallPiece(k, w, H) }); for (const { r: [a, b, c, d] } of layout.gaps || []) k.box(c - a, H - 2.05, d - b, [(a + c) / 2, 2.05, (b + d) / 2], 'plaster', { r: 0 })
@@ -331,7 +345,7 @@ export function createViewer(host, options = {}) {
 
   // ---- lights of rooms
   function setLights(levels) { for (const [id, R] of rooms) R.want = typeof levels === 'function' ? levels(id) : levels[id] ?? 0; if (calm) for (const R of rooms.values()) R.level = R.want; touch() }
-  function applyLights() { for (const [id, R] of rooms) { R.light.intensity = R.power * R.level; for (const m of lampsOf(id)) m.emissiveIntensity = m.userData.full * (0.03 + 0.97 * R.level); for (const s of R.glows) s.material.opacity = 0.85 * R.level } }
+  function applyLights() { for (const [id, R] of rooms) { R.light.intensity = lampsEnabled ? R.power * R.level : 0; for (const m of lampsOf(id)) m.emissiveIntensity = lampsEnabled ? m.userData.full * (0.03 + 0.97 * R.level) : 0; for (const s of R.glows) s.material.opacity = lampsEnabled ? 0.85 * R.level : 0 } }
 
   // ---- drawing. While something moves: one plain frame. At rest: many frames with shifted lights add up to soft shadows
   let dirty = true, shade = true, idle = 0, n = 0, raf = 0, dead = false, t0 = performance.now()
@@ -363,6 +377,12 @@ export function createViewer(host, options = {}) {
   const lens = () => through ? eye : camera
   function view(jx = 0, jy = 0) {
     const [t, r, b, l] = inset, w = host.clientWidth, h = host.clientHeight
+    if (inspection) {
+      eye.aspect = w/h
+      eye.fov = inspection.fov
+      eye.setViewOffset(w,h,jx,jy,w,h)
+      return
+    }
     if (through) { const W = Math.max(80, Math.min(w - l - r - 48, (h - t - b - 48) * 16 / 9)), H = W * 9 / 16; eye.aspect = w / h; eye.fov = 2 * Math.atan(SENSOR[1] / 2 / shoot.plan.cam.lens * h / H) * 180 / Math.PI; Object.assign(finder.style, { width: W + 'px', height: H + 'px', left: (w + l - r - W) / 2 + 'px', top: (h + t - b - H) / 2 + 'px' }) }
     camera.near = Math.max(1, (camera.position.distanceTo(controls.target) - spanXZ * 1.2) * 0.8) // a closer near plane would make the thin caps of the walls flicker from afar
     lens().setViewOffset(w, h, (r - l) / 2 + jx, (b - t) / 2 + jy, w, h)
@@ -377,13 +397,13 @@ export function createViewer(host, options = {}) {
   controls.addEventListener('start', () => { moved = true })
   function cutaway() { const d = camera.position.clone().sub(controls.target).setY(0).normalize(), flat = camera.position.clone().sub(controls.target).normalize().y > 0.95; for (const T of tall) T.want = flat || d.dot(T.out) > -0.05 ? 0 : 1 }
   const once = () => { for (const l of [moon, ...[...rooms.values()].map(R => R.light), ...spots()]) l.shadow.needsUpdate = true }
-  const ambient = () => { let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return shoot ? 0.62 : 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
-  function plain(moving) { const s = moving ? fit : 1; coarse = s < 1; base.viewport.set(0, 0, Math.round(size.x * s), Math.round(size.y * s)); const k = ambient(); hemi.intensity = 0.62 * k; dome.intensity = 0; moon.intensity = 1.3 * k * (shoot ? 0.5 : 1); if (shoot && preview && !through && (shade || stale)) drawPreview(); if (shade) { once(); shade = false } view(); outMat.uniforms.s.value = s; renderer.setRenderTarget(base); renderer.render(scene, lens()); calls = renderer.info.render.calls; triangles = renderer.info.render.triangles; outMat.uniforms.k.value = 0; pass(outMat, null) }
+  const ambient = () => { if (!lampsEnabled) return shoot ? 0.62 : 1.0; let a = 0; for (const R of rooms.values()) a += Math.min(1, R.level); return shoot ? 0.62 : 0.42 + 0.58 * a / rooms.size } // the darker the home, the more a single lamp says
+  function plain(moving) { const s = moving ? fit : 1; coarse = s < 1; base.viewport.set(0, 0, Math.round(size.x * s), Math.round(size.y * s)); const k = ambient(); hemi.intensity = (lampsEnabled ? 0.62 : 2.18) * k; dome.intensity = 0; moon.intensity = (lampsEnabled ? 1.3 : 0.47) * k * (shoot ? 0.5 : 1); if (shoot && preview && !through && (shade || stale)) drawPreview(); if (shade) { once(); shade = false } view(); outMat.uniforms.s.value = s; renderer.setRenderTarget(base); renderer.render(scene, lens()); calls = renderer.info.render.calls; triangles = renderer.info.render.triangles; outMat.uniforms.k.value = 0; pass(outMat, null) }
   let calls = 0, triangles = 0
-  const lit = () => [...rooms.values()].filter(R => R.level > 0.02)
+  const lit = () => lampsEnabled ? [...rooms.values()].filter(R => R.level > 0.02) : []
   function refine() { // one more sample
     if (n === 0) { renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear() } n++
-    const u = HALTON(n, 2), q = HALTON(n, 3), el = Math.asin(0.2 + 0.8 * u), az = q * 6.2832; dome.position.copy(centre).addScaledVector(dirOf(az, el), 24); dome.shadow.needsUpdate = true; dome.intensity = 1.05 * ambient(); hemi.intensity = 0.1 * ambient()
+    const u = HALTON(n, 2), q = HALTON(n, 3), el = Math.asin(0.2 + 0.8 * u), az = q * 6.2832; dome.position.copy(centre).addScaledVector(dirOf(az, el), 24); dome.shadow.needsUpdate = true; dome.intensity = (lampsEnabled ? 1.05 : 1.65) * ambient(); hemi.intensity = (lampsEnabled ? 0.1 : 1.18) * ambient()
     moon.position.copy(centre).addScaledVector(MOON.clone().add(V((HALTON(n, 5) - 0.5) * 0.16, 0, (HALTON(n, 7) - 0.5) * 0.16)).normalize(), 24); moon.shadow.needsUpdate = true
     const on = lit(); on.forEach((R, i) => { if (on.length < 3 || (i + n) % 3 === 0 || n < 3) { const a = HALTON(n + i * 7, 5) * 6.2832, s = Math.sqrt(HALTON(n + i * 7, 3)) * 0.24; R.light.position.copy(R.home).add(V(Math.cos(a) * s, (HALTON(n + i, 7) - 0.5) * 0.2, Math.sin(a) * s)); R.light.shadow.needsUpdate = true } })
     for (const [i, r] of [...rigs.values()].filter(r => r.spot).entries()) { const a = HALTON(n + i * 5, 5), b = HALTON(n + i * 5, 3); r.spot.position.copy(r.home).add(V((a - 0.5) * 0.5, (b - 0.5) * 0.36, 0).applyQuaternion(r.group.userData.top.quaternion)); r.spot.shadow.needsUpdate = true }
@@ -408,6 +428,32 @@ export function createViewer(host, options = {}) {
   setTimeout(() => { if (dead) return; renderer.setRenderTarget(base); const wait = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); wait.then(show, show); setTimeout(show, 6000) }); raf = requestAnimationFrame(tick)
   const screen = p => { const q = p.clone().project(lens()); return { x: (q.x + 1) / 2 * host.clientWidth, y: (1 - q.y) / 2 * host.clientHeight, behind: q.z > 1 } }
   return {
+    inspect(preset) {
+      if (shoot || draft) return
+      inspection = preset
+      through = !!preset
+      controls.enabled = !through
+      flight = null
+      if (preset) {
+        eye.position.set(...preset.at)
+        eye.lookAt(...preset.target)
+        eye.rotation.reorder('YXZ')
+        eye.rotation.y += preset.yaw || 0
+        eye.rotation.x = Math.min(1.3,Math.max(-1.3,eye.rotation.x + (preset.pitch || 0)))
+      }
+      dress(through)
+      view()
+      shadows()
+      touch()
+    },
+    get roomLamps() { return [...rooms.values()].map(r => r.light.intensity) },
+    setLamps(on) {
+      lampsEnabled = !!on
+      if (!lampsEnabled) spot.intensity = 0
+      applyLights()
+      shadows()
+      touch()
+    },
     showPatches(entries) {
       const old = scene.getObjectByName('sun-study')
       if (old) {

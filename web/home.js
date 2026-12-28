@@ -6,7 +6,8 @@ const KEY = 'sortit.home.v1'
 export async function openHome() {
   if (document.documentElement.hasAttribute('data-personal')) {
     const layout = await (await fetch('/layout')).json()
-    return { personal:true, layout, seed:bareSeed(layout) }
+    const addInterior = layout.interior ? (await import('/interior.js')).addInterior : null
+    return { personal:true, layout, seed:bareSeed(layout), addInterior }
   }
   if (window.SORTIT_HOME) return { ...window.SORTIT_HOME, own: true }
   const file = new URLSearchParams(location.search).get('home') // ?home=home/my.json, a file next to the page that Git ignores

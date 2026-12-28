@@ -7,4 +7,4 @@ const root = resolve(import.meta.dirname, '..')
 mkdirSync(out,{recursive:true})
 execFileSync(process.execPath,[join(root,'web/pack.mjs'),join(out,'site')])
 for (const file of ['inventory/index.js','inventory/package.json','web/valuation.js','web/package.json',
-  'ledger/start.cmd','ledger/server.mjs','ledger/core.mjs','ledger/store.mjs']) cpSync(join(root,file),join(out,file))
+  'ledger/start.cmd','ledger/server.mjs','ledger/core.mjs','ledger/store.mjs','ledger/conditions.mjs']) cpSync(join(root,file),join(out,file))

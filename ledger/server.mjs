@@ -6,11 +6,12 @@ import { backup } from 'node:sqlite'
 import { join, extname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL, fileURLToPath } from 'node:url'
+import { weatherReader } from './conditions.mjs'
 import { openLedger } from './store.mjs'
 import { check } from './core.mjs'
 
 const mime = { '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.glb':'model/gltf-binary' }
-export function service(path, { site, base, layout, sun } = {}) {
+export function service(path, { site, base, layout, sun, outside, interior, weather } = {}) {
   const ledger = openLedger(path, base)
   const server = createServer(async (req, res) => {
     const origin = 'http://127.0.0.1:' + server.address().port
@@ -38,6 +39,16 @@ export function service(path, { site, base, layout, sun } = {}) {
         && !route.includes('..') && !route.startsWith('/web/home/') && Object.hasOwn(mime,extname(route))) {
         res.setHeader('Content-Type', mime[extname(route)])
         return res.end(readFileSync(join(site,route)))
+      }
+      if (weather && req.method === 'GET' && route === '/weather') return respond(await weather())
+      if (outside && req.method === 'GET' && route.split('?')[0] === '/outside') {
+        res.setHeader('Content-Type','text/html; charset=utf-8')
+        res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+        return res.end(outside)
+      }
+      if (interior && req.method === 'GET' && route === '/interior.js') {
+        res.setHeader('Content-Type','text/javascript; charset=utf-8')
+        return res.end(interior)
       }
       if (layout && req.method === 'GET' && route === '/layout') return respond(layout)
       if (sun && req.method === 'GET' && route === '/sun.mjs') {
@@ -78,18 +89,33 @@ export function service(path, { site, base, layout, sun } = {}) {
   return server
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const dir = join(process.env.LOCALAPPDATA || join(process.env.HOME, '.local', 'share'), 'Sortit')
-  mkdirSync(dir, { recursive: true, mode: 0o700 })
-  const site = fileURLToPath(new URL('../site/', import.meta.url))
-  const { bareSeed } = await import('../site/web/home.js')
-  const { seedEvents } = await import('../site/web/seed.js')
+export async function installed(site, path) {
+  const { bareSeed } = await import(pathToFileURL(join(site,'web/home.js')))
+  const { seedEvents } = await import(pathToFileURL(join(site,'web/seed.js')))
   const profile = join(site,'..','profile')
   const file = join(profile,'layout.json')
   const layout = JSON.parse(readFileSync(existsSync(file) ? file : join(site,'scene/layouts/demo.json'),'utf8'))
   const sun = layout.daylight && readFileSync(join(profile,'sun.mjs'))
-  const base = seedEvents(bareSeed(layout), Date.UTC(2000,0,1))
-  const server = service(join(dir, 'personal.sqlite'), { site, base, layout, sun })
+  const optional = name => existsSync(join(profile,name)) ? readFileSync(join(profile,name)) : null
+  const outside = optional('outside.html'), interior = optional('interior.js')
+  const city = JSON.parse(optional('weather.json') || 'null')
+  const weather = weatherReader(city)
+  Object.assign(layout,{outside:!!outside,interior:!!interior,weather:!!weather,utcOffset:city?.utcOffset ?? 0})
+  const origin = Date.UTC(2000,0,1)
+  // Preserve IDs of pre-furniture room events. New shelves keep stable IDs across reordering.
+  const base = seedEvents(bareSeed({...layout,furniture:[]}),origin)
+  const previous = new Set(base.map(e=>e.place))
+  for (const e of seedEvents(bareSeed(layout),origin)) {
+    if (!previous.has(e.place)) base.push({...e,id:'fixture:'+e.place})
+  }
+  if (new Set(base.map(e=>e.place)).size !== base.length) throw Error('Duplicate place in profile')
+  return service(path, { site, base, layout, sun, outside, interior, weather })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = join(process.env.LOCALAPPDATA || join(process.env.HOME, '.local', 'share'), 'Sortit')
+  mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const server = await installed(fileURLToPath(new URL('../site/', import.meta.url)), join(dir,'personal.sqlite'))
   const url = 'http://127.0.0.1:18741/'
   function launch() {
     console.log(url)
