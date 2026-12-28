@@ -8,7 +8,7 @@ Read this first after context loss. This is a durable summary of decisions acros
 - R02. Prioritize knowing what exists, finding it, packing fast and forgetting nothing on departure or return. Include daily dressing, overnight and multi-stop travel, content production, cleaning and unpacking. A detailed room matters independently.
 - R03. Desktop browser first. No mobile layout, optimization, build or testing for now. Phone chat dictation is a separate input path. Do not make opening an app or typing fields a condition of recording a move.
 - R04. Capture nearly everything gradually. Track each cable individually, including connected cables. Count interchangeable socks, pens and similar items in groups unless important. Include gear, adapters, clothing, furniture, bags, household supplies and later documents. Food remains undecided due to turnover.
-- R05. Write project knowledge in concise AI-optimized English. Reply to the owner in Russian. Preserve Russian examples and UI. Apply Foundation and Research to design choices. Keep an explicit handoff across context compression. This project is separate from Kvartal 01, which supplied the methods.
+- R05. Write engineering notes in concise English. Use Russian for the owner, household scenarios, item names, voice commands, examples and UI. Apply Foundation and Research to design choices. Keep an explicit handoff across context compression. This project is separate from Kvartal 01, which supplied the methods.
 
 ## Real-world state
 
