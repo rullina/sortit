@@ -42,7 +42,7 @@ const local = { read: k => { try { return JSON.parse(localStorage.getItem(k)) } 
 const status = { cloud: null, tell: () => {} }, memo = {} // where the second copy is, and what to put back when the page is replaced by a newer one
 function Site({ home, store, suffix, was }) {
   const [lamps, setLamps] = useState(false)
-  const [noon,setNoon] = useState(false)
+  const [sceneTime,setSceneTime] = useState('day')
   const [weather,setWeather] = useState(null)
   const [, bump] = useState(0), [now, setNow] = useState(Date.now()), hash = location.hash.slice(1)
   const [tab, setTab] = useState(TABS.some(t => t[0] === (was.tab || hash)) ? was.tab || hash : 'home'), [sel, setSel] = useState(was.sel || {}), [viewer, setViewer] = useState(null), [tags, setTags] = useState([]), [dialog, setDialog] = useState(null), [toast, setToast] = useState(null), [showing, setShowing] = useState(() => local.read('sortit.showing' + suffix)), [draft, setDraft] = useState(null), [tryLook, setTryLook] = useState(null), [tripId, setTripId] = useState(null), [shoot, setShoot] = useState(null), [round, setRound] = useState(false), [dress, setDress] = useState(false), [journal, setJournal] = useState(false), [past, setPast] = useState(null), [ask, setAsk] = useState(null), [filter, setFilter] = useState(null), kept = useRef(null), pickers = useRef(null), timer = useRef(0)
@@ -75,7 +75,7 @@ function Site({ home, store, suffix, was }) {
   }
   const undo = () => { const u = store.undo(); if (u) setSel({}); say(u ? 'Отменено' : store.undoable ? 'Не удалось отменить. Сверьте записи.' : 'Отменять нечего') }
   const select = (s, jump) => { setSel(s || {}); if (jump) { if (tab !== 'home' && tab !== 'things') go('home'); viewer && setTimeout(() => viewer.focus(s.item ? { item: s.item } : s.place ? { place: s.place } : s.room ? { room: s.room } : { all: true }), 30) } }
-  const go = t => { setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
+  const go = t => { if (t==='home' && tab!=='home') setSceneTime('day'); setTab(t); setRound(false); setDress(false); setJournal(false); setTags([]); if (t !== tab) { setSel(s => t === 'home' || t === 'things' ? s : {}); viewer && viewer.focus({ all: true }) } try { history.replaceState(null, '', location.pathname + location.search + '#' + t) } catch { /* an embedded page may not have its own address */ } }
   useEffect(() => {
     const follow = () => {
       const target = location.hash.slice(1)
@@ -89,10 +89,23 @@ function Site({ home, store, suffix, was }) {
   const spotOf = place => { const p = viewer && viewer.at.place(place); if (p) return [p.x, p.z]; const r = layout.rooms.find(r => r.id === roomOf(place)); return r ? middle(r) : null }
   const paint = useMemo(() => finishOf(store.log), [store.log]), wear = mergeFinish(paint, tryLook || look), skin = useMemo(() => finished(home.layout, wear), [home.layout, JSON.stringify(wear)])
   const plans = useMemo(() => shoots(store.log), [store.log])
-  useSky(viewer,layout,now,weather,noon)
+  useEffect(()=>{
+    if (sceneTime!=='now') return
+    let timer
+    const sync=()=>{
+      const t=Date.now()
+      setNow(t)
+      clearTimeout(timer)
+      timer=setTimeout(sync,60000-t%60000+40)
+    }
+    sync()
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',sync)}
+  },[sceneTime])
+  useSky(viewer,layout,now,weather,sceneTime)
   useEffect(() => { if (personal) viewer?.setLamps(lamps) },[lamps,viewer])
   const app = {
-    lamps, setLamps, weather, setWeather, noon, setNoon, fly: (params,back=null) => setDialog({type:'outside',params,back}),
+    lamps, setLamps, weather, setWeather, sceneTime, setSceneTime, fly: (params,back=null) => setDialog({type:'outside',params,back}),
     store, aside, cloud: status.cloud, inv, trips, kits, gear, clothes, outfits, supplies, care, trip, open, setTripId, now, tab, go, sel, select, viewer, layout, walk, run, roomOf, spotOf, path, send, report, undo, say, setTags, setDialog, variant, draft, home,
     askPlace: (item, utterance, done) => setDialog({ type: 'place', item, utterance, done }), editItem: (id, draft) => setDialog({ type: 'item', id, draft }), editPlace: (id, parent) => setDialog({ type: 'spot', id, parent }), attach: item => setDialog({ type: 'attach', item }),
     paint, wear, tryLook, setTryLook, look, variants: options, showing: shown?.id || null, showVariant,

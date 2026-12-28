@@ -159,3 +159,19 @@ details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summ
 
 .stage[aria-busy=true]::after{content:'Загружаю 3D-план…';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#151b32;padding:14px 20px;border-radius:14px;color:#d7e8ff;pointer-events:none}
 .stage[aria-busy=true]~.tag{visibility:hidden}
+
+.scene-time{min-width:244px;color:#f6f8ff;display:grid;gap:4px;cursor:auto}
+.panel .scene-time{border-bottom:1px solid var(--line);margin-bottom:12px;padding:0 0 8px;position:sticky;top:0;background:#171d36;z-index:1}
+.scene-line{display:flex;gap:4px;align-items:center}
+.scene-line label{margin-right:auto;min-width:0}
+.scene-line input[type=time]{display:block;width:117px;min-width:0;padding:0 2px;background:transparent;color:var(--amber);border:0;height:34px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color-scheme:dark;cursor:pointer}
+.scene-line input::-webkit-calendar-picker-indicator{display:none}
+.scene-line button{border-radius:10px;background:#ffffff09;padding:7px 10px;font-size:13px;font-weight:700;color:#c4cfea}
+.scene-line button:hover{background:#ffffff18}
+.scene-line button[aria-pressed=true]{background:var(--amber);color:#281d14}
+.scene-time input[type=range]{appearance:none;width:100%;margin:0;padding:0;height:20px;background:transparent;cursor:pointer;touch-action:none}
+.scene-time input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#354887,#7e91c4 20%,#f6ab68 31%,#ffe19b 50%,#f6ab68 69%,#7e91c4 80%,#354887)}
+.scene-time input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-4px;border:2px solid #fff;background:#ffb860;border-radius:50%;box-shadow:0 1px 7px #0009}
+.inside-hud .scene-time{width:266px}
+@media(max-height:880px){.panel .room-tools{gap:8px;padding-top:8px}.panel .scene-time{margin-bottom:0;padding-bottom:3px}}
+@media(max-width:760px){.inside-hud{flex-wrap:wrap;justify-content:center;width:min(95vw,410px);gap:8px}.inside-hud>.scene-time{width:min(100%,280px)}.inside-hud .scene-line{display:flex}.inside-hud>div:first-child{text-align:center;width:100%}}

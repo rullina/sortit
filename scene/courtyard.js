@@ -123,7 +123,9 @@ export function courtyard(site) {
     void main(){
       float d=length(world-cameraPosition);
       vec3 c=mix(tint,horizon,smoothstep(18.,285.-cloud*55.,d)*.94);
-      vec3 plan=mix(vec3(.009,.015,.039),c/(1.+c),.59-.38*day);
+      vec3 dusk=mix(vec3(.009,.015,.039),c/(1.+c),.59);
+      vec3 sunlit=mix(vec3(.26,.58,.94),c,.40)+vec3(.105,.085,.045);
+      vec3 plan=mix(dusk,sunlit,day);
       gl_FragColor=vec4(mix(plan,c,indoor),1.);
     }`})
   const town=new T.Mesh(geometry,mat),group=new T.Group()
