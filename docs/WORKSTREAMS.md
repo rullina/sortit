@@ -2,7 +2,13 @@
 
 **First joint outcome.** Find the detachable head at the known location, pack it independently of the stand and catch it again before leaving the venue. The room, inventory and trip list must agree. The study remains a reference. The product is not yet deployed.
 
-These are work boundaries and ready-to-pick assignments. No workers, automated jobs or personal data sources are attached. Start with the [requirements](REQUIREMENTS.md). Desktop only. Use concise English for project knowledge, Russian for owner-facing text. The proposed Three.js and Blender pipeline can be tested with a box substitute. Each stream can start without selecting the final frontend or backend stack.
+These are work boundaries and ready-to-pick assignments. No workers, automated jobs or personal data sources are attached. Start with the [requirements](REQUIREMENTS.md). Desktop only. Use the [language split](../AGENTS.md#language--mixed) by subject. The proposed Three.js and Blender pipeline can be tested with a box substitute. Each stream can start without selecting the final frontend or backend stack.
+
+## Resume
+
+- Verify the checkout, local changes, assignments, open branches and PRs for the affected paths. Use the latest relevant [checkpoint](CONTINUE.md), workstream row and any later decision or release hold on the target branch. Check mismatches against files and test evidence. Look up earlier entries only to resolve a dependency, conflict or history question. Checkpoints and example tasks grant no new work, workers or release.
+- For design and implementation, use [research](RESEARCH.md), the [pilot](FIELDWORK.md) and applicable study sources. Check primary documents, scientific studies and specialist discussions broadly before deciding. Cross-check anecdotes. Distinguish facts, proposals and owner decisions. Reuse applicable evidence, revisit gaps and changes. No scheduled research.
+- Across context compression preserve an explicit handoff with goal, scope and limits, branch and commit, local changes, evidence and gaps, next action and acceptance check. Link supporting records. Keep the latest handoff separate from the research history. No private records or automatic sends.
 
 ## Independent development
 
