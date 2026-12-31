@@ -1,0 +1,61 @@
+import {locks} from 'node:worker_threads'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const {createGuardedStore,createStore}=await import(pathToFileURL(resolve('web/store.js')))
+const key='sortit.log.v1.lifecycle'
+const item=id=>({id,kind:'item.add',item:id,label:id})
+const seed=[item('seed-example')]
+const disk=(raw=null)=>({raw,writes:0,read(){return this.raw},write(text){this.raw=text;this.writes++}})
+const open=(m,api=locks)=>createGuardedStore(m,key,{locks:api})
+for(const [name,api] of [['missing',null],['throw',{request(){throw Error('denied')}}],['deny',{request:()=>Promise.reject(Error('denied'))}],['busy',{request:async(k,opt,cb)=>cb(null)}]]){
+  for(const [input,raw,trouble] of [['empty',null,null],['malformed','{','read']]){
+    test(name+' '+input+' preview only',async()=>{
+      const m=disk(raw),s=await open(m,api)
+      try{
+        let notifications=0;s.subscribe(()=>{notifications++})
+        assert.equal(s.readOnly,true);assert.equal(s.fresh,true);assert.equal(s.view.inv.items.size,0)
+        s.replace([item('not-preview')]);assert.equal(s.log.length,0)
+        s.replace(seed);assert.equal(s.view.inv.items.size,1);assert.equal(notifications,1)
+        assert.equal(s.send(item('blocked')).ok,false);assert.equal(s.merge([item('remote')]),0)
+        s.replace([item('seed-other')]);assert.equal(s.log[0].id,'seed-example')
+        assert.equal(s.trouble,trouble);assert.equal(m.writes,0);assert.equal(m.raw,raw)
+      } finally {await s.releaseWriter()}
+    })
+  }
+}
+test('released never-seeded writer cannot run a delayed seed callback',async()=>{
+  const m=disk(),a=await open(m)
+  const late=a.replace.bind(a);await a.releaseWriter();late(seed)
+  assert.equal(m.writes,0);assert.equal(a.log.length,0)
+})
+test('simulated pagehide release, restored page and reloaded owner',async()=>{
+  const m=disk(),a=await open(m);a.replace(seed)
+  const saved=a.send.bind(a),merge=a.merge.bind(a),restore=a.replace.bind(a)
+  const gate=new EventTarget()
+  let done
+  gate.addEventListener('pagehide',()=>{done=a.releaseWriter()},{once:true})
+  gate.dispatchEvent(new Event('visibilitychange'));assert.equal(a.readOnly,false)
+  gate.dispatchEvent(new Event('pagehide'));assert.equal(a.readOnly,true)
+  assert.equal(saved(item('before-resolution')).saved,false);await done
+  const b=await open(m)
+  try {
+    assert.equal(b.readOnly,false);assert.equal(b.send(item('next')).saved,true)
+    const before=m.raw;gate.dispatchEvent(new Event('pageshow'))
+    assert.equal(a.readOnly,true);assert.equal(saved(item('stale')).ok,false)
+    assert.equal(merge([item('remote')]),0);restore([]);assert.equal(a.undo(),null);assert.equal(m.raw,before)
+  }finally{await b.releaseWriter()}
+})
+test('legacy writer bypass reproduces a lost acknowledgement',async()=>{
+  const m=disk(JSON.stringify({events:seed,gen:'gen'})),legacy=createStore(m)
+  let raced
+  const guarded=await open({read:()=>m.read(),write(text){raced=legacy.send(item('legacy'));m.write(text)}})
+  try{
+    const result=guarded.send(item('guarded'))
+    assert.equal(result.saved,true);assert.equal(raced.saved,true)
+    const current=createStore(m).log.map(x=>x.id)
+    console.log('known mixed-version risk',JSON.stringify({saved:[raced.saved,result.saved],current}))
+    assert.deepEqual(current,['seed-example','guarded'])
+  }finally{await guarded.releaseWriter()}
+})

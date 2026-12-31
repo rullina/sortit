@@ -1,0 +1,69 @@
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+const load = file => import(pathToFileURL(resolve(file)))
+const { fromFixture } = await load('inventory/fixture.js')
+const { project, locate } = await load('inventory/index.js')
+const { check, depart, fold } = await load('trips/index.js')
+const { tripReports } = await load('web/trip-report.js')
+const { readBackup, createStore } = await load('web/store.js')
+const fixture = fromFixture(JSON.parse(readFileSync('contracts/v1/room-trip.json')))
+const seed = fixture.slice(0,fixture.findIndex(e=>e.id==='obs3'))
+const at = n => new Date(1700000000000 + n).toISOString()
+const plan = trip => ({ kind:'trip.plan',trip,bag:'bag',need:['head'],at:at(1) })
+const out = trip => ({kind:'trip.depart',trip,leg:'out',took:['head'],at:at(3)})
+const pack = {kind:'packed',item:'head',place:'front',trip:'A',leg:'out'}
+const switchBag = bag => ({kind:'trip.edit',trip:'A',bag})
+const cases = []
+function compare(label,observed,expected) {
+  let pass=true
+  try { assert.deepEqual(observed,expected) } catch { pass=false }
+  cases.push({label,observed,expected,pass})
+}
+function apply(log) {
+  const events=[...seed,{kind:'place.add',place:'other',type:'bag',label:'B'}, ...log].map((e,i)=>({id:'s'+i,...e}))
+  return [project(events),fold(events).get('A')]
+}
+for(const [label,events] of [
+  ['bag B receives a mark before selection',[{...pack,place:'other'},switchBag('other')]],
+  ['switch A-B-A without fresh check',[pack,switchBag('other'),switchBag('bag')]],
+  ['move pocket from B to A',[{kind:'place.move',place:'front',to:'other'},pack,{kind:'place.move',place:'front',to:'bag'}]],
+  ['detach after old packing',[pack,{kind:'attached',item:'head',to:'stand',trip:'A',leg:'out'},{kind:'detached',item:'head'}]],
+  ['single unscoped timed back mark before departure',[out('A'),{...pack,at:at(2),leg:'back',trip:undefined}]]
+]) {
+  const [inv,t]=apply([plan('A'),...events])
+  compare(label,check(inv,t).packed,[])
+}
+for(const leg of ['out','back']) for(const both of [false,true]) {
+  const disk={read(){return this.value},write(v){this.value=v}}
+  const open=()=>createStore(disk,{now:()=>at(10)})
+  const s=open()
+  const names=both?['A','B']:['A']
+  assert.ok(s.send([...seed.map(e=>({...e,received:at(0)})),...names.map(plan),...(leg==='out'?[]:names.map(out))]).saved)
+  const {inv,trips}=s.view
+  const {extra,out:reports}=tripReports(inv,trips,trips.get('A'),[{kind:'seen',item:'head',place:'front'}])
+  assert.ok(s.send([...extra,...reports]).saved)
+  const backup=readBackup(open().export())
+  assert.deepEqual(backup.bad,[])
+  assert.equal(JSON.stringify(backup.events),JSON.stringify(s.log))
+  const copy=open()
+  copy.replace(backup.events)
+  const projectNow=()=>{
+    const {inv,trips}=open().view
+    assert.equal(locate(inv,'head').place,'front')
+    return names.map(name=>depart(inv,trips.get(name),leg).took)
+  }
+  compare(leg+(both?' two trips':' one trip')+' after ordinary report',projectNow(),both?[[],[]]:[['head']])
+  if(both) {
+    assert.ok(copy.send({...pack,leg,source:'tap'}).saved)
+    compare(leg+' scoped checklist tap',projectNow(),[['head'],[]])
+    assert.ok(copy.undo())
+    compare(leg+' undo scoped checklist tap',projectNow(),[[],[]])
+  }
+}
+console.log(JSON.stringify({utc:new Date(),node:process.version,head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),pending:!!process.env.PENDING,original:!!process.env.ORIGINAL}))
+for(const c of cases) console.log(JSON.stringify(c))
+console.log(JSON.stringify({cases:cases.length,failures:cases.filter(c=>!c.pass).length}))
+process.exitCode=cases.some(c=>!c.pass)?1:0

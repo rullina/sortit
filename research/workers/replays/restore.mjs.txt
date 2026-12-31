@@ -1,0 +1,495 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const [root,pin]=process.argv.slice(2)
+const git=(...args)=>execFileSync('git',['--no-optional-locks','-C',root,...args],{encoding:'utf8'}).trim()
+assert.equal(git('rev-parse','HEAD'),pin)
+assert.equal(git('status','--porcelain'),'')
+const load=p=>import(pathToFileURL(resolve(root,p)).href)
+const lib=await load('web/store.js')
+const source=readFileSync(resolve(root,'web/app.js'),'utf8')
+const key=lib.KEY+'.fixture',row=id=>({id,item:id,label:id,kind:'item.add'})
+const pause=()=>new Promise(r=>setImmediate(r))
+const take=(a,b)=>source.slice(source.indexOf(a),b?source.indexOf(b,source.indexOf(a)):source.length)
+const create=Function('return async function(env){'+
+ 'const {createGuardedStore,createStore,KEY,newId,openHome,seedEvents,variantsOf,freeName,Site,html,render,openPhotos,connect,window,self,document,location,addEventListener,innerWidth,localStorage}=env;\n'+
+ take('const REASONS =','function Site(')+'\n'+take('const home = await openHome()')+
+ '\nreturn {store,aside,window,root}; }')()
+const locks=(()=>{
+ const held=new Map(),trace=[]
+ return {held,trace,request(key,opt,fn){
+  trace.push({key,opt})
+  if(held.has(key))return Promise.resolve(fn(null))
+  return new Promise((ok,no)=>{
+   const token={no};held.set(key,token)
+   const finish=()=>{if(held.get(key)===token)held.delete(key);ok()}
+   Promise.resolve().then(()=>fn({name:key})).then(finish,no)
+  })
+ },revoke(key){
+  const token=held.get(key);assert(token);held.delete(key);token.no(Error('Synthetic lease revoked'))
+ }}
+})()
+function useLocks(value){Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks:value}})}
+function app(kv,id='fixture',tap,extras={}){
+ const sc={writes:[],reads:[],rendered:[],photos:[],root:{style:{}},window:{},warning:[],reloads:0}
+ const localStorage={getItem(k){sc.reads.push([k,locks.held.has(k)]);return kv.get(k)??null},setItem(k,v){sc.writes.push(k);tap?.(k,v);kv.set(k,v)},removeItem(k){sc.writes.push(k);kv.delete(k)}}
+ const local={read:k=>JSON.parse(localStorage.getItem(k)),write(k,v){if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}}
+ const env={...lib,openHome:async()=>({layout:{id},seed:{}}),seedEvents:()=>[row('seed-001')],variantsOf:()=>null,freeName:()=>'',Site:Symbol('site'),
+  html:(strings,...values)=>({strings,values}),render:v=>sc.rendered.push(v),openPhotos:k=>sc.photos.push(k),
+  connect:()=>assert.fail('Unexpected provider'),window:sc.window,self:{},document:{getElementById:()=>sc.root},location:{reload(){sc.reloads++}},
+  addEventListener(){},innerWidth:1180,localStorage,local,status:{tell:(...a)=>sc.warning.push(a)},memo:{}}
+ return create({...env,...extras}).then(x=>Object.assign(sc,x,{localStorage}))
+}
+const disk=events=>JSON.stringify({format:'sortit-log',version:1,gen:'G',events})
+const ids=raw=>JSON.parse(raw).events.map(e=>e.id)
+const checks=[]
+const check=async(name,fn)=>{
+ try{checks.push({name,ok:true,...await fn()})}
+ catch(e){checks.push({name,ok:false,error:String(e.stack)})}
+}
+
+
+const released=async s=>{if(s?.releaseWriter)await s.releaseWriter()}
+await check('actual startup, competing submit, and reload',async()=>{
+ useLocks(locks)
+ const kv=new Map([[key,disk([])]])
+ let second,result,overlap=false
+ const owner=await app(kv,'fixture',k=>{if(k===key&&overlap){overlap=false;result=second.store.send(row('B'))}})
+ try {
+  second=await app(kv)
+  assert.equal(owner.store.readOnly,false)
+  assert.ok(owner.reads.filter(r=>r[0]===key).every(r=>r[1]))
+  assert.equal(second.store.readOnly,true)
+  assert.equal(second.store.lockReason,'writer-busy')
+  assert.equal(second.photos.length,0)
+  assert.equal(second.writes.length,0)
+  overlap=true
+  assert.equal(owner.store.send(row('A')).saved,true)
+  assert.equal(result.saved,false)
+  assert.deepEqual(second.store.log,[])
+  assert.deepEqual(ids(kv.get(key)),['A'])
+ }finally{await released(owner.store);await released(second?.store)}
+ const fresh=await app(kv)
+ try{assert.equal(fresh.store.readOnly,false);assert.equal(fresh.store.send(row('B')).saved,true);assert.deepEqual(ids(kv.get(key)),['A','B'])}
+ finally{await released(fresh.store)}
+ return {final:ids(kv.get(key)),blocked:result.reason}
+})
+await check('blank startup owned, one seed write',async()=>{
+ useLocks(locks);const kv=new Map()
+ const [a,b]=await Promise.all([app(kv),app(kv)])
+ try {
+  assert.equal([a,b].filter(p=>!p.store.readOnly).length,1)
+  assert.equal([...a.writes,...b.writes].filter(k=>k===key).length,1)
+  assert.deepEqual(ids(kv.get(key)),['seed-001'])
+  assert.equal(a.photos.length+b.photos.length,1)
+ }finally{await released(a.store);await released(b.store)}
+ return {seed:ids(kv.get(key))}
+})
+
+
+for(const [mode,manager] of [['unsupported',undefined],['refused',{request(){return Promise.reject(Error('Denied'))}}]]){
+ await check(mode+' lock and blank profile',async()=>{
+  useLocks(manager)
+  const kv=new Map(),x=await app(kv)
+  try {
+   assert.equal(x.store.readOnly,true)
+   assert.equal(x.store.send(row('X')).saved,false)
+   assert.equal(x.store.merge([row('Y')]),0)
+   x.store.replace([row('Z')])
+   assert.equal(x.store.undo(),null)
+   assert.equal(x.photos.length,0)
+   assert.equal(kv.size,0)
+  }finally{await released(x.store)}
+  return {writes:x.writes}
+ })
+}
+await check('revocation and release fence startup writes',async()=>{
+ useLocks(locks)
+ const kv=new Map([[key,disk([])]]),a=await app(kv)
+ try{
+  assert.equal(a.store.send(row('A')).saved,true)
+  locks.revoke(key);await pause()
+  assert.equal(a.store.readOnly,true)
+  assert.equal(a.store.send(row('B')).saved,false)
+  assert.equal(a.store.undo(),null)
+  assert.equal(a.store.merge([row('C')]),0)
+  a.store.replace([row('D')])
+  assert.deepEqual(ids(kv.get(key)),['A'])
+  assert.equal(kv.has(key+'.here'),false)
+  if(a.aside)assert.equal(a.aside.put('{}'),false)
+ }finally{await released(a.store)}
+ return {final:ids(kv.get(key)),writes:a.writes}
+})
+
+const appCore=pin.startsWith('0c4e448')
+const h=(await load('web/vendor/preact.js')).h
+const html=(await load('web/vendor/htm.js')).default.bind(h)
+const flat=v=>Array.isArray(v)?v.flatMap(flat):v?.props?[v,...flat(v.props.children)]:[]
+const label=v=>Array.isArray(v)?v.map(label).join(' '):v?.props?label(v.props.children):typeof v==='string'?v:''
+const {keepHome,forgetHome}=await load('web/home.js')
+const dialogs=readFileSync(resolve(root,'web/views/dialogs.js'),'utf8')
+const make=Function('app','useState','useRef','useEffect','useLayoutEffect','readBackup','html','keepHome','forgetHome','window','location',
+ 'const useApp=()=>app,count=String,things=String,photoCount=()=>0,Modal="modal",Btn="button",Icon="icon";\n'+dialogs.slice(dialogs.indexOf('function Menu('))+'\nreturn Menu')
+const sample=id=>JSON.stringify({id,version:1,rooms:[{id:'r',label:'R',rects:[[0,0,4,4]]}],walls:[],furniture:[]})
+await check('captured log and recovery handlers after release',async()=>{
+ useLocks(locks)
+ const kv=new Map([[key,disk([row('base')])]])
+ let fired=false,peerReceipt
+ const appOwner=await app(kv,'fixture',k=>{if(fired&&k===key){fired=false;peerReceipt=legacy.send(row('legacy'))}})
+ const legacy=lib.createStore({read:()=>kv.get(key),write:v=>kv.set(key,v)})
+ const {send,undo,merge,replace,sync}=appOwner.store
+ const recover=appOwner.aside.put
+ fired=true
+ assert.ok(send(row('owner')).saved)
+ assert.ok(peerReceipt.saved)
+ assert.deepEqual(ids(kv.get(key)),['base','owner'])
+ await appOwner.store.releaseWriter()
+ const frozen=appOwner.store.export(),html=appOwner.rendered.at(-1)
+ assert.ok(JSON.stringify(html).includes('readOnly'))
+ const newer=await app(kv)
+ try{
+  assert.ok(newer.store.send(row('next')).saved)
+  assert.equal(send(row('late')).saved,false);assert.equal(undo(),null);assert.equal(merge([row('merged')]),0)
+  replace([row('replacement')]);sync()
+  assert.equal(recover('late copy'),false)
+  assert.deepEqual(ids(kv.get(key)),['base','owner','next'])
+  assert.equal(appOwner.store.export().includes('next'),false)
+  assert.deepEqual(JSON.parse(frozen).events.map(e=>e.id),['base','owner'])
+ }finally{await newer.store.releaseWriter()}
+ return {mixedLost:'legacy',oldCallbacksBlocked:true,next:ids(kv.get(key))}
+})
+for(const mode of ['pending-plan','captured-forget','captured-restore']){
+ await check(mode,async()=>{
+  useLocks(locks)
+  const kv=new Map([[key,disk([row('base')])],['sortit.home.v1',sample('original')]])
+  const x=await app(kv)
+  globalThis.localStorage=x.localStorage
+  const stats={reload:0,notes:[]}, states=[],refs=[]
+  let i,j,ended
+  const api={store:x.store,aside:x.aside,inv:x.store.view.inv,home:{own:true,seed:{places:[]}},
+   say:(...args)=>stats.notes.push(args),select(){}}
+  const render=()=>{
+    i=j=0
+    return Menu({first:'data',onClose:()=>{ended=true}})
+  }
+  const Menu=make(api,v=>{const k=i++;if(k===states.length)states.push(v);return [states[k],n=>states[k]=n]},
+    v=>refs[j++]??={current:v},()=>{},()=>{},lib.readBackup,html,keepHome,forgetHome,{}, {reload(){stats.reload++}})
+  const nodes=flat(render()),inputs=nodes.filter(n=>n.type==='input')
+  let pending,resume,run
+  if(mode==='pending-plan'){
+    pending=inputs[1].props.onChange({target:{files:[{text:()=>new Promise(r=>resume=r)}]}})
+  }else if(mode==='captured-forget'){
+    run=nodes.find(n=>n.props.name?.includes('Убрать свой план')).props.onClick
+  }else{
+    await inputs[0].props.onChange({target:{files:[{text:async()=>disk([row('imported')])}]}})
+    run=flat(render()).find(n=>n.type==='button'&&label(n.props.children)==='Заменить').props.onClick
+  }
+  locks.revoke(key);await pause()
+  if(pending){if(resume)resume(sample('changed'));await pending}
+  else await run()
+  assert.equal(x.store.readOnly,true)
+  assert.deepEqual(ids(kv.get(key)),['base'])
+  assert.equal(kv.has(key+'.here'),false)
+  const plan=kv.get('sortit.home.v1')
+  const change=plan!==sample('original')
+  const success=stats.notes.some(a=>a[0]==='Копия загружена')
+  assert.equal(change,appCore&&mode!=='captured-restore')
+  assert.equal(stats.reload,appCore&&mode!=='captured-restore'?1:0)
+  assert.equal(success,appCore&&mode==='captured-restore')
+  return {change,reloads:stats.reload,success,closed:!!ended}
+ })
+}
+
+await check('unreadable primary stays untouched',async()=>{
+ useLocks(locks)
+ const raw='! unreadable raw !\r\n',kv=new Map([[key,raw]])
+ const a=await app(kv)
+ try{
+  assert.ok(a.store.readOnly)
+  assert.equal(kv.get(key),raw)
+  assert.equal(a.writes.length,0)
+  assert.equal(a.photos.length,0)
+  const symptom=JSON.stringify(a.rendered.at(-1))
+  assert.equal(symptom.includes('Не удалось прочитать записи.'),!appCore)
+  return {preserved:true,readMessage:!appCore}
+ }finally{await a.store.releaseWriter()}
+})
+
+const future=extra=>JSON.stringify({format:'sortit-log',version:44,gen:'future',marker:'preserve',events:[row('base')],...extra})
+for(const [name,raw] of [['version 44',future({})],['other format',future({format:'other-records',version:1})],['null version',future({version:null})],['invalid envelope',JSON.stringify({format:'sortit-log',version:1})]]){
+ await check('startup rejects '+name,async()=>{
+  useLocks(locks)
+  const kv=new Map([[key,raw]]),a=await app(kv)
+  try{
+   assert.equal(a.store.readOnly,true)
+   assert.equal(a.store.send(row('edit')).saved,false)
+   assert.equal(a.store.merge([row('merge')]),0)
+   a.store.replace([row('replacement')])
+   assert.equal(a.store.undo(),null)
+   assert.equal(kv.get(key),raw)
+   assert.equal(a.writes.length,0)
+   assert.equal(a.photos.length,0)
+  }finally{await a.store.releaseWriter()}
+  return {preserved:true}
+ })
+}
+
+
+for(const method of ['send','merge','replace','undo','sync']){
+ await check('late unsupported before '+method,async()=>{
+  useLocks(locks)
+  const kv=new Map([[key,disk([row('base')])]]),a=await app(kv)
+  try{
+   assert.equal(a.store.send(row('ack')).saved,true)
+   const raw=future({})
+   kv.set(key,raw)
+   const before=a.writes.length
+   const result=a.store[method](...({send:[row('edit')],merge:[[row('merge')]],replace:[[row('replacement')]],undo:[],sync:[]}[method]))
+   if(method==='send')assert.equal(result.saved,false)
+   if(method==='merge')assert.equal(result,0)
+   if(method==='undo')assert.equal(result,null)
+   assert.equal(kv.get(key),raw)
+   assert.equal(a.writes.length,before)
+   assert.deepEqual(a.store.log.map(e=>e.id),['base','ack'])
+  }finally{await a.store.releaseWriter()}
+  return {preserved:true}
+ })
+}
+for(const [name,raw] of [['explicit v1',disk([row('base')])],['legacy missing headers',JSON.stringify({events:[row('base')]})]]){
+ await check('valid '+name,async()=>{
+  useLocks(locks)
+  const kv=new Map([[key,raw]]),a=await app(kv)
+  try{
+   assert.equal(a.store.readOnly,false)
+   assert.equal(a.store.send(row('edit')).saved,true)
+   assert.deepEqual(ids(kv.get(key)),['base','edit'])
+  }finally{await a.store.releaseWriter()}
+  return {writable:true}
+ })
+}
+await check('file rejects unknown headers and keeps legacy arrays',async()=>{
+ assert.ok(lib.readBackup(future({})).error)
+ assert.ok(lib.readBackup(future({format:'other-records',version:1})).error)
+ assert.deepEqual(lib.readBackup(JSON.stringify([row('base')])).events,[row('base')])
+ assert.deepEqual(lib.readBackup(disk([row('base')])).events,[row('base')])
+ return {valid:true}
+})
+
+await check('captured restore after unsupported header preserves primary and .here',async()=>{
+ useLocks(locks)
+ const recovery=JSON.stringify('archive sentinel'),raw=future({})
+ const kv=new Map([[key,disk([row('base')])],[key+'.here',recovery]])
+ const x=await app(kv)
+ const state=[],refs=[],notes=[]
+ let i,j
+ const api={store:x.store,aside:x.aside,inv:x.store.view.inv,home:{own:false},say:(...a)=>notes.push(a),select(){}}
+ const Menu=make(api,v=>{const k=i++;if(k===state.length)state.push(v);return [state[k],n=>state[k]=n]},v=>refs[j++]??={current:v},()=>{},()=>{},lib.readBackup,html,keepHome,forgetHome,{}, {reload(){assert.fail('unexpected reload')}})
+ const render=()=>{i=j=0;return Menu({first:'data',onClose(){}})}
+ const input=flat(render()).find(n=>n.type==='input')
+ await input.props.onChange({target:{files:[{text:async()=>disk([row('incoming')])}]}})
+ const confirm=flat(render()).find(n=>n.type==='button'&&label(n.props.children)==='Заменить').props.onClick
+ kv.set(key,raw)
+ try{
+  await confirm()
+  assert.equal(kv.get(key),raw)
+  assert.equal(kv.get(key+'.here'),recovery)
+  assert.deepEqual(x.writes,[])
+  assert.ok(!notes.some(n=>n[0]==='Копия загружена'))
+ } finally {await x.store.releaseWriter()}
+ return {writes:x.writes}
+})
+
+
+
+for(const mode of ['occupied denied','occupied partial','mirror denied','empty denied','empty recovery denied','empty full','mirror full','occupied identical','partial empty','duplicate empty']){
+ await check(mode,async()=>{
+  useLocks(locks)
+  const before=disk([row('current')]), key2=key+'.here'
+  const prior=mode.startsWith('occupied')?JSON.stringify(disk([row('earlier')])):mode.startsWith('mirror')?' \r\n'+JSON.stringify(disk([row('current')]))+'\r\n ':null
+  const kv=new Map([[key,before]])
+  if(prior!==null)kv.set(key2,prior)
+  const x=await app(kv,'fixture',k=>{if((k===key&&mode.endsWith('denied')&&mode!=='empty recovery denied')||(k===key2&&mode==='empty recovery denied'))throw Error('synthetic quota')})
+  const state=[],refs=[],notes=[]
+  let si,ri,closed=false
+  const api={store:x.store,aside:x.aside,inv:x.store.view.inv,home:{own:false},say:(...v)=>notes.push(v),select(){}}
+  const Menu=make(api,v=>{const k=si++;if(k===state.length)state.push(v);return [state[k],n=>state[k]=n]},v=>refs[ri++]??={current:v},()=>{},()=>{},lib.readBackup,html,keepHome,forgetHome,{}, {reload(){assert.fail('unexpected reload')}})
+  const render=()=>{si=ri=0;return Menu({first:'data',onClose(){closed=true}})}
+  const input=flat(render()).find(n=>n.type==='input')
+  const target=mode==='occupied identical'?'current':'incoming',rows=[row(target)]
+  if(mode.includes('partial'))rows.push({id:'orphan',kind:'seen',item:'unknown',place:'missing'})
+  if(mode.includes('duplicate'))rows.push(row(target))
+  await input.props.onChange({target:{files:[{text:async()=>disk(rows)}]}})
+  const confirm=flat(render()).find(n=>n.type==='button'&&label(n.props.children)==='Заменить')?.props.onClick
+  try{
+   const accepted=mode.endsWith('full')||mode==='occupied identical'
+   const oldGen=x.store.gen,originalLog=x.store.log
+   await confirm?.()
+   assert.equal(closed,accepted)
+   assert.equal(notes.some(a=>a[0]==='Копия загружена'),accepted)
+   assert.deepEqual(x.store.log.map(e=>e.id),[accepted?target:'current'])
+   assert.equal(x.store.gen===oldGen,!accepted)
+   if(!accepted){assert.equal(kv.get(key),before);assert.equal(x.store.log,originalLog)}
+   if(prior!==null)assert.equal(kv.get(key2),prior)
+   if(mode==='empty full'||mode==='empty denied')assert.deepEqual(ids(JSON.parse(kv.get(key2))),['current'])
+   if(mode.includes('partial')||mode.includes('duplicate')||mode==='occupied denied')assert.deepEqual(x.writes,[])
+   await x.store.releaseWriter()
+   const y=await app(kv)
+   try{assert.deepEqual(y.store.log.map(e=>e.id),[accepted?target:'current'])}finally{await y.store.releaseWriter()}
+   return {closed,success:accepted,writes:x.writes,priorByteIdentical:prior===null?null:kv.get(key2)===prior}
+  }finally{await x.store.releaseWriter()}
+ })
+}
+
+const makeWithPhotos=Function('app','useState','useRef','useEffect','useLayoutEffect','readBackup','html','keepHome','forgetHome','window','location','unpackPhotos',
+ 'const useApp=()=>app,count=String,things=String,photoCount=()=>0,Modal="modal",Btn="button",Icon="icon";\n'+dialogs.slice(dialogs.indexOf('function Menu('))+'\nreturn Menu')
+for(const restoredPhotos of [0,1]){
+ await check('photo receipt only after completion '+restoredPhotos,async()=>{
+  useLocks(locks)
+  const kv=new Map([[key,disk([row('current')])]])
+  const x=await app(kv),state=[],refs=[],notes=[]
+  let i,j,launched=false,resolvePhoto
+  const pending=new Promise(r=>resolvePhoto=r)
+  const api={store:x.store,aside:x.aside,inv:x.store.view.inv,home:{own:false},say:(...args)=>notes.push(args),select(){}}
+  const Menu=makeWithPhotos(api,v=>{const k=i++;if(k===state.length)state.push(v);return [state[k],n=>state[k]=n]},v=>refs[j++]??={current:v},()=>{},()=>{},lib.readBackup,html,keepHome,forgetHome,{}, {},()=>{
+   launched=true;return pending
+  })
+  const render=()=>{i=j=0;return Menu({first:'data',onClose(){}})}
+  const input=flat(render()).find(n=>n.type==='input')
+  await input.props.onChange({target:{files:[{text:async()=>JSON.stringify({...JSON.parse(disk([row('incoming')])),photos:{incoming:'data:image/png;base64,AA=='}})}]}})
+  const confirm=flat(render()).find(n=>n.type==='button'&&label(n.props.children)==='Заменить').props.onClick
+  const task=confirm()
+  const early=notes.slice()
+  try{
+    assert.equal(launched,true)
+    assert.deepEqual(early,[])
+    assert.deepEqual(ids(kv.get(key)),['incoming'])
+    resolvePhoto(restoredPhotos)
+    await task
+    assert.equal(notes.length,1)
+    assert.equal(notes[0][1],restoredPhotos===1?'ok':'bad')
+  }finally{
+    resolvePhoto(restoredPhotos)
+    await task
+    await x.store.releaseWriter()
+  }
+  return {early,finalNotice:notes[0]}
+ })
+}
+
+
+function menuSession(x){
+ const ss=[],rr=[],notes=[];let i,j
+ const api={store:x.store,aside:x.aside,inv:x.store.view.inv,home:{own:false},say:(...a)=>notes.push(a),select(){}}
+ const Menu=make(api,v=>{const k=i++;if(k===ss.length)ss.push(v);return [ss[k],n=>ss[k]=n]},v=>rr[j++]??={current:v},()=>{},()=>{},lib.readBackup,html,keepHome,forgetHome,{}, {reload(){assert.fail('unexpected reload')}})
+ const render=()=>{i=j=0;return Menu({first:'data',onClose(){}})}
+ return {notes,async file(text){await flat(render()).find(n=>n.type==='input').props.onChange({target:{files:[{text:async()=>text}]}})},async previous(){await flat(render()).find(n=>n.props.name==='Вернуть прежние записи').props.onClick()},async confirm(){await flat(render()).find(n=>n.type==='button'&&label(n.props.children)==='Заменить').props.onClick()}}
+}
+await check('09V A then B then Previous A',async()=>{
+ useLocks(locks)
+ const kv=new Map([[key,disk([row('A')])]])
+ let x=await app(kv)
+ try{
+  const ui=menuSession(x)
+  await ui.file(disk([row('B')]));await ui.confirm()
+  assert.deepEqual(ids(kv.get(key)),['B'])
+  assert.deepEqual(ids(JSON.parse(kv.get(key+'.here'))),['A'])
+ }finally{await x.store.releaseWriter()}
+ x=await app(kv)
+ try{
+   const ui=menuSession(x)
+   await ui.previous();await ui.confirm()
+   assert.deepEqual(ids(kv.get(key)),['A'])
+   assert.ok(ui.notes.some(n=>n[0]==='Копия загружена'))
+   assert.deepEqual(ids(x.aside.read()),['B'])
+ }finally{await x.store.releaseWriter()}
+ const next=await app(kv)
+ try{assert.deepEqual(next.store.log.map(e=>e.id),['A']);assert.deepEqual(ids(next.aside.read()),['B'])}
+ finally{await next.store.releaseWriter()}
+ return {primary:'A',recovery:'B'}
+})
+
+
+await check('09V committed B with denied readback fences next edit',async()=>{
+ useLocks(locks)
+ let deny=false
+ const kv=new Map([[key,disk([row('A')])]])
+ const get=kv.get.bind(kv)
+ kv.get=k=>{if(k===key&&deny){deny=false;throw Error('Readback denied')};return get(k)}
+ const x=await app(kv,'fixture',(k,v)=>{if(k===key&&ids(v).includes('B'))deny=true})
+ const ui=menuSession(x)
+ try{
+  await ui.file(disk([row('B')]));await ui.confirm()
+  assert.deepEqual(ids(get(key)),['B'])
+  assert.deepEqual(ids(JSON.parse(get(key+'.here'))),['A'])
+  assert.deepEqual(x.store.log.map(e=>e.id),['A'])
+  assert.ok(!ui.notes.some(n=>n[0]==='Копия загружена'))
+  assert.equal(x.store.readOnly,true)
+  assert.equal(x.store.send(row('NEXT')).saved,false)
+  assert.deepEqual(ids(get(key)),['B'])
+ }finally{await x.store.releaseWriter()}
+ const next=await app(kv)
+ try{assert.deepEqual(next.store.log.map(e=>e.id),['B']);assert.equal(next.store.readOnly,false);assert.equal(next.store.send(row('NEXT')).saved,true)}
+ finally{await next.store.releaseWriter()}
+ return {final:ids(get(key))}
+})
+
+for(const mode of ['primary denied','mirror denied','denied readback']){
+ await check('explicit Previous '+mode,async()=>{
+  useLocks(locks)
+  const old=disk([row('B')]),previous=JSON.stringify(JSON.stringify({...JSON.parse(disk([row('A')])),exported:'2026-01-01T00:00:00.000Z'}))
+  const kv=new Map([[key,old],[key+'.here',previous]])
+  let deny=false
+  const get=kv.get.bind(kv)
+  kv.get=k=>{if(k===key&&deny){deny=false;throw Error('Verification denied')};return get(k)}
+  const x=await app(kv,'fixture',k=>{
+   if(mode==='primary denied'&&k===key)throw Error('Primary denied')
+   if(mode==='mirror denied'&&k===key+'.here')throw Error('Mirror denied')
+   if(mode==='denied readback'&&k===key)deny=true
+  })
+  try{
+    const ui=menuSession(x)
+    await ui.previous();await ui.confirm()
+    assert.equal(get(key+'.here'),previous)
+    const accepted=mode==='mirror denied'
+    assert.equal(ui.notes.some(n=>n[0]==='Копия загружена'),accepted)
+    if(mode==='primary denied')assert.equal(get(key),old)
+    if(mode==='denied readback'){
+      assert.equal(x.store.readOnly,true)
+      assert.equal(x.store.send(row('late')).saved,false)
+    }
+  }finally{await x.store.releaseWriter()}
+  const y=await app(kv)
+  try{
+    const didSwap=mode!=='primary denied'
+    assert.deepEqual(y.store.log.map(e=>e.id),[didSwap?'A':'B'])
+    assert.deepEqual(ids(y.aside.read()),[didSwap?'B':'A'])
+    if(didSwap){assert.ok(y.store.send(row('next')).saved);assert.deepEqual(ids(y.aside.read()),['B'])}
+  }finally{await y.store.releaseWriter()}
+  return {mode}
+ })
+}
+
+
+await check('mutated recovery rejects stale Previous confirmation',async()=>{
+ useLocks(locks)
+ const old=disk([row('B')]),prior=JSON.stringify(JSON.stringify({...JSON.parse(disk([row('A')])),exported:'2026-01-01T00:00:00.000Z'}))
+ const kv=new Map([[key,old],[key+'.here',prior]])
+ const x=await app(kv)
+ const ui=menuSession(x)
+ try{
+   await ui.previous()
+   const changed=JSON.stringify(disk([row('C')]))
+   kv.set(key+'.here',changed)
+   await ui.confirm()
+   assert.equal(kv.get(key),old)
+   assert.equal(kv.get(key+'.here'),changed)
+   assert.deepEqual(x.writes,[])
+   assert.ok(!ui.notes.some(n=>n[0]==='Копия загружена'))
+ }finally{await x.store.releaseWriter()}
+ return {preserved:true}
+})
+
+console.log(JSON.stringify({pin,checks},null,2))
+if(checks.some(x=>!x.ok))process.exitCode=1

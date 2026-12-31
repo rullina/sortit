@@ -1,0 +1,55 @@
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+const root=pathToFileURL(process.cwd()+'/web/')
+const {createStore,readBackup}=await import(new URL('store.js',root))
+const {default:htm}=await import(new URL('vendor/htm.js',root))
+const html=htm.bind((tag,p,...c)=>({tag,p:p||{},c}))
+const appSource=readFileSync(new URL('app.js',root),'utf8')
+const dialog=readFileSync(new URL('views/dialogs.js',root),'utf8')
+const menuSource=dialog.slice(dialog.indexOf('export function Menu'),dialog.indexOf('const backup =')).replace('export function','function')
+assert.ok(menuSource.includes('await unpackPhotos(photos)'))
+const asideSource=appSource.match(/^const aside = .+$/m)[0]
+const saySource=appSource.match(/^  const say = .+$/m)[0]
+const item=id=>({kind:'item.add',id,item:id,label:id})
+const nodes=node=>node?.tag?[node,...node.c.flatMap(nodes)]:[]
+for(const mode of ['records','complete','partial','reject','peer','denied','stale','quota']) test('menu restore '+mode,async()=>{
+  let raw,copy,finish,abort,requests=0,closed=0,denied=false
+  const notices=[]
+  const storage={read(){if(denied)throw Error('denied');return raw??null},write:v=>{raw=v}}
+  const store=createStore(storage)
+  store.replace([item('initial')],'one')
+  const aside=Function('store','local','localStorage','KEY','suffix',asideSource+'\nreturn aside')(store,{read:()=>copy?JSON.parse(copy):null},{setItem:(_,v)=>{copy=v}},'log','')
+  const say=Function('timer','setToast','clearTimeout','setTimeout',saySource+'\nreturn say')({},notice=>notices.push(notice),()=>{},()=>1)
+  const app={store,aside,say,select:()=>{},home:{},get inv(){return store.view.inv}}
+  const env={html,useApp:()=>app,useState:v=>[v,()=>{}],useRef:v=>({current:v}),useLayoutEffect:()=>{},Modal:'modal',Btn:'btn',count:String,
+    unpackPhotos:()=>{requests++;return new Promise((yes,no)=>{finish=yes;abort=no})}}
+  const Menu=Function(...Object.keys(env),menuSource+'\nreturn Menu')(...Object.values(env))
+  const restore=readBackup(JSON.stringify({events:[item('restored')],photos:mode==='records'?undefined:{x:'one',y:'two'}}))
+  assert.equal(restore.bad.length,0)
+  const tree=Menu({first:{restore},onClose:()=>closed++})
+  const click=nodes(tree).find(n=>n.p.kind==='main').p.onClick
+  const swap=()=>createStore(storage).replace([item('peer')],'peer')
+  if(mode==='stale') swap()
+  if(mode==='quota') storage.write=()=>{throw Error('quota')}
+  const pending=click()
+  const before=notices.length
+  if(mode==='peer') swap()
+  if(mode==='denied') denied=true
+  if(mode==='reject') abort?.(Error('decode'))
+  else finish?.(mode==='partial'?1:2)
+  await pending
+  const kinds=notices.map(x=>x.kind||'default'),saved=JSON.parse(raw).events[0].id
+  console.log({mode,requests,before,kinds,saved,closed})
+  const blocked=['quota','stale'].includes(mode)
+  assert.equal(requests,blocked||mode==='records'?0:1)
+  assert.equal(before,requests?0:1)
+  assert.deepEqual(kinds,mode==='peer'?[]:[mode==='records'?'default':mode==='complete'?'ok':'bad'])
+  assert.equal(saved,['peer','stale'].includes(mode)?'peer':mode==='quota'?'initial':'restored')
+  if(!blocked){
+    assert.equal(closed,1)
+    assert.equal(JSON.parse(aside.read()).events[0].id,'initial')
+  }
+  if(['partial','reject'].includes(mode))assert.deepEqual(notices[0].text.match(/\d+/g),[mode==='partial'?'1':'0','2'])
+})

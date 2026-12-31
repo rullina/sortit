@@ -1,0 +1,91 @@
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+const root = pathToFileURL(process.cwd() + '/web/')
+const {createStore} = await import(new URL('store.js',root))
+const {connect} = await import(new URL('cloud.js',root))
+const app = readFileSync(new URL('app.js',root),'utf8')
+function excerpt(first,last) {
+  const i = app.indexOf(first), j = app.indexOf(last,i+1)
+  assert.ok(i >= 0 && j > i && i === app.lastIndexOf(first),first)
+  return app.slice(i,j)
+}
+const item = id => ({kind:'item.add', id, label:id, item:id})
+function fixture() {
+  const memory = {read:()=>memory.raw??null,write:v=>memory.raw=v}
+  const store = createStore(memory)
+  store.replace([item('initial')],'one')
+  return {memory,store}
+}
+test('app send from the previous generation cannot write a new item',()=>{
+  const {store}=fixture()
+  const send=Function('store','say','REASONS',excerpt('  const send = (list, note)', '  // A report about a place')+'\nreturn send')(store,()=>{},{})
+  assert.equal(send(item('current')),true)
+  assert.ok(store.log.some(x=>x.id==='current'))
+  store.replace([item('replacement')],'two')
+  assert.equal(send(item('stale')),false)
+  assert.deepEqual(store.log.map(x=>x.id),['replacement'])
+})
+test('app subscription asks for a fresh form after a synced generation change',()=>{
+  const {memory,store}=fixture(), starts=[], bumps=[]
+  const subscribe=Function('store','start','bump','memo','status','REASONS',
+    excerpt('    let observed = store.gen','    const t = setInterval')+'\nreturn off')
+  const off=subscribe(store,x=>starts.push(x),()=>bumps.push(true),{tab:'things'}, {}, {'generation-changed':'changed'})
+  const peer=createStore(memory)
+  peer.replace([item('replacement')],'two')
+  store.sync(true,memory.read())
+  off()
+  assert.equal(store.gen,'two')
+  assert.deepEqual(store.log.map(x=>x.id),['replacement'])
+  console.log('new generation',store.gen,'rerenders',bumps.length,'restarts',starts.length)
+  assert.deepEqual(starts,[{tab:'things'}])
+})
+test('cloud ignores retired callbacks after reopening the same generation',async t=>{
+  const {store}=fixture(), parts=[], states=[]
+  let head
+  const db={
+    doc:()=>({onSnapshot(fn){head=gen=>fn({exists:true,metadata:{fromCache:false},data:()=>({gen})});return ()=>{}}}),
+    collection:()=>({onSnapshot(fn,error){const watch={fn,error};parts.push(watch);return ()=>{watch.off=true}},doc:()=>({set:async()=>{}})})
+  }
+  t.after(await connect(store,db,{device:'local',onState:s=>states.push(s)}))
+  const snap=id=>({metadata:{fromCache:false},docs:[{id:'remote',data:()=>({events:[item(id)]})}]})
+  head('one');head('two');head('one')
+  assert.equal(parts.length,3)
+  assert.equal(parts[0].off,true)
+  parts[0].fn(snap('retired'))
+  parts[0].error(new Error('retired'))
+  parts[2].fn(snap('current'))
+  await new Promise(resolve=>setImmediate(resolve))
+  console.log('observed IDs',store.log.map(x=>x.id),'states',states)
+  assert.deepEqual(store.log.map(x=>x.id).sort(),['current','initial'])
+  assert.equal(states.includes('error'),false)
+})
+for(const mode of ['legacy','adapter']) test('provider recovery notice with '+mode+' path',async t=>{
+  const {store}=fixture(),status={},starts=[],messages=[],errors=[]
+  let copy=null,head,part
+  const storage={getItem:()=>copy,setItem:(_,v)=>{copy=v},removeItem:()=>{copy=null}}
+  const aside=Function('store','key','localStorage',excerpt('const here = key','window.sortit = store')+'\nreturn aside')(store,'local',storage)
+  const notify=Function('store','memo','start','status','return ({'+excerpt('    onReplaced: kept =>','    onState: s =>')+'}).onReplaced')(store,{tab:'things'},x=>starts.push(x),status)
+  const db={
+    doc:()=>({onSnapshot(fn){head=fn;return ()=>{}}}),
+    collection:()=>({onSnapshot(fn){part=fn;return ()=>{}},doc:()=>({set:async()=>{}})})
+  }
+  t.after(await connect(store,db,{device:'local',aside:mode==='adapter'?aside:undefined,
+    onReplaced:kept=>{messages.push(kept);notify(kept)},onState:(s,e)=>{if(s==='error') errors.push(e.message)}}))
+  head({exists:true,metadata:{fromCache:false},data:()=>({gen:'two'})})
+  part({metadata:{fromCache:false},docs:[{id:'remote',data:()=>({events:[item('replacement')]})}]})
+  console.log({mode,gen:store.gen,adapterSupported:typeof store.replaceSafely==='function',messages,errors,recovery:!!copy,restarts:starts.length})
+  if(mode==='adapter' && store.gen==='one') {
+    assert.deepEqual(messages,[])
+    assert.deepEqual(starts,[])
+    assert.equal(aside.read(),null)
+    assert.deepEqual(store.log.map(e=>e.id),['initial'])
+  }
+  assert.equal(store.gen,'two','foreign log was not adopted')
+  assert.deepEqual(starts,[{tab:'things'}])
+  assert.ok(status.pending[0])
+  assert.deepEqual(messages,[mode==='adapter'])
+  if(mode==='legacy') assert.equal(aside.read(),null)
+  else assert.equal(JSON.parse(aside.read()).events[0].id,'initial')
+})

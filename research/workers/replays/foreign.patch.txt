@@ -1,0 +1,16 @@
+--- a/web/cloud.js
++++ b/web/cloud.js
+@@ -167,6 +167,13 @@
+       gen = value?.gen
+       if (!supported(value) || typeof gen !== 'string' || !gen.trim() || gen.includes('/')) return invalidHead()
+     } catch { return invalidHead() }
++    // A generation name does not prove all parts arrived. A recovery-enabled
++    // session must not replace local records or write over an unknown head.
++    if (aside && gen !== store.gen) {
++      dead = true
++      invalidHead()
++      return
++    }
+     head = gen; if (waiting()) begin(); else follow(head)
+   }, fail)
+   return () => { dead = true; clearTimeout(timer); off(); unhead(); unfollow() }

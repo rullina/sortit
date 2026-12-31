@@ -1,0 +1,51 @@
+--- a/web/bag-plan.js
++++ b/web/bag-plan.js
+@@ -4,14 +4,17 @@
+ const POCKET = { sleeve: 'в отсек у спины', front: 'в передний карман', side: 'в боковой карман', straps: 'под стяжки сбоку' }
+
+ // Keep record IDs opaque. Generated copy IDs are local to this preview.
+-export function request(items, toPack) {
+-  const things = [], unknown = [], estimates = [], owner = new Map()
++export function request(items, toPack, byName) {
++  const things = [], unknown = [], estimates = [], inferred = [], owner = new Map()
+   const used = new Set(items.map(i => i.id))
+   for (const item of items) {
+     const t = toPack(item), n = item.n > 1 ? item.n : 1
+     const label = item.label + (n > 1 ? ' × ' + n : '')
+     if (!t) { unknown.push(label); continue }
+-    if (!item.sizeMm) estimates.push(label)
++    if (!item.sizeMm) {
++      if (byName?.(item)) inferred.push(label)
++      else estimates.push(label)
++    }
+     for (let k = 1; k <= n; k++) {
+       let id = item.id
+       if (n > 1) {
+@@ -23,7 +26,7 @@
+       things.push(n > 1 ? { ...t, id, name: `${item.label}, ${k} из ${n}` } : t)
+     }
+   }
+-  return { things, unknown, estimates, owner, by: new Map(things.map(t => [t.id, t])) }
++  return { things, unknown, estimates, inferred, owner, by: new Map(things.map(t => [t.id, t])) }
+ }
+
+ export function status(input, r) {
+--- a/web/bag.js
++++ b/web/bag.js
+@@ -39,7 +39,7 @@
+     engine().then(async search => {
+       if (dead) return
+       lane = search
+-      const spec = specOf(place, window.Catalog.BAGS), input = request(items, toPack)
++      const spec = specOf(place, window.Catalog.BAGS), input = request(items, toPack, likely)
+       const r = input.things.length ? await lane.solve(spec, input.things, time(spec), attempt > 0) : null
+       if (dead) return
+       setPlan({ spec, ...input, steps: [], left: [], ...(r && preview(input, spec, r, window.Solver)) })
+@@ -67,6 +67,7 @@
+     ${state === 'error' && 'Не удалось рассчитать раскладку. Список работает. '}
+     ${state === 'timeout' && 'Расчёт не завершён. Основной отсек не проверен. '}
+     ${(state === 'timeout' || state === 'error') && html`<button class="link" data-bag-retry="plan" onClick=${() => retry(attempt + 1)}>Повторить расчёт</button>`}
++    ${plan && !!plan.inferred.length && html`<div class="note"><b>Размер прикинут по названию:</b> ${plan.inferred.join(', ')}.</div>`}
+     ${plan && !!plan.unknown.length && html`<div class="note warm"><b>Без размеров:</b> ${plan.unknown.join(', ')}. В раскладке их нет.</div>`}
+     ${plan && !!plan.left.length && html`<div class="note warm"><b>${state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}:</b> ${plan.left.map(id => plan.by.get(id).name).join(', ')}.</div>`}
+     </div>

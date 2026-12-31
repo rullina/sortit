@@ -1,0 +1,201 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+const use=path=>import(pathToFileURL(resolve(path)))
+const {entries}=await use('web/journal.js')
+const {createStore,readBackup}=await use('web/store.js')
+const {locate}=await use('inventory/index.js')
+const at=n=>new Date(Date.UTC(2026,0,10,0,0,0,n)).toISOString()
+const seed=['A','B'].flatMap(i=>[{id:'p'+i,kind:'place.add',place:i,label:'place '+i},{id:'i'+i,kind:'item.add',item:i,label:'item '+i}]).map(e=>({...e,received:at(0)}))
+const memory=()=>({data:null,read(){return this.data},write(s){this.data=s}})
+function setup(step=0) {
+  const m=memory()
+  let n=100
+  const s=createStore(m,{now:()=>{const t=at(n);n+=step;return t}})
+  s.replace(seed)
+  return {s,m}
+}
+const seen=(item='A',place='A')=>({kind:'seen',item,place})
+const row=(s,id)=>entries(s.log).find(g=>g.events.some(e=>e.id===id))
+const ids=g=>g.events.map(e=>e.id).sort()
+const voidRow=(s,g)=>s.send(g.events.map(e=>({kind:'void',of:e.id})))
+for (const step of [0,1,2]) test('separate sends receive independent journal corrections at +'+step+' ms',()=>{
+  const {s,m}=setup(step)
+  const [a]=s.send(seen()).ids,[b]=s.send(seen('A','B')).ids
+  const reload=createStore(m)
+  const group=row(reload,b)
+  assert.equal(group.loose,true)
+  assert.ok(voidRow(reload,group).saved)
+  assert.equal(locate(reload.view.inv,'A')?.place,'A')
+  assert.deepEqual(reload.log.filter(e=>e.kind==='void').map(e=>e.of),[b])
+  assert.equal(row(reload,b).gone,true)
+  assert.equal(row(reload,a).gone,false)
+})
+test('one send survives clock skew, reversed report order, export and a late partial merge',()=>{
+  const {s}=setup(80)
+  const group=s.send([{...seen(),at:at(70)},{...seen('B'),at:at(50)}])
+  const other=s.send(seen('B','B')).ids[0]
+  const raw=s.export(),reload=readBackup(raw)
+  assert.deepEqual(reload.bad,[])
+  assert.deepEqual(reload.events,s.log)
+  assert.equal(JSON.parse(raw).version,1)
+  const copy=setup().s
+  copy.replace(reload.events)
+  const expected=[...group.ids].sort()
+  assert.deepEqual(ids(row(copy,group.ids[1])),expected)
+  const peer=setup().s
+  const [leader,follower]=s.log.slice(seed.length)
+  assert.equal(peer.merge([follower]),1)
+  assert.equal(row(peer,follower.id).loose,false,'no partial correction')
+  assert.equal(peer.merge([leader,follower]),1)
+  assert.deepEqual(ids(row(peer,leader.id)),expected)
+  assert.ok(voidRow(copy,row(copy,group.ids[1])).saved)
+  assert.equal(row(copy,other).gone,false)
+  assert.equal(locate(copy.view.inv,'B').place,'B')
+})
+test('grouping cannot be supplied through send or force a seed entry',()=>{
+  const {s}=setup()
+  const a=s.send(seen()).ids[0]
+  const forged={...seen('B'),source:'example',journalAction:a}
+  const b=s.send(forged).ids[0]
+  const c=s.send({...seen('B','B'),journalAction:[a]}).ids[0]
+  for (const id of [a,b,c]) {
+    assert.deepEqual(ids(row(s,id)),[id])
+    assert.ok(row(s,id).loose)
+  }
+  assert.equal(forged.journalAction,a)
+  assert.ok(s.send({...seen(),id:'manual',journalAction:a}).ok)
+  assert.ok(!Object.hasOwn(s.log.at(-1),'journalAction'))
+  assert.deepEqual(ids(row(s,a)),[a])
+})
+test('missing anchor, unlisted member and duplicate member cannot widen a correction',()=>{
+  const {s}=setup()
+  const [a,b]=s.send([seen(),seen('B')]).ids
+  const [leader,follower]=s.log.slice(-2)
+  const injected={...follower,id:'unlisted',journalAction:a}
+  s.replace([...s.log,injected])
+  assert.deepEqual(ids(row(s,a)),[a,b].sort())
+  assert.equal(row(s,'unlisted').loose,false)
+  for (const extra of [[follower],[leader],[{...leader,journalAction:[b,b]},follower],[leader,{...follower,journalAction:[]},follower],[{...leader,journalAction:null}]]) {
+    s.replace([...seed,...extra])
+    for(const e of extra) assert.equal(row(s,e.id).loose,false,'malformed member '+e.id)
+  }
+})
+test('same ID retry, omitted metadata retry, conflicting content and duplicate explicit IDs',()=>{
+  const {s}=setup()
+  const [id]=s.send(seen()).ids,old=s.log.at(-1)
+  const n=s.log.length
+  assert.equal(s.send(old).receipts[0].status,'duplicate')
+  assert.equal(s.send({...seen(),id}).receipts[0].status,'duplicate')
+  assert.equal(s.send({...old,place:'B'}).reason,'same-id-other-content')
+  assert.equal(s.log.length,n)
+  const manual={...seen(),id:'manual'}
+  const g=s.send([manual,manual])
+  assert.deepEqual(g.receipts.map(x=>x.status),['accepted','duplicate'])
+  assert.ok(!Object.hasOwn(s.log.at(-1),'journalAction'))
+  assert.equal(s.send(manual).receipts[0].status,'duplicate')
+  assert.equal(s.send({...manual,place:'B'}).reason,'same-id-other-content')
+  assert.deepEqual(s.undoable.ids,['manual'])
+})
+test('generated IDs are distinct, explicit invalid IDs and failed writes cannot append partial actions',()=>{
+  const {s}=setup()
+  const first=s.send([seen(),seen()])
+  assert.equal(new Set(first.ids).size,2)
+  for(const id of [null,'',undefined]) {
+    const raw=JSON.stringify(s.log)
+    assert.equal(s.send([seen(),{...seen(),id}]).ok,false)
+    assert.equal(JSON.stringify(s.log),raw)
+  }
+  assert.equal(s.send([seen(),seen('B','unknown')]).ok,false)
+  assert.deepEqual(s.undoable.ids,first.ids)
+  assert.deepEqual(s.undo().ids,first.ids)
+  assert.equal(locate(s.view.inv,'A'),null)
+})
+test('legacy timestamps never combine unmarked rows or join new records',()=>{
+  const {s}=setup()
+  const legacy=[...seed,{...seen(),id:'old',received:at(100)},{...seen('B'),id:'old2',received:at(101)}]
+  s.replace(legacy)
+  const [fresh]=s.send(seen()).ids
+  assert.deepEqual(ids(row(s,'old')),['old'])
+  assert.deepEqual(ids(row(s,'old2')),['old2'])
+  assert.deepEqual(ids(row(s,fresh)),[fresh])
+  assert.deepEqual(s.log.slice(0,legacy.length),legacy)
+})
+test('partial historical void does not fragment the remaining action',()=>{
+  const {s}=setup()
+  const [a,b,c]=s.send([seen(),seen('B'),seen('B','B')]).ids
+  s.send({kind:'void',of:b})
+  assert.deepEqual(ids(row(s,b)),[b])
+  assert.equal(row(s,b).gone,true)
+  assert.deepEqual(ids(row(s,a)),[a,c].sort())
+})
+test('same-time writes from different stores retain separate identities',()=>{
+  const {s,m}=setup()
+  const remote=createStore(m,{now:()=>at(100)})
+  const a=s.send(seen()).ids[0],b=remote.send(seen('B')).ids[0]
+  s.sync()
+  assert.deepEqual(ids(row(s,a)),[a])
+  assert.deepEqual(ids(row(s,b)),[b])
+})
+
+test('optional metadata survives old reader and new reader without mutating supplied payloads',async()=>{
+ const {s}=setup(),source=Object.freeze({...seen(),journalAction:'not authoritative'})
+ s.send([source,source])
+ const leader=s.log.at(-2),peer=s.log.at(-1)
+ assert.ok(Object.isFrozen(leader.journalAction))
+ assert.throws(()=>{peer.journalAction='changed'},TypeError)
+ assert.throws(()=>{leader.journalAction=[]},TypeError)
+ assert.equal(source.journalAction,'not authoritative')
+ const prior=await use('../05-journal-time/web/store.js')
+ const old=prior.readBackup(s.export())
+ assert.deepEqual(old.bad,[])
+ assert.deepEqual(old.events,s.log)
+ const previous=prior.createStore(memory())
+ previous.replace(old.events)
+ assert.deepEqual(readBackup(previous.export()).events,s.log)
+})
+test('old and marked records sharing the same ID cannot authorize a combined undo',()=>{
+ const {s}=setup()
+ const [id]=s.send([seen(),seen('B')]).ids
+ s.replace([...s.log,{...seen(),id,received:at(9000)}])
+ const affected=entries(s.log).filter(g=>g.events.some(e=>e.id===id))
+ assert.ok(affected.every(g=>!g.loose))
+})
+test('metadata conflict on retry cannot change an existing grouping',()=>{
+ const {s}=setup()
+ const [id,b]=s.send([seen(),seen('B')]).ids
+ const raw=JSON.stringify(s.log)
+ assert.equal(s.send({...seen(),id,journalAction:[]}).reason,'same-id-other-content')
+ assert.equal(JSON.stringify(s.log),raw)
+ assert.deepEqual(ids(row(s,b)),[id,b].sort())
+})
+test('mixed event types, new item with first sighting, failed storage, action replay',()=>{
+ const {s,m}=setup()
+ const first=s.send([{kind:'item.add',item:'c',label:'Third'},seen('c')])
+ assert.deepEqual(ids(row(s,first.ids[0])),[...first.ids].sort())
+ assert.equal(row(s,first.ids[1]).loose,false)
+ m.write=()=>{throw Error('quota')}
+ const next=s.send(seen('B'))
+ assert.ok(next.ok && !next.saved)
+ assert.deepEqual(ids(row(s,next.ids[0])),next.ids)
+ assert.equal(createStore(m).log.length,seed.length+2)
+})
+test('measure added JSON characters per group without counting receipt or ID changes',()=>{
+ for(const n of [1,2,100]){
+   const {s}=setup()
+   s.send(Array.from({length:n},()=>seen()))
+   const events=s.log.slice(seed.length)
+   console.log('Batch of',n,'extra JSON characters',JSON.stringify(events).length-JSON.stringify(events.map(({journalAction,...e})=>e)).length)
+ }
+})
+
+test('retrying another tab’s new event syncs before determining ownership',()=>{
+ const {s,m}=setup()
+ const remote=createStore(m,{now:()=>at(100)})
+ const [id]=remote.send(seen()).ids
+ const receipt=s.send({...seen(),id})
+ assert.equal(receipt.receipts[0].status,'duplicate')
+ assert.equal(s.log.length,seed.length+1)
+ assert.deepEqual(s.log,remote.log)
+})
