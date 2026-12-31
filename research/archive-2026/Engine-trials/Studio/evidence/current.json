@@ -1,0 +1,1832 @@
+{
+  "id": "current",
+  "blocked": false,
+  "events": [
+    {
+      "key": "initial",
+      "engine": "current",
+      "mode": "ready",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "room-1366",
+      "viewport": [
+        1366,
+        768
+      ],
+      "buffer": [
+        960,
+        600
+      ],
+      "clipped": []
+    },
+    {
+      "before": {
+        "engine": "current",
+        "mode": "ready",
+        "view": "room",
+        "frame": {
+          "eye": [
+            1.58,
+            2.15,
+            3.72
+          ],
+          "target": [
+            0,
+            0.9,
+            0.04
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 4,
+          "place": "front",
+          "leg": "out",
+          "missing": [],
+          "packed": true,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": false,
+        "info": {
+          "version": "r188",
+          "shadow": "PCF 1024",
+          "spotCd": 5,
+          "ambient": 0.86,
+          "directional": 1.65,
+          "pick": "Raycaster on visible triangles",
+          "samples": 4,
+          "halfAngleDeg": 52,
+          "rangeM": 3.5,
+          "penumbra": 0.45,
+          "decay": 2,
+          "output": "sRGB, no tone mapping",
+          "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+        },
+        "epoch": 1
+      },
+      "mid": {
+        "engine": "current",
+        "mode": "ready",
+        "view": "s03",
+        "frame": {
+          "eye": [
+            1.5783226260916865,
+            2.149214498072204,
+            3.7177662288928315
+          ],
+          "target": [
+            -0.0006382203163339392,
+            0.9001333716814903,
+            0.039926359194269165
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 1,
+          "place": "s03",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "r188",
+          "shadow": "PCF 1024",
+          "spotCd": 5,
+          "ambient": 0.86,
+          "directional": 1.65,
+          "pick": "Raycaster on visible triangles",
+          "samples": 4,
+          "halfAngleDeg": 52,
+          "rangeM": 3.5,
+          "penumbra": 0.45,
+          "decay": 2,
+          "output": "sRGB, no tone mapping",
+          "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+        },
+        "epoch": 1
+      },
+      "after": {
+        "engine": "current",
+        "mode": "ready",
+        "view": "cab",
+        "frame": {
+          "eye": [
+            1.5783226260916865,
+            2.149214498072204,
+            3.7177662288928315
+          ],
+          "target": [
+            -0.0006382203163339392,
+            0.9001333716814903,
+            0.039926359194269165
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 2,
+          "place": "cab",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "r188",
+          "shadow": "PCF 1024",
+          "spotCd": 5,
+          "ambient": 0.86,
+          "directional": 1.65,
+          "pick": "Raycaster on visible triangles",
+          "samples": 4,
+          "halfAngleDeg": 52,
+          "rangeM": 3.5,
+          "penumbra": 0.45,
+          "decay": 2,
+          "output": "sRGB, no tone mapping",
+          "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+        },
+        "epoch": 1
+      }
+    },
+    {
+      "key": "coarse",
+      "engine": "current",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs1",
+      "engine": "current",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shelf",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3245058078987,
+        361.0237828777492
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shelf pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shifted",
+      "expected": [
+        513.3245058078987,
+        361.02378287774906
+      ],
+      "actual": [
+        513.324505807899,
+        361.02378287774906
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shifted pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.26999999999999996,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.5800000000000001,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0.2,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "cancelled",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3245058078987,
+        361.0237828777492
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "cancelled pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs2",
+      "engine": "current",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs3",
+      "engine": "current",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 3,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs4",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "through window",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.00589882464527,
+        373.7286046665679
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "through window pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "empty pocket",
+      "expected": [
+        567.8932385749354,
+        356.61919611585046
+      ],
+      "actual": [
+        567.8932385749354,
+        356.6191961158506
+      ],
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "front"
+    },
+    {
+      "key": "empty pocket pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "front",
+      "keys": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "opaque rear",
+      "expected": [
+        480,
+        361.1420778227279
+      ],
+      "actual": [
+        480,
+        361.1420778227279
+      ],
+      "hits": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "id": "bag"
+    },
+    {
+      "key": "opaque rear pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "rear",
+      "frame": {
+        "eye": [
+          0.44,
+          0.906,
+          -0.43299999999999994
+        ],
+        "target": [
+          0.44,
+          0.906,
+          0.032
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "bag",
+      "keys": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs5",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "resize",
+      "expected": [
+        361.5119797440224,
+        325.57416727167424
+      ],
+      "actual": [
+        361.51197974402237,
+        325.5741672716743
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "resize pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.5012,
+          0.9853999999999999,
+          0.8193999999999999
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 720,
+        "height": 540,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "fresh canvas",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "recreated",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.00589882464527,
+        373.7286046665679
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "recreated pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "obs6",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 6,
+        "place": "front",
+        "leg": "back",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "reload before import",
+      "engine": "current",
+      "mode": "loading",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return during import",
+      "engine": "current",
+      "mode": "loading",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return after import",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "delayed",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.00589882464527,
+        373.7286046665679
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "delayed pointer",
+      "engine": "current",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "r188",
+        "shadow": "PCF 1024",
+        "spotCd": 5,
+        "ambient": 0.86,
+        "directional": 1.65,
+        "pick": "Raycaster on visible triangles",
+        "samples": 4,
+        "halfAngleDeg": 52,
+        "rangeM": 3.5,
+        "penumbra": 0.45,
+        "decay": 2,
+        "output": "sRGB, no tone mapping",
+        "limitations": "PCF filters differ by release. Host retries on a fresh canvas."
+      },
+      "epoch": 1
+    }
+  ],
+  "faults": [],
+  "warnings": [],
+  "external": [],
+  "routes": [
+    [
+      "?engine=current",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "current/adapter.mjs",
+      200
+    ],
+    [
+      "three/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/current/three.module.js",
+      200
+    ],
+    [
+      "vendor/current/three.core.js",
+      200
+    ],
+    [
+      "?engine=current",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "current/adapter.mjs",
+      200
+    ],
+    [
+      "three/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/current/three.module.js",
+      200
+    ],
+    [
+      "vendor/current/three.core.js",
+      200
+    ]
+  ],
+  "requests": [
+    "?engine=current",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "manrope.woff2",
+    "trip.json",
+    "current/adapter.mjs",
+    "three/adapter.mjs",
+    "vendor/current/three.module.js",
+    "vendor/current/three.core.js",
+    "?engine=current",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "manrope.woff2",
+    "trip.json",
+    "current/adapter.mjs",
+    "three/adapter.mjs",
+    "vendor/current/three.module.js",
+    "vendor/current/three.core.js"
+  ],
+  "checks": [
+    [
+      "correct startup",
+      true
+    ],
+    [
+      "drawing buffer",
+      true
+    ],
+    [
+      "one engine pin",
+      true
+    ],
+    [
+      "compact viewport and controls",
+      true
+    ],
+    [
+      "compact native buffer",
+      true
+    ],
+    [
+      "interrupt continuity",
+      true
+    ],
+    [
+      "cabinet only",
+      true
+    ],
+    [
+      "shelf projection",
+      true
+    ],
+    [
+      "shelf ray",
+      true
+    ],
+    [
+      "shelf pointer",
+      true
+    ],
+    [
+      "preview offset",
+      true
+    ],
+    [
+      "shifted projection",
+      true
+    ],
+    [
+      "shifted ray",
+      true
+    ],
+    [
+      "shifted pointer",
+      true
+    ],
+    [
+      "cancel",
+      true
+    ],
+    [
+      "cancelled projection",
+      true
+    ],
+    [
+      "cancelled ray",
+      true
+    ],
+    [
+      "cancelled pointer",
+      true
+    ],
+    [
+      "stand alone",
+      true
+    ],
+    [
+      "outbound checked",
+      true
+    ],
+    [
+      "through window projection",
+      true
+    ],
+    [
+      "through window ray",
+      true
+    ],
+    [
+      "through window pointer",
+      true
+    ],
+    [
+      "transparent first",
+      true
+    ],
+    [
+      "empty pocket projection",
+      true
+    ],
+    [
+      "empty pocket ray",
+      true
+    ],
+    [
+      "empty pocket pointer",
+      true
+    ],
+    [
+      "opaque rear projection",
+      true
+    ],
+    [
+      "opaque rear ray",
+      true
+    ],
+    [
+      "opaque rear pointer",
+      true
+    ],
+    [
+      "lamp visibly affects scene",
+      true
+    ],
+    [
+      "return reset",
+      true
+    ],
+    [
+      "resize projection",
+      true
+    ],
+    [
+      "resize ray",
+      true
+    ],
+    [
+      "resize pointer",
+      true
+    ],
+    [
+      "forced loss available",
+      true
+    ],
+    [
+      "readable fallback",
+      true
+    ],
+    [
+      "same pending state",
+      true
+    ],
+    [
+      "recreated projection",
+      true
+    ],
+    [
+      "recreated ray",
+      true
+    ],
+    [
+      "recreated pointer",
+      true
+    ],
+    [
+      "return complete",
+      true
+    ],
+    [
+      "no writes before reload",
+      true
+    ],
+    [
+      "reload fixture defaults",
+      true
+    ],
+    [
+      "pending while loading",
+      true
+    ],
+    [
+      "startup keeps changed observation",
+      true
+    ],
+    [
+      "delayed projection",
+      true
+    ],
+    [
+      "delayed ray",
+      true
+    ],
+    [
+      "delayed pointer",
+      true
+    ],
+    [
+      "picking keeps pending",
+      true
+    ],
+    [
+      "no writes",
+      true
+    ],
+    [
+      "local clean load",
+      true
+    ]
+  ],
+  "images": {
+    "room": "15b1a6a0b24e5037154af5f711e9b24983f5d91f00f90e4e2a979de0336ab827",
+    "room-1366": "8d929de3b3b2875eb95df374947346471abf71daef1a49fc3809c9c40aec64ef",
+    "cabinet": "0945e00d4b490628cbc2a70d320e802dec232b5ae361162941ba3a7ef0a1f86e",
+    "shelf": "ef97cb282201be4712bfae41dfa6fa4f4a9ddf6539474e024633f67735542a53",
+    "draft": "46b9b993dff0003b95de23b4ac8f695003d332bb3dba56935d7cb0ce7ee12fd7",
+    "pocket": "adfb3886dba561efd2644de115bb962d56547c1fa034c9d4b2f3423d30431dcd",
+    "rear": "c23688f46a93bdba099c5cf6232aeb0d8e9723276a565b9bec2a6d6d99fcfc48",
+    "lamp-on": "66c63e6bd410d0baa018d6a50a3158f523f8182cd96428241acf01094047d1be",
+    "lamp-off": "1ca350309cd1ed97d4d1441ac07d9b4d1ebc6b1cb97285e1a4c751e5e5e9e3aa",
+    "resized": "69bab5eae80b8462cd62d7dab5194f749a2e9f156d0c2d793f0385cc891f5a8a",
+    "loss": "ce9328fb87531d9062936457e78b0d3f4850970e8ba01a1b1a4bcbe680ca07e2",
+    "recreated": "e0b0356795c5f480c885de6b6f00dd57c8b53886e03b744918172271a23cd3bc"
+  },
+  "gl": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "attributes": {
+      "alpha": false,
+      "antialias": true,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "default",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "size": [
+      960,
+      600
+    ],
+    "error": 0
+  },
+  "assets": [
+    {
+      "file": "current/three.module.js",
+      "url": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "bytes": 675006,
+      "sha256": "OShdOdNcwiANb3AqTs3XIonukF/cR+/ugjs7JUIh4l0=",
+      "origin": "jsDelivr"
+    },
+    {
+      "file": "current/three.core.js",
+      "url": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js",
+      "bytes": 1500994,
+      "sha256": "0bOZCIQjhncbp06jJK8eDpd4+cNmepX7LkvvBwOFGac=",
+      "origin": "jsDelivr"
+    }
+  ],
+  "light": {
+    "changed": 87801,
+    "delta": 5935388,
+    "width": 970,
+    "height": 607
+  },
+  "beforeReload": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  },
+  "storage": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  }
+}

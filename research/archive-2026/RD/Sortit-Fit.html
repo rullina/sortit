@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Примерка до покупки · Sortit</title><style>*{box-sizing:border-box}
+:root{--bg:#f4f4ef;--paper:white;--ink:#193735;--muted:#506764;--teal:#12675b;--line:#d7dfd9;--mist:#e5f4ea;--orange:#f9ad71;--rust:#a2411c}
+body{margin:0;background:var(--bg);font:16px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.wrap{width:min(1140px,94%);margin:auto;padding-bottom:35px}
+a{color:var(--teal);text-underline-offset:3px}a:hover{color:var(--rust)}
+header,.row,.headnav,.brand,.name,.dim,.ftr,nav,.explain{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.row,.ftr,.dim,.explain{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:700;letter-spacing:-1px;gap:8px}
+.brand svg{width:34px}.name>span{margin-left:4px;padding-left:16px;border-left:1px solid #b4c3bb;color:var(--muted);font-size:14px}
+.headnav{gap:22px}.headnav a,.ftr a{text-decoration:none;font-size:14px;color:var(--ink)}.headnav a:hover,.ftr a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.09;letter-spacing:-.036em;text-wrap:balance}
+h1{font-size:clamp(36px,4.45vw,56px)}h2{font-size:clamp(30px,3.3vw,43px)}h3{font-size:22px;line-height:1.23}
+p{max-width:78ch;text-wrap:pretty}.intro{margin:28px 0 24px}.intro p{font-size:18px;color:var(--muted);margin-top:11px}
+button,input{font:inherit;color:inherit;cursor:pointer;max-width:100%}button{padding:0;background:none;border:0}button:hover{filter:brightness(.96)}
+:focus-visible{outline-offset:4px;outline:3px solid #b96929}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+nav button{background:white;display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:15px;min-height:71px;padding:12px 16px;text-align:left;font-weight:600;line-height:1.25;transition:background .12s}
+nav svg{flex:none;width:29px;height:29px}nav button[aria-pressed=true]{background:#163f39;color:white;border-color:#163f39}nav button[aria-pressed=true] svg{color:#a1e0bd}
+nav span{display:block}nav small{font-size:13px;display:block;font-weight:400;opacity:.8;margin-top:3px}
+.lab{margin-top:16px;display:grid;grid-template-columns:54% 1fr;background:var(--paper);min-height:427px;border:1px solid var(--line);border-radius:23px;overflow:hidden;box-shadow:0 6px 22px #173d3006}
+.figure{background-color:#e5eee8;background-image:radial-gradient(#c8d8ce 1px,transparent 1px);background-size:16px 16px;display:flex;flex-direction:column;padding:22px 25px 18px;min-width:0}
+.tag{background:#f9fdfbdf;padding:5px 11px;border-radius:20px;display:inline-block;font-size:13px;line-height:1.5;font-weight:500}.label{font:600 12px/1.35 "Consolas",monospace;text-transform:uppercase;letter-spacing:.085em;color:var(--teal)}
+#drawing{width:100%;margin:auto;display:grid;min-height:0;align-content:center;padding:7px 0}
+#drawing svg{display:block;max-width:100%;width:100%;height:auto;font-family:"Segoe UI",Arial,sans-serif}
+#resultCard{min-width:0;padding:clamp(21px,2.6vw,34px);display:flex;flex-direction:column;justify-content:center}
+#headline{font-size:clamp(28px,2.7vw,35px);margin:11px 0}
+#summary{font-size:16px;color:var(--muted);min-height:49px}
+.badge{display:inline-flex;background:#e1f4e7;color:#145742;padding:5px 11px;font-size:13px;border-radius:20px;font-weight:650}.blocked{color:#903712;background:#ffebdd}.check{background:#ffefbd;color:#705113}
+#controls{display:grid;gap:12px;margin:20px 0 14px}
+label{display:block}.dim{font-size:15px;line-height:1.3;gap:4px}.dim b{font-size:16px;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;accent-color:var(--teal);width:100%;height:23px;margin:4px 0 0}
+#explore,#again,.reset{background:#e5f1e9;color:#165d50;border-radius:11px;padding:11px 15px;min-height:42px;font-weight:600;font-size:14px}.reset{background:none;color:var(--muted);padding:8px 4px;text-decoration:underline;text-underline-offset:3px}#again{background:#163f39;color:white}
+#explore:disabled,#again:disabled{opacity:.5;cursor:default}.footline{margin-top:auto;border-top:1px solid #bfd0c5;padding-top:11px;font-size:14px;color:#355751}
+.explain{margin:11px 4px;gap:8px;font-size:14px;color:var(--muted)}.explain a{font-weight:500}
+section[id]{scroll-margin-top:26px}
+.insight{padding-top:52px}.insight h2{margin:8px 0 14px}
+.info{padding:24px;background:white;border:1px solid var(--line);border-radius:18px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:22px 0}
+.info h3{margin:10px 0 12px}.info p{color:var(--muted);font-size:16px}.info p+p{margin-top:12px}
+.num{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}.num:before{content:'';width:10px;height:10px;border-radius:4px;background:#57a287}.info:nth-child(2n) .num:before{background:#e99558}
+.highlight{padding:clamp(22px,3vw,35px);border-radius:22px;background:#153e38;color:white}
+.highlight h2{max-width:740px}.highlight p{color:#e7f2ec;max-width:88ch}.highlight .label{color:#aee5c3}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}.metrics>div{border-top:1px solid #59817a;padding-top:14px;color:#d7e8df;font-size:15px}
+.metrics b{display:block;font-size:35px;color:#b9f3ce;line-height:1.15;letter-spacing:-1px;margin-bottom:7px}.metrics div:nth-child(2) b{color:#ffbe88}
+.source{display:grid;grid-template-columns:24% 1fr;gap:22px;border-top:1px solid #cbd9d0;padding:17px 0}.source p{color:var(--muted);max-width:none}.source p+p{margin-top:10px}
+details{background:white;padding:0 21px;border:1px solid var(--line);border-radius:15px;margin-top:15px;font-size:15px}summary{cursor:pointer;font-weight:600;padding:16px 0}details p{max-width:none;margin-bottom:15px;color:var(--muted)}.ftr{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;margin-top:34px}
+@media(max-width:980px){nav button{padding:10px;gap:8px;font-size:15px}nav small{font-size:12px}.lab{grid-template-columns:50% 1fr}.figure{padding:18px}#resultCard{padding:20px}.name>span{font-size:13px}.figure .label{font-size:11px}}
+@media(max-width:780px){.wrap{width:min(94%,620px)}.headnav a:first-child,.name>span,nav small{display:none}.lab,.cards,.metrics{grid-template-columns:1fr}.lab{min-height:auto}.figure{padding:15px}.source{grid-template-columns:1fr;gap:4px}.metrics{gap:15px}nav{grid-template-columns:1fr 1fr;gap:7px}nav button{min-height:53px;padding:10px 13px}nav svg{width:24px;height:24px}.intro{margin:23px 0 17px}.intro p{font-size:16px}#headline{font-size:30px}#drawing{max-width:500px}#summary{min-height:0}.insight{padding-top:40px}}
+@media(max-width:475px){header{padding:13px 0}.brand{font-size:21px}.brand svg{width:30px}.headnav{gap:12px}.headnav a{font-size:13px}h1{font-size:34px}.figure .row{gap:7px}.figure{padding:12px}.footline,.tag,.explain{font-size:13px}.tag{padding:4px 8px}nav button{font-size:14px;padding:9px;gap:8px}.info,#resultCard{padding:17px}.lab{margin-top:11px}.dim{font-size:14px}.dim b{font-size:15px}.row{gap:8px}#headline{font-size:27px}.metrics b{font-size:31px}}
+@media print{nav,.headnav,#controls,#actions,.reset,.ftr a{display:none}.lab,.info,.source,.highlight{break-inside:avoid}.highlight,.highlight h2,.highlight p,.highlight .label,.metrics>div,.metrics b{color:var(--ink);background:white}.intro{margin-top:12px}}
+</style></head>
+<body id="top"><div class="wrap">
+<header><div class="name"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#143e38"/><path d="m7 13 11-6 11 6-11 6z" fill="#a0e1c5"/><path d="m7 16 10 5.5v9L7 25z" fill="#f2f4e9"/><path d="m19 21.5 10-5.5v9l-10 5.5z" fill="#ffac6b"/></svg>Sortit</div><span>Лаборатория квартиры</span></div>
+<div class="headnav"><a href="#ideas">Что добавить</a><a href="#trials">Проверки</a><a href="#sources">Источники</a></div></header>
+<main>
+<div class="intro"><h1>Влезет. А пользоваться удобно?</h1>
+<p>Примерь мебель и коробки до покупки. Выбери задачу и подвигай ползунки. Все размеры комнаты и частота использования вещей в примерах условные.</p></div>
+<nav aria-label="Четыре эксперимента"><button type="button" data-demo="0" aria-controls="demo" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h26v18H3zM3 12h26M3 20h26m-20-8 1 5h12l1-5M14 14h4"/></svg><span>Откроется ли?<small>Комод и кровать</small></span></button><button type="button" data-demo="1" aria-controls="demo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h24v4H4zM6 14v13h20V14M12 18h8M9 6h14"/></svg><span>Куда влезет?<small>Футляр и полка</small></span></button><button type="button" data-demo="2" aria-controls="demo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 5h20v22H6zM16 5v22m-3-13v4m6-4v4M4 2h24M4 30h24"/></svg><span>Как собрать?<small>Шкаф и потолок</small></span></button><button type="button" data-demo="3" aria-controls="demo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h8v8H3zM12 9h8v8h-8zM21 9h8v8h-8zM2 21h28m-26 0v4m24-4v4"/></svg><span>Легко достать?<small>Порядок на полке</small></span></button></nav>
+<section class="lab" id="demo" aria-label="Интерактивный пример">
+<div class="figure"><div class="row"><span id="model" class="tag"></span><span id="view" class="label"></span></div><div id="drawing" aria-hidden="true"></div><p id="caption" class="footline"></p></div>
+<div id="resultCard">
+<div aria-live="polite" aria-atomic="true"><span class="badge" id="flag"></span><h2 id="headline"></h2><p id="summary"></p></div>
+<div id="controls"></div><div class="row" id="actions"><button id="again"></button><button class="reset" id="reset">Сбросить</button></div>
+</div>
+</section>
+<div class="explain"><span>Макет работает локально. Вещи в Sortit и план квартиры остаются без изменений.</span><a href="#sources" id="sourceLink">Откуда размеры</a></div>
+<noscript><p>Для интерактивных примеров открой файл в браузере с поддержкой JavaScript.</p></noscript><section class="insight" id="ideas">
+<div class="label">Предложение для Sortit</div>
+<h2>Сначала — «Куда влезет?»</h2>
+<p>Пока вещи после переезда лежат на полу, самая полезная кнопка будет прямо в карточке предмета. Выбрал футляр, получил два подходящих места и один замер, если размеров не хватает. Точно обмерять всю квартиру заранее не придётся.</p>
+<div class="cards">
+<article class="info"><span class="num">01 &nbsp; Сразу после переезда</span><h3>Найти место из того, что уже есть</h3><p>«Куда убрать футляр длиной 31 см?» Сначала показать свободные места с известными размерами. Подписать, что ограничивает выбор — длина дна, узкий вход или выступающая крышка.</p><p><b>Минимум ввода.</b> Производитель часто указывает габариты. Если для решения не хватает одного параметра, спросить только его. Например, «какая ширина между боковинами полки?»</p></article>
+<article class="info"><span class="num">02 &nbsp; Для 3D-редактора</span><h3>Показать, что помешает открыть ящик</h3><p>При выборе комода подсветить область, которую займёт выдвинутый ящик. Для заданного примера кровать перекрывает последние 20 мм. С учётом погрешности ±5 мм сдвиг ровно на 20 мм ещё не даёт уверенности.</p><p><b>Следующий шаг.</b> Предложить сдвиг на плане и проверить, не стало ли хуже в другом месте. Применять только после подтверждения.</p></article>
+<article class="info"><span class="num">03 &nbsp; Перед заказом мебели</span><h3>Проверить условия сборки</h3><p>Вставил ссылку на товар — увидел отдельные условия для корпуса, дверей и подъёма с пола. Сохранять артикул, регион, ссылку и единицы. При несовпадении моделей запросить инструкцию.</p><p><b>Что остаётся неизвестным.</b> Габариты упаковки, занос на повороте, крепление и монтаж проверяются отдельно. Одной высоты для этих выводов мало.</p></article>
+<article class="info"><span class="num">04 &nbsp; Когда уже разложил вещи</span><h3>Достать без перестановки коробок</h3><p>Для одной глубокой полки хватит ответа «что беру чаще?». Показать одну полезную перестановку. Открытие карточки в Sortit само по себе не подтверждает, что вещью пользовались.</p><p><b>Как проверить.</b> На одной полке записать лишние перекладывания при обычном порядке, затем при новом. Если выигрыш съела перестановка, оставить всё как было.</p></article>
+</div>
+</section>
+<section class="highlight" id="trials"><div class="label">Что проверил на компьютере</div>
+<h2>План комнаты и точность покупки</h2>
+<p>В действующем модуле планировки при проверке пересечения границы каждого из двух прямоугольников сдвигаются внутрь на 10 мм с каждой стороны. На учебной сцене комод и кровать пересеклись на 20 мм, а проверка ещё не видела помехи. На 21 мм уже сработала. Для примерки вплотную нужен отдельный строгий расчёт.</p>
+<div class="metrics"><div><b>8 из 8</b>значений расстояния проверил в текущем модуле. Это наблюдения за его поведением.</div><div><b>22 из 22</b>проверки расчётов в макете, включая пограничные размеры и недостающие данные.</div><div><b>1 331</b>вариант частоты обращений. Для каждого сравнил все шесть порядков коробок.</div></div>
+</section>
+<section class="insight" id="sources"><div class="label">На чём основаны идеи</div>
+<h2>Размеры, исследования и опыт людей</h2>
+<div class="source" id="ref0"><strong>Комод и доступ</strong><div><p>У модели MALM 903.546.24 глубина корпуса 480 мм, глубина ящика внутри 430 мм, а ход всего 270 мм. В расчёте открывания нужен именно ход. <a href="https://www.ikea.com/my/en/p/malm-chest-of-6-drawers-black-brown-90354624/">IKEA Malaysia, размеры MALM</a></p>
+<p>На форуме мебельщиков человек столкнулся с тем, что даже открытая дверца мешает внутреннему ящику. На кухонном форуме описали, как человек у мойки перекрывает доступ к нескольким секциям. Эти помехи требуют отдельной модели. <a href="https://forum.sdelaimebel.ru/topic/3186-vyidvizhnyie-yashhiki-vnutri-shkafa/">Форум мебельщиков</a> · <a href="https://hlebopechka.ru/a/index.php?topic=1366.6660">Хлебопечка.ру</a></p></div></div>
+<div class="source" id="ref1"><strong>Коробка и полка</strong><p>Для двух контейнеров Sterilite использовал размеры производителя. У малого внешняя длина около 343 мм, у дна внутри около 292 мм. У большого наружная длина около 457 мм, у дна около 337 мм. Варианты демонстрируют разницу размеров, не являются рекомендацией к покупке. <a href="https://www.sterilite.com/product/6-qt-storage-box/">6 Qt Storage Box</a> · <a href="https://www.sterilite.com/product/16-qt-stacker-box/">16 Qt Stacker Box</a></p></div>
+<div class="source" id="ref2"><strong>Способ сборки</strong><p>Для PAX 236 см у IKEA Ireland высота потолка при вертикальной сборке зависит от дверей. Для подъёма корпуса с пола важна ещё глубина. В макете выбран вариант 58 см. Цифры относятся к этой справке и конфигурации. <a href="https://www.ikea.com/ie/en/customer-service/knowledge/articles/98cdg6gb-49e5-41g2-bb90-gbd35800e5fd.html">IKEA Ireland, требования к потолку</a></p></div>
+<div class="source" id="ref3"><strong>Доступ к вещам</strong><div><p>Chen, Huang и Goldberg моделировали доступ к предметам на полках с учётом частоты обращения и цены перемещения. Испытания проводили в симуляции и с роботом. Отсюда взял принцип подсчёта действий. Удобство для человека в квартире ещё нужно проверить. <a href="https://autolab.berkeley.edu/assets/publications/media/Optimal_Arrangement_and_Rearrangement_of_Objects_on_Shelves_to_Minimize_Robot_Retrieval_Cost.pdf">Исследование Berkeley, 2024</a></p>
+<p>На форумах о мастерской и домашнем хранении люди рассказывают, как приходится снимать верхние коробки ради нижней. В макете тот же принцип для одного ряда в глубину. <a href="https://www.garagejournal.com/forum/threads/tooling-re-organization.381487/page-27">The Garage Journal</a> · <a href="https://www.houzz.com/discussions/6441347/earth-day-april-week-4">Houzz</a></p></div></div>
+<div class="source"><strong>Подсказка в редакторе</strong><p>В исследовании Merrell и соавторов 18 участников расставляли мебель в пяти комнатах. В четырёх случаях дизайнеры значимо чаще предпочитали результат с подсказками. Это основание попробовать подсказки при расстановке. Конкретный расчёт ящиков в Sortit исследователи не оценивали. <a href="https://graphics.stanford.edu/projects/furniture/">Проект Stanford, раздел Evaluation</a></p></div>
+<details><summary>Границы расчёта и точность</summary>
+<p>Макет не обращается к личной базе, не загружает адрес, фото и план квартиры. Размеры из источников относятся к товарам. Примеры комнаты, футляра и полки заданы для демонстрации. Данные не сохраняются. Любой ползунок можно уточнить стрелками.</p>
+<p>Для ящика препятствие считается неподвижным и на той же высоте. Для шкафа схема условная. Проверяется минимум из справки, без траектории переноски. Для контейнера три размера сравниваются попарно в одной ориентации. Под наклоном, со снятой крышкой или поворотом результат может отличаться. Начальные зазоры не предусматривают захват рукой, петли, бортики или выступы.</p>
+<p>Заданная погрешность относится к разнице сравниваемых размеров. Если диапазон содержит ноль, нужен замер. Когда проверяются три размера, диаграмма показывает для каждой пары минимальный запас. При нулевой разнице и идеальном замере запаса нет. Дюймы переведены в миллиметры с коэффициентом 25,4. Десятые доли миллиметра от пересчёта не гарантируют такую точность изделия.</p>
+<p>На полке в один ряд сначала убираем все мешающие коробки, затем возвращаем каждую. За один доступ к первой, второй и третьей коробке получаются 0, 2 и 4 лишних движения соответственно. Предполагаем одинаковую трудоёмкость и независимые обращения с восстановлением порядка.</p>
+</details>
+<details><summary>Как проверял источники и что не открылось</summary>
+<p>Веб-чтение дало текст страниц товаров, двух первичных исследований в разном объёме и сообщений форумов. По проекту Stanford доступно описание эксперимента авторов. Полный текст статьи по ссылкам Stanford и зеркалу Berkeley не открылся в этом инструменте, причина неизвестна. Использованы только сведения со страницы проекта. Поиск по одной фразе на «Хлебопечка.ру» вернул ошибку. Взял другое сообщение, видимое в открытой теме.</p>
+<p>При дополнительном фоновом чтении две страницы Sterilite вернули нужные размеры. Справка IKEA и страница Houzz вернули HTTP 403. Для Stanford возникла ошибка после подключения, для двух форумов истекло время ожидания, PDF о доступе к полкам вернулся без текста. В теме о ящиках доступна только часть документа. Сверил сведения с читаемыми страницами в независимом веб-чтении. Повторных обходов ограничений не делал.</p>
+</details>
+</section></main><footer class="ftr"><p>Sortit · Исследование для квартиры · 29 декабря 2026</p><a href="#top">К примерам ↑</a></footer></div>
+<script>
+"use strict";
+// All lengths in millimetres. Examples are fixed-orientation, axis-aligned and nominal.
+const mm = inches => inches.map(value=>Math.round(value*25.4*1000)/1000)
+const bins = [
+ {label:'6 Qt Storage Box',inside:mm([11.5,6,4.25]),outside:mm([13.5,8,4.625])},
+ {label:'16 Qt Stacker Box',inside:mm([13.25,9.875,6.75]),outside:mm([18,12.625,7.125])}
+]
+function check(gap,needed,error=0){
+ if([gap,needed,error].some(v=>!Number.isFinite(v)||v<0))return {state:'unknown'}
+ const delta=Math.round((gap-needed)*1000)/1000
+ const min=delta-error,max=delta+error
+ return {delta,min,max,state:min>1e-7?'clear':max< -1e-7?'blocked':'check'}
+}
+function cabinet(height,error){
+ return [2370,2400,2440].map(minimum=>({minimum,...check(height,minimum,error)}))
+}
+function fit(objects,space,error){
+ if(!Array.isArray(objects)||!Array.isArray(space)||space.length!==3||objects.length!==3||
+    [...space,...objects].some(x=>!Number.isFinite(x)||x<=0))return {state:'unknown'}
+ const axes=objects.map((v,i)=>check(space[i],v,error))
+ if(axes.some(v=>v.state==='unknown'))return {state:'unknown'}
+ const axis=axes.reduce((a,b,i)=>b.delta<axes[a].delta?i:a,0)
+ return {...axes[axis],axis}
+}
+function container(item,shelf,error){
+ return bins.map(bin=>{
+   const inner=fit(item,bin.inside,error),outer=fit(bin.outside,shelf,error)
+   return {inner,outer,state:[inner,outer].every(x=>x.state==='clear')?'clear':[inner,outer].some(x=>x.state==='blocked')?'blocked':[inner,outer].some(x=>x.state==='unknown')?'unknown':'check'}
+ })
+}
+function shelf(counts){
+ if(!counts.every(v=>Number.isSafeInteger(v)&&v>=0))return null
+ const current=counts.map((_,i)=>i), suggested=current.slice().sort((a,b)=>counts[b]-counts[a]||a-b)
+ const moves=order=>order.reduce((sum,id,position)=>sum+2*position*counts[id],0)
+ return {current,suggested,before:moves(current),after:moves(suggested)}
+}
+const $=id=>document.getElementById(id)
+const fmt=x=>Number(x.toFixed(1)).toLocaleString('ru-RU',{maximumFractionDigits:1})
+const mmText=n=>fmt(n)+' мм'
+const color={blocked:'#b44e22',check:'#926222',clear:'#106253',unknown:'#465e58'}
+function rect(x,y,w,h,fill,r=0,stroke='none',more=''){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" rx="'+r+'" stroke="'+stroke+'" '+more+'/>'
+}
+function line(a,b,c,d,stroke='#53746b',width=1.6,extra=''){
+ return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+stroke+'" stroke-width="'+width+'" '+extra+'/>'
+}
+function tx(x,y,t,s=18,c='#173f38',weight=600,anchor='middle'){
+ return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" text-anchor="'+anchor+'" font-weight="'+weight+'" fill="'+c+'">'+t+'</text>'
+}
+function measure(x,r,y,title,ink='#26574f'){
+ return line(x,y,r,y,ink)+line(x,y-6,x,y+6,ink,2)+line(r,y-6,r,y+6,ink,2)+tx((x+r)/2,y+24,title,17,ink)
+}
+function card(a,b,c,d,e,f){
+ $('model').textContent=a;$('view').textContent=b;$('caption').textContent=c
+ $('flag').className='badge '+d[0];$('flag').textContent=d[1]
+ $('headline').textContent=e;$('summary').textContent=f
+}
+function paint(svg){
+ $('drawing').innerHTML='<svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg">'+svg+'</svg>'
+}
+function drawer([gap,travel,error]){
+ const {state,delta,min,max}=check(gap,travel,error)
+ const k=.27, left=45,front=left+k*480,bed=front+k*gap,end=front+k*travel,hi=color[state]
+ const headline=state==='blocked'?'Не хватает '+mmText(-delta):state==='check'?'Зазор на грани':'Останется '+mmText(delta)
+ const tag=state==='blocked'?'Ящик упрётся в кровать':state==='check'?'Нужен точный замер':'Хода хватает'
+ const copy=state==='blocked'&&error===0?'Убери помеху или примерь комод с меньшим ходом ящика.':state==='blocked'?'С учётом погрешности для полного хода не хватает от '+fmt(-max)+' до '+mmText(-min)+'.':state==='check'?'Крайние значения зазора от '+fmt(min)+' до '+mmText(max)+'. Касание считаем поводом проверить на месте.':'Ящик выдвигается. В худшем случае останется '+mmText(min)+'. Место для человека проверь отдельно.'
+ card(travel===270?'MALM · 903.546.24':'Комод · свой ход ящика','Вид сбоку','Проверь расстояние от закрытого фасада до ближайшего выступа кровати на высоте ящика.',[state,tag],headline,copy)
+ let f=line(17,229,546,229,'#91a99e',2)
+ f+=rect(left,18.4,129.6,210.6,'#35685f',5)+rect(left-3,18.4,136,9,'#183e38',3)
+ for(const y of [32,96])f+=rect(left+6,y,118,58,'#659484',4)+rect(left+118,y+14,6,28,'#204941',2)
+ f+=tx(105,67,'Комод',18,'white')+tx(105,131,'480 мм',17,'#e5f2ea')
+ f+=rect(left+6,159,118,58,'#153833',4)+rect(front-112+travel*k,162,112,49,'#ffc68c',3,'#975332')
+ f+=rect(end-8,158,8,57,'#ce6b34',2)+tx(end-57,193,travel+' мм',17,'#713518')
+ const tail=535-bed
+ f+=rect(bed+9,198,16,31,'#547569',3)+rect(506,198,16,31,'#547569',3)+rect(bed,157,tail,42,'#69978a',5)
+ f+=rect(bed,101,tail,57,'#fffefa',18,'#80a196')+rect(434,85,85,24,'#fffefa',12,'#80a196')
+ f+=rect(bed,104,tail*.53,57,'#b4d6c9',13,'#84aa9b')+tx((bed+535)/2,184,'Кровать',18,'white')
+ if(end>bed)f+=rect(bed,156,end-bed,60,'#b5431b',0,'#b5431b')
+ f+=line(bed,78,bed,243,hi,2,'stroke-dasharray="5 4"')+line(front,219,front,245,'#506d64',1.5,'stroke-dasharray="4 3"')
+ f+=measure(front,bed,251,mmText(gap),hi)
+ const label=state==='blocked'?'Пересечение '+mmText(-delta):state==='check'?'Проверить зазор':'Запас '+mmText(delta)
+ f+=line(bed,81,bed+17,58,hi,1.8)+tx(bed+20,49,label,18,hi,650,'start')
+ paint(f)
+}
+function storage([length,width,error]){
+ const item=[length,145,90],dimensions=[width,335,205]
+ const r=container(item,dimensions,error),has=r.findIndex(x=>x.state==='clear'),recheck=r.some(x=>x.state==='check')
+ const state=has>=0?'clear':recheck?'check':'blocked'
+ const headline=has===0?'Подойдёт малая коробка':has===1?'Подойдёт большая коробка':recheck?'Перемерь перед покупкой':'Обе не проходят'
+ const inner=r[0].inner.delta,outer=r[1].outer.delta
+ const limiting=['по длине','по ширине','по высоте']
+ const shelfAxis=['по ширине','по глубине','по высоте']
+ const msg='Внутри малой '+limiting[r[0].inner.axis]+(inner<0?' не хватает '+mmText(-inner):' запас '+mmText(inner))+'. Для большой на полке '+shelfAxis[r[1].outer.axis]+(outer<0?' не хватает '+mmText(-outer):' запас '+mmText(outer))+'.'
+ card('Sterilite · два размера','Без поворота','Футляр шириной 145 мм и высотой 90 мм. Глубина полки 335 мм, высота 205 мм. Размеры округлены для показа.',[state,state==='check'?'На границе':has>=0?'По размерам проходит':'Нужен другой размер'],headline,msg)
+ let s=''
+ const result=m=>m.state==='check'?'Сверить':m.state==='blocked'?'Не входит':'Входит'
+ r.forEach((b,i)=>{
+   const y=6+i*149,k=.54,a=b.inner.axis,z=b.outer.axis
+   s+=rect(3,y,554,139,'#f9fcf8',15,'#b8cfc2')+tx(21,y+28,bins[i].label,18,'#183d35',650,'start')
+   s+=tx(21,y+58,['Длина','Ширина','Высота'][a],15,'#47665c',500,'start')+tx(21,y+112,'Полка',15,'#47665c',500,'start')
+   const shape=(y,space,obj,m)=>{
+     const ink=color[m.state]
+     return rect(87,y,space*k,28,'#deece4',4,'#76a38d')+rect(87,y+5,obj*k,18,m.state==='clear'?'#56a58c':'#efae73',3)+line(87+space*k,y-3,87+space*k,y+31,ink,2.5)+tx(87,y+45,fmt(obj)+' из '+mmText(space),15,'#395e54',500,'start')+tx(538,y+19,result(m),17,ink,650,'end')
+   }
+   s+=shape(y+37,bins[i].inside[a],item[a],b.inner)+shape(y+89,dimensions[z],bins[i].outside[z],b.outer)
+ })
+ paint(s)
+}
+
+function closet([height,error]){
+ const scenarios=cabinet(height,error)
+ const titles=['Стоя, распашные','Стоя, раздвижные','Поднять с пола']
+ const ok=scenarios.filter(x=>x.state==='clear').length,maybe=scenarios.filter(x=>x.state==='check').length
+ const headline=['Нужна проверка высоты','Проходит один вариант','Проходят два варианта','Проходят все три'][ok]
+ const desc=ok===0&&!maybe?'Для всех трёх вариантов потолок ниже указанного минимума.':maybe?'При этом разбросе высоты один из вариантов на границе. Измерь высоту в самом низком месте.':'Условия различаются в зависимости от дверей и способа сборки. Сравни их с инструкцией к своей модели.'
+ card('IKEA PAX · 236 × 58 см','Три условия','Здесь проверяем лишь высоту. Подъём с пола и выбор дверей — разные требования производителя. Их нужно учитывать вместе.',[maybe?'check':ok===0?'blocked':'clear',maybe?'Уточнить высоту':'По справке IKEA Ireland'],ok===0&&!maybe?'Слишком низкий потолок':headline,desc)
+ let s=''
+ scenarios.forEach((m,i)=>{
+  const x=i*186+4,ink=color[m.state],change=m.delta>0?'+'+fmt(m.delta):fmt(m.delta)
+  s+=rect(x,10,178,277,'#fbfdf9',16,'#b9d0c3')+tx(x+89,39,titles[i],16)+tx(x+89,67,'от '+mmText(m.minimum),16,'#536c66',500)
+  s+=line(x+21,209,x+157,209,'#74958b',2)
+  const y=209-2360*.048
+  const shape=rect(x+55,y,68,2360*.048,'#5e8d81',3,'#193e38')+line(x+89,y,x+89,209,'#e1ede7',2)
+     +rect(x+80,147,4,14,'#fff9e5',1)+rect(x+94,147,4,14,'#fff9e5',1)
+  const liftAngle=-Math.atan(580/2360)*180/Math.PI
+  s+=i===2?'<g transform="rotate('+liftAngle+' '+(x+89)+' 209)">'+rect(x+89,y,580*.048,2360*.048,'#5e8d81',2,'#193e38')+line(x+95,y+2,x+95,207,'#a4cdbc',2)+'</g>':shape
+  if(i===1)s+=line(x+56,y+6,x+122,y+6,'#173e34',3)
+  s+=line(x+18,209-height*.048,x+160,209-height*.048,ink,3)
+  s+=tx(x+89,242,change+' мм',24,ink,700)+tx(x+89,269,m.state==='clear'?'Выше минимума':m.state==='check'?'Уточнить':'Ниже минимума',15,ink)
+ })
+ paint(s)
+}
+function order(counts){
+ const {current,suggested,before,after}=shelf(counts)
+ const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many
+ const total=counts.reduce((a,b)=>a+b,0)
+ const labels=['Сезонное','Провода','Зарядки'],fills=['#becca5','#f1b782','#8ed0bd']
+ card('Три одинаковые коробки','Вид сверху','Убрать мешающую коробку и вернуть обратно — два движения. Действия с самой нужной коробкой здесь не считаем.',[before===after?'clear':'check',before===after?'Менять порядок не нужно':'Можно убрать лишние движения'],before===after?'Уже удобный порядок':before+' → '+after+plural(after,' движение',' движения',' движений'), 'За '+total+plural(total,' обращение',' обращения',' обращений')+' к вещам. Частота задана вручную. Вес, усилие и время на саму перестановку не учитываются.')
+ let s=''
+ for(const [ids,y,caption,qty] of [[current,8,'Сейчас',before],[suggested,158,'Предложение',after]]){
+   s+=tx(12,y+20,caption,18,'#173e36',650,'start')+tx(548,y+20,qty+' движ.',17,'#27584a',600,'end')
+   s+=rect(5,y+31,550,86,'#fefffb',10,'#8eada1')
+   ids.forEach((id,i)=>{const x=15+i*179;s+=rect(x,y+38,169,72,fills[id],7)+tx(x+84,y+69,labels[id],19)+tx(x+84,y+94,counts[id]+plural(counts[id],' раз',' раза',' раз')+' за неделю',15,'#24473f',500)})
+   s+=tx(10,y+137,'Ближе',15,'#395f56',550,'start')+line(76,y+132,480,y+132,'#8bafa3')+tx(550,y+137,'Глубже',15,'#395f56',550,'end')
+ }
+ paint(s)
+}
+const configs=[
+ {draw:drawer,settings:[['От комода до кровати',120,520,250],['Ход ящика',150,350,270],['Погрешность замера',0,30,5]],cta:'Попробовать зазор 310 мм',example:[310,270,5]},
+ {draw:storage,settings:[['Длина футляра',230,355,310],['Свободная ширина полки',380,535,465],['Погрешность разницы',0,10,2]],cta:'Уменьшить полку до 450 мм',example:[310,450,2]},
+ {draw:closet,settings:[['Высота до потолка',2300,2550,2380],['Погрешность замера',0,25,5]],cta:'Примерить потолок 2450 мм',example:[2450,5]},
+ {draw:order,settings:[['Сезонные вещи',0,10,1],['Провода',0,10,2],['Зарядки',0,10,6]],cta:'Задать равную частоту',example:[3,3,3]}
+]
+let view=0
+const buttons=[...document.querySelectorAll('button[data-demo]')]
+function update(values){
+ const config=configs[view]
+ const chosen=config.settings.map(([label,from,to,start],i)=>{
+   const range=$('a'+i)
+   if(values)range.value=values[i]
+   const value=Number(range.value)
+   const formatted=view===3?value+' в неделю':(label.startsWith('Погрешность')?'±':'')+mmText(value)
+   $('v'+i).textContent=formatted; range.setAttribute('aria-valuetext',formatted)
+   return value
+ })
+ config.draw(chosen)
+ config.chosen=chosen
+ const override=view===0?[310,chosen[1],chosen[2]]:view===1?[chosen[0],450,chosen[2]]:view===2?[2450,chosen[1]]:config.example
+ const example=override.every((v,i)=>v===chosen[i])
+ $('again').textContent=example?'Вернуть исходные условия':config.cta
+ $('again').onclick=()=>update(example?config.settings.map(s=>s[3]):override)
+}
+function select(which){
+ view=which
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===which)))
+ const config=configs[view]
+ $('controls').innerHTML=config.settings.map(([label,min,max,initial],i)=>'<div><div class="dim"><label for="a'+i+'">'+label+'</label><b id="v'+i+'"></b></div><input type="range" id="a'+i+'" min="'+min+'" max="'+max+'" value="'+initial+'" step="1"></div>').join('')
+ $('controls').oninput=()=>update()
+ $('reset').onclick=()=>update(config.settings.map(s=>s[3]))
+ $('sourceLink').textContent=view===3?'Откуда идея':'Откуда размеры'
+ $('sourceLink').href='#ref'+view
+ update(config.chosen)
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i))
+document.querySelectorAll('a[href^="https://"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'})
+select(0)
+</script></body></html>

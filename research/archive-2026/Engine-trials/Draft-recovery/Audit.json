@@ -1,0 +1,3221 @@
+{
+  "pins": {
+    "b02ad84": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+    "cf1b67c": "cf1b67c236368c9aeaab2a521e45f3d457823648",
+    "4414b29": "4414b2956a6e138f93ed46ce49f9946b5ed809e1"
+  },
+  "runs": [
+    {
+      "index": 1,
+      "start": "2026-12-27T16:23:20.148Z",
+      "finish": "2026-12-27T16:28:11.841Z",
+      "closed": true,
+      "chrome": "160.0.8195.44",
+      "freeBytes": 9038983168,
+      "caseCount": 13,
+      "stopped": false,
+      "runner": {
+        "anchors.mjs": "2a4df0f4598b7e00973581e9d2d1873088fecaf6ea1060f066af7fbafffc5b07",
+        "draft.mjs": "4081d07abd7eef4eb38c5f5099d76b83df87c0bd842b9d9168adeb4ba4671003",
+        "harness.test.mjs": "11ee27eb5ac34234e46c9e166dbd490e5dc61897c9061b0b916d953a0e7f9240",
+        "instrument.mjs": "4fa58c87a88dfb2954b60bfd69d38bb95e7784c83b4b1517d71935600251a25d",
+        "log.mjs": "fa89bcdd9db646d5a1d6cceaec5f4f63919b389185b491459942de5a598c3b1b",
+        "log.test.mjs": "717f1a4e3b28837b70a5035557efaeb6d50347822d74aad0cb1efaafa5eca05f",
+        "preflight.mjs": "22f819c0394dd941ba44ed603fd45a82506c8f0d3b389f873f2de00fa6ed52dd",
+        "run.mjs": "a30551982408b1281c49d04e39de1998dd7f34d606a593b01256bd844973e139",
+        "source.mjs": "246492f8fe9f8679901f0ea0237bc01da3bf846876e0ff473e3d63367817eb3e",
+        "trips.mjs": "3df1404409af1a6f1564e00cf3e26c8b8da408dcda070e75ac72846396a5b9ff",
+        "verify.mjs": "2c2f8438e923d22706f6c9cf35445941dc518a849a39650c07a7dc0379dabf79"
+      }
+    }
+  ],
+  "rows": [
+    {
+      "run": 1,
+      "id": "b02ad84-draft-save-control",
+      "resultHash": "89140731158643fb40c18e5f1cac63de7a474632baa09276a6dbcfcaab935a90",
+      "elapsedMs": 10689,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "initial",
+          "log": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-fault",
+          "log": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 20070,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-save",
+          "log": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 20070,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-reload",
+          "log": "703162b2a6977c8b4e5a9d8647b2c0b2f22218a91cc6ff4090d38e67b4218ffc",
+          "png": "214bcb75a03202f91a38f60009c2970df69758b8a40bbe97fd2ca60b781cb41f",
+          "room": 2,
+          "roomDraws": 23292,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "after-reload",
+          "log": "703162b2a6977c8b4e5a9d8647b2c0b2f22218a91cc6ff4090d38e67b4218ffc",
+          "png": "1631ea951ff1e6e7e5f9fb60fc0045d7f0636c2d884fabdf62840e7a759a94fa",
+          "room": 2,
+          "roomDraws": 3257,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": null,
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          165,
+          165
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [
+          {
+            "id": "e-my62572r3oh2n",
+            "received": "2026-12-27T16:23:28.275Z",
+            "kind": "variant.save",
+            "variant": "v-my62572q2yaau",
+            "label": "Вариант 1",
+            "moves": {
+              "cabinet": {
+                "at": [
+                  4.3,
+                  0.25
+                ],
+                "rot": 0
+              }
+            },
+            "looks": {}
+          }
+        ],
+        "exactReload": true,
+        "selected": [
+          "\"v-my62572q2yaau\"",
+          "\"v-my62572q2yaau\""
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438"
+          },
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "703162b2a6977c8b4e5a9d8647b2c0b2f22218a91cc6ff4090d38e67b4218ffc"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": false,
+        "eventMatchesEdit": true
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-draft-save-loss",
+      "resultHash": "fadfad362cbd463359fbdfd25643c4a6be4a75b45b70c0d9120e0249f526685d",
+      "elapsedMs": 5526,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "draftPreserved",
+        "selectionPreserved",
+        "actionLog",
+        "actionGeometry",
+        "actionUI",
+        "reloadGeometry"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [
+        {
+          "op": "lose",
+          "role": "room",
+          "id": 2,
+          "wasLiveTarget": true,
+          "trusted": true,
+          "prevented": true,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 19729,
+          "heldLost": true,
+          "visibleCanvas": 2,
+          "drawsAfter": 19729,
+          "room": 2,
+          "flatRoom": true,
+          "bagMode": null
+        },
+        {
+          "op": "restore",
+          "role": "room",
+          "id": 2,
+          "wasLiveTarget": false,
+          "trusted": true,
+          "prevented": false,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 19729,
+          "heldLost": false,
+          "visibleCanvas": 3,
+          "drawsAfter": 3261,
+          "room": 3,
+          "flatRoom": false,
+          "bagMode": null
+        }
+      ],
+      "comparison": [],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "initial",
+          "log": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-fault",
+          "log": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "lost",
+          "log": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": true,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-save",
+          "log": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-reload",
+          "log": "23d59d0060daf9c85b3d0df5702839f78cc72d5e821f7401b03522116a9f8388",
+          "png": "e04abf316cbd738f7e290e7121ae1dad5ab533feb3a4ceecc80cf3788d070bde",
+          "room": 3,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": false,
+          "cancel": true
+        },
+        {
+          "at": "after-reload",
+          "log": "23d59d0060daf9c85b3d0df5702839f78cc72d5e821f7401b03522116a9f8388",
+          "png": "5385b6e7b491312e7b277ac1fc72f96a552dbf470a0ffda8efa6e1fe3230ef74",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          165,
+          165
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [
+          {
+            "id": "e-my625c8y3z0qi",
+            "received": "2026-12-27T16:23:34.978Z",
+            "kind": "variant.save",
+            "variant": "v-my625c8y2wfpm",
+            "label": "Вариант 1",
+            "moves": {},
+            "looks": {}
+          }
+        ],
+        "exactReload": true,
+        "selected": [
+          "\"v-my625c8y2wfpm\"",
+          "\"v-my625c8y2wfpm\""
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08"
+          },
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "23d59d0060daf9c85b3d0df5702839f78cc72d5e821f7401b03522116a9f8388"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": false,
+        "eventMatchesEdit": false
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-draft-cancel-control",
+      "resultHash": "48d60c22fbc44a911151244493ef4ae4138e2be112486be267a3528260af27d5",
+      "elapsedMs": 3451,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "initial",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-fault",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-cancel",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-reload",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "4f46cb1dbd55fd427fd4b8a06961c9a5499e7a8a693d0437ada38cfa3ef3d870",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "after-reload",
+          "log": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-draft-cancel-loss",
+      "resultHash": "96f8d5fc8423f2dfb6a013e903b4737c7964578dc8d39e52e66443a627a176b0",
+      "elapsedMs": 4366,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "draftPreserved",
+        "selectionPreserved"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [
+        {
+          "op": "lose",
+          "role": "room",
+          "id": 2,
+          "wasLiveTarget": true,
+          "trusted": true,
+          "prevented": true,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 19729,
+          "heldLost": true,
+          "visibleCanvas": 2,
+          "drawsAfter": 19729,
+          "room": 2,
+          "flatRoom": true,
+          "bagMode": null
+        },
+        {
+          "op": "restore",
+          "role": "room",
+          "id": 2,
+          "wasLiveTarget": false,
+          "trusted": true,
+          "prevented": false,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 19729,
+          "heldLost": false,
+          "visibleCanvas": 3,
+          "drawsAfter": 3261,
+          "room": 3,
+          "flatRoom": false,
+          "bagMode": null
+        }
+      ],
+      "comparison": [],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "initial",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-fault",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "lost",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "roomDraws": 19729,
+          "flatRoom": true,
+          "mode": null,
+          "denied": 0,
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "pick": "cabinet",
+          "shift": [
+            -0.2,
+            0.01
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "before-cancel",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Шкаф 01"
+          ],
+          "save": true,
+          "cancel": true
+        },
+        {
+          "at": "before-reload",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 3,
+          "roomDraws": 6486,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        },
+        {
+          "at": "after-reload",
+          "log": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0,
+          "moves": {},
+          "pick": null,
+          "shift": [
+            0,
+            0
+          ],
+          "displayedRows": [
+            "Поставить на зарядку",
+            "Головка Г01",
+            "Свет Ф02",
+            "Планшет",
+            "Книга о свете"
+          ],
+          "save": false,
+          "cancel": false
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "4414b29-trips-control",
+      "resultHash": "ee16b578ba5c6b7425e84cb8ccaba009aa45056ca0dec87a74d2c7f3102f587a",
+      "elapsedMs": 22242,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "control-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "e6d7e69c0f9b29b3332634f0fdbc888b3546d8d4e8d89813f0295a87923e8028",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 139,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "control",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "e6d7e69c0f9b29b3332634f0fdbc888b3546d8d4e8d89813f0295a87923e8028",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 139,
+          "mode": "3d",
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "control-step",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "14405fdfb0379397361178c81fa81e9fa2b1ead542b0c85e683967446ff09435",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 199,
+          "mode": "3d",
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "control-compare",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "5cf8fb4769b8b8a31b1e752b130d89ce2015eb5eee0c962ba055bd5fe1d62f69",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "7c0157b72679faf8e476a488eea124a8db52415dfaabb49a931ca460afe40a02",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "36d9c7c85850c3b432816f69fe13febcb908d707b9165e6e4785d452ee0422b6",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 139,
+          "mode": "3d",
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "e51dcaf53a6e8a6969760f159a40a7bc1b40d6d2d0da959fca16dacc6e968ca8",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 199,
+          "mode": "3d",
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "reopened-compare",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "3a0c7095e2c1e9dbf75771daf6571887e69d94de8243791ce804748dfe69cc12",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8",
+          "png": "019e1f79a41dccae9e521f3265400cb67b919bfed1fdfd6ccaef5cee1358ccfb",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "0f9c0583bea298e3cab21d27d9c38b9d4c25ac4707b43fe961ba8aff9b72bdc8"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "4414b29-trips-loss",
+      "resultHash": "8b28d76f074af2811675d04aeca72df0772947dd9dbd6772dc6bf19b03785e5d",
+      "elapsedMs": 25975,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [
+        {
+          "op": "lose",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": true,
+          "trusted": true,
+          "prevented": true,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 139,
+          "heldLost": true,
+          "visibleCanvas": null,
+          "drawsAfter": null,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": "flat"
+        },
+        {
+          "op": "restore",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": null,
+          "trusted": true,
+          "prevented": false,
+          "connectedAtEvent": false,
+          "drawsAtEvent": 139,
+          "heldLost": false,
+          "visibleCanvas": 3,
+          "drawsAfter": 243,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 4970,
+            "after": 5312,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": "3d"
+        }
+      ],
+      "comparison": [
+        {
+          "at": "lost-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4628,
+            "after": 4970,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 5654,
+            "after": 5996,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "3128bbaba4a2f5cabad3c41ac8ea89ef4dd3e24b371b0a8acea1c81a9a5e01d6",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 139,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "lost",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "f0d0986c9a80f23ef92642717d241558c8b43808403c91eb236917c3e21e808c",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 0,
+          "ui": {
+            "message": "Без 3D. Доступны список и шаги. Повторить 3D",
+            "zoom": false,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "lost-step",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "39ecd262ee460b1b2b04956a0f058720de648d8f5235c03bf041c6ddd739a535",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "lost-compare",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "eeee329a1085bbeb23c358c63044f5d507e46cc9621696ac01aaaf7c342be482",
+          "room": 2,
+          "roomDraws": 4970,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 0
+        },
+        {
+          "at": "restored",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "a4d08754baab7eb815eb3123416df1b41e8cbbe5f86674d271c197347684b09e",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 295,
+          "mode": "3d",
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 5312,
+            "after": 5654,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-step",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "94ce47b9aa05979fd94d015b7762ccec1ebc8533916d98e4471d33a2d4119abb",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 355,
+          "mode": "3d",
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "restored-compare",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "6a33739702430f91aaa6a6047f6d4a3b1488b4e33f0ed0f53e91434a35b18ddf",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 407,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "fd0693c4cb4f81d5eec00534de1bb3f496a1e2722a267bb601b78f712c9bb960",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 407,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "a58dcbc534b0609d49ffc189f371fe014d6ae36c6a46fe9195630a41659349a1",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 139,
+          "mode": "3d",
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "e51dcaf53a6e8a6969760f159a40a7bc1b40d6d2d0da959fca16dacc6e968ca8",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 199,
+          "mode": "3d",
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "reopened-compare",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "3a0c7095e2c1e9dbf75771daf6571887e69d94de8243791ce804748dfe69cc12",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36",
+          "png": "019e1f79a41dccae9e521f3265400cb67b919bfed1fdfd6ccaef5cee1358ccfb",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 251,
+          "mode": "3d",
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "01166a4a26c1610391809986fb8827a76b109fd68ac4eb22a8e99a5f2a2dfe36"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "4414b29-trips-denied",
+      "resultHash": "96b4a55542134ff9411df8f80d7c3a69fdc8aa35d9d6e88dcdf86144be6388ec",
+      "elapsedMs": 24491,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "denied-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "f0d0986c9a80f23ef92642717d241558c8b43808403c91eb236917c3e21e808c",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1
+        },
+        {
+          "at": "denied",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "f0d0986c9a80f23ef92642717d241558c8b43808403c91eb236917c3e21e808c",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1,
+          "ui": {
+            "message": "Без 3D. Доступны список и шаги. Повторить 3D",
+            "zoom": false,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "denied-step",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "39ecd262ee460b1b2b04956a0f058720de648d8f5235c03bf041c6ddd739a535",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "denied-compare",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "eeee329a1085bbeb23c358c63044f5d507e46cc9621696ac01aaaf7c342be482",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1
+        },
+        {
+          "at": "before-reload",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "6ae6c269a71fab5d562e0bfd4cfa8ca737dd18322dd39a24cd79201d421b2178",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1
+        },
+        {
+          "at": "reopened",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "46dab4c209c219357a8a13a1d3b0a221bf456aa47addac81df80599f1117e932",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1,
+          "ui": {
+            "message": "Без 3D. Доступны список и шаги. Повторить 3D",
+            "zoom": false,
+            "list": 12,
+            "plan": "ready"
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "a06990f1f6813c298082b619afd581765da80d1bb8692ac32048209bd4e5af6f",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины.\nК проверенным вещам"
+        },
+        {
+          "at": "reopened-compare",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "ba195fdcb7fbcc5259aa33d6e36be25e2cbb41c11c0d6dc09d9f5bfd536ce79a",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1
+        },
+        {
+          "at": "after-reload",
+          "log": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3",
+          "png": "a007629a43b59b5a8162b96b0cfa78e526c9657af6659958ea49311b6c50bba8",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": "flat",
+          "denied": 1
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "2a59e85b66972f969a020209d8b90dccc949b87e434745afddb7e66167f625c3"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-trips-control",
+      "resultHash": "70078389e074d7c197196d817bb3c55b2507d81be9750cb78194dd78f3aa77f6",
+      "elapsedMs": 65052,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "control-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "control",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "control-step",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "452c613e6dfb8bd885ba1fa997cc623e107de1686fb050c619d81bf9e7c9c995",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "control-compare",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "3ab749a7ed9b62e335e3dcf761d9a2ebdf9368b4d5b5ae4f2fa8bf77e034a834",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "1a89fd731d7c155586772c5a10a1b6fd919a58946821e8b01b4cb416c105d21e",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "ca6ba64b253ad5cacd5253f069df3c480b1276616f25b2bad93c08bc449f2d5f",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "1f7db7eaa5ea317b421adfc383e8287807a70c740ce8e8bf0c07bfd715f51766",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "reopened-compare",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "f8b547407e7554a56b248aa1714af3a921f7f94e06776e711e4990742d763022",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31",
+          "png": "fa0edab0e2bc0a4225b76c5f5a8f097ed3f31a118281d2a0c6ba0b6778221c63",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "7e4c979384db17f8ec49b0b5a059c240e124b4abcb6cf8865c102be4a20e5d31"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-trips-loss",
+      "resultHash": "d0574e28d4bdc1ffea57f7e8649024596639f1761ec61b4b96c797f9c01cd42d",
+      "elapsedMs": 62740,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "lost-fallback"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [
+        {
+          "op": "lose",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": true,
+          "trusted": true,
+          "prevented": true,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 403,
+          "heldLost": true,
+          "visibleCanvas": 3,
+          "drawsAfter": 403,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": null
+        },
+        {
+          "op": "restore",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": false,
+          "trusted": true,
+          "prevented": false,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 403,
+          "heldLost": false,
+          "visibleCanvas": 3,
+          "drawsAfter": 403,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 4970,
+            "after": 5312,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": null
+        }
+      ],
+      "comparison": [
+        {
+          "at": "lost-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4628,
+            "after": 4970,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 5654,
+            "after": 5996,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "lost",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "265c9e680ce38b14922f00f0ec11a3713ba0469fd4e65579d50657d74adbdd75",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "lost-step",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "7886b21896def24be4ba0ec2af8c95648c0ea512ae670770ef86d61da3848b95",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "lost-compare",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "d8d6d407f4d0baf820636fd8873793ba63cbe45acae580574a35a25f023e2fe6",
+          "room": 2,
+          "roomDraws": 4970,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "restored",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "3135b2276aa955f1d714ee17040bce365e0bc39940054feb745f8a4bb66a844d",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 455,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 5312,
+            "after": 5654,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-step",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "a62e4b524a4972e178349232963332b0c2d786b9949c0876694ef62b7c7ccd52",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "restored-compare",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "147df07109811c65a569f932eb5275a17175b0ae1a4b1646d19b807df255081b",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 567,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "233f34548b7a1cab552ab848b91f6e2c24e46a74eed32603e3031187ce58b253",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 567,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "bcbfec2973575f23a1be7b0589cd84f5832d22fce194b8e06a4b8f6168a409bd",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "1f7db7eaa5ea317b421adfc383e8287807a70c740ce8e8bf0c07bfd715f51766",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "reopened-compare",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "8721a022488ada2b2c8e373face13d0d1174c3ffd60449c32cce839078260318",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4",
+          "png": "b8a393e7e576e27a363ab5ff0c7319aa08a046bc3937220c75379b8eb1e5a8bd",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "b2f14cc488324af4ddbbcc5e8d8638a68decf0dbcb5664f2b9f03ea1b3dd63c4"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "b02ad84-trips-denied",
+      "resultHash": "f321e54554e8513b7dc5dbc5b0c2817f7cd18ea2bdf04362ca017d94cc424c8c",
+      "elapsedMs": 5211,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "denied-fallback",
+        "denied-keyboard",
+        "denied-rows",
+        "reopened-fallback",
+        "reopened-keyboard",
+        "reopened-rows"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 2,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "denied-compare",
+          "settled": true,
+          "states": [],
+          "status": [
+            "Примеряю: Сравнить сейчас не получилось…"
+          ],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [],
+          "status": [
+            "Примеряю: Сравнить сейчас не получилось…"
+          ],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "denied",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6,
+          "ui": {
+            "message": "Объёмный рюкзак сейчас недоступен. Список работает.",
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "denied-no-steps",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "denied-compare",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "9c3fc32ee0acf284e2a877bd7b82be6edb865b8c2dd94d3fba3d873e276821e2",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "before-reload",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "0d37bfcea4cc5c370e9ba7decea4b8b53357b81d8b42fd0ca88f3db00d736972",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "reopened",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "c71cf1f28f5931e5f75423b11ce8a6b6c1a45e26fb7351fa9895386db593846e",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6,
+          "ui": {
+            "message": "Объёмный рюкзак сейчас недоступен. Список работает.",
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-no-steps",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "c71cf1f28f5931e5f75423b11ce8a6b6c1a45e26fb7351fa9895386db593846e",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "reopened-compare",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "55a693742edcfa1c18b9ff8ffc3632d137a46580e272cbcab02e1a21bcba548d",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "after-reload",
+          "log": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908",
+          "png": "cad97607697b68761f9edf553a5e7006d0f4edd83a0c3440dd8a37863c8dbd75",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "6744413eefd69093a2a5dcc6966e876ac42b8340480759dcbd83355733860908"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "cf1b67c-trips-control",
+      "resultHash": "55fd4fd73ab5ee3949b0a2bbe7db848a80738a8f9c8b67226f2579d89efe30a7",
+      "elapsedMs": 24052,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": true,
+      "failedChecks": [],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "control-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "control",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "control-step",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "452c613e6dfb8bd885ba1fa997cc623e107de1686fb050c619d81bf9e7c9c995",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "control-compare",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "4d8dadbdeb774dbcbf97bd5a9051f54c8e6495ae4a37c9d275f5c9b211fda274",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "257c41ed9d3251e368d3d28ab8d5fa931241cb91c8767618819017d2d564e968",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "bcbfec2973575f23a1be7b0589cd84f5832d22fce194b8e06a4b8f6168a409bd",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "1f7db7eaa5ea317b421adfc383e8287807a70c740ce8e8bf0c07bfd715f51766",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "reopened-compare",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "f8b547407e7554a56b248aa1714af3a921f7f94e06776e711e4990742d763022",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d",
+          "png": "fa0edab0e2bc0a4225b76c5f5a8f097ed3f31a118281d2a0c6ba0b6778221c63",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "5bdca9b43dfd4e53cf31a067ca71098f43b42228d63f91b9d3bee8f11a25355d"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "cf1b67c-trips-loss",
+      "resultHash": "1b4699398f721e3131007831cdea364a64468020b1a4e7b919fd79d799c37391",
+      "elapsedMs": 32210,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "lost-fallback"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 0,
+      "targetEvents": [
+        {
+          "op": "lose",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": true,
+          "trusted": true,
+          "prevented": true,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 403,
+          "heldLost": true,
+          "visibleCanvas": 3,
+          "drawsAfter": 403,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": null
+        },
+        {
+          "op": "restore",
+          "role": "bag",
+          "id": 3,
+          "wasLiveTarget": false,
+          "trusted": true,
+          "prevented": false,
+          "connectedAtEvent": true,
+          "drawsAtEvent": 403,
+          "heldLost": false,
+          "visibleCanvas": 3,
+          "drawsAfter": 403,
+          "room": 2,
+          "roomPulse": {
+            "id": 2,
+            "before": 4970,
+            "after": 5312,
+            "live": true
+          },
+          "flatRoom": false,
+          "bagMode": null
+        }
+      ],
+      "comparison": [
+        {
+          "at": "lost-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 4628,
+            "after": 4970,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 5654,
+            "after": 5996,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [
+            "ready",
+            "ready",
+            "ready"
+          ],
+          "status": [],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "72e5e9c9c65e3fc887524ef903067b42d835bc2cd4cec16e9777290fcf471308",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "lost",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "265c9e680ce38b14922f00f0ec11a3713ba0469fd4e65579d50657d74adbdd75",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "lost-step",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "7886b21896def24be4ba0ec2af8c95648c0ea512ae670770ef86d61da3848b95",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "lost-compare",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "d8d6d407f4d0baf820636fd8873793ba63cbe45acae580574a35a25f023e2fe6",
+          "room": 2,
+          "roomDraws": 4970,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "restored",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "3135b2276aa955f1d714ee17040bce365e0bc39940054feb745f8a4bb66a844d",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 455,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 5312,
+            "after": 5654,
+            "live": true
+          }
+        },
+        {
+          "at": "restored-step",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "8352460cf403b7a654986d63b9ca4bf76b12e3da78b5b866db07f3ab0161ade7",
+          "room": 2,
+          "roomDraws": 5654,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "restored-compare",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "147df07109811c65a569f932eb5275a17175b0ae1a4b1646d19b807df255081b",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 567,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-reload",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "233f34548b7a1cab552ab848b91f6e2c24e46a74eed32603e3031187ce58b253",
+          "room": 2,
+          "roomDraws": 5996,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 567,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "reopened",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "bcbfec2973575f23a1be7b0589cd84f5832d22fce194b8e06a4b8f6168a409bd",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 403,
+          "mode": null,
+          "denied": 0,
+          "ui": {
+            "message": null,
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-step",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "1f7db7eaa5ea317b421adfc383e8287807a70c740ce8e8bf0c07bfd715f51766",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 463,
+          "mode": null,
+          "denied": 0,
+          "step": "1 из 12. Ноутбук\nВ отсек у спины."
+        },
+        {
+          "at": "reopened-compare",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "8691ac85df8d4d5781fc5f8a2f5b968f23735314111f2d44e9d39ec6de50209f",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "after-reload",
+          "log": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30",
+          "png": "baf8605080d80be96a7dad54fadb80283254acb5d59a1f2062a1af24ac19b7dc",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "bag": 3,
+          "bagDraws": 515,
+          "mode": null,
+          "denied": 0
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "14127d1e3143481a6cc8f6458c12b05db805251952fe9a7c35025e3e1df04d30"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    },
+    {
+      "run": 1,
+      "id": "cf1b67c-trips-denied",
+      "resultHash": "f82a2cd32780e9f31cb925983dbd8a3f74166b9b25cf97051adb5f7ea82bc362",
+      "elapsedMs": 5150,
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "runnerPassed": false,
+      "failedChecks": [
+        "denied-fallback",
+        "denied-keyboard",
+        "denied-rows",
+        "reopened-fallback",
+        "reopened-keyboard",
+        "reopened-rows"
+      ],
+      "errors": 0,
+      "blocked": 0,
+      "badResponses": 0,
+      "failedRequests": 0,
+      "consoleErrors": 2,
+      "targetEvents": [],
+      "comparison": [
+        {
+          "at": "denied-compare",
+          "settled": true,
+          "states": [],
+          "status": [
+            "Примеряю: Сравнить сейчас не получилось…"
+          ],
+          "roomPulse": {
+            "id": 2,
+            "before": 4286,
+            "after": 4628,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-compare",
+          "settled": true,
+          "states": [],
+          "status": [
+            "Примеряю: Сравнить сейчас не получилось…"
+          ],
+          "roomPulse": {
+            "id": 2,
+            "before": 3604,
+            "after": 3946,
+            "live": true
+          }
+        }
+      ],
+      "snapshots": [
+        {
+          "at": "boot",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "roomDraws": 3261,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 0
+        },
+        {
+          "at": "before-fault",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 3944,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "denied",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6,
+          "ui": {
+            "message": "Объёмный рюкзак сейчас недоступен. Список работает.",
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3944,
+            "after": 4286,
+            "live": true
+          }
+        },
+        {
+          "at": "denied-no-steps",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "e51e548afb006cbfe6bff2aec82474e1221397880d86dda82028536d175c297e",
+          "room": 2,
+          "roomDraws": 4286,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "denied-compare",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "9c3fc32ee0acf284e2a877bd7b82be6edb865b8c2dd94d3fba3d873e276821e2",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "before-reload",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "0d37bfcea4cc5c370e9ba7decea4b8b53357b81d8b42fd0ca88f3db00d736972",
+          "room": 2,
+          "roomDraws": 4628,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "reopened",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "22410339d735a2d79bb8b750f5ba3825c481357c7c86828e637e5e2e66efc650",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6,
+          "ui": {
+            "message": "Объёмный рюкзак сейчас недоступен. Список работает.",
+            "zoom": true,
+            "list": 12,
+            "plan": null
+          },
+          "pulse": {
+            "id": 2,
+            "before": 3262,
+            "after": 3604,
+            "live": true
+          }
+        },
+        {
+          "at": "reopened-no-steps",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "22410339d735a2d79bb8b750f5ba3825c481357c7c86828e637e5e2e66efc650",
+          "room": 2,
+          "roomDraws": 3604,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "reopened-compare",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "55a693742edcfa1c18b9ff8ffc3632d137a46580e272cbcab02e1a21bcba548d",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        },
+        {
+          "at": "after-reload",
+          "log": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5",
+          "png": "acfb1b3bc8e01d6de56483da76787815e42fa0fcb18e5fb307321dd160a55244",
+          "room": 2,
+          "roomDraws": 3946,
+          "flatRoom": false,
+          "mode": null,
+          "denied": 6
+        }
+      ],
+      "log": {
+        "counts": [
+          164,
+          164,
+          164
+        ],
+        "samePrefix": true,
+        "sameGeneration": true,
+        "appended": [],
+        "exactReload": true,
+        "selected": [
+          null,
+          null
+        ],
+        "writesBeforeReload": [
+          {
+            "ok": true,
+            "op": "setItem",
+            "sha256": "cbb9316c7ee98b8cef3bb64eacebd5df8a79a62046ba2486f95645d4fae466e5"
+          }
+        ],
+        "writesAfterReload": 0,
+        "allSame": true,
+        "eventMatchesEdit": null
+      }
+    }
+  ],
+  "images": [
+    "1-b02ad84-draft-save-control-after-reload.png",
+    "1-b02ad84-draft-save-loss-before-fault.png",
+    "1-b02ad84-draft-save-loss-lost.png",
+    "1-b02ad84-draft-save-loss-before-save.png",
+    "1-b02ad84-draft-save-loss-before-reload.png",
+    "1-b02ad84-draft-save-loss-after-reload.png",
+    "1-4414b29-trips-loss-lost.png",
+    "1-4414b29-trips-loss-lost-compare.png",
+    "1-4414b29-trips-loss-restored.png",
+    "1-4414b29-trips-loss-restored-step.png",
+    "1-4414b29-trips-denied-denied-compare.png",
+    "1-b02ad84-trips-loss-lost-step.png",
+    "1-b02ad84-trips-denied-denied-compare.png"
+  ]
+}

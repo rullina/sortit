@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>What changes when you fold a garment?</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="index.html">← Study overview</a><a href="clothing.md">Plain text</a><a href="fold.html">Open the demonstration →</a><a href="clothing-initial.json">First checks</a><a href="clothing-final.json">Final checks</a><a href="reading-sources.txt">21 source checks</a></nav><h1>What changes when you fold a garment?</h1>
+<p>Open <strong>fold.html</strong> with JavaScript enabled. This separate illustration uses the Shelf method with a 50 ms budget and seed 7. It computes a new proposal on each change. No installation or network is needed. Reset or reload to discard edits. All starting measurements are synthetic.</p>
+<p>The bag measures 440 × 320 × 110 mm inside with a centered 420 × 300 mm top opening. Available payload is 1,800 g. The 420 g parka and 175 g tee need clear access from above. A 225 g case holds a 650 g lens. The case and lens stay protected and retain their IDs. The lens counts once.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Choose the parka state</th>
+<th>Width × depth × height, mm</th>
+<th>Expected proposal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Folded at startup</td>
+<td>235 × 180 × 111</td>
+<td>1 mm too tall. Other items total 1,050 g</td>
+</tr>
+<tr>
+<td>Compressed</td>
+<td>240 × 180 × 86</td>
+<td>All four IDs, three floor positions, 1,470 g</td>
+</tr>
+<tr>
+<td>Plan as unknown</td>
+<td>No active size</td>
+<td>Unresolved parka. Other items total 1,050 g</td>
+</tr>
+<tr>
+<td>Original</td>
+<td>500 × 290 × 95</td>
+<td>Too wide. Source dimensions unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p>Try switching to the tee and back while the parka is unknown. Select compressed again to reuse the stored reading. Change a side and leave confirmation blank. The prior reading is immediately retired. Supply three whole millimetre values from 1 to 2,000 per axis and confirm to use an entered exterior. Clear removes the active measurement. Loading the synthetic reading restores only that example.</p>
+<p><strong>Check the source beside each measurement.</strong> Synthetic identifies an example. Entered values stay unverified even when they match the example. A missing measurement stays unknown. The first prototype lost this distinction on re-selection. The revised prototype preserves it. The two linked JSON files record independent geometry checks before and after this change.</p>
+<h2>Limits</h2>
+<p>The existing planner already illustrates a turned shirt with and without modeled volume reduction and excludes nested socks and protected cases from compression advice. This experiment asks a different question. Given three separately supplied exterior sizes, which layouts can be proposed and how can the user reverse that choice?</p>
+<p>Only ordinary, independent clothing can change. Rigid, protected, fragile, nested and containing items keep their original exteriors. Fixed axes and unchanged mass and wrapping are assumed. No ratio, compression force, persistence, cushioning, closure or transport safety is inferred. No physical measurements were made. Check clearance by hand, especially at exact equality. A partial layout or timeout leaves feasibility open.</p>
+<p>The author checked 37 measurement replays and 16 reading labels using a simulated browser interface. Independent CPU checks included the opening, payload, protected group, unchanged source, first use, malformed edits, clearing and zero time. No browser rendering, assistive technology, human trial, storage or trip integration was tested for this experiment.</p>
+<p>The independent reviewer repeated all 42 geometry and state checks on the revised prototype. A further 21 source checks passed against the bundled script with a simulated interface. The source labels describe how the value was supplied. They cannot verify the measurement.</p>
+<nav><a href="index.html">← Study overview</a><a href="clothing.md">Plain text</a><a href="fold.html">Open the demonstration →</a><a href="clothing-initial.json">First checks</a><a href="clothing-final.json">Final checks</a><a href="reading-sources.txt">21 source checks</a></nav></main></html>

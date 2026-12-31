@@ -1,0 +1,760 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>06L deadline audit</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="../index.html">← Study overview</a><a href="strict.md">Plain text</a></nav><h1>06L deadline audit</h1>
+<p>Seed 7 · five matched passes · 2400 rows · results SHA-256 25a498efa43734d2b5b1852fab66f6be27573e4d2bc8b8264a165ccd07d7f836</p>
+<p>Full counts replay-clean candidates. Strict requires full, no diagnostic or raw identity failure, no timeout, and external solve time strictly below budget before rounding. Late counts full candidates at or above budget. Original results stay unchanged.</p>
+<h2>Outcomes and external timing</h2>
+<p>P95 uses nearest rank over all measured calls. Excess is max(0, elapsed − budget) in ms. Worst case gives the case and pass of the largest excess. Diagnostic counts include raw crashes and identity errors.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ms</th>
+<th>Runs</th>
+<th>Full</th>
+<th>Strict</th>
+<th>Late</th>
+<th>Timeout</th>
+<th>Diagnostic</th>
+<th>Failed checks</th>
+<th>P95 ms</th>
+<th>P95 excess</th>
+<th>Max excess</th>
+<th>Worst case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut</td>
+<td>50</td>
+<td>200</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1.012</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>50</td>
+<td>200</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.860</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>50</td>
+<td>200</td>
+<td>105</td>
+<td>105</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1.098</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>50</td>
+<td>200</td>
+<td>80</td>
+<td>80</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.588</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>cut</td>
+<td>1</td>
+<td>200</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.264</td>
+<td>0</td>
+<td>0.006</td>
+<td>deadline #2</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>1</td>
+<td>200</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.234</td>
+<td>0</td>
+<td>0.026</td>
+<td>deadline #4</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>1</td>
+<td>200</td>
+<td>100</td>
+<td>100</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.495</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>1</td>
+<td>200</td>
+<td>80</td>
+<td>80</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.225</td>
+<td>0</td>
+<td>0.078</td>
+<td>deadline #4</td>
+</tr>
+<tr>
+<td>cut</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.008</td>
+<td>0.008</td>
+<td>0.012</td>
+<td>photo #5</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.007</td>
+<td>0.007</td>
+<td>0.103</td>
+<td>held-row-50 #3</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.008</td>
+<td>0.008</td>
+<td>0.014</td>
+<td>clothing #3</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.008</td>
+<td>0.008</td>
+<td>0.181</td>
+<td>held-row-51 #3</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Coverage at 50 ms</h2>
+<p>Counts are item occurrences over five passes. Placed includes nested descendants once. Coverage includes replay-clean partial and late plans, including timeout prefixes. Unchecked counts all inputs from failed rows. Model checks cannot establish transport safety.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Suite</th>
+<th>Calls</th>
+<th>Full / strict</th>
+<th>Late</th>
+<th>Placed</th>
+<th>Of which nested</th>
+<th>Left</th>
+<th>Unchecked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut</td>
+<td>core</td>
+<td>80</td>
+<td>40 / 40</td>
+<td>0</td>
+<td>380</td>
+<td>15</td>
+<td>90</td>
+<td>0</td>
+</tr>
+<tr>
+<td>cut</td>
+<td>held</td>
+<td>120</td>
+<td>45 / 45</td>
+<td>0</td>
+<td>315</td>
+<td>50</td>
+<td>160</td>
+<td>0</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>core</td>
+<td>80</td>
+<td>40 / 40</td>
+<td>0</td>
+<td>380</td>
+<td>15</td>
+<td>90</td>
+<td>0</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>held</td>
+<td>120</td>
+<td>45 / 45</td>
+<td>0</td>
+<td>295</td>
+<td>40</td>
+<td>180</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>core</td>
+<td>80</td>
+<td>40 / 40</td>
+<td>0</td>
+<td>380</td>
+<td>15</td>
+<td>90</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>held</td>
+<td>120</td>
+<td>65 / 65</td>
+<td>0</td>
+<td>345</td>
+<td>40</td>
+<td>130</td>
+<td>0</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>core</td>
+<td>80</td>
+<td>40 / 40</td>
+<td>0</td>
+<td>380</td>
+<td>15</td>
+<td>90</td>
+<td>0</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>held</td>
+<td>120</td>
+<td>40 / 40</td>
+<td>0</td>
+<td>310</td>
+<td>50</td>
+<td>165</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Stability at 50 ms</h2>
+<p>Each pass column counts strict completions. The next columns count cases by number of strict passes. Identical counts 5/5 cases with the same ordered placements and nested links every time.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>P4</th>
+<th>P5</th>
+<th>5/5</th>
+<th>1–4/5</th>
+<th>0/5</th>
+<th>Identical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+<td>23</td>
+<td>17</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+<td>23</td>
+<td>17</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>21</td>
+<td>21</td>
+<td>21</td>
+<td>21</td>
+<td>21</td>
+<td>21</td>
+<td>0</td>
+<td>19</td>
+<td>21</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>0</td>
+<td>24</td>
+<td>16</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Cases at 50 ms</h2>
+<p>Each cell gives full / strict out of five.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Case</th>
+<th>cut</th>
+<th>corner</th>
+<th>tile</th>
+<th>minimal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>core</td>
+<td>v1-clear</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-narrow</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-exact</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-minus-one</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-unknown</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>photo</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>clothing</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>identical</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>adversarial</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>novel</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>nested</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>unknown</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>overload</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>fixed-turn</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>no-compression</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>deadline</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-83</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-521</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-1741</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-2579</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-half-gap</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-half-gap-plus-one</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-opaque-ids</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-nested-gear</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-nested-plus-one</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-fractured</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-unmeasured</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-overfilled-host</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-soft-height</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-missing-strip</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-cross-seam</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-rotated-column</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-unknown-rating</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-first-child</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-row-50</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-row-51</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-child-turn</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-child-fixed</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-grandchild-turn</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-grandchild-fixed</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<nav><a href="../index.html">← Study overview</a><a href="strict.md">Plain text</a></nav></main></html>

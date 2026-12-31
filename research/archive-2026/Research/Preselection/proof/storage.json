@@ -1,0 +1,1104 @@
+{
+ "before": {
+  "utc": "2026-12-27T17:06:09.557Z",
+  "pin": "f05ddc6b774f60e6f883da8f83eab5bbca84d433",
+  "states": [
+   "error",
+   "saved"
+  ],
+  "remounts": [
+   true
+  ],
+  "writes": [],
+  "local": "B",
+  "disk": "B",
+  "copy": "camera",
+  "unchanged": false
+ },
+ "after": {
+  "utc": "2026-12-27T17:13:43.295Z",
+  "pin": "48dd23bf988ff321a3c4c1d4746648b3d9adf8ca",
+  "states": [
+   "error"
+  ],
+  "remounts": [],
+  "writes": [],
+  "local": "A",
+  "disk": "A",
+  "copy": "prior",
+  "unchanged": true
+ },
+ "original": {
+  "pin": "f05ddc6b774f60e6f883da8f83eab5bbca84d433",
+  "utc": "2026-12-27T17:06:09.979Z",
+  "results": [
+   {
+    "name": "frozen unrelated addition, deliberate Save",
+    "check": {
+     "no remount": true,
+     "one edit with spare retained": true,
+     "one sparse publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "frozen replacement, stale closure and fresh user edit",
+    "check": {
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "fresh editor writes exactly once": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "same generation, same item changed elsewhere",
+    "check": {
+     "no remount": true,
+     "stale fields refused": true,
+     "remote note retained": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "same generation, creation voided and ID reused with identical fields",
+    "check": {
+     "new identity visible": true,
+     "old draft refused": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "accepted generation with same ID and identical fields",
+    "check": {
+     "remount despite identical item": true,
+     "never apply old draft": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "example-only initial home, unsent new item",
+    "check": {
+     "notice without invented recovery": true,
+     "pending create blocked": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "cache then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "empty piece then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "future piece then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "failed primary then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "failed state honest": true,
+     "draft still editable after refusal": true,
+     "after local save old draft retained in recovery": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "failed recovery then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "failed state honest": true,
+     "draft still editable after refusal": true,
+     "after local save old draft retained in recovery": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "save while B data pending, then B accepted",
+    "check": {
+     "still A before B body": true,
+     "saved edit preserved in previous copy": true,
+     "no copied stale edit in B": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "retired callback B after accepted C",
+    "check": {
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "ignored retired listener": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "B superseded by C before first B payload",
+    "check": {
+     "A preserved": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head unsupported version then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": false,
+     "no recovery overwrite": false,
+     "no stale success": false,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head invalid ID then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": false,
+     "no recovery overwrite": false,
+     "no stale success": false,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head foreign format then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": false,
+     "no recovery overwrite": false,
+     "no stale success": false,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "newer unsupported head while current push queued",
+    "check": {
+     "local edit persists": true,
+     "no old part emitted after invalid head": false,
+     "error not hidden by obsolete completion": false,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "late A write completion after accepted B",
+    "check": {
+     "valid A write began": true,
+     "one current acknowledgment only": true,
+     "recovery and replacement intact": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "reader after explicit release, delayed B payload",
+    "check": {
+     "released authority refuses provider and draft": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "provider unchanged, storage sync switches generation while editor open",
+    "check": {
+     "discard old selection and warn": true,
+     "late form is inert": true,
+     "late B refused": true,
+     "live and reload agree": true
+    }
+   }
+  ]
+ },
+ "patched": {
+  "pin": "48dd23bf988ff321a3c4c1d4746648b3d9adf8ca",
+  "utc": "2026-12-27T17:13:45.075Z",
+  "results": [
+   {
+    "name": "frozen unrelated addition, deliberate Save",
+    "check": {
+     "no remount": true,
+     "one edit with spare retained": true,
+     "one sparse publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "frozen replacement, stale closure and fresh user edit",
+    "check": {
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "fresh editor writes exactly once": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "same generation, same item changed elsewhere",
+    "check": {
+     "no remount": true,
+     "stale fields refused": true,
+     "remote note retained": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "same generation, creation voided and ID reused with identical fields",
+    "check": {
+     "new identity visible": true,
+     "old draft refused": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "accepted generation with same ID and identical fields",
+    "check": {
+     "remount despite identical item": true,
+     "never apply old draft": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "example-only initial home, unsent new item",
+    "check": {
+     "notice without invented recovery": true,
+     "pending create blocked": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "cache then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "empty piece then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "future piece then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "failed primary then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "failed state honest": true,
+     "draft still editable after refusal": true,
+     "after local save old draft retained in recovery": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "failed recovery then accepted retry",
+    "check": {
+     "old draft remains": true,
+     "original recovery unchanged": true,
+     "failed state honest": true,
+     "draft still editable after refusal": true,
+     "after local save old draft retained in recovery": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "save while B data pending, then B accepted",
+    "check": {
+     "still A before B body": true,
+     "saved edit preserved in previous copy": true,
+     "no copied stale edit in B": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "retired callback B after accepted C",
+    "check": {
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "ignored retired listener": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "B superseded by C before first B payload",
+    "check": {
+     "A preserved": true,
+     "one restart with tab only": true,
+     "recovery notice": true,
+     "reused ID is new": true,
+     "stale editor warns and refuses twice plus retirement": true,
+     "old app and menu callbacks refused": true,
+     "new record untouched": true,
+     "no stale publication": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head unsupported version then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": true,
+     "no recovery overwrite": true,
+     "no stale success": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head invalid ID then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": true,
+     "no recovery overwrite": true,
+     "no stale success": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "invalid newer head foreign format then obsolete B payload",
+    "check": {
+     "invalid head reports error": true,
+     "no stale B replacing A": true,
+     "no recovery overwrite": true,
+     "no stale success": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "newer unsupported head while current push queued",
+    "check": {
+     "local edit persists": true,
+     "no old part emitted after invalid head": true,
+     "error not hidden by obsolete completion": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "late A write completion after accepted B",
+    "check": {
+     "valid A write began": true,
+     "one current acknowledgment only": true,
+     "recovery and replacement intact": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "reader after explicit release, delayed B payload",
+    "check": {
+     "released authority refuses provider and draft": true,
+     "live and reload agree": true
+    }
+   },
+   {
+    "name": "provider unchanged, storage sync switches generation while editor open",
+    "check": {
+     "discard old selection and warn": true,
+     "late form is inert": true,
+     "late B refused": true,
+     "live and reload agree": true
+    }
+   }
+  ]
+ },
+ "photo": {
+  "pin": "30e694d7aa04c65209b8b707b99db37cc7cecceb",
+  "cases": [
+   {
+    "number": 1,
+    "name": "Reader date and scope after owner edit",
+    "safe": true
+   },
+   {
+    "number": 2,
+    "name": "Ordinary writer backup includes the loaded photo",
+    "safe": true
+   },
+   {
+    "number": 3,
+    "name": "Backup during initial photo opening",
+    "safe": true
+   },
+   {
+    "number": 4,
+    "name": "Restore while backup is encoding an old image",
+    "safe": true
+   },
+   {
+    "number": 5,
+    "name": "Second restore while photo from first restore is decoding",
+    "safe": false
+   },
+   {
+    "number": 6,
+    "name": "Same-lock provider replacement during card photo decode",
+    "safe": false
+   },
+   {
+    "number": 7,
+    "name": "Successful photo restore, backup and reopen",
+    "safe": true
+   },
+   {
+    "number": 8,
+    "name": "Backup while current import still decodes a photo",
+    "safe": true
+   },
+   {
+    "number": 9,
+    "name": "Ambiguous old home/item images stay unattached",
+    "safe": true
+   },
+   {
+    "number": 10,
+    "name": "Denied photo storage reports events-only backup",
+    "safe": true
+   },
+   {
+    "number": 11,
+    "name": "Late ownership loss during decode refuses the photo",
+    "safe": false
+   },
+   {
+    "number": 12,
+    "name": "A successful active picker really persists an image",
+    "safe": true
+   },
+   {
+    "number": 13,
+    "name": "Stale picker on an item reused after replacement",
+    "safe": true
+   },
+   {
+    "number": 14,
+    "name": "Decode failure and immediate backup one-failed",
+    "safe": true
+   },
+   {
+    "number": 15,
+    "name": "Decode failure and immediate backup partial",
+    "safe": true
+   },
+   {
+    "number": 16,
+    "name": "Site subscriber after local replacement",
+    "safe": true
+   },
+   {
+    "number": 17,
+    "name": "Site subscriber after provider replacement",
+    "safe": true
+   },
+   {
+    "number": 18,
+    "name": "Site subscriber after sync replacement",
+    "safe": true
+   },
+   {
+    "number": 19,
+    "name": "Failed image import without a competing backup",
+    "safe": true
+   },
+   {
+    "number": 20,
+    "name": "Reader opens no photo database and cannot claim a backup with photos",
+    "safe": true
+   },
+   {
+    "number": 21,
+    "name": "Provider reset when prior generation begins seed-fixture",
+    "safe": true
+   },
+   {
+    "number": 22,
+    "name": "Provider reset when prior generation begins item-fixture",
+    "safe": true
+   },
+   {
+    "number": 23,
+    "name": "Provider same-generation update keeps mounted site and its image",
+    "safe": true
+   },
+   {
+    "number": 24,
+    "name": "Old transaction settles after provider replacement",
+    "safe": true
+   },
+   {
+    "number": 25,
+    "name": "Old transaction settles after menu replacement",
+    "safe": true
+   },
+   {
+    "number": 26,
+    "name": "User chooses a new image while import for the same item still decodes",
+    "safe": true
+   },
+   {
+    "number": 27,
+    "name": "Two deliberate picker choices, completion order AB",
+    "safe": true
+   },
+   {
+    "number": 28,
+    "name": "Two deliberate picker choices, completion order BA",
+    "safe": true
+   },
+   {
+    "number": 29,
+    "name": "Ordinary picker after completed restore wins and survives reopen",
+    "safe": true
+   }
+  ]
+ },
+ "mixed": [
+  {
+   "name": "edit preflight other writer",
+   "peer": {
+    "saved": true,
+    "ok": true
+   },
+   "owner": {
+    "ok": false,
+    "saved": false,
+    "reason": "generation-changed"
+   },
+   "during": [
+    "historical",
+    "peer"
+   ],
+   "after": [
+    "historical",
+    "peer"
+   ],
+   "reopened": [
+    "historical",
+    "peer"
+   ],
+   "migrated": false
+  },
+  {
+   "name": "migration preflight other writer",
+   "peer": {
+    "saved": true,
+    "ok": true
+   },
+   "during": [
+    "historical",
+    "peer"
+   ],
+   "after": [
+    "historical",
+    "peer"
+   ],
+   "reopened": [
+    "historical",
+    "peer",
+    "e-my63mng91pj0k5"
+   ],
+   "migrated": false
+  },
+  {
+   "name": "edit last-read other writer",
+   "peer": {
+    "saved": true,
+    "ok": true
+   },
+   "owner": {
+    "ok": true,
+    "saved": true
+   },
+   "during": [
+    "historical",
+    "peer"
+   ],
+   "after": [
+    "historical",
+    "owner"
+   ],
+   "reopened": [
+    "historical",
+    "owner"
+   ],
+   "migrated": false
+  },
+  {
+   "name": "migration last-read other writer",
+   "peer": {
+    "saved": true,
+    "ok": true
+   },
+   "during": [
+    "historical",
+    "peer"
+   ],
+   "after": [
+    "historical",
+    "e-my63mngd1v5lnp"
+   ],
+   "reopened": [
+    "historical",
+    "e-my63mngd1v5lnp"
+   ],
+   "migrated": true
+  },
+  {
+   "name": "edit cooperative other writer",
+   "peer": {
+    "saved": false,
+    "ok": false,
+    "reason": "writer-busy"
+   },
+   "owner": {
+    "ok": true,
+    "saved": true
+   },
+   "during": [
+    "historical"
+   ],
+   "after": [
+    "historical",
+    "owner"
+   ],
+   "reopened": [
+    "historical",
+    "owner"
+   ],
+   "migrated": false
+  },
+  {
+   "name": "migration cooperative other writer",
+   "peer": {
+    "saved": false,
+    "ok": false,
+    "reason": "writer-busy"
+   },
+   "during": [
+    "historical",
+    "e-my63mngh23tun2"
+   ],
+   "after": [
+    "historical",
+    "e-my63mngh23tun2"
+   ],
+   "reopened": [
+    "historical",
+    "e-my63mngh23tun2"
+   ],
+   "migrated": true
+  }
+ ],
+ "secondPhoto": {
+  "pin": "48dd23bf988ff321a3c4c1d4746648b3d9adf8ca",
+  "cases": [
+   {
+    "number": 1,
+    "name": "Reader date and scope after owner edit",
+    "safe": true
+   },
+   {
+    "number": 2,
+    "name": "Ordinary writer backup includes the loaded photo",
+    "safe": true
+   },
+   {
+    "number": 3,
+    "name": "Backup during initial photo opening",
+    "safe": true
+   },
+   {
+    "number": 4,
+    "name": "Restore while backup is encoding an old image",
+    "safe": true
+   },
+   {
+    "number": 5,
+    "name": "Second restore while photo from first restore is decoding",
+    "safe": false,
+    "puts": 0,
+    "completionCount": 0,
+    "claimsPhotoSuccess": false
+   },
+   {
+    "number": 6,
+    "name": "Same-lock provider replacement during card photo decode",
+    "safe": false,
+    "puts": 0,
+    "completionCount": 0
+   },
+   {
+    "number": 7,
+    "name": "Successful photo restore, backup and reopen",
+    "safe": true
+   },
+   {
+    "number": 8,
+    "name": "Backup while current import still decodes a photo",
+    "safe": true
+   },
+   {
+    "number": 9,
+    "name": "Ambiguous old home/item images stay unattached",
+    "safe": true
+   },
+   {
+    "number": 10,
+    "name": "Denied photo storage reports events-only backup",
+    "safe": true
+   },
+   {
+    "number": 11,
+    "name": "Late ownership loss during decode refuses the photo",
+    "safe": false
+   },
+   {
+    "number": 12,
+    "name": "A successful active picker really persists an image",
+    "safe": true
+   },
+   {
+    "number": 13,
+    "name": "Stale picker on an item reused after replacement",
+    "safe": true
+   },
+   {
+    "number": 14,
+    "name": "Decode failure and immediate backup one-failed",
+    "safe": true
+   },
+   {
+    "number": 15,
+    "name": "Decode failure and immediate backup partial",
+    "safe": true
+   },
+   {
+    "number": 16,
+    "name": "Site subscriber after local replacement",
+    "safe": true
+   },
+   {
+    "number": 17,
+    "name": "Site subscriber after provider replacement",
+    "safe": true
+   },
+   {
+    "number": 18,
+    "name": "Site subscriber after sync replacement",
+    "safe": true
+   },
+   {
+    "number": 19,
+    "name": "Failed image import without a competing backup",
+    "safe": true
+   },
+   {
+    "number": 20,
+    "name": "Reader opens no photo database and cannot claim a backup with photos",
+    "safe": true
+   },
+   {
+    "number": 21,
+    "name": "Provider reset when prior generation begins seed-fixture",
+    "safe": true
+   },
+   {
+    "number": 22,
+    "name": "Provider reset when prior generation begins item-fixture",
+    "safe": true
+   },
+   {
+    "number": 23,
+    "name": "Provider same-generation update keeps mounted site and its image",
+    "safe": true
+   },
+   {
+    "number": 24,
+    "name": "Old transaction settles after provider replacement",
+    "safe": true,
+    "completionCount": 0
+   },
+   {
+    "number": 25,
+    "name": "Old transaction settles after menu replacement",
+    "safe": true,
+    "completionCount": 0
+   },
+   {
+    "number": 26,
+    "name": "User chooses a new image while import for the same item still decodes",
+    "safe": true
+   },
+   {
+    "number": 27,
+    "name": "Two deliberate picker choices, completion order AB",
+    "safe": true
+   },
+   {
+    "number": 28,
+    "name": "Two deliberate picker choices, completion order BA",
+    "safe": true
+   },
+   {
+    "number": 29,
+    "name": "Ordinary picker after completed restore wins and survives reopen",
+    "safe": true
+   }
+  ]
+ },
+ "currentPhoto": {
+  "pin": "814d21da03540d65eb44ef5daa3eefd5fd6186b4",
+  "sha": "ea008cedccfef534ea42d239ca3e06f69a1b9e9a2306d41f09910e7430254c10",
+  "cases": [
+   {
+    "number": 1,
+    "name": "Reader date and scope after owner edit",
+    "safe": true
+   },
+   {
+    "number": 2,
+    "name": "Ordinary writer backup includes the loaded photo",
+    "safe": true
+   },
+   {
+    "number": 3,
+    "name": "Backup during initial photo opening",
+    "safe": true
+   },
+   {
+    "number": 4,
+    "name": "Restore while backup is encoding an old image",
+    "safe": true
+   },
+   {
+    "number": 5,
+    "name": "Second restore while photo from first restore is decoding",
+    "safe": false,
+    "puts": 0,
+    "completionCount": 0,
+    "claimsPhotoSuccess": false,
+    "reports": [
+     "ordinary",
+     "ordinary"
+    ]
+   },
+   {
+    "number": 6,
+    "name": "Same-lock provider replacement during card photo decode",
+    "safe": false,
+    "puts": 0,
+    "completionCount": 0,
+    "reports": []
+   },
+   {
+    "number": 7,
+    "name": "Successful photo restore, backup and reopen",
+    "safe": true
+   },
+   {
+    "number": 8,
+    "name": "Backup while current import still decodes a photo",
+    "safe": true
+   },
+   {
+    "number": 9,
+    "name": "Ambiguous old home/item images stay unattached",
+    "safe": true
+   },
+   {
+    "number": 10,
+    "name": "Denied photo storage reports events-only backup",
+    "safe": true
+   },
+   {
+    "number": 11,
+    "name": "Late ownership loss during decode refuses the photo",
+    "safe": false
+   },
+   {
+    "number": 12,
+    "name": "A successful active picker really persists an image",
+    "safe": true
+   },
+   {
+    "number": 13,
+    "name": "Stale picker on an item reused after replacement",
+    "safe": true
+   },
+   {
+    "number": 14,
+    "name": "Decode failure and immediate backup one-failed",
+    "safe": true,
+    "reports": [
+     "bad"
+    ]
+   },
+   {
+    "number": 15,
+    "name": "Decode failure and immediate backup partial",
+    "safe": true,
+    "reports": [
+     "bad"
+    ]
+   },
+   {
+    "number": 16,
+    "name": "Site subscriber after local replacement",
+    "safe": true
+   },
+   {
+    "number": 17,
+    "name": "Site subscriber after provider replacement",
+    "safe": true
+   },
+   {
+    "number": 18,
+    "name": "Site subscriber after sync replacement",
+    "safe": true
+   },
+   {
+    "number": 19,
+    "name": "Failed image import without a competing backup",
+    "safe": true
+   },
+   {
+    "number": 20,
+    "name": "Reader opens no photo database and cannot claim a backup with photos",
+    "safe": true
+   },
+   {
+    "number": 21,
+    "name": "Provider reset when prior generation begins seed-fixture",
+    "safe": true
+   },
+   {
+    "number": 22,
+    "name": "Provider reset when prior generation begins item-fixture",
+    "safe": true
+   },
+   {
+    "number": 23,
+    "name": "Provider same-generation update keeps mounted site and its image",
+    "safe": true
+   },
+   {
+    "number": 24,
+    "name": "Old transaction settles after provider replacement",
+    "safe": true,
+    "completionCount": 0
+   },
+   {
+    "number": 25,
+    "name": "Old transaction settles after menu replacement",
+    "safe": true,
+    "completionCount": 0
+   },
+   {
+    "number": 26,
+    "name": "User chooses a new image while import for the same item still decodes",
+    "safe": true
+   },
+   {
+    "number": 27,
+    "name": "Two deliberate picker choices, completion order AB",
+    "safe": true
+   },
+   {
+    "number": 28,
+    "name": "Two deliberate picker choices, completion order BA",
+    "safe": true
+   },
+   {
+    "number": 29,
+    "name": "Ordinary picker after completed restore wins and survives reopen",
+    "safe": true
+   }
+  ]
+ }
+}

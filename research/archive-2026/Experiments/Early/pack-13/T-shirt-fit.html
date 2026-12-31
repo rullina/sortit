@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Roll or fold? • T-shirt fit test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6eeed;color:#173233;font:16px/1.42 'Segoe UI',Arial,sans-serif}
+main{max-width:950px;background:white;margin:24px auto;padding:32px 42px;border-top:6px solid #09645f}
+header,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+small,badge{font-size:.77em;font-weight:700;letter-spacing:1.6px;color:#09645f}
+h1{font-size:2.4em;letter-spacing:-.04em;margin:.1em 0;line-height:1.13}
+h2{font-size:1.14em;margin:1.1em 0 .35em;color:#075b58}p{margin:.4em 0}
+label{display:block;padding-left:1.6em;margin:.48em 0}
+input[type=checkbox]{float:left;margin:.22em 0 0 -1.65em;width:1.1em;height:1.1em;accent-color:#075b58}
+nav{margin:1em 0 .5em}button{border:1px solid #09645f;background:white;color:#075b58;font:inherit;font-weight:600;cursor:pointer;border-radius:5px;padding:.3em .65em}
+button:first-of-type{background:#09645f;color:white}
+#status{margin-right:auto;font-size:.89em;font-weight:700;color:#8f4009}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.9em;text-align:center;min-width:685px}
+th,td{padding:5px 3px;border-bottom:1px solid #b5c8c8}
+thead{background:#173f40;color:white}th{font-weight:600}
+input[type=text],select{font:inherit;width:100%;min-width:0;padding:5px 0;text-align:center;color:inherit;background:white;border:1px solid #a2b9b8;border-radius:4px}
+input[type=text]{font-variant-numeric:tabular-nums}input[aria-invalid=true]{outline:2px solid #aa3713}
+td strong{display:block;font-size:.9em;margin:0 0 3px;color:#09645f}
+td strong[data-fit=no]{color:#923d0c}td:last-child,td:nth-last-child(2){width:16%}
+#tally{background:#e2f1ed;border-left:4px solid #09645f;padding:.65em .8em;margin:.65em 0}
+#tally div,footer,.hint{font-size:.88em}footer{margin-top:1em;border-top:1px solid #b5c8c8;padding-top:.7em}
+@media(max-width:750px){main{margin:0;padding:18px}}
+@page{size:A4 portrait;margin:13mm}
+@media print{body{font-size:10.4pt;line-height:1.32;background:white}main{margin:0;padding:12px 0 0;max-width:none}button,.screen{display:none}table{min-width:0;font-size:.91em}thead{background:white;color:#173233}select{appearance:none}nav{margin:.5em 0}.scroll{overflow:visible}h2{margin-top:.8em}input[type=text],select{padding:3px 0}main{print-color-adjust:exact}}
+</style>
+<main>
+<header><small>SORTIT &nbsp; / &nbsp; FIELD CHECK</small><small>ONE SHIRT &nbsp; · &nbsp; ONE SOFT BAG &nbsp; · &nbsp; CM</small></header>
+<h1>Roll or fold?</h1>
+<p>Which shape goes through the opening and lets the bag zip shut? Test both shapes three times in the same empty, undivided bag. Use one person, a ruler, two upright books and a piece of card.</p>
+<h2>1 &nbsp; Measure one pair at a time</h2>
+<label><input type="checkbox"><b>Reset the bag.</b> Set it upright on the same table, fully unzip it and ease the seams open without pulling. Record the inside base width and front-to-back depth, then the shortest height from lining to zip. Round all readings to the nearest 0.5 cm.</label>
+<label><input type="checkbox"><b>Check the opening.</b> Fix one card width for all pairs. Find the deepest centered rectangle at that width that slides straight in without stretching the rim. Record both spans together. If the sides collapse, mark and repeat the same external support positions.</label>
+<label><input type="checkbox"><b>Shape the dry shirt.</b> Lay it face down. Fold sleeves and sides to the same marked width. Fold in thirds from the hem, or turn the hem up 2 cm and roll to the collar without pulling. Let go for 30 seconds. With the books barely touching, measure the widest span in each direction and the highest point. Do not press.</label>
+<label><input type="checkbox"><b>Try both.</b> Fold first in pairs 1 and 3. Roll first in pair 2. Unfold fully and reset the bag before each try. Remeasure the bag between pairs. Lower the shirt straight down. Try a quarter turn if needed. Never force it. Record <b>Entry failed</b>, <b>Zip failed</b> or <b>Closed</b> without squeezing or stretching.</label>
+<h2>2 &nbsp; Replay the pairs in the prototype</h2>
+<p class="hint">Use width, depth, height in that order. The opening needs only width and depth. Separate numbers with spaces. Each row runs the prototype’s packing code for this shirt alone. Choose what actually happened below each prediction.</p>
+<nav><span id="status">Invented example · no observations</span><button id="clear">Start blank</button><button id="demo">Example</button><button id="print">Print</button></nav>
+<div class="scroll"><table>
+<thead><tr><th>Pair</th><th>Bag<br>W D H</th><th>Opening<br>W D</th><th>Fold<br>W D H</th><th>Roll<br>W D H</th><th>Fold<br>test</th><th>Roll<br>test</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div id="tally" aria-live="polite"></div>
+<p class="hint"><b>Example.</b> At 9.5 cm high the bag allows 8 cm after the solver’s 1.5 cm allowance. In pair 2 a 16.5 cm opening depth blocks the 17 cm fold. In pair 3 the 8.5 cm roll is too tall. Both score 2/3, each missing a different pair.</p>
+<h2>3 &nbsp; Interpret the results</h2>
+<label><input type="checkbox"><b>Keep each row together.</b> Count each complete pair once. Mixed results show sensitivity to the setup. The fractions describe only these repeats. Even 3/3 cannot guarantee the next fit.</label>
+<label><input type="checkbox"><b>Check disagreements.</b> Repeat mismatches and note where the shirt caught. Trust the physical closure test. The solver checks boxes through a centered opening. It cannot measure fabric stretch or compression.</label>
+<footer class="screen"><span>Studio’s Fabric slider changes visibility only.</span><b>Print before closing. Entries stay in this tab only.</b></footer>
+</main>
+<script>
+'use strict';
+// Packing coordinates are in cm. W and D lie on the base, y is height above the lining.
+const kit=[
+ {id:'tee',name:'Cotton T-shirt',g:184,forms:[['Flat fold',23,17,4,0],['Roll',21,8,8,1],['Compact fold',15,13,7,3]],kind:'cloth'},
+ {id:'jeans',name:'Denim jeans',g:720,forms:[['Folded',25,18,7,0],['Thirds',20,16,10,1]],kind:'cloth'},
+ {id:'sweat',name:'Sweatshirt',g:490,forms:[['Folded',25,20,8,0],['Roll',24,14,14,1]],kind:'cloth'},
+ {id:'stripe',name:'Striped T-shirt',g:162,forms:[['Flat fold',22,16,4,0],['Roll',19,8,8,1],['Compact fold',14,13,7,3]],kind:'cloth'},
+ {id:'towel',name:'Travel towel',g:302,forms:[['Roll',24,10,10,0],['Folded',22,16,7,1]],kind:'cloth'},
+ {id:'cam',name:'Camera',g:925,forms:[['Padded wrap',16,13,11,0]],kind:'fragile'},
+ {id:'bottle',name:'Water bottle',g:312,forms:[['Empty · capped',23,8,8,0]],kind:'round'},
+ {id:'pouch',name:'Wash bag',g:462,forms:[['Zipped',17,11,8,0]],kind:'case'},
+ {id:'socks',name:'Crew socks',g:86,forms:[['Paired roll',13,8,7,0]],kind:'cloth'},
+ {id:'book',name:'Notebook',g:235,forms:[['Flat',20,14,2,0]],kind:'book'}
+];
+const catalog=Object.fromEntries(kit.map(o=>[o.id,o]));
+const initial={W:50,D:31,H:21,opening:50,mouth:31,limit:6,goal:'low',first:'cam',active:kit.slice(0,9).map(i=>i.id),locks:{}};
+const cross=(a,b)=>Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)&&Math.min(a.z+a.d,b.z+b.d)>Math.max(a.z,b.z);
+function variant(id,fi,turn){
+ const item=catalog[id],f=item.forms[fi];
+ return {id,fi,turn,w:f[turn?2:1],d:f[turn?1:2],h:f[3],g:item.g,label:f[0],fold:f[4],topOnly:id==='cam'||id==='bottle'||id==='socks'||f[0]==='Roll'||id==='pouch'}
+}
+function optionsFor(c,id){
+ let opts=[];
+ for(let i=0;i<catalog[id].forms.length;i++){
+   if(c.locks[id]!=null&&c.locks[id]!==i)continue;
+   for(let t=0;t<2;t++){
+     const u=variant(id,i,t);
+     if(u.w<=Math.min(c.W,c.opening)&&u.d<=Math.min(c.D,c.mouth)&&u.h<=c.H-1.5)opts.push(u)
+   }
+ }
+ return opts
+}
+function stability(list,w,d,h,x,z,y,cand){
+ if(y===0)return 1;
+ if(cand.id==='jeans'&&y>8)return 0;
+ let area=0,center=false,minX=1e4,maxX=0,minZ=1e4,maxZ=0;
+ for(const p of list){
+   const l=Math.max(x,p.x),r=Math.min(x+w,p.x+p.w),b=Math.max(z,p.z),t=Math.min(z+d,p.z+p.d);
+   if(r<=l||t<=b)continue;
+   if(p.topOnly)return 0;
+   if(p.y+p.h!==y)continue;
+   if(cand.g>=700&&p.id!=='jeans'&&p.id!=='sweat'&&p.id!=='book')return 0;
+   if(l<=x+w/2&&r>=x+w/2&&b<=z+d/2&&t>=z+d/2)center=true;
+   area+=(r-l)*(t-b);
+   minX=Math.min(minX,l);maxX=Math.max(maxX,r);minZ=Math.min(minZ,b);maxZ=Math.max(maxZ,t)
+ }
+ const f=area/(w*d);
+ if(!center||f<(cand.id==='cam'?.94:cand.g>=400?.81:.71))return 0;
+ if(minX-x>w*.255||x+w-maxX>w*.255||minZ-z>d*.255||z+d-maxZ>d*.255)return 0;
+ return f
+}
+function anchors(ps,key,size,max,span){
+ const a=[0,max-span];
+ for(const p of ps){
+   let l=p[key],r=l+p[size];
+   if(l>=span)a.push(l-span);if(r+span<=max)a.push(r);
+   if(l+span<=max)a.push(l);if(r>=span)a.push(r-span);
+ }
+ if(ps.length===0||span>=max*.75)a.push(Math.floor((max-span)/2));
+ return [...new Set(a)]
+}
+function signature(ps){
+ let sig='';
+ for(const p of ps)sig+=p.id+p.fi+p.turn+':'+p.x+','+p.z+','+p.y+';';
+ return sig
+}
+function tryOrder(c,opts,ids,width,count,branch){
+ const W=c.W,D=c.D,top=c.H-1.5;
+ let beam=[{list:[],miss:[],mass:0,peak:0,vol:0,mx:0,mz:0,my:0,creases:0,under:0,contact:0,offset:0,score:0}];
+ const quick=c.goal==='reach',smooth=c.goal==='smooth';
+ for(let index=0;index<ids.length;index++){
+   let id=ids[index],next=[];
+   for(const src of beam){
+     let best=[];
+     if(src.mass+catalog[id].g<=c.limit*1000+.01){
+      for(const o of opts[id]){
+       const {w,d,h}=o;
+       const xx=anchors(src.list,'x','w',W,w),zz=anchors(src.list,'z','d',D,d);
+       for(let x of xx)for(let z of zz){
+         count.checked++;
+         let y=0,bad=false,buried=0;
+         for(const p of src.list){
+           if(x>=p.x+p.w||p.x>=x+w||z>=p.z+p.d||p.z>=z+d)continue;
+           if(p.topOnly){bad=true;break}
+           if(p.id===c.first)buried++;
+           y=Math.max(y,p.y+p.h)
+         }
+         if(bad||y+h>top)continue;
+         let fraction=stability(src.list,w,d,h,x,z,y,o);
+         if(!fraction)continue;
+         count.valid++;
+         const mass=src.mass+o.g,peak=Math.max(src.peak,y+h),vol=src.vol+w*d*h;
+         const dx=x+w/2-W/2,dz=z+d/2-D/2;
+         const mx=src.mx+o.g*dx,mz=src.mz+o.g*dz,my=src.my+o.g*(y+h/2);
+         const offset=Math.hypot(mx,mz)/mass,creases=src.creases+o.fold;
+         const contact=src.contact+(1-fraction)*h,under=src.under+buried;
+         let edge=(x===0||x+w===W?1:0)+(z===0||z+d===D?1:0);
+         const score=peak*(smooth?.82:quick?1.08:1.95)+offset*.5+(my/mass)*.65+creases*(smooth?3.5:.32)+contact*.65+under*(quick?56:.09);
+         const packing=score+((index<ids.length-1)?y*(branch===1?.44:.22)-edge*(branch===1?1.4:.64)+o.w*o.d*(o.topOnly?.006:0)-offset*.38:0);
+         if(best.length>=width&&best[best.length-1].rank<=packing)continue;
+         const u={...o,x,z,y,support:fraction};
+         const p={list:src.list.concat(u),miss:src.miss,mass,peak,vol,mx,mz,my,creases,under,offset,contact,score,rank:packing};
+         let k=best.length;
+         while(k&&best[k-1].rank>packing)k--;
+         best.splice(k,0,p);if(best.length>width)best.pop()
+       }
+      }
+     }
+     if(best.length){next.push(...best)}
+     // A partial plan is retained as a fallback when a complete kit cannot be placed.
+     if(!best.length||src.mass+catalog[id].g>c.limit*1000||branch===3){
+      next.push({...src,miss:src.miss.concat(id),rank:src.score})
+     }
+   }
+   next.sort((a,b)=>a.miss.length-b.miss.length||a.rank-b.rank);
+   const signatures=new Set(),buckets=new Map();beam=[];
+   for(const t of next){
+     const sig=signature(t.list);
+     if(signatures.has(sig))continue;
+     const key=t.list.map(p=>p.fi+'-'+p.turn).join('/')+'~'+t.peak;
+     const many=buckets.get(key)||0;
+     if(many>=Math.max(5,Math.ceil(width/3))&&beam.length>=width*.52)continue;
+     signatures.add(sig);buckets.set(key,many+1);beam.push(t);
+     if(beam.length>=width)break
+   }
+ }
+ return beam
+}
+function reportScore(p,c){
+ const a=p.list.find(o=>o.id===c.first),blockers=a?p.list.filter(o=>o.y>=a.y+a.h&&cross(a,o)).length:0;
+ const reach=a?blockers*38+(c.H-a.y-a.h)*.94+(c.D-a.z-a.d/2)*.41:0;
+ const s=p.peak*(c.goal==='low'?2.3:1)+p.offset*.71+p.my/Math.max(1,p.mass)*.72+p.creases*(c.goal==='smooth'?5:.36)+p.contact*.79+reach*(c.goal==='reach'?1:.018);
+ return {...p,rank:s,blockers}
+}
+function search(c,width=18){
+ const count={checked:0,valid:0,full:0};
+ const opts=Object.fromEntries(c.active.map(id=>[id,optionsFor(c,id)]));
+ const base=['jeans','sweat','book','cam','towel','stripe','tee','pouch','bottle','socks'];
+ const orders=[base,['jeans','cam','sweat','book','towel','pouch','stripe','tee','bottle','socks'],['sweat','jeans','towel','tee','book','stripe','cam','pouch','bottle','socks'],['jeans','sweat','cam','towel','book','pouch','tee','bottle','stripe','socks'],['sweat','cam','jeans','towel','bottle','book','stripe','pouch','tee','socks'],['book','jeans','sweat','stripe','tee','towel','cam','bottle','pouch','socks']];
+ if(c.goal==='reach')orders.push(base.filter(id=>id!==c.first).concat(c.first));
+ let best,seen=new Set(),unique=new Set();
+ orders.forEach((arr,k)=>{
+    const seq=arr.filter(id=>c.active.includes(id));
+    if(seen.has(seq.join()))return;seen.add(seq.join());
+    const beam=tryOrder(c,opts,seq,width,count,k%4);
+    for(const state of beam){
+       let p=reportScore(state,c);
+       if(!p.miss.length)unique.add(signature(p.list.slice().sort((a,b)=>a.id.localeCompare(b.id))));
+       if(!best||p.miss.length<best.miss.length||(p.miss.length===best.miss.length&&p.rank<best.rank))best=p;
+    }
+ });
+ count.full=unique.size;
+ return {...best,count}
+}
+function checkPlan(p,c){
+ let prior=[],g=0;
+ for(const v of p.list){
+   const o=variant(v.id,v.fi,v.turn);
+   if(!c.active.includes(v.id)||prior.some(e=>e.id===v.id)||v.x<0||v.y<0||v.z<0||v.x+v.w>c.W||v.z+v.d>c.D||v.y+v.h>c.H-1.5||v.w>c.opening||v.d>c.mouth||o.w!==v.w||o.h!==v.h||o.d!==v.d||v.g!==o.g)throw Error('Outside bag or opening');
+   if(prior.some(e=>cross(e,v)&&e.y+e.h>v.y))throw Error('Obstructed placement');
+   if(!stability(prior,v.w,v.d,v.h,v.x,v.z,v.y,v))throw Error('Support check failed');
+   prior.push(v);g+=v.g
+ }
+ if(g>c.limit*1000+.01||p.list.length+p.miss.length!==c.active.length)throw Error('Mass or count mismatch');
+ return true
+}
+function plan(c,width=21){
+ const full=c;
+ c={...c,W:Math.min(c.W,c.opening),D:Math.min(c.D,c.mouth)};
+ const main=c.active.includes('tee')?'tee':c.active.includes('stripe')?'stripe':null;
+ let plans=[];
+ if(main){
+   for(let i=0;i<catalog[main].forms.length;i++){
+     const temp={...c,locks:{...c.locks,[main]:i}};
+     const r=search(temp,width);
+     checkPlan(r,temp);plans.push(r)
+   }
+ }else{plans=[search(c,width)];checkPlan(plans[0],c)}
+ let index=0;
+ if(main&&c.locks[main]!=null)index=c.locks[main];
+ else for(let i=1;i<plans.length;i++){
+   const a=plans[i],b=plans[index];
+   if(a.miss.length<b.miss.length||(a.miss.length===b.miss.length&&a.rank<b.rank))index=i
+ }
+ const result=plans[index];
+ // Sort by base elevation. An item's supports always precede it, and all insertions are vertical.
+ result.list.sort((a,b)=>a.y-b.y||a.z-b.z||a.x-b.x);
+ checkPlan(result,c);
+ for(const p of result.list){p.x+=(full.W-c.W)/2;p.z+=(full.D-c.D)/2}
+ checkPlan(result,full);
+ const counts=plans.reduce((s,r)=>({checked:s.checked+r.count.checked,full:s.full+r.count.full}),{checked:0,full:0});
+ return {...result,counts,main,index,trials:plans.map(p=>({peak:p.peak,miss:p.miss,offset:p.offset,vol:p.vol,rank:p.rank,blockers:p.blockers,creases:p.creases}))}
+}
+if(typeof module!=='undefined')module.exports={catalog,kit,initial,plan,checkPlan,search,cross,optionsFor};
+
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const example=[['25 19 9.5','23 17','23 17 4','21 8 8'],['25 19 9.5','23 16.5','23 17 4','21 8 8'],['25 19 9.5','23 17','23 17 4','21 8 8.5']];
+const forms=['Fold','Roll'];
+let mode='example';
+function predict([[W,D,H],[opening,mouth],flat,roll]){
+ const original=catalog.tee.forms;
+ try{
+  catalog.tee.forms=original.map((f,i)=>i<2?[f[0],...[flat,roll][i],f[4]]:f);
+  const c={...initial,W,D,H,opening,mouth,active:['tee'],first:'tee',locks:{}};
+  return plan(c).trials.slice(0,2).map(t=>t.miss.length===0);
+ }finally{catalog.tee.forms=original}
+}
+function refresh(){
+ let n=0,seen=0,diff=0,fit=[0,0],closed=[0,0],incomplete=0;
+ for(const row of $('rows').rows){
+  const values=Array.from(row.querySelectorAll('input'),(el,i)=>{
+   const s=el.value.trim(),v=s.split(/\s+/).map(Number);
+   const ok=v.length===(i===1?2:3)&&v.every(x=>Number.isFinite(x)&&x>0);
+   el.setAttribute('aria-invalid',String(!!s&&!ok));
+   return ok?v:null
+  });
+  const result=values.every(Boolean)?predict(values):null;
+  const obs=Array.from(row.querySelectorAll('select'),s=>s.value);
+  const observed=result&&obs.every(Boolean);
+  if(result)n++;
+  if(observed)seen++;
+  if(!result&&(values.some(Boolean)||obs.some(Boolean)))incomplete++;
+  row.querySelectorAll('strong').forEach((el,i)=>{
+   const yes=result&&result[i],pass=obs[i]==='Closed';
+   const mismatch=result&&obs[i]&&yes!==pass;
+   el.dataset.fit=yes?'yes':'no';
+   el.textContent=result?(yes?'Fits':'Miss')+(mismatch?' • recheck':''):'—';
+   if(yes)fit[i]++;
+   if(observed){if(pass)closed[i]++;if(mismatch)diff++}
+  })
+ }
+ $('status').textContent=mode==='example'?'Invented example · no observations':mode==='edited'?'Edited example · check all values':'Your measurements';
+ const score=(a,b)=>b?'Fold '+a[0]+'/'+b+' &nbsp; · &nbsp; Roll '+a[1]+'/'+b:'No complete pairs';
+ $('tally').innerHTML='<b>Predicted fits &nbsp; '+score(fit,n)+'</b><div>Actual closures &nbsp; '+score(closed,seen)+(seen?' &nbsp; · &nbsp; Disagreements '+diff+'/'+(2*seen):'')+'</div><div>Only pairs with both observations count toward actual results.'+(incomplete?' Finish incomplete dimensions.':'')+'</div>';
+}
+function start(blank){
+ if(mode!=='example'&&!confirm('Replace all entries? Print first to keep a copy.'))return;
+ mode=blank?'blank':'example';
+ document.querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=false);
+ $('rows').innerHTML=example.map((r,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+r.map((v,j)=>'<td><input type="text" aria-label="Pair '+(i+1)+' '+['bag','opening','fold','roll'][j]+'" value="'+(blank?'':v)+'"></td>').join('')+forms.map(f=>'<td><strong></strong><select aria-label="Pair '+(i+1)+' '+f+' observation"><option value="">Untested</option><option>Entry failed</option><option>Zip failed</option><option>Closed</option></select></td>').join('')+'</tr>').join('');
+ refresh()
+}
+$('rows').oninput=()=>{if(mode==='example')mode='edited';refresh()};
+$('clear').onclick=()=>start(true);
+$('demo').onclick=()=>start(false);
+$('print').onclick=()=>window.print();
+start(false);
+</script>
+</html>

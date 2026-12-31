@@ -1,0 +1,72 @@
+[
+  {
+    "file": "playcanvas/playcanvas.min.mjs",
+    "url": "https://cdn.jsdelivr.net/npm/playcanvas@2.25.0/build/playcanvas.min.mjs",
+    "bytes": 2982314,
+    "sha256": "RrTcclHouBZIbfGDazyj+kk42rWBz7nXrKWlZ3iuuow=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "babylon/babylon.js",
+    "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js",
+    "bytes": 9118086,
+    "sha256": "0lLdHRblaNEZQnMXnCJzQcYC5b41NuuE4RixYNcog6A=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "babylon/license.md",
+    "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/license.md",
+    "bytes": 9226,
+    "sha256": "k2LqnqF8siGiDLvWP0BHEINMwnPSqae2AxT9aKtwLNY=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "babylon/NOTICE.md",
+    "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/NOTICE.md",
+    "bytes": 46,
+    "sha256": "IlRj79gVWPEgpuDN1/TBAH7UhgBtEijEhJ/uDElxWCM=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "playcanvas/LICENSE",
+    "url": "https://cdn.jsdelivr.net/npm/playcanvas@2.25.0/LICENSE",
+    "bytes": 1064,
+    "sha256": "QvpR3dVWvhUaKfOB+5ful1gl3MRU6AXqPqnAecygTTQ=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "current/three.module.js",
+    "url": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "bytes": 675006,
+    "sha256": "OShdOdNcwiANb3AqTs3XIonukF/cR+/ugjs7JUIh4l0=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "current/three.core.js",
+    "url": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js",
+    "bytes": 1500994,
+    "sha256": "0bOZCIQjhncbp06jJK8eDpd4+cNmepX7LkvvBwOFGac=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "current/LICENSE",
+    "url": "https://cdn.jsdelivr.net/npm/three@0.188.0/LICENSE",
+    "bytes": 1081,
+    "sha256": "izeOvmDi/lABWMsKxxy16LfZKVPCq8xjoOuQSZZTtbw=",
+    "origin": "jsDelivr"
+  },
+  {
+    "file": "three/three.module.min.js",
+    "url": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js",
+    "bytes": 670687,
+    "sha256": "is0H+AOLQZxodE0alNJLJuOiA0ebWWQLCOVXhkzpKNY=",
+    "origin": "base b02ad84"
+  },
+  {
+    "file": "three/THREE-LICENSE.txt",
+    "url": "https://cdn.jsdelivr.net/npm/three@0.160.1/LICENSE",
+    "bytes": 1102,
+    "sha256": "pw1twtKmRk7p7lA7GIHVqohKvexjtMcGTwxa2Cen0rQ=",
+    "origin": "base b02ad84"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "name": "sortit-study-v2-1228",
+  "version": "1.0.0",
+  "scripts": {
+    "report": "node build.cjs",
+    "check:results": "node check.cjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "babylonjs": "9.40.0",
+    "jolt-physics": "1.1.2",
+    "playcanvas": "2.25.0",
+    "playwright-core": "1.66.1",
+    "pngjs": "7.0.0",
+    "three": "0.160.1"
+  },
+  "private": true
+}

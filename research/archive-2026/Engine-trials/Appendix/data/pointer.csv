@@ -1,0 +1,16 @@
+subject,handler,B_event,A_down_active,A_down_cm,A_move3_active,A_move3_cm,B_active,B_cm,A_move20_active,A_move20_cm,A_up_active,A_up_cm,draft_first_cm,draft_last_cm,observer_start_moves,observer_end
+cabinet,original,none,1,0,1,5,,,1,20,0,20,0,20,,
+cabinet,original,release at 0,1,0,1,5,0,5,0,5,0,5,0,5,,
+cabinet,original,move to 40,1,0,1,5,1,40,1,20,0,20,0,20,,
+cabinet,guarded,none,1,0,1,5,,,1,20,0,20,0,20,,
+cabinet,guarded,release at 0,1,0,1,5,1,5,1,20,0,20,0,20,,
+cabinet,guarded,move to 40,1,0,1,5,1,5,1,20,0,20,0,20,,
+camera rig,original,none,1,0,1,5,,,1,20,0,20,,,,
+camera rig,original,release at 0,1,0,1,5,0,5,0,5,0,5,,,,
+camera rig,original,move to 40,1,0,1,5,1,40,1,20,0,20,,,,
+camera rig,guarded,none,1,0,1,5,,,1,20,0,20,,,,
+camera rig,guarded,release at 0,1,0,1,5,1,5,1,20,0,20,,,,
+camera rig,guarded,move to 40,1,0,1,5,1,5,1,20,0,20,,,,
+generic box,Babylon,none,1,0,1,5,,,1,20,0,20,,,A A A,A
+generic box,Babylon,release at 0,1,0,1,5,1,5,1,20,0,20,,,A A A,A
+generic box,Babylon,move to 40,1,0,1,5,1,5,1,20,0,20,,,A A A,A

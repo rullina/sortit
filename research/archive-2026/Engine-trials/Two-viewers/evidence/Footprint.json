@@ -1,0 +1,289 @@
+{
+  "created": "2026-12-27T14:23:33.992Z",
+  "node": "v24.24.0",
+  "zlib": "1.4-02826db",
+  "scope": "Per-option physical file subset. Shared assets, adapter, engine and notices, excluding server, optional codecs, runner and other engines. No network or load measurement.",
+  "sets": {
+    "three": {
+      "bytes": 730845,
+      "gzip": 206859,
+      "inputs": [
+        {
+          "key": "index.html",
+          "bytes": 3339,
+          "gzip": 1483,
+          "sha256": "5dV/3tv91E24NtZDu/mbmuh3G90yjOrmlbr6WmfwQxs="
+        },
+        {
+          "key": "studio.css",
+          "bytes": 4911,
+          "gzip": 1945,
+          "sha256": "xemzBo7CFXfI+wzWJD7p2pMWIkvIrWbxtc+6MUEiwyY="
+        },
+        {
+          "key": "studio.mjs",
+          "bytes": 7932,
+          "gzip": 3390,
+          "sha256": "6ldGjMk+awOt26JAFfOllec8Nt/v7wVPXM6gM2V9Q00="
+        },
+        {
+          "key": "fixture.mjs",
+          "bytes": 5894,
+          "gzip": 2670,
+          "sha256": "Uc2oyfLnxfRyv9awxzmq7YGwX0pUU7vG93UFWiw6t0g="
+        },
+        {
+          "key": "model.mjs",
+          "bytes": 2736,
+          "gzip": 1417,
+          "sha256": "wXNFGnFseG++N9t/P1O/lMBBDy5u/+XH+EFOeFU42Fc="
+        },
+        {
+          "key": "trip.json",
+          "bytes": 2304,
+          "gzip": 915,
+          "sha256": "WlzLuD7rP2xfY1Qw/irtM3GUwUOKUY533+fLAR8oxZM="
+        },
+        {
+          "key": "manrope.woff2",
+          "bytes": 23588,
+          "gzip": 23616,
+          "sha256": "jw1Id76sgsb/nrw+pxkuXnEa7H3W3ONvuC8UYVRMSkY="
+        },
+        {
+          "key": "OFL.txt",
+          "bytes": 4480,
+          "gzip": 2016,
+          "sha256": "S4kp8FoSK3q7kFlQHcfcTfhvjJfVoXadYNgs8tJ5Xd4="
+        },
+        {
+          "key": "three/adapter.mjs",
+          "bytes": 3872,
+          "gzip": 1688,
+          "sha256": "7HZ0SOCmpwVH/eEqZEjBl3s5i0ROTZvA96QW0yYF3nY="
+        },
+        {
+          "key": "vendor/three/three.module.min.js",
+          "bytes": 670687,
+          "gzip": 167038,
+          "sha256": "is0H+AOLQZxodE0alNJLJuOiA0ebWWQLCOVXhkzpKNY="
+        },
+        {
+          "key": "vendor/three/THREE-LICENSE.txt",
+          "bytes": 1102,
+          "gzip": 681,
+          "sha256": "pw1twtKmRk7p7lA7GIHVqohKvexjtMcGTwxa2Cen0rQ="
+        }
+      ]
+    },
+    "babylon": {
+      "bytes": 9186979,
+      "gzip": 2024758,
+      "inputs": [
+        {
+          "key": "index.html",
+          "bytes": 3339,
+          "gzip": 1483,
+          "sha256": "5dV/3tv91E24NtZDu/mbmuh3G90yjOrmlbr6WmfwQxs="
+        },
+        {
+          "key": "studio.css",
+          "bytes": 4911,
+          "gzip": 1945,
+          "sha256": "xemzBo7CFXfI+wzWJD7p2pMWIkvIrWbxtc+6MUEiwyY="
+        },
+        {
+          "key": "studio.mjs",
+          "bytes": 7932,
+          "gzip": 3390,
+          "sha256": "6ldGjMk+awOt26JAFfOllec8Nt/v7wVPXM6gM2V9Q00="
+        },
+        {
+          "key": "fixture.mjs",
+          "bytes": 5894,
+          "gzip": 2670,
+          "sha256": "Uc2oyfLnxfRyv9awxzmq7YGwX0pUU7vG93UFWiw6t0g="
+        },
+        {
+          "key": "model.mjs",
+          "bytes": 2736,
+          "gzip": 1417,
+          "sha256": "wXNFGnFseG++N9t/P1O/lMBBDy5u/+XH+EFOeFU42Fc="
+        },
+        {
+          "key": "trip.json",
+          "bytes": 2304,
+          "gzip": 915,
+          "sha256": "WlzLuD7rP2xfY1Qw/irtM3GUwUOKUY533+fLAR8oxZM="
+        },
+        {
+          "key": "manrope.woff2",
+          "bytes": 23588,
+          "gzip": 23616,
+          "sha256": "jw1Id76sgsb/nrw+pxkuXnEa7H3W3ONvuC8UYVRMSkY="
+        },
+        {
+          "key": "OFL.txt",
+          "bytes": 4480,
+          "gzip": 2016,
+          "sha256": "S4kp8FoSK3q7kFlQHcfcTfhvjJfVoXadYNgs8tJ5Xd4="
+        },
+        {
+          "key": "babylon/adapter.mjs",
+          "bytes": 4437,
+          "gzip": 1979,
+          "sha256": "XsgzIXZphtL6UL6eleMs52zpi0E4hcxZ4h1LRi9ekfU="
+        },
+        {
+          "key": "vendor/babylon/babylon.js",
+          "bytes": 9118086,
+          "gzip": 1981971,
+          "sha256": "0lLdHRblaNEZQnMXnCJzQcYC5b41NuuE4RixYNcog6A="
+        },
+        {
+          "key": "vendor/babylon/license.md",
+          "bytes": 9226,
+          "gzip": 3297,
+          "sha256": "k2LqnqF8siGiDLvWP0BHEINMwnPSqae2AxT9aKtwLNY="
+        },
+        {
+          "key": "vendor/babylon/NOTICE.md",
+          "bytes": 46,
+          "gzip": 59,
+          "sha256": "IlRj79gVWPEgpuDN1/TBAH7UhgBtEijEhJ/uDElxWCM="
+        }
+      ]
+    },
+    "playcanvas": {
+      "bytes": 3046528,
+      "gzip": 817767,
+      "inputs": [
+        {
+          "key": "index.html",
+          "bytes": 3339,
+          "gzip": 1483,
+          "sha256": "5dV/3tv91E24NtZDu/mbmuh3G90yjOrmlbr6WmfwQxs="
+        },
+        {
+          "key": "studio.css",
+          "bytes": 4911,
+          "gzip": 1945,
+          "sha256": "xemzBo7CFXfI+wzWJD7p2pMWIkvIrWbxtc+6MUEiwyY="
+        },
+        {
+          "key": "studio.mjs",
+          "bytes": 7932,
+          "gzip": 3390,
+          "sha256": "6ldGjMk+awOt26JAFfOllec8Nt/v7wVPXM6gM2V9Q00="
+        },
+        {
+          "key": "fixture.mjs",
+          "bytes": 5894,
+          "gzip": 2670,
+          "sha256": "Uc2oyfLnxfRyv9awxzmq7YGwX0pUU7vG93UFWiw6t0g="
+        },
+        {
+          "key": "model.mjs",
+          "bytes": 2736,
+          "gzip": 1417,
+          "sha256": "wXNFGnFseG++N9t/P1O/lMBBDy5u/+XH+EFOeFU42Fc="
+        },
+        {
+          "key": "trip.json",
+          "bytes": 2304,
+          "gzip": 915,
+          "sha256": "WlzLuD7rP2xfY1Qw/irtM3GUwUOKUY533+fLAR8oxZM="
+        },
+        {
+          "key": "manrope.woff2",
+          "bytes": 23588,
+          "gzip": 23616,
+          "sha256": "jw1Id76sgsb/nrw+pxkuXnEa7H3W3ONvuC8UYVRMSkY="
+        },
+        {
+          "key": "OFL.txt",
+          "bytes": 4480,
+          "gzip": 2016,
+          "sha256": "S4kp8FoSK3q7kFlQHcfcTfhvjJfVoXadYNgs8tJ5Xd4="
+        },
+        {
+          "key": "playcanvas/adapter.mjs",
+          "bytes": 7966,
+          "gzip": 3056,
+          "sha256": "qonrlveHOtrlxeMLRvsLPxOsJZiIQ/s+cBdkcv7x+KU="
+        },
+        {
+          "key": "vendor/playcanvas/playcanvas.min.mjs",
+          "bytes": 2982314,
+          "gzip": 776603,
+          "sha256": "RrTcclHouBZIbfGDazyj+kk42rWBz7nXrKWlZ3iuuow="
+        },
+        {
+          "key": "vendor/playcanvas/LICENSE",
+          "bytes": 1064,
+          "gzip": 656,
+          "sha256": "QvpR3dVWvhUaKfOB+5ful1gl3MRU6AXqPqnAecygTTQ="
+        }
+      ]
+    },
+    "current": {
+      "status": "missing at inspection"
+    }
+  },
+  "engineFilesOnly": {
+    "existing": {
+      "bytes": 743192,
+      "gzip": 183254
+    },
+    "mixedPruned": {
+      "bytes": 9799147,
+      "gzip": 2153046
+    },
+    "mixedUnpruned": {
+      "bytes": 9870550,
+      "gzip": 2168581
+    },
+    "babylonOnly": {
+      "bytes": 9127358,
+      "gzip": 1985327
+    }
+  },
+  "threePack": [
+    {
+      "key": "three.module.min.js",
+      "bytes": 670687,
+      "gzip": 167038,
+      "sha256": "is0H+AOLQZxodE0alNJLJuOiA0ebWWQLCOVXhkzpKNY="
+    },
+    {
+      "key": "THREE-LICENSE.txt",
+      "bytes": 1102,
+      "gzip": 681,
+      "sha256": "pw1twtKmRk7p7lA7GIHVqohKvexjtMcGTwxa2Cen0rQ="
+    },
+    {
+      "key": "MapControls.js",
+      "bytes": 891,
+      "gzip": 497,
+      "sha256": "WVEltt5MbQVZa0Vk3uqNRjejorCqF5mGnQlsPxh8YXQ="
+    },
+    {
+      "key": "OrbitControls.js",
+      "bytes": 32451,
+      "gzip": 6790,
+      "sha256": "cpGs5i7pFFINhNUYY11/GSv7Kj/m49j2lxnNuUprQ2c="
+    },
+    {
+      "key": "RoundedBoxGeometry.js",
+      "bytes": 4780,
+      "gzip": 1322,
+      "sha256": "Q9TBdfKn93SppHvSL2aCPYw1oVtsaLkQGX2iZSp80s0="
+    },
+    {
+      "key": "BufferGeometryUtils.js",
+      "bytes": 33281,
+      "gzip": 6926,
+      "sha256": "Odd+9+mGIVOP+ydTCuK2k4kkW3BRZh4Iz8i5nvuI0sY="
+    }
+  ]
+}

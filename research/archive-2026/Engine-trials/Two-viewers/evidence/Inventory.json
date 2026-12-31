@@ -1,0 +1,1991 @@
+{
+  "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "rows": [
+    {
+      "file": "packing/view.js",
+      "lines": 507,
+      "hits": 51
+    },
+    {
+      "file": "scene/kit.js",
+      "lines": 138,
+      "hits": 24
+    },
+    {
+      "file": "scene/rigs.js",
+      "lines": 30,
+      "hits": 4
+    },
+    {
+      "file": "scene/textures.js",
+      "lines": 118,
+      "hits": 5
+    },
+    {
+      "file": "scene/viewer.js",
+      "lines": 430,
+      "hits": 49
+    },
+    {
+      "file": "web/bag.js",
+      "lines": 96,
+      "hits": 2
+    }
+  ],
+  "routes": [
+    [
+      "web/app.js",
+      "web/stage.js",
+      "scene/viewer.js",
+      "three"
+    ],
+    [
+      "web/app.js",
+      "web/views/trips.js",
+      "web/bag.js",
+      "three"
+    ],
+    [
+      "web/app.js",
+      "web/stage.js",
+      "scene/viewer.js",
+      "scene/vendor/MapControls.js",
+      "three"
+    ],
+    [
+      "web/app.js",
+      "web/stage.js",
+      "scene/viewer.js",
+      "scene/kit.js",
+      "three"
+    ],
+    [
+      "web/app.js",
+      "web/stage.js",
+      "scene/viewer.js",
+      "scene/textures.js",
+      "three"
+    ],
+    [
+      "web/app.js",
+      "web/stage.js",
+      "scene/viewer.js",
+      "scene/rigs.js",
+      "three"
+    ]
+  ],
+  "matched": {
+    "packing/view.js": [
+      3,
+      5,
+      21,
+      27,
+      29,
+      81,
+      96,
+      97,
+      111,
+      112,
+      117,
+      118,
+      123,
+      124,
+      126,
+      127,
+      155,
+      158,
+      173,
+      175,
+      195,
+      196,
+      197,
+      271,
+      272,
+      278,
+      287,
+      309,
+      311,
+      339,
+      357,
+      360,
+      363,
+      370,
+      388,
+      389,
+      461,
+      465,
+      466,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      501,
+      502,
+      503
+    ],
+    "scene/kit.js": [
+      3,
+      4,
+      5,
+      27,
+      31,
+      32,
+      54,
+      63,
+      76,
+      77,
+      82,
+      86,
+      90,
+      91,
+      93,
+      94,
+      95,
+      100,
+      103,
+      114,
+      117,
+      126,
+      128,
+      137
+    ],
+    "scene/rigs.js": [
+      2,
+      7,
+      24,
+      27
+    ],
+    "scene/textures.js": [
+      2,
+      108,
+      109,
+      116,
+      117
+    ],
+    "scene/viewer.js": [
+      3,
+      4,
+      8,
+      16,
+      22,
+      25,
+      26,
+      27,
+      29,
+      33,
+      34,
+      39,
+      43,
+      44,
+      45,
+      50,
+      51,
+      52,
+      110,
+      133,
+      147,
+      162,
+      164,
+      193,
+      194,
+      195,
+      201,
+      206,
+      207,
+      208,
+      213,
+      217,
+      218,
+      224,
+      242,
+      246,
+      247,
+      249,
+      286,
+      287,
+      326,
+      346,
+      350,
+      351,
+      352,
+      354,
+      355,
+      360,
+      370
+    ],
+    "web/bag.js": [
+      2,
+      11
+    ]
+  },
+  "calls": {
+    "packing/view.js": [
+      506
+    ],
+    "web/app.js": [
+      41,
+      43,
+      70,
+      71,
+      74,
+      78,
+      82,
+      83,
+      84,
+      90,
+      91,
+      98,
+      99,
+      101,
+      116,
+      117,
+      125,
+      127
+    ],
+    "web/bag.js": [
+      1,
+      13,
+      62,
+      68
+    ],
+    "web/files.js": [
+      7
+    ],
+    "web/stage.js": [
+      3,
+      16,
+      17,
+      21,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29
+    ],
+    "web/views/arrange.js": [
+      53,
+      55,
+      63,
+      66,
+      73,
+      77,
+      84,
+      87
+    ],
+    "web/views/cards.js": [
+      8
+    ],
+    "web/views/dialogs.js": [
+      14,
+      98,
+      110
+    ],
+    "web/views/dress.js": [
+      22,
+      26,
+      27,
+      28,
+      41
+    ],
+    "web/views/home.js": [
+      14,
+      15,
+      23,
+      30,
+      45
+    ],
+    "web/views/journal.js": [
+      10,
+      13,
+      14,
+      30
+    ],
+    "web/views/order.js": [
+      17,
+      20,
+      21
+    ],
+    "web/views/round.js": [
+      19,
+      23,
+      24
+    ],
+    "web/views/setups.js": [
+      21,
+      48,
+      49
+    ],
+    "web/views/shoot.js": [
+      31,
+      34,
+      35,
+      36,
+      37
+    ],
+    "web/views/things.js": [
+      9,
+      10
+    ],
+    "web/views/trips.js": [
+      24,
+      25,
+      44,
+      53,
+      56,
+      57,
+      58,
+      59,
+      65,
+      79
+    ],
+    "web/views/wires.js": [
+      12,
+      16
+    ]
+  },
+  "symbols": {
+    "packing/view.js": [
+      {
+        "line": 12,
+        "name": "clothBump"
+      },
+      {
+        "line": 24,
+        "name": "shade"
+      },
+      {
+        "line": 25,
+        "name": "paint"
+      },
+      {
+        "line": 29,
+        "name": "mat"
+      },
+      {
+        "line": 32,
+        "name": "clothFace"
+      },
+      {
+        "line": 36,
+        "name": "line"
+      },
+      {
+        "line": 69,
+        "name": "spiral"
+      },
+      {
+        "line": 78,
+        "name": "rbox"
+      },
+      {
+        "line": 95,
+        "name": "tube"
+      },
+      {
+        "line": 99,
+        "name": "outline"
+      },
+      {
+        "line": 105,
+        "name": "loft"
+      },
+      {
+        "line": 114,
+        "name": "sheet"
+      },
+      {
+        "line": 122,
+        "name": "build"
+      },
+      {
+        "line": 124,
+        "name": "add"
+      },
+      {
+        "line": 125,
+        "name": "b"
+      },
+      {
+        "line": 126,
+        "name": "cz"
+      },
+      {
+        "line": 127,
+        "name": "cy"
+      },
+      {
+        "line": 160,
+        "name": "ring"
+      },
+      {
+        "line": 161,
+        "name": "sc"
+      },
+      {
+        "line": 183,
+        "name": "shoe"
+      },
+      {
+        "line": 187,
+        "name": "ring"
+      },
+      {
+        "line": 190,
+        "name": "skin"
+      },
+      {
+        "line": 204,
+        "name": "clothGeometry"
+      },
+      {
+        "line": 206,
+        "name": "rnd"
+      },
+      {
+        "line": 207,
+        "name": "field"
+      },
+      {
+        "line": 229,
+        "name": "start"
+      },
+      {
+        "line": 230,
+        "name": "end"
+      },
+      {
+        "line": 231,
+        "name": "put"
+      },
+      {
+        "line": 276,
+        "name": "clothMats"
+      },
+      {
+        "line": 283,
+        "name": "drawBag"
+      },
+      {
+        "line": 287,
+        "name": "pane"
+      },
+      {
+        "line": 289,
+        "name": "add"
+      },
+      {
+        "line": 290,
+        "name": "bones"
+      },
+      {
+        "line": 292,
+        "name": "at"
+      },
+      {
+        "line": 305,
+        "name": "at"
+      },
+      {
+        "line": 312,
+        "name": "lp"
+      },
+      {
+        "line": 317,
+        "name": "at"
+      },
+      {
+        "line": 330,
+        "name": "setClosed"
+      },
+      {
+        "line": 336,
+        "name": "seamOk"
+      },
+      {
+        "line": 339,
+        "name": "turnMatrix"
+      },
+      {
+        "line": 340,
+        "name": "pickTurn"
+      },
+      {
+        "line": 344,
+        "name": "dispose"
+      },
+      {
+        "line": 345,
+        "name": "register"
+      },
+      {
+        "line": 350,
+        "name": "rigid"
+      },
+      {
+        "line": 353,
+        "name": "setLayout"
+      },
+      {
+        "line": 395,
+        "name": "update"
+      },
+      {
+        "line": 403,
+        "name": "place"
+      },
+      {
+        "line": 404,
+        "name": "setHidden"
+      },
+      {
+        "line": 405,
+        "name": "setSpread"
+      },
+      {
+        "line": 406,
+        "name": "paintFocus"
+      },
+      {
+        "line": 418,
+        "name": "setGlow"
+      },
+      {
+        "line": 419,
+        "name": "setFocus"
+      },
+      {
+        "line": 422,
+        "name": "ease"
+      },
+      {
+        "line": 423,
+        "name": "run"
+      },
+      {
+        "line": 424,
+        "name": "dropIn"
+      },
+      {
+        "line": 432,
+        "name": "settleNow"
+      },
+      {
+        "line": 434,
+        "name": "look"
+      },
+      {
+        "line": 438,
+        "name": "close"
+      },
+      {
+        "line": 439,
+        "name": "zoom"
+      },
+      {
+        "line": 441,
+        "name": "frame"
+      },
+      {
+        "line": 447,
+        "name": "draw"
+      },
+      {
+        "line": 459,
+        "name": "screen"
+      },
+      {
+        "line": 464,
+        "name": "pick"
+      },
+      {
+        "line": 470,
+        "name": "controls"
+      },
+      {
+        "line": 480,
+        "name": "up"
+      },
+      {
+        "line": 489,
+        "name": "init"
+      }
+    ],
+    "scene/kit.js": [
+      {
+        "line": 25,
+        "name": "material"
+      },
+      {
+        "line": 36,
+        "name": "roomLamp"
+      },
+      {
+        "line": 41,
+        "name": "lampsOf"
+      },
+      {
+        "line": 42,
+        "name": "repeat"
+      },
+      {
+        "line": 45,
+        "name": "project"
+      },
+      {
+        "line": 57,
+        "name": "shape"
+      },
+      {
+        "line": 63,
+        "name": "without"
+      },
+      {
+        "line": 65,
+        "name": "Kit"
+      },
+      {
+        "line": 134,
+        "name": "fitTop"
+      }
+    ],
+    "scene/rigs.js": [
+      {
+        "line": 7,
+        "name": "turned"
+      },
+      {
+        "line": 8,
+        "name": "person"
+      },
+      {
+        "line": 20,
+        "name": "legs"
+      },
+      {
+        "line": 24,
+        "name": "pack"
+      },
+      {
+        "line": 25,
+        "name": "cameraRig"
+      },
+      {
+        "line": 26,
+        "name": "lightRig"
+      }
+    ],
+    "scene/textures.js": [
+      {
+        "line": 4,
+        "name": "rng"
+      },
+      {
+        "line": 5,
+        "name": "hex"
+      },
+      {
+        "line": 6,
+        "name": "mix"
+      },
+      {
+        "line": 8,
+        "name": "canvas"
+      },
+      {
+        "line": 12,
+        "name": "grainNoise"
+      },
+      {
+        "line": 17,
+        "name": "planks"
+      },
+      {
+        "line": 39,
+        "name": "wood"
+      },
+      {
+        "line": 48,
+        "name": "tiles"
+      },
+      {
+        "line": 54,
+        "name": "paper"
+      },
+      {
+        "line": 59,
+        "name": "parquet"
+      },
+      {
+        "line": 67,
+        "name": "ornament"
+      },
+      {
+        "line": 72,
+        "name": "oct"
+      },
+      {
+        "line": 80,
+        "name": "splash"
+      },
+      {
+        "line": 85,
+        "name": "weave"
+      },
+      {
+        "line": 89,
+        "name": "carpet"
+      },
+      {
+        "line": 95,
+        "name": "weaveOver"
+      },
+      {
+        "line": 106,
+        "name": "texture"
+      },
+      {
+        "line": 112,
+        "name": "metres"
+      },
+      {
+        "line": 114,
+        "name": "glowSprite"
+      }
+    ],
+    "scene/viewer.js": [
+      {
+        "line": 16,
+        "name": "V"
+      },
+      {
+        "line": 17,
+        "name": "HALTON"
+      },
+      {
+        "line": 19,
+        "name": "createViewer"
+      },
+      {
+        "line": 34,
+        "name": "sunLike"
+      },
+      {
+        "line": 46,
+        "name": "setEnv"
+      },
+      {
+        "line": 56,
+        "name": "floorOf"
+      },
+      {
+        "line": 63,
+        "name": "wallPiece"
+      },
+      {
+        "line": 65,
+        "name": "put"
+      },
+      {
+        "line": 69,
+        "name": "cap"
+      },
+      {
+        "line": 74,
+        "name": "bar"
+      },
+      {
+        "line": 95,
+        "name": "free"
+      },
+      {
+        "line": 96,
+        "name": "setFinish"
+      },
+      {
+        "line": 106,
+        "name": "place"
+      },
+      {
+        "line": 107,
+        "name": "build"
+      },
+      {
+        "line": 116,
+        "name": "unbuild"
+      },
+      {
+        "line": 120,
+        "name": "setFurniture"
+      },
+      {
+        "line": 132,
+        "name": "placeOf"
+      },
+      {
+        "line": 133,
+        "name": "slotWorld"
+      },
+      {
+        "line": 134,
+        "name": "setThings"
+      },
+      {
+        "line": 136,
+        "name": "add"
+      },
+      {
+        "line": 158,
+        "name": "bundle"
+      },
+      {
+        "line": 167,
+        "name": "arrange"
+      },
+      {
+        "line": 181,
+        "name": "spotOf"
+      },
+      {
+        "line": 189,
+        "name": "whereIs"
+      },
+      {
+        "line": 190,
+        "name": "roomOf"
+      },
+      {
+        "line": 197,
+        "name": "highlight"
+      },
+      {
+        "line": 204,
+        "name": "setRoute"
+      },
+      {
+        "line": 211,
+        "name": "setCables"
+      },
+      {
+        "line": 225,
+        "name": "plan3"
+      },
+      {
+        "line": 226,
+        "name": "innerWalls"
+      },
+      {
+        "line": 230,
+        "name": "dress"
+      },
+      {
+        "line": 235,
+        "name": "look3"
+      },
+      {
+        "line": 236,
+        "name": "setShoot"
+      },
+      {
+        "line": 253,
+        "name": "dropRig"
+      },
+      {
+        "line": 254,
+        "name": "setThrough"
+      },
+      {
+        "line": 255,
+        "name": "spots"
+      },
+      {
+        "line": 259,
+        "name": "dirOf"
+      },
+      {
+        "line": 260,
+        "name": "pose"
+      },
+      {
+        "line": 264,
+        "name": "span"
+      },
+      {
+        "line": 269,
+        "name": "cloud"
+      },
+      {
+        "line": 270,
+        "name": "fly"
+      },
+      {
+        "line": 272,
+        "name": "go"
+      },
+      {
+        "line": 274,
+        "name": "focus"
+      },
+      {
+        "line": 287,
+        "name": "aim"
+      },
+      {
+        "line": 288,
+        "name": "hit"
+      },
+      {
+        "line": 299,
+        "name": "nearest"
+      },
+      {
+        "line": 318,
+        "name": "zoom"
+      },
+      {
+        "line": 321,
+        "name": "changes"
+      },
+      {
+        "line": 322,
+        "name": "nowLayout"
+      },
+      {
+        "line": 323,
+        "name": "clashes"
+      },
+      {
+        "line": 324,
+        "name": "draftState"
+      },
+      {
+        "line": 326,
+        "name": "tint"
+      },
+      {
+        "line": 327,
+        "name": "rotatePick"
+      },
+      {
+        "line": 328,
+        "name": "applyVariant"
+      },
+      {
+        "line": 329,
+        "name": "startDraft"
+      },
+      {
+        "line": 330,
+        "name": "stopDraft"
+      },
+      {
+        "line": 333,
+        "name": "setLights"
+      },
+      {
+        "line": 334,
+        "name": "applyLights"
+      },
+      {
+        "line": 340,
+        "name": "keepUp"
+      },
+      {
+        "line": 345,
+        "name": "setQuality"
+      },
+      {
+        "line": 349,
+        "name": "touch"
+      },
+      {
+        "line": 350,
+        "name": "rt"
+      },
+      {
+        "line": 359,
+        "name": "pass"
+      },
+      {
+        "line": 361,
+        "name": "resize"
+      },
+      {
+        "line": 363,
+        "name": "lens"
+      },
+      {
+        "line": 364,
+        "name": "view"
+      },
+      {
+        "line": 371,
+        "name": "drawPreview"
+      },
+      {
+        "line": 378,
+        "name": "cutaway"
+      },
+      {
+        "line": 379,
+        "name": "once"
+      },
+      {
+        "line": 380,
+        "name": "ambient"
+      },
+      {
+        "line": 381,
+        "name": "plain"
+      },
+      {
+        "line": 383,
+        "name": "lit"
+      },
+      {
+        "line": 384,
+        "name": "refine"
+      },
+      {
+        "line": 393,
+        "name": "settle"
+      },
+      {
+        "line": 394,
+        "name": "tick"
+      },
+      {
+        "line": 409,
+        "name": "screen"
+      },
+      {
+        "line": 430,
+        "name": "canDraw"
+      }
+    ],
+    "web/bag.js": [
+      {
+        "line": 8,
+        "name": "src"
+      },
+      {
+        "line": 10,
+        "name": "load"
+      },
+      {
+        "line": 16,
+        "name": "likely"
+      },
+      {
+        "line": 17,
+        "name": "toPack"
+      },
+      {
+        "line": 24,
+        "name": "base"
+      },
+      {
+        "line": 27,
+        "name": "here"
+      },
+      {
+        "line": 32,
+        "name": "solve"
+      },
+      {
+        "line": 39,
+        "name": "time"
+      },
+      {
+        "line": 42,
+        "name": "BagView"
+      },
+      {
+        "line": 52,
+        "name": "pk"
+      },
+      {
+        "line": 76,
+        "name": "Weight"
+      },
+      {
+        "line": 81,
+        "name": "Compare"
+      },
+      {
+        "line": 96,
+        "name": "weigh"
+      }
+    ]
+  },
+  "imports": {
+    "packing/app.js": [],
+    "packing/index.html": [],
+    "packing/view.js": [],
+    "scene/arrange.js": [
+      {
+        "line": 5,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 7,
+        "to": "scene/furniture.js"
+      }
+    ],
+    "scene/demo.html": [
+      {
+        "line": 5,
+        "to": "scene/viewer.js"
+      }
+    ],
+    "scene/furniture.js": [],
+    "scene/kit.js": [
+      {
+        "line": 3,
+        "to": "three"
+      },
+      {
+        "line": 4,
+        "to": "scene/vendor/RoundedBoxGeometry.js"
+      },
+      {
+        "line": 5,
+        "to": "scene/vendor/BufferGeometryUtils.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/textures.js"
+      }
+    ],
+    "scene/plan.js": [
+      {
+        "line": 2,
+        "to": "scene/furniture.js"
+      }
+    ],
+    "scene/rigs.js": [
+      {
+        "line": 2,
+        "to": "three"
+      },
+      {
+        "line": 3,
+        "to": "scene/kit.js"
+      },
+      {
+        "line": 4,
+        "to": "scene/things.js"
+      }
+    ],
+    "scene/shoot.js": [
+      {
+        "line": 5,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 7,
+        "to": "scene/furniture.js"
+      }
+    ],
+    "scene/textures.js": [
+      {
+        "line": 2,
+        "to": "three"
+      }
+    ],
+    "scene/things.js": [
+      {
+        "line": 2,
+        "to": "scene/kit.js"
+      }
+    ],
+    "scene/vendor/MapControls.js": [
+      {
+        "line": 1,
+        "to": "three"
+      },
+      {
+        "line": 3,
+        "to": "scene/vendor/OrbitControls.js"
+      }
+    ],
+    "scene/viewer.js": [
+      {
+        "line": 3,
+        "to": "three"
+      },
+      {
+        "line": 4,
+        "to": "scene/vendor/MapControls.js"
+      },
+      {
+        "line": 5,
+        "to": "scene/kit.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/furniture.js"
+      },
+      {
+        "line": 7,
+        "to": "scene/things.js"
+      },
+      {
+        "line": 8,
+        "to": "scene/vendor/BufferGeometryUtils.js"
+      },
+      {
+        "line": 9,
+        "to": "scene/textures.js"
+      },
+      {
+        "line": 10,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 11,
+        "to": "scene/shoot.js"
+      },
+      {
+        "line": 12,
+        "to": "scene/rigs.js"
+      }
+    ],
+    "web/app.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/store.js"
+      },
+      {
+        "line": 4,
+        "to": "web/seed.js"
+      },
+      {
+        "line": 5,
+        "to": "web/home.js"
+      },
+      {
+        "line": 6,
+        "to": "web/cloud.js"
+      },
+      {
+        "line": 7,
+        "to": "web/views/arrange.js"
+      },
+      {
+        "line": 8,
+        "to": "web/views/shoot.js"
+      },
+      {
+        "line": 9,
+        "to": "web/photos.js"
+      },
+      {
+        "line": 10,
+        "to": "web/views/journal.js"
+      },
+      {
+        "line": 11,
+        "to": "web/journal.js"
+      },
+      {
+        "line": 12,
+        "to": "web/views/dress.js"
+      },
+      {
+        "line": 13,
+        "to": "web/views/round.js"
+      },
+      {
+        "line": 14,
+        "to": "web/views/notes.js"
+      },
+      {
+        "line": 15,
+        "to": "scene/arrange.js"
+      },
+      {
+        "line": 16,
+        "to": "scene/shoot.js"
+      },
+      {
+        "line": 17,
+        "to": "scene/finish.js"
+      },
+      {
+        "line": 18,
+        "to": "scene/variants.js"
+      },
+      {
+        "line": 19,
+        "to": "web/files.js"
+      },
+      {
+        "line": 20,
+        "to": "web/format.js"
+      },
+      {
+        "line": 21,
+        "to": "web/stage.js"
+      },
+      {
+        "line": 22,
+        "to": "web/command.js"
+      },
+      {
+        "line": 23,
+        "to": "web/views/dialogs.js"
+      },
+      {
+        "line": 24,
+        "to": "web/views/home.js"
+      },
+      {
+        "line": 25,
+        "to": "web/views/things.js"
+      },
+      {
+        "line": 26,
+        "to": "web/views/trips.js"
+      },
+      {
+        "line": 27,
+        "to": "web/views/wires.js"
+      },
+      {
+        "line": 28,
+        "to": "web/views/order.js"
+      },
+      {
+        "line": 29,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 30,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 31,
+        "to": "care/index.js"
+      },
+      {
+        "line": 32,
+        "to": "scene/plan.js"
+      }
+    ],
+    "web/bag.js": [
+      {
+        "line": 2,
+        "to": "three"
+      },
+      {
+        "line": 3,
+        "to": "web/guess.js"
+      },
+      {
+        "line": 4,
+        "to": "web/bags.js"
+      },
+      {
+        "line": 5,
+        "to": "web/ui.js"
+      }
+    ],
+    "web/files.js": [],
+    "web/index.html": [],
+    "web/pack.mjs": [
+      {
+        "line": 3,
+        "to": "fs"
+      },
+      {
+        "line": 4,
+        "to": "url"
+      },
+      {
+        "line": 5,
+        "to": "path"
+      }
+    ],
+    "web/stage.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "scene/viewer.js"
+      },
+      {
+        "line": 4,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 5,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/furniture.js"
+      }
+    ],
+    "web/views/arrange.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/store.js"
+      },
+      {
+        "line": 5,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 6,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 7,
+        "to": "scene/arrange.js"
+      },
+      {
+        "line": 8,
+        "to": "scene/furniture.js"
+      },
+      {
+        "line": 9,
+        "to": "scene/finish.js"
+      },
+      {
+        "line": 10,
+        "to": "scene/variants.js"
+      },
+      {
+        "line": 11,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/cards.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 4,
+        "to": "web/format.js"
+      },
+      {
+        "line": 5,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 61,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 62,
+        "to": "web/photos.js"
+      },
+      {
+        "line": 63,
+        "to": "web/views/supplies.js"
+      },
+      {
+        "line": 64,
+        "to": "care/clothes.js"
+      },
+      {
+        "line": 65,
+        "to": "web/views/loans.js"
+      }
+    ],
+    "web/views/dialogs.js": [
+      {
+        "line": 2,
+        "to": "web/bags.js"
+      },
+      {
+        "line": 3,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 4,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 5,
+        "to": "web/store.js"
+      },
+      {
+        "line": 6,
+        "to": "capture/index.js"
+      },
+      {
+        "line": 7,
+        "to": "web/home.js"
+      },
+      {
+        "line": 8,
+        "to": "web/seed.js"
+      },
+      {
+        "line": 9,
+        "to": "web/files.js"
+      },
+      {
+        "line": 10,
+        "to": "web/views/labels.js"
+      },
+      {
+        "line": 11,
+        "to": "web/photos.js"
+      },
+      {
+        "line": 12,
+        "to": "web/colors.js"
+      },
+      {
+        "line": 13,
+        "to": "web/format.js"
+      },
+      {
+        "line": 14,
+        "to": "scene/things.js"
+      },
+      {
+        "line": 15,
+        "to": "web/guess.js"
+      },
+      {
+        "line": 16,
+        "to": "web/stage.js"
+      }
+    ],
+    "web/views/dress.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/store.js"
+      },
+      {
+        "line": 5,
+        "to": "web/colors.js"
+      },
+      {
+        "line": 6,
+        "to": "web/photos.js"
+      },
+      {
+        "line": 7,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 8,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 9,
+        "to": "care/clothes.js"
+      },
+      {
+        "line": 10,
+        "to": "care/outfits.js"
+      },
+      {
+        "line": 11,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/home.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 5,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 6,
+        "to": "care/index.js"
+      },
+      {
+        "line": 7,
+        "to": "equipment/index.js"
+      },
+      {
+        "line": 8,
+        "to": "web/views/loans.js"
+      },
+      {
+        "line": 9,
+        "to": "web/views/prepare.js"
+      },
+      {
+        "line": 10,
+        "to": "web/views/after.js"
+      },
+      {
+        "line": 11,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/journal.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/journal.js"
+      },
+      {
+        "line": 5,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 6,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/order.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/store.js"
+      },
+      {
+        "line": 5,
+        "to": "web/views/dialogs.js"
+      },
+      {
+        "line": 6,
+        "to": "web/views/loans.js"
+      },
+      {
+        "line": 7,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 8,
+        "to": "care/index.js"
+      },
+      {
+        "line": 9,
+        "to": "web/views/supplies.js"
+      },
+      {
+        "line": 10,
+        "to": "care/clothes.js"
+      },
+      {
+        "line": 11,
+        "to": "care/howto.js"
+      },
+      {
+        "line": 12,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/round.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/guess.js"
+      },
+      {
+        "line": 5,
+        "to": "web/store.js"
+      },
+      {
+        "line": 6,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 7,
+        "to": "capture/index.js"
+      },
+      {
+        "line": 8,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/setups.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/views/labels.js"
+      },
+      {
+        "line": 5,
+        "to": "web/store.js"
+      },
+      {
+        "line": 6,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 7,
+        "to": "equipment/index.js"
+      },
+      {
+        "line": 8,
+        "to": "trips/prepare.js"
+      },
+      {
+        "line": 9,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 10,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/shoot.js": [
+      {
+        "line": 3,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 4,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 5,
+        "to": "web/store.js"
+      },
+      {
+        "line": 6,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 7,
+        "to": "equipment/index.js"
+      },
+      {
+        "line": 8,
+        "to": "scene/shoot.js"
+      },
+      {
+        "line": 9,
+        "to": "scene/plan.js"
+      }
+    ],
+    "web/views/things.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 5,
+        "to": "web/format.js"
+      },
+      {
+        "line": 6,
+        "to": "web/photos.js"
+      }
+    ],
+    "web/views/trips.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "web/bag.js"
+      },
+      {
+        "line": 5,
+        "to": "capture/plan.js"
+      },
+      {
+        "line": 6,
+        "to": "web/store.js"
+      },
+      {
+        "line": 7,
+        "to": "web/guess.js"
+      },
+      {
+        "line": 8,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 9,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 10,
+        "to": "web/views/after.js"
+      },
+      {
+        "line": 11,
+        "to": "scene/plan.js"
+      },
+      {
+        "line": 12,
+        "to": "web/views/prepare.js"
+      },
+      {
+        "line": 13,
+        "to": "web/views/setups.js"
+      },
+      {
+        "line": 14,
+        "to": "care/clothes.js"
+      },
+      {
+        "line": 15,
+        "to": "equipment/index.js"
+      },
+      {
+        "line": 16,
+        "to": "web/format.js"
+      }
+    ],
+    "web/views/wires.js": [
+      {
+        "line": 2,
+        "to": "web/ui.js"
+      },
+      {
+        "line": 3,
+        "to": "web/views/cards.js"
+      },
+      {
+        "line": 4,
+        "to": "inventory/index.js"
+      },
+      {
+        "line": 5,
+        "to": "equipment/index.js"
+      },
+      {
+        "line": 6,
+        "to": "trips/index.js"
+      },
+      {
+        "line": 7,
+        "to": "web/views/setups.js"
+      },
+      {
+        "line": 8,
+        "to": "web/format.js"
+      }
+    ]
+  },
+  "sha256": {
+    "packing/app.js": "d30f5d6e6f081a6329dcba77ff4f7ffca9eaa65b874c1725d6dbb66d6921020c",
+    "packing/index.html": "732d96e8bfb61ca017c267ba3d9da9aa63f8912b799b2039179c5e99207be674",
+    "packing/view.js": "4e00621088896fdaf4d437c73a04c99dc90e632a2b6133f8ef27da432f8ee530",
+    "scene/arrange.js": "215bd7b19952b1d3bd62fa42a344caf73e34a1065c6a9f0582262bba21d6863b",
+    "scene/demo.html": "cadeed3d0f37f177d26844aea239f0d608f26460053990fb7542067020fcc991",
+    "scene/furniture.js": "0eb49411dc1654a573c45b2779430da4f53b02c4809b5a4ff2377e493f377b46",
+    "scene/kit.js": "ad2d4a6ac464784f3da4a591e2d82aecd0a24d9030b1a94ad2f38f7e60ab116c",
+    "scene/plan.js": "49b5dcb054c673b09e53e34031eb23051217192552f290071267dd225018ebf3",
+    "scene/rigs.js": "b42da4ecbc4423db90964b97ee301a70a8364e059180a69e5ba524440f496988",
+    "scene/shoot.js": "e43218450c8d8dfdbd4103c1d40ad4c71ef48bd5527129c155c1d856bb125be9",
+    "scene/textures.js": "c10f808f07dd6537913be66ddb1537c7de0df8136a5296ad91c4116b44150cb8",
+    "scene/things.js": "2be325d3822a5282320f545ef978df9a3dc3b2ab26334a6eafc75ff4e95cb532",
+    "scene/vendor/MapControls.js": "83d22280adf0d68db4ca02e6ccafda13936a2aa11ed2ed9427bbb31c0f883772",
+    "scene/viewer.js": "9badc3c0d481addb22d1dd4ededebd937acc796774b7180a59c9be589b0f00a1",
+    "web/app.js": "e1f0c8f58918e85bc489adb2ded693aae1be3eabe391fb1d77a10a22890c83c9",
+    "web/bag.js": "9430e064b391d7a9bc3e8a20f7d032f0f5b03f163aea26d7b40b87bd430af7b4",
+    "web/files.js": "62916184c2cd8f6c0638934f0e50902ae5d0ca74b21f187a6aff80c5968de03c",
+    "web/index.html": "de24e4518d5ddcfc5aab6bf660c092edacffb9fbc49f66b69d57935633e17ef8",
+    "web/pack.mjs": "a0dd0c7d084e8fd6aa5645dc3a9cf1e7e68c7034028d4dc796532d24e435f45d",
+    "web/stage.js": "6d3d32769d386734deba9d40b259c972fc30380049675ae91aa121eaf5c43e7c",
+    "web/views/arrange.js": "a0aa8eec0e818757b1cc673a706fa1485db78dc77e484db4eb8982d805514dd8",
+    "web/views/cards.js": "e354dd7ab07bd2d1c01efd75e5cbbd0c27f38e5236f33d6d965e40785f305649",
+    "web/views/dialogs.js": "f88f69c998d1124051e92d01ee3819c2eba442c750f1eb45d0666e708ea62820",
+    "web/views/dress.js": "2348dce3bad20b3c35ec8198b0a44d6fad2e848bd1e55af58dfe802d712cebe9",
+    "web/views/home.js": "a44317b75d8a3b0b81855017bb616cabb65b4b5a9f825bd5d62de8a19c336811",
+    "web/views/journal.js": "ef58402ebd529220a4245b6ce45fea328a44c08194dceae0169f5c9d5ac39e81",
+    "web/views/order.js": "2acb828919bcfa025ea868a98f8e0c58fff460fa7415124f2bc5fbd0af1c661c",
+    "web/views/round.js": "48347d11289a6f6ec8031bcbc82badfa1c62d1c82ba9a3c4c317e8fc20d88cc6",
+    "web/views/setups.js": "4d1c89e45d03b39b4ae86c9284a94bf2509a78ec459b89c638978354434cf354",
+    "web/views/shoot.js": "efaeb524e463de57db6599321326806bf763b85ffc20f8c8b713c2ba3817058d",
+    "web/views/things.js": "e7b070f1abf64ee9f988397ef9c07e4d70cfbe8c2be5354aa24e1c283d1dff01",
+    "web/views/trips.js": "a06104a23d3f44411be9b9b35bfe33a49b0020265b5c189d944a4b001fd2b0f7",
+    "web/views/wires.js": "88eab20e6928dca30f4c4d1bdd6bb58de0abdbeb396036e0706009794820bdca"
+  }
+}

@@ -1,0 +1,2073 @@
+[
+  {
+    "name": "original",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        40
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            400,
+            300,
+            10
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 1.2158000000000087
+  },
+  {
+    "name": "equal",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        40
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            40
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 40
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.3316000000000088
+  },
+  {
+    "name": "absent",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        40
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.09680000000000177
+  },
+  {
+    "name": "restore copies",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        40
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            400,
+            300,
+            10
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.08209999999999695
+  },
+  {
+    "name": "over height",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            40
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.12519999999999243
+  },
+  {
+    "name": "compressed",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.16039999999999566
+  },
+  {
+    "name": "unknown retires prior plan",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.10330000000000439
+  },
+  {
+    "name": "explicit restoration",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.132000000000005
+  },
+  {
+    "name": "partial",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.06589999999999918
+  },
+  {
+    "name": "zero",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.05519999999999925
+  },
+  {
+    "name": "negative",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.017200000000002547
+  },
+  {
+    "name": "fraction",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.009500000000002728
+  },
+  {
+    "name": "string",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.0075999999999964984
+  },
+  {
+    "name": "nonfinite",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.014200000000002433
+  },
+  {
+    "name": "oversize",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.008800000000007913
+  },
+  {
+    "name": "missing",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.02039999999999509
+  },
+  {
+    "name": "unconfirmed",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.0069000000000016826
+  },
+  {
+    "name": "cleared",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.008000000000009777
+  },
+  {
+    "name": "original again",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            400,
+            300,
+            10
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.047300000000007
+  },
+  {
+    "name": "no second squeeze",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        30
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "turn": false
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.04940000000000566
+  },
+  {
+    "name": "wider compressed",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            201,
+            150,
+            30
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "turn": false
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.0660000000000025
+  },
+  {
+    "name": "fixed",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            150,
+            200,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "turn": false
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.06589999999999918
+  },
+  {
+    "name": "allowed swap",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            150,
+            200,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "turn": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.0929000000000002
+  },
+  {
+    "name": "opening minus one",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        199,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "turn": false
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.033299999999997
+  },
+  {
+    "name": "rigid",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": false,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.08799999999999386
+  },
+  {
+    "name": "fragile",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "fragile": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "protection"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.037700000000000955
+  },
+  {
+    "name": "protected",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "protected": true,
+          "fragile": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.04570000000001073
+  },
+  {
+    "name": "host",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        },
+        {
+          "id": "C",
+          "inside": "S",
+          "fragile": true,
+          "protected": true,
+          "massG": 1,
+          "sizeMm": [
+            30,
+            10,
+            5
+          ]
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "protection"
+        },
+        {
+          "id": "C",
+          "reason": "protection"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.13810000000000855
+  },
+  {
+    "name": "protected host",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "protected": true
+        },
+        {
+          "id": "C",
+          "inside": "S",
+          "fragile": true,
+          "protected": true,
+          "massG": 1,
+          "sizeMm": [
+            30,
+            10,
+            5
+          ]
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "C",
+          "inside": "S"
+        }
+      ],
+      "massG": 181
+    },
+    "elapsed": 0.09479999999999222
+  },
+  {
+    "name": "child missing",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 181,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "protected": true
+        },
+        {
+          "id": "C",
+          "inside": "S",
+          "fragile": true,
+          "protected": true,
+          "massG": 1,
+          "sizeMm": null
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "unresolved contents"
+        },
+        {
+          "id": "C",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.028300000000001546
+  },
+  {
+    "name": "overweight",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 179,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "load limit"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.04359999999999786
+  },
+  {
+    "name": "mass missing",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": null,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "mass"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.04599999999999227
+  },
+  {
+    "name": "extra unknown",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 190,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        },
+        {
+          "id": "U",
+          "sizeMm": null,
+          "massG": 10
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [
+        {
+          "id": "U",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.041199999999989245
+  },
+  {
+    "name": "first access",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        200,
+        150,
+        39
+      ],
+      "openingMm": [
+        200,
+        150
+      ],
+      "limitG": 190,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            200,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "top",
+          "sizeMm": [
+            200,
+            150,
+            5
+          ],
+          "massG": 10
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 200,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [
+        {
+          "id": "top",
+          "reason": "unplaced"
+        }
+      ],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.07259999999999422
+  },
+  {
+    "name": "original 2001 soft=true",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        2100,
+        150,
+        39
+      ],
+      "openingMm": [
+        2100,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.20550000000000068
+  },
+  {
+    "name": "2000 accepted",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        2100,
+        150,
+        39
+      ],
+      "openingMm": [
+        2100,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            2000,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 2000,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.07670000000000243
+  },
+  {
+    "name": "2001 rejected",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        2100,
+        150,
+        39
+      ],
+      "openingMm": [
+        2100,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": null,
+          "massG": 180,
+          "soft": true,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [],
+      "left": [
+        {
+          "id": "S",
+          "reason": "size"
+        }
+      ],
+      "nested": [],
+      "massG": 0
+    },
+    "elapsed": 0.01839999999999975
+  },
+  {
+    "name": "original 2001 soft=false",
+    "load": {
+      "id": "test",
+      "innerMm": [
+        2100,
+        150,
+        39
+      ],
+      "openingMm": [
+        2100,
+        150
+      ],
+      "limitG": 180,
+      "items": [
+        {
+          "id": "S",
+          "sizeMm": [
+            2001,
+            150,
+            31
+          ],
+          "massG": 180,
+          "soft": false,
+          "garment": true
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "S",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 2001,
+          "d": 150,
+          "h": 31
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 180
+    },
+    "elapsed": 0.07429999999999382
+  },
+  {
+    "name": "parka fold",
+    "load": {
+      "id": "day-bag",
+      "innerMm": [
+        440,
+        320,
+        110
+      ],
+      "openingMm": [
+        420,
+        300
+      ],
+      "limitG": 1800,
+      "items": [
+        {
+          "id": "parka",
+          "sizeMm": [
+            235,
+            180,
+            111
+          ],
+          "massG": 420,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "tee",
+          "sizeMm": [
+            170,
+            140,
+            35
+          ],
+          "massG": 175,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "case",
+          "sizeMm": [
+            120,
+            105,
+            100
+          ],
+          "massG": 225,
+          "protected": true,
+          "fragile": true
+        },
+        {
+          "id": "lens",
+          "sizeMm": [
+            90,
+            85,
+            90
+          ],
+          "massG": 650,
+          "protected": true,
+          "fragile": true,
+          "inside": "case"
+        }
+      ]
+    },
+    "result": {
+      "status": "partial",
+      "plan": [
+        {
+          "id": "tee",
+          "x": 10,
+          "y": 10,
+          "z": 0,
+          "w": 170,
+          "d": 140,
+          "h": 35
+        },
+        {
+          "id": "case",
+          "x": 180,
+          "y": 10,
+          "z": 0,
+          "w": 120,
+          "d": 105,
+          "h": 100
+        }
+      ],
+      "left": [
+        {
+          "id": "parka",
+          "reason": "aperture or height"
+        }
+      ],
+      "nested": [
+        {
+          "id": "lens",
+          "inside": "case"
+        }
+      ],
+      "massG": 1050
+    },
+    "elapsed": 0.09069999999999823
+  },
+  {
+    "name": "parka compressed",
+    "load": {
+      "id": "day-bag",
+      "innerMm": [
+        440,
+        320,
+        110
+      ],
+      "openingMm": [
+        420,
+        300
+      ],
+      "limitG": 1800,
+      "items": [
+        {
+          "id": "parka",
+          "sizeMm": [
+            240,
+            180,
+            86
+          ],
+          "massG": 420,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "tee",
+          "sizeMm": [
+            170,
+            140,
+            35
+          ],
+          "massG": 175,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "case",
+          "sizeMm": [
+            120,
+            105,
+            100
+          ],
+          "massG": 225,
+          "protected": true,
+          "fragile": true
+        },
+        {
+          "id": "lens",
+          "sizeMm": [
+            90,
+            85,
+            90
+          ],
+          "massG": 650,
+          "protected": true,
+          "fragile": true,
+          "inside": "case"
+        }
+      ]
+    },
+    "result": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "parka",
+          "x": 10,
+          "y": 10,
+          "z": 0,
+          "w": 240,
+          "d": 180,
+          "h": 86
+        },
+        {
+          "id": "tee",
+          "x": 250,
+          "y": 10,
+          "z": 0,
+          "w": 170,
+          "d": 140,
+          "h": 35
+        },
+        {
+          "id": "case",
+          "x": 10,
+          "y": 190,
+          "z": 0,
+          "w": 120,
+          "d": 105,
+          "h": 100
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "lens",
+          "inside": "case"
+        }
+      ],
+      "massG": 1470
+    },
+    "elapsed": 0.10859999999999559
+  },
+  {
+    "name": "parka unknown after changing tee",
+    "load": {
+      "id": "day-bag",
+      "innerMm": [
+        440,
+        320,
+        110
+      ],
+      "openingMm": [
+        420,
+        300
+      ],
+      "limitG": 1800,
+      "items": [
+        {
+          "id": "parka",
+          "sizeMm": null,
+          "massG": 420,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "tee",
+          "sizeMm": [
+            145,
+            110,
+            48
+          ],
+          "massG": 175,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "case",
+          "sizeMm": [
+            120,
+            105,
+            100
+          ],
+          "massG": 225,
+          "protected": true,
+          "fragile": true
+        },
+        {
+          "id": "lens",
+          "sizeMm": [
+            90,
+            85,
+            90
+          ],
+          "massG": 650,
+          "protected": true,
+          "fragile": true,
+          "inside": "case"
+        }
+      ]
+    },
+    "result": {
+      "status": "unresolved",
+      "plan": [
+        {
+          "id": "tee",
+          "x": 10,
+          "y": 10,
+          "z": 0,
+          "w": 145,
+          "d": 110,
+          "h": 48
+        },
+        {
+          "id": "case",
+          "x": 155,
+          "y": 10,
+          "z": 0,
+          "w": 120,
+          "d": 105,
+          "h": 100
+        }
+      ],
+      "left": [
+        {
+          "id": "parka",
+          "reason": "size"
+        }
+      ],
+      "nested": [
+        {
+          "id": "lens",
+          "inside": "case"
+        }
+      ],
+      "massG": 1050
+    },
+    "elapsed": 0.061299999999988586
+  },
+  {
+    "name": "zero budget",
+    "load": {
+      "id": "day-bag",
+      "innerMm": [
+        440,
+        320,
+        110
+      ],
+      "openingMm": [
+        420,
+        300
+      ],
+      "limitG": 1800,
+      "items": [
+        {
+          "id": "parka",
+          "sizeMm": [
+            240,
+            180,
+            86
+          ],
+          "massG": 420,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "tee",
+          "sizeMm": [
+            145,
+            110,
+            48
+          ],
+          "massG": 175,
+          "soft": true,
+          "garment": true,
+          "first": true
+        },
+        {
+          "id": "case",
+          "sizeMm": [
+            120,
+            105,
+            100
+          ],
+          "massG": 225,
+          "protected": true,
+          "fragile": true
+        },
+        {
+          "id": "lens",
+          "sizeMm": [
+            90,
+            85,
+            90
+          ],
+          "massG": 650,
+          "protected": true,
+          "fragile": true,
+          "inside": "case"
+        }
+      ]
+    },
+    "result": {
+      "status": "timeout",
+      "plan": [],
+      "nested": [],
+      "massG": 0,
+      "left": [
+        {
+          "id": "parka",
+          "reason": "timeout"
+        },
+        {
+          "id": "tee",
+          "reason": "timeout"
+        },
+        {
+          "id": "case",
+          "reason": "timeout"
+        },
+        {
+          "id": "lens",
+          "reason": "timeout"
+        }
+      ]
+    },
+    "elapsed": 0.1022000000000105
+  }
+]

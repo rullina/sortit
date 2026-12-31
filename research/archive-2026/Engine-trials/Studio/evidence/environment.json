@@ -1,0 +1,130 @@
+{
+  "utc": "2026-12-27T15:11:27.653Z",
+  "revisions": {
+    "studio": {
+      "head": "b342886d1be585209f72a68f27045e0c094ff07f",
+      "branch": "astra/11g/00-studio",
+      "dirty": ""
+    },
+    "three": {
+      "head": "15f3251c995a921d1ea7c5f68af15384f291c987",
+      "branch": "astra/11g/01-three",
+      "dirty": ""
+    },
+    "babylon": {
+      "head": "0c712a8ca32ad88ec11d53ad8f3199fffee68070",
+      "branch": "astra/11g/02-babylon",
+      "dirty": ""
+    },
+    "playcanvas": {
+      "head": "2fe2e3678ed6df6d781b246d5358b2ed3176b87e",
+      "branch": "astra/11g/03-playcanvas",
+      "dirty": ""
+    },
+    "current": {
+      "head": "f4d2c449e5c7b60d3d79c9b74b9ed77042775bf2",
+      "branch": "astra/11g/04-current",
+      "dirty": ""
+    }
+  },
+  "hashes": {
+    "/index.html": "f803d8d90ff56d676ae8e88f3e3f7968b4a20799a117f6834cd5010d1363d462",
+    "/studio.mjs": "ea57468cc93e6b03addba24015f3a595e73c36dfefef054f5ccea033657d434d",
+    "/model.mjs": "01967f91c036edf4cff978ad8c090659c1ad76a7a291c50adf03a2c97895191d",
+    "/fixture.mjs": "51cda8c9f2e7c5f472bfd6b0c739aaed81b05f4a5453bbc6f775055a2c3ab748",
+    "/studio.css": "e61255575500aad93c747602fa568463e484d4bb560c41c57c42715bf427980c",
+    "/manifest.json": "9dec8a3a643176ebde3676a0c7d6e4687420b0c3e17734707fa3693d68b6955f",
+    "/": "f803d8d90ff56d676ae8e88f3e3f7968b4a20799a117f6834cd5010d1363d462",
+    "/three/adapter.mjs": "6bdc79fae9d83057278b322f1b0e53797e7ea67de7932ddf97ce06baa5acdfd4",
+    "/babylon/adapter.mjs": "e995c446fdef6b186e619a488fa4d7eb9333eaa4f3507ff9602ece1087947cdd",
+    "/playcanvas/adapter.mjs": "aa89eb96f7873adae5c5e30b46fb0b3f13ac25988843fb3e70176472fef1f8a5",
+    "/current/adapter.mjs": "70608118bc78a1a4a4a8a5d7c40ae01baefb9e8da600458a6900daeeac9fa1a1",
+    "/trip.json": "5a5ccbb83eeb3f6c5f635430fe2aed337194c1438a518e77dfe7cb011f28c593",
+    "/manrope.woff2": "8f0d4877beac82c6ff9ebc3ea7192e5e711aec7dd6dce36fb82f1461544c4a46",
+    "/OFL.txt": "4b8929f05a122b7abb9059501dc7dc4df86f8c97d5a1769d60d82cf2d2795dde",
+    "/vendor/playcanvas/playcanvas.min.mjs": "46b4dc7251e8b816486df1836b3ca3fa4938dab581cfb9d7aca5a56778aeba8c",
+    "/vendor/babylon/babylon.js": "0d0b7e4177388b0100bafb9d08ed0a8f5382c1ee64f1e403689f52f3a4637470",
+    "/vendor/babylon/license.md": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6",
+    "/vendor/babylon/NOTICE.md": "225463efd81558f120a6e0cdd7f4c1007ed486006d1228c4849fee0c49715823",
+    "/vendor/playcanvas/LICENSE": "42fa51ddd556be151a29f381fb97ee975825dcc454e805ea3ea9c079cca04d34",
+    "/vendor/current/three.module.js": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+    "/vendor/current/three.core.js": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+    "/vendor/current/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "/vendor/three/three.module.min.js": "8acd07f8038b419c68744d1a94d24b26e3a203479b59640b08e557864ce928d6",
+    "/vendor/three/THREE-LICENSE.txt": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4"
+  },
+  "originalHashes": {
+    "/index.html": "f803d8d90ff56d676ae8e88f3e3f7968b4a20799a117f6834cd5010d1363d462",
+    "/studio.mjs": "ea57468cc93e6b03addba24015f3a595e73c36dfefef054f5ccea033657d434d",
+    "/model.mjs": "01967f91c036edf4cff978ad8c090659c1ad76a7a291c50adf03a2c97895191d",
+    "/fixture.mjs": "51cda8c9f2e7c5f472bfd6b0c739aaed81b05f4a5453bbc6f775055a2c3ab748",
+    "/studio.css": "e61255575500aad93c747602fa568463e484d4bb560c41c57c42715bf427980c",
+    "/manifest.json": "9dec8a3a643176ebde3676a0c7d6e4687420b0c3e17734707fa3693d68b6955f",
+    "/": "f803d8d90ff56d676ae8e88f3e3f7968b4a20799a117f6834cd5010d1363d462",
+    "/three/adapter.mjs": "6bdc79fae9d83057278b322f1b0e53797e7ea67de7932ddf97ce06baa5acdfd4",
+    "/babylon/adapter.mjs": "e995c446fdef6b186e619a488fa4d7eb9333eaa4f3507ff9602ece1087947cdd",
+    "/playcanvas/adapter.mjs": "aa89eb96f7873adae5c5e30b46fb0b3f13ac25988843fb3e70176472fef1f8a5",
+    "/current/adapter.mjs": "70608118bc78a1a4a4a8a5d7c40ae01baefb9e8da600458a6900daeeac9fa1a1",
+    "/trip.json": "5a5ccbb83eeb3f6c5f635430fe2aed337194c1438a518e77dfe7cb011f28c593",
+    "/manrope.woff2": "8f0d4877beac82c6ff9ebc3ea7192e5e711aec7dd6dce36fb82f1461544c4a46",
+    "/OFL.txt": "4b8929f05a122b7abb9059501dc7dc4df86f8c97d5a1769d60d82cf2d2795dde",
+    "/vendor/playcanvas/playcanvas.min.mjs": "46b4dc7251e8b816486df1836b3ca3fa4938dab581cfb9d7aca5a56778aeba8c",
+    "/vendor/babylon/babylon.js": "d252dd1d16e568d1194273179c227341c602e5be3536eb84e118b160d72883a0",
+    "/vendor/babylon/license.md": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6",
+    "/vendor/babylon/NOTICE.md": "225463efd81558f120a6e0cdd7f4c1007ed486006d1228c4849fee0c49715823",
+    "/vendor/playcanvas/LICENSE": "42fa51ddd556be151a29f381fb97ee975825dcc454e805ea3ea9c079cca04d34",
+    "/vendor/current/three.module.js": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+    "/vendor/current/three.core.js": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+    "/vendor/current/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "/vendor/three/three.module.min.js": "8acd07f8038b419c68744d1a94d24b26e3a203479b59640b08e557864ce928d6",
+    "/vendor/three/THREE-LICENSE.txt": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4"
+  },
+  "os": "Windows 11 Home",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+  "logical": 20,
+  "available": 10510053376,
+  "browser": "160.0.8195.44",
+  "playwright": "1.67.0-alpha-2026-12-17",
+  "devices": [
+    {
+      "deviceString": "NVIDIA GeForce RTX 3060",
+      "driverVendor": "NVIDIA",
+      "driverVersion": "32.0.16.1088"
+    },
+    {
+      "deviceString": "Intel(R) UHD Graphics 770",
+      "driverVendor": "Intel",
+      "driverVersion": "32.0.101.7085"
+    },
+    {
+      "deviceString": "Microsoft Basic Render Driver",
+      "driverVendor": "Microsoft",
+      "driverVersion": "10.0.26100.10248"
+    }
+  ],
+  "featureStatus": {
+    "2d_canvas": "enabled",
+    "direct_rendering_display_compositor": "disabled_off_ok",
+    "gpu_compositing": "enabled",
+    "multiple_raster_threads": "enabled_on",
+    "opengl": "enabled_on",
+    "rasterization": "enabled",
+    "skia_graphite": "enabled_on",
+    "trees_in_viz": "disabled_off",
+    "video_decode": "enabled",
+    "video_encode": "enabled",
+    "webgl": "enabled",
+    "webgpu": "enabled",
+    "webnn": "disabled_off"
+  },
+  "channel": "chrome",
+  "viewport": [
+    1440,
+    900
+  ],
+  "additionalViewport": [
+    1366,
+    768
+  ],
+  "deviceScaleFactor": 1
+}

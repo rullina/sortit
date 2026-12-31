@@ -1,0 +1,2343 @@
+{
+  "utc": "2026-12-27T15:16:26.263Z",
+  "mode": "Node visible and stale raw hits before host resolution, shared Three factory for both versions",
+  "probes": [
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 513.3245058078987,
+      "y": 361.0237828777491,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 488.397518602867,
+      "y": 272.9940570321453,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 482.0058988246452,
+      "y": 373.72860466656783,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 866.5357849799364,
+      "y": 331.40453998845624,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 2,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 3,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "s03",
+      "point": "s03",
+      "n": 1,
+      "x": 384.92852629304355,
+      "y": 315.64907833106946,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 2,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 3,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "s03",
+      "n": 1,
+      "x": 366.26682301287957,
+      "y": 249.84625305650601,
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "head": [
+        "s03-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 2,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 3,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "front",
+      "point": "front",
+      "n": 4,
+      "x": 361.5119797440224,
+      "y": 325.57416727167424,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 2,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 3,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "view": "cab",
+      "point": "front",
+      "n": 4,
+      "x": 641.5198423424583,
+      "y": 292.87240015008325,
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "wall"
+      ],
+      "head": [
+        "front-ball"
+      ]
+    }
+  ],
+  "failures": []
+}

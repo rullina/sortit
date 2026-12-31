@@ -1,0 +1,40 @@
+{
+  "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "scope": "PR7 web/bag.js lines 9-15 and 83-91. Stubbed scripts, renderer, UI and solver. No browser, GPU or data writes.",
+  "success": {
+    "scripts": [
+      "things.js",
+      "solver.js",
+      "view.js"
+    ],
+    "inits": 1,
+    "cached": true,
+    "solverCalls": 1,
+    "rows": 1,
+    "status": "finished"
+  },
+  "failureThenRetry": {
+    "scripts": [
+      "things.js",
+      "solver.js",
+      "view.js"
+    ],
+    "inits": 1,
+    "cached": true,
+    "solverCalls": 0,
+    "rows": 0,
+    "status": "error"
+  },
+  "fresh": {
+    "scripts": [
+      "things.js",
+      "solver.js",
+      "view.js"
+    ],
+    "inits": 1,
+    "cached": true,
+    "solverCalls": 1,
+    "rows": 1,
+    "status": "finished"
+  }
+}

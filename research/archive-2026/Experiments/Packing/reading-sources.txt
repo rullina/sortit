@@ -1,0 +1,22 @@
+1 supplied originals remain unverified
+2 unknown origin denied before changes
+3 read cannot mutate source
+4 missing original gets no source
+5 startup all synthetic
+6 reapply unchanged sample stays synthetic
+7 edit clears synthetic and revokes stale confirmation
+8 unconfirmed application cannot restore
+9 confirmed edit marked unverified
+10 folded unchanged after compressed edit
+11 reselect edited compressed
+12 other garment isolated
+13 edit tee does not replace parka source
+14 unknown keeps reading but marks plan unmeasured
+15 reselect after unknown restores source
+16 2001 mm removes label, even after reselect
+17 reload sample replaces user origin locally
+18 edit then restore identical digits still unverified
+19 abandoned edit removes old label
+20 clear removes previous reading and source
+21 reset clears all entered data
+Passed 21 checks 2026-12-27T16:16:52.035Z

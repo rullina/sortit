@@ -1,0 +1,1566 @@
+[
+  {
+    "id": "H01",
+    "kind": "solvable",
+    "reason": "Four interlocking arms surround a protected core.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H01-853",
+          "x": 7,
+          "y": 13,
+          "z": 0,
+          "w": 204,
+          "d": 52,
+          "h": 46
+        },
+        {
+          "id": "H01-578",
+          "x": 211,
+          "y": 13,
+          "z": 0,
+          "w": 59,
+          "d": 135,
+          "h": 46
+        },
+        {
+          "id": "H01-789",
+          "x": 66,
+          "y": 148,
+          "z": 0,
+          "w": 204,
+          "d": 52,
+          "h": 46
+        },
+        {
+          "id": "H01-741",
+          "x": 7,
+          "y": 65,
+          "z": 0,
+          "w": 59,
+          "d": 135,
+          "h": 46
+        },
+        {
+          "id": "H01-868",
+          "x": 66,
+          "y": 65,
+          "z": 0,
+          "w": 145,
+          "d": 83,
+          "h": 46
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1362
+    }
+  },
+  {
+    "id": "H02",
+    "kind": "solvable",
+    "reason": "Four adjustable arms leave a 75 mm square.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H02-989",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 166,
+          "d": 91,
+          "h": 38
+        },
+        {
+          "id": "H02-925",
+          "x": 166,
+          "y": 0,
+          "z": 0,
+          "w": 91,
+          "d": 166,
+          "h": 38
+        },
+        {
+          "id": "H02-522",
+          "x": 91,
+          "y": 166,
+          "z": 0,
+          "w": 166,
+          "d": 91,
+          "h": 38
+        },
+        {
+          "id": "H02-601",
+          "x": 0,
+          "y": 91,
+          "z": 0,
+          "w": 91,
+          "d": 166,
+          "h": 38
+        },
+        {
+          "id": "H02-777",
+          "x": 91,
+          "y": 91,
+          "z": 0,
+          "w": 75,
+          "d": 75,
+          "h": 38
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1353
+    }
+  },
+  {
+    "id": "H03",
+    "kind": "solvable",
+    "reason": "An asymmetric centre split fills the 184 by 109 mm gap.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H03-737",
+          "x": 23,
+          "y": 6,
+          "z": 0,
+          "w": 256,
+          "d": 41,
+          "h": 60
+        },
+        {
+          "id": "H03-766",
+          "x": 279,
+          "y": 6,
+          "z": 0,
+          "w": 72,
+          "d": 150,
+          "h": 60
+        },
+        {
+          "id": "H03-417",
+          "x": 95,
+          "y": 156,
+          "z": 0,
+          "w": 256,
+          "d": 41,
+          "h": 60
+        },
+        {
+          "id": "H03-119",
+          "x": 23,
+          "y": 47,
+          "z": 0,
+          "w": 72,
+          "d": 150,
+          "h": 60
+        },
+        {
+          "id": "H03-163",
+          "x": 95,
+          "y": 47,
+          "z": 0,
+          "w": 77,
+          "d": 109,
+          "h": 60
+        },
+        {
+          "id": "H03-382",
+          "x": 172,
+          "y": 47,
+          "z": 0,
+          "w": 107,
+          "d": 109,
+          "h": 60
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1754
+    }
+  },
+  {
+    "id": "H04",
+    "kind": "solvable",
+    "reason": "Three full strips have unequal depths and independent cuts.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H04-144",
+          "x": 15,
+          "y": 0,
+          "z": 0,
+          "w": 83,
+          "d": 58,
+          "h": 77
+        },
+        {
+          "id": "H04-147",
+          "x": 98,
+          "y": 0,
+          "z": 0,
+          "w": 78,
+          "d": 58,
+          "h": 77
+        },
+        {
+          "id": "H04-115",
+          "x": 176,
+          "y": 0,
+          "z": 0,
+          "w": 140,
+          "d": 58,
+          "h": 77
+        },
+        {
+          "id": "H04-548",
+          "x": 15,
+          "y": 58,
+          "z": 0,
+          "w": 124,
+          "d": 109,
+          "h": 77
+        },
+        {
+          "id": "H04-433",
+          "x": 139,
+          "y": 58,
+          "z": 0,
+          "w": 177,
+          "d": 109,
+          "h": 77
+        },
+        {
+          "id": "H04-755",
+          "x": 15,
+          "y": 167,
+          "z": 0,
+          "w": 116,
+          "d": 76,
+          "h": 77
+        },
+        {
+          "id": "H04-699",
+          "x": 131,
+          "y": 167,
+          "z": 0,
+          "w": 89,
+          "d": 76,
+          "h": 77
+        },
+        {
+          "id": "H04-357",
+          "x": 220,
+          "y": 167,
+          "z": 0,
+          "w": 96,
+          "d": 76,
+          "h": 77
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 2223
+    }
+  },
+  {
+    "id": "H05",
+    "kind": "solvable",
+    "reason": "Eleven mixed pieces fill three horizontal strips.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H05-356",
+          "x": 5,
+          "y": 9,
+          "z": 0,
+          "w": 40,
+          "d": 65,
+          "h": 39
+        },
+        {
+          "id": "H05-842",
+          "x": 45,
+          "y": 9,
+          "z": 0,
+          "w": 90,
+          "d": 65,
+          "h": 39
+        },
+        {
+          "id": "H05-203",
+          "x": 135,
+          "y": 9,
+          "z": 0,
+          "w": 95,
+          "d": 65,
+          "h": 39
+        },
+        {
+          "id": "H05-577",
+          "x": 230,
+          "y": 9,
+          "z": 0,
+          "w": 105,
+          "d": 65,
+          "h": 39
+        },
+        {
+          "id": "H05-895",
+          "x": 5,
+          "y": 74,
+          "z": 0,
+          "w": 50,
+          "d": 55,
+          "h": 39
+        },
+        {
+          "id": "H05-482",
+          "x": 55,
+          "y": 74,
+          "z": 0,
+          "w": 165,
+          "d": 55,
+          "h": 39
+        },
+        {
+          "id": "H05-193",
+          "x": 220,
+          "y": 74,
+          "z": 0,
+          "w": 115,
+          "d": 55,
+          "h": 39
+        },
+        {
+          "id": "H05-171",
+          "x": 5,
+          "y": 129,
+          "z": 0,
+          "w": 120,
+          "d": 90,
+          "h": 39
+        },
+        {
+          "id": "H05-165",
+          "x": 125,
+          "y": 129,
+          "z": 0,
+          "w": 70,
+          "d": 90,
+          "h": 39
+        },
+        {
+          "id": "H05-116",
+          "x": 195,
+          "y": 129,
+          "z": 0,
+          "w": 95,
+          "d": 90,
+          "h": 39
+        },
+        {
+          "id": "H05-763",
+          "x": 290,
+          "y": 129,
+          "z": 0,
+          "w": 45,
+          "d": 90,
+          "h": 39
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 4414
+    }
+  },
+  {
+    "id": "H06",
+    "kind": "solvable",
+    "reason": "Three columns sum to 248 mm, each has depth 374 mm.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H06-318",
+          "x": 31,
+          "y": 25,
+          "z": 0,
+          "w": 104,
+          "d": 65,
+          "h": 54
+        },
+        {
+          "id": "H06-497",
+          "x": 31,
+          "y": 90,
+          "z": 0,
+          "w": 104,
+          "d": 103,
+          "h": 54
+        },
+        {
+          "id": "H06-902",
+          "x": 31,
+          "y": 193,
+          "z": 0,
+          "w": 104,
+          "d": 206,
+          "h": 54
+        },
+        {
+          "id": "H06-252",
+          "x": 135,
+          "y": 25,
+          "z": 0,
+          "w": 59,
+          "d": 90,
+          "h": 54
+        },
+        {
+          "id": "H06-213",
+          "x": 135,
+          "y": 115,
+          "z": 0,
+          "w": 59,
+          "d": 74,
+          "h": 54
+        },
+        {
+          "id": "H06-782",
+          "x": 135,
+          "y": 189,
+          "z": 0,
+          "w": 59,
+          "d": 88,
+          "h": 54
+        },
+        {
+          "id": "H06-667",
+          "x": 135,
+          "y": 277,
+          "z": 0,
+          "w": 59,
+          "d": 122,
+          "h": 54
+        },
+        {
+          "id": "H06-789",
+          "x": 194,
+          "y": 25,
+          "z": 0,
+          "w": 85,
+          "d": 159,
+          "h": 54
+        },
+        {
+          "id": "H06-513",
+          "x": 194,
+          "y": 184,
+          "z": 0,
+          "w": 85,
+          "d": 215,
+          "h": 54
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 2608
+    }
+  },
+  {
+    "id": "H07",
+    "kind": "solvable",
+    "reason": "Two neighbouring pinwheels use different cuts and tile the floor.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H07-389",
+          "x": 8,
+          "y": 13,
+          "z": 0,
+          "w": 137,
+          "d": 84,
+          "h": 68
+        },
+        {
+          "id": "H07-490",
+          "x": 145,
+          "y": 13,
+          "z": 0,
+          "w": 55,
+          "d": 172,
+          "h": 68
+        },
+        {
+          "id": "H07-535",
+          "x": 63,
+          "y": 185,
+          "z": 0,
+          "w": 137,
+          "d": 84,
+          "h": 68
+        },
+        {
+          "id": "H07-781",
+          "x": 8,
+          "y": 97,
+          "z": 0,
+          "w": 55,
+          "d": 172,
+          "h": 68
+        },
+        {
+          "id": "H07-940",
+          "x": 63,
+          "y": 97,
+          "z": 0,
+          "w": 82,
+          "d": 88,
+          "h": 68
+        },
+        {
+          "id": "H07-834",
+          "x": 200,
+          "y": 13,
+          "z": 0,
+          "w": 111,
+          "d": 92,
+          "h": 68
+        },
+        {
+          "id": "H07-401",
+          "x": 311,
+          "y": 13,
+          "z": 0,
+          "w": 39,
+          "d": 164,
+          "h": 68
+        },
+        {
+          "id": "H07-796",
+          "x": 239,
+          "y": 177,
+          "z": 0,
+          "w": 111,
+          "d": 92,
+          "h": 68
+        },
+        {
+          "id": "H07-973",
+          "x": 200,
+          "y": 105,
+          "z": 0,
+          "w": 39,
+          "d": 164,
+          "h": 68
+        },
+        {
+          "id": "H07-543",
+          "x": 239,
+          "y": 105,
+          "z": 0,
+          "w": 72,
+          "d": 72,
+          "h": 68
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 3509
+    }
+  },
+  {
+    "id": "H08",
+    "kind": "solvable",
+    "reason": "A 3 by 2 grid tiles the aperture exactly.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H08-906",
+          "x": 0,
+          "y": 12,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        },
+        {
+          "id": "H08-379",
+          "x": 0,
+          "y": 125,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        },
+        {
+          "id": "H08-467",
+          "x": 87,
+          "y": 12,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        },
+        {
+          "id": "H08-357",
+          "x": 87,
+          "y": 125,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        },
+        {
+          "id": "H08-734",
+          "x": 174,
+          "y": 12,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        },
+        {
+          "id": "H08-830",
+          "x": 174,
+          "y": 125,
+          "z": 0,
+          "w": 87,
+          "d": 113,
+          "h": 45
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 2297
+    }
+  },
+  {
+    "id": "H09",
+    "kind": "solvable",
+    "reason": "A 5 by 3 grid tiles the aperture exactly.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H09-510",
+          "x": 14,
+          "y": 3,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-930",
+          "x": 14,
+          "y": 79,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-184",
+          "x": 14,
+          "y": 155,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-854",
+          "x": 83,
+          "y": 3,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-520",
+          "x": 83,
+          "y": 79,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-956",
+          "x": 83,
+          "y": 155,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-244",
+          "x": 152,
+          "y": 3,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-806",
+          "x": 152,
+          "y": 79,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-924",
+          "x": 152,
+          "y": 155,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-963",
+          "x": 221,
+          "y": 3,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-192",
+          "x": 221,
+          "y": 79,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-851",
+          "x": 221,
+          "y": 155,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-451",
+          "x": 290,
+          "y": 3,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-421",
+          "x": 290,
+          "y": 79,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        },
+        {
+          "id": "H09-746",
+          "x": 290,
+          "y": 155,
+          "z": 0,
+          "w": 69,
+          "d": 76,
+          "h": 45
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 5263
+    }
+  },
+  {
+    "id": "H10",
+    "kind": "solvable",
+    "reason": "A 4 by 5 grid tiles the aperture exactly.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H10-327",
+          "x": 10,
+          "y": 11,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-641",
+          "x": 10,
+          "y": 54,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-776",
+          "x": 10,
+          "y": 97,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-148",
+          "x": 10,
+          "y": 140,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-129",
+          "x": 10,
+          "y": 183,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-294",
+          "x": 62,
+          "y": 11,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-654",
+          "x": 62,
+          "y": 54,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-821",
+          "x": 62,
+          "y": 97,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-714",
+          "x": 62,
+          "y": 140,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-594",
+          "x": 62,
+          "y": 183,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-635",
+          "x": 114,
+          "y": 11,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-735",
+          "x": 114,
+          "y": 54,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-323",
+          "x": 114,
+          "y": 97,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-886",
+          "x": 114,
+          "y": 140,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-543",
+          "x": 114,
+          "y": 183,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-845",
+          "x": 166,
+          "y": 11,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-385",
+          "x": 166,
+          "y": 54,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-800",
+          "x": 166,
+          "y": 97,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-104",
+          "x": 166,
+          "y": 140,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        },
+        {
+          "id": "H10-141",
+          "x": 166,
+          "y": 183,
+          "z": 0,
+          "w": 52,
+          "d": 43,
+          "h": 45
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 6400
+    }
+  },
+  {
+    "id": "H11",
+    "kind": "solvable",
+    "reason": "Separated bays keep all four items at floor level.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H11-353",
+          "x": 33,
+          "y": 26,
+          "z": 0,
+          "w": 98,
+          "d": 103,
+          "h": 79
+        },
+        {
+          "id": "H11-975",
+          "x": 145,
+          "y": 19,
+          "z": 0,
+          "w": 153,
+          "d": 55,
+          "h": 81
+        },
+        {
+          "id": "H11-790",
+          "x": 145,
+          "y": 81,
+          "z": 0,
+          "w": 99,
+          "d": 125,
+          "h": 53
+        },
+        {
+          "id": "H11-723",
+          "x": 29,
+          "y": 133,
+          "z": 0,
+          "w": 105,
+          "d": 71,
+          "h": 70
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1743
+    }
+  },
+  {
+    "id": "H12",
+    "kind": "solvable",
+    "reason": "One long load fits beside two others after rotation.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H12-699",
+          "x": 3,
+          "y": 26,
+          "z": 0,
+          "w": 180,
+          "d": 77,
+          "h": 65
+        },
+        {
+          "id": "H12-670",
+          "x": 3,
+          "y": 107,
+          "z": 0,
+          "w": 180,
+          "d": 154,
+          "h": 63
+        },
+        {
+          "id": "H12-860",
+          "x": 185,
+          "y": 25,
+          "z": 0,
+          "w": 96,
+          "d": 233,
+          "h": 68
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 977
+    }
+  },
+  {
+    "id": "H13",
+    "kind": "solvable",
+    "reason": "Only the swapped bearing clears the aperture.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H13-716",
+          "x": 13,
+          "y": 4,
+          "z": 0,
+          "w": 211,
+          "d": 127,
+          "h": 52
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 325
+    }
+  },
+  {
+    "id": "H14",
+    "kind": "solvable",
+    "reason": "An inset pinwheel leaves gaps between edges.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H14-895",
+          "x": 18,
+          "y": 16,
+          "z": 0,
+          "w": 237,
+          "d": 78,
+          "h": 55
+        },
+        {
+          "id": "H14-155",
+          "x": 258,
+          "y": 16,
+          "z": 0,
+          "w": 75,
+          "d": 178,
+          "h": 55
+        },
+        {
+          "id": "H14-515",
+          "x": 96,
+          "y": 198,
+          "z": 0,
+          "w": 237,
+          "d": 78,
+          "h": 55
+        },
+        {
+          "id": "H14-466",
+          "x": 18,
+          "y": 98,
+          "z": 0,
+          "w": 75,
+          "d": 178,
+          "h": 55
+        },
+        {
+          "id": "H14-235",
+          "x": 96,
+          "y": 98,
+          "z": 0,
+          "w": 159,
+          "d": 96,
+          "h": 55
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1367
+    }
+  },
+  {
+    "id": "H15",
+    "kind": "solvable",
+    "reason": "A full slab supports two exposed parcels.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H15-383",
+          "x": 11,
+          "y": 17,
+          "z": 0,
+          "w": 232,
+          "d": 163,
+          "h": 51
+        },
+        {
+          "id": "H15-427",
+          "x": 11,
+          "y": 17,
+          "z": 51,
+          "w": 90,
+          "d": 163,
+          "h": 46
+        },
+        {
+          "id": "H15-717",
+          "x": 101,
+          "y": 17,
+          "z": 51,
+          "w": 142,
+          "d": 163,
+          "h": 46
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 479
+    }
+  },
+  {
+    "id": "H16",
+    "kind": "solvable",
+    "reason": "Two level slabs jointly support both upper pieces across the seam.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H16-392",
+          "x": 10,
+          "y": 11,
+          "z": 0,
+          "w": 97,
+          "d": 209,
+          "h": 45
+        },
+        {
+          "id": "H16-621",
+          "x": 107,
+          "y": 11,
+          "z": 0,
+          "w": 179,
+          "d": 209,
+          "h": 45
+        },
+        {
+          "id": "H16-766",
+          "x": 10,
+          "y": 11,
+          "z": 45,
+          "w": 276,
+          "d": 91,
+          "h": 46
+        },
+        {
+          "id": "H16-739",
+          "x": 10,
+          "y": 102,
+          "z": 45,
+          "w": 276,
+          "d": 118,
+          "h": 46
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 923
+    }
+  },
+  {
+    "id": "H17",
+    "kind": "solvable",
+    "reason": "Three full footprints put the protected first-use load on top.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H17-558",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 195,
+          "d": 117,
+          "h": 60
+        },
+        {
+          "id": "H17-385",
+          "x": 0,
+          "y": 0,
+          "z": 60,
+          "w": 195,
+          "d": 117,
+          "h": 41
+        },
+        {
+          "id": "H17-736",
+          "x": 0,
+          "y": 0,
+          "z": 101,
+          "w": 195,
+          "d": 117,
+          "h": 73
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1033
+    }
+  },
+  {
+    "id": "H18",
+    "kind": "solvable",
+    "reason": "Two independent stacks have different base heights.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H18-109",
+          "x": 18,
+          "y": 4,
+          "z": 0,
+          "w": 179,
+          "d": 230,
+          "h": 49
+        },
+        {
+          "id": "H18-368",
+          "x": 197,
+          "y": 4,
+          "z": 0,
+          "w": 130,
+          "d": 230,
+          "h": 68
+        },
+        {
+          "id": "H18-645",
+          "x": 18,
+          "y": 4,
+          "z": 49,
+          "w": 179,
+          "d": 116,
+          "h": 80
+        },
+        {
+          "id": "H18-943",
+          "x": 18,
+          "y": 120,
+          "z": 49,
+          "w": 179,
+          "d": 114,
+          "h": 74
+        },
+        {
+          "id": "H18-691",
+          "x": 197,
+          "y": 4,
+          "z": 68,
+          "w": 130,
+          "d": 230,
+          "h": 61
+        }
+      ],
+      "left": [],
+      "nested": [],
+      "massG": 1123
+    }
+  },
+  {
+    "id": "H19",
+    "kind": "solvable",
+    "reason": "The exposed host contains a protected child beside a second child along x.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H19-233",
+          "x": 7,
+          "y": 7,
+          "z": 0,
+          "w": 149,
+          "d": 193,
+          "h": 65
+        },
+        {
+          "id": "H19-896",
+          "x": 156,
+          "y": 7,
+          "z": 0,
+          "w": 113,
+          "d": 193,
+          "h": 120
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "H19-684",
+          "inside": "H19-233"
+        },
+        {
+          "id": "H19-474",
+          "inside": "H19-233"
+        }
+      ],
+      "massG": 1426
+    }
+  },
+  {
+    "id": "H20",
+    "kind": "solvable",
+    "reason": "A fixed grandchild fits inside two declared protective exteriors, both kept unturned.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H20-579",
+          "x": 3,
+          "y": 14,
+          "z": 0,
+          "w": 218,
+          "d": 202,
+          "h": 96
+        },
+        {
+          "id": "H20-668",
+          "x": 221,
+          "y": 14,
+          "z": 0,
+          "w": 120,
+          "d": 202,
+          "h": 96
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "H20-251",
+          "inside": "H20-579"
+        },
+        {
+          "id": "H20-321",
+          "inside": "H20-251"
+        }
+      ],
+      "massG": 771
+    }
+  },
+  {
+    "id": "H21",
+    "kind": "solvable",
+    "reason": "The upper host stays accessible. Its two children fit along y.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H21-676",
+          "x": 13,
+          "y": 10,
+          "z": 0,
+          "w": 258,
+          "d": 167,
+          "h": 49
+        },
+        {
+          "id": "H21-457",
+          "x": 13,
+          "y": 10,
+          "z": 49,
+          "w": 119,
+          "d": 167,
+          "h": 94
+        },
+        {
+          "id": "H21-575",
+          "x": 132,
+          "y": 10,
+          "z": 49,
+          "w": 139,
+          "d": 167,
+          "h": 88
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "H21-504",
+          "inside": "H21-457"
+        },
+        {
+          "id": "H21-850",
+          "inside": "H21-457"
+        }
+      ],
+      "massG": 2410
+    }
+  },
+  {
+    "id": "H22",
+    "kind": "solvable",
+    "reason": "Two hosts carry separate groups. The first has a vertical pair, the second has a single protected item.",
+    "out": {
+      "status": "candidate",
+      "plan": [
+        {
+          "id": "H22-784",
+          "x": 5,
+          "y": 8,
+          "z": 0,
+          "w": 176,
+          "d": 204,
+          "h": 91
+        },
+        {
+          "id": "H22-513",
+          "x": 181,
+          "y": 8,
+          "z": 0,
+          "w": 173,
+          "d": 204,
+          "h": 91
+        }
+      ],
+      "left": [],
+      "nested": [
+        {
+          "id": "H22-922",
+          "inside": "H22-784"
+        },
+        {
+          "id": "H22-545",
+          "inside": "H22-784"
+        },
+        {
+          "id": "H22-782",
+          "inside": "H22-513"
+        }
+      ],
+      "massG": 1695
+    }
+  },
+  {
+    "id": "H23",
+    "kind": "impossible",
+    "reason": "The fixed 250 mm side exceeds the aperture width by 1 mm."
+  },
+  {
+    "id": "H24",
+    "kind": "impossible",
+    "reason": "A 240 mm edge exceeds either horizontal span."
+  },
+  {
+    "id": "H25",
+    "kind": "impossible",
+    "reason": "The two widths, depths and heights each sum to more than the available span. The boxes must overlap despite spare volume."
+  },
+  {
+    "id": "H26",
+    "kind": "impossible",
+    "reason": "Even the shortest horizontal side exceeds half of either span. Rotation cannot separate the full-height boxes."
+  },
+  {
+    "id": "H27",
+    "kind": "impossible",
+    "reason": "Both occupy the full aperture. Neither may have a load overhead."
+  },
+  {
+    "id": "H28",
+    "kind": "impossible",
+    "reason": "The four large blocks exhaust the entire usable prism. The additional cube cannot fit."
+  },
+  {
+    "id": "H29",
+    "kind": "impossible",
+    "reason": "The combined mass including the child exceeds the limit by one gram."
+  },
+  {
+    "id": "H30",
+    "kind": "impossible",
+    "reason": "The fixed grandchild locks the host. Its 202 mm depth then exceeds 172 mm."
+  },
+  {
+    "id": "H31",
+    "kind": "impossible",
+    "reason": "All three full-depth, full-height blocks require distinct x intervals totalling 298 mm."
+  },
+  {
+    "id": "H32",
+    "kind": "impossible",
+    "reason": "Each fixed width exceeds half the aperture. All four x intervals meet the centre line. Their depths require 356 mm along that line despite spare floor area."
+  }
+]

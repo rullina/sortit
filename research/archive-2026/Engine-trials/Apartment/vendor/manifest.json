@@ -1,0 +1,47 @@
+{
+  "engines": {
+    "THREE": {
+      "version": "0.160.1",
+      "license": "MIT",
+      "origin": "https://registry.npmjs.org/three/0.160.1",
+      "source": "scene/vendor/three.module.min.js at 2155444f6d7597b64202627a297b8b1f1c65eeb1",
+      "changes": "Convert named ES exports to a strict classic script namespace."
+    },
+    "BABYLON": {
+      "version": "9.40.0",
+      "license": "Apache-2.0",
+      "origin": "https://registry.npmjs.org/babylonjs/9.40.0",
+      "source": "11G local Babylon UMD",
+      "changes": "Shadow localStorage within the library to use its own memory fallback. Remove source map directive."
+    }
+  },
+  "inputSha256": {
+    "three/three.module.min.js": "8acd07f8038b419c68744d1a94d24b26e3a203479b59640b08e557864ce928d6",
+    "three/THREE-LICENSE.txt": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4",
+    "babylon/babylon.js": "d252dd1d16e568d1194273179c227341c602e5be3536eb84e118b160d72883a0",
+    "babylon/license.md": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6",
+    "babylon/NOTICE.md": "225463efd81558f120a6e0cdd7f4c1007ed486006d1228c4849fee0c49715823"
+  },
+  "outputs": {
+    "three.js": {
+      "bytes": 669590,
+      "sha256": "dcdb2669e1817c9ad1403f4f286c7c8dc7f5c46ef4e402e509dcde53bc30ecea"
+    },
+    "babylon.js": {
+      "bytes": 9118222,
+      "sha256": "34490f2be28715d5a6a2ae93209ea333c997a5af2852e1f83c449f74305d14d2"
+    },
+    "licenses/THREE-LICENSE.txt": {
+      "bytes": 1102,
+      "sha256": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4"
+    },
+    "licenses/babylon-license.md": {
+      "bytes": 9226,
+      "sha256": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6"
+    },
+    "licenses/babylon-NOTICE.md": {
+      "bytes": 46,
+      "sha256": "225463efd81558f120a6e0cdd7f4c1007ed486006d1228c4849fee0c49715823"
+    }
+  }
+}

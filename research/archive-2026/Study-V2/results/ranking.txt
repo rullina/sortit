@@ -1,0 +1,3 @@
+unknown turns 12 winner 1 index 116.395 max residual 0.00007585002682031217
+personal turns 12 winner 2 index 31.157 max residual 0.00007460828517591445
+Ranked replays and fail-closed checks passed

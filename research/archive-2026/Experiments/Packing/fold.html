@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Fold by measure · Sortit 06L</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#283a42,#11202a 75%);color:#f9efde;font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:24px 28px}
+header,.row,nav,footer,.strip{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{color:#c6d9dd}
+h1,h2,p{margin:0}
+h1{font:500 40px/1.15 Georgia,serif;color:#ffe8bf;letter-spacing:-.6px}
+h2{font-size:19px}
+.kicker{letter-spacing:2px;text-transform:uppercase;font-size:12px;font-weight:750;color:#f5c68b}
+.grid{display:grid;grid-template-columns:1fr 1.04fr;gap:18px;margin:18px 0 12px}
+section{background:#1b3039;border:1px solid #48606b;border-radius:22px;padding:21px}
+section:first-child{background:#f6eedf;color:#223540;border:1px solid #ffeed4}
+button,input,select{font:inherit;color:inherit;border:1px solid #83979b;border-radius:9px;padding:9px;background:transparent;cursor:pointer}
+select{background:#fffaf1}
+button:hover,button[aria-pressed=true]{background:#274955;color:white}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #df7337;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.strip{align-items:stretch;margin:16px 0 10px}
+.strip button{flex:1;font-size:14px;font-weight:600}
+.strip svg{display:block;max-width:100%;height:62px;margin:auto}
+.strip small{font:12px/1.6 ui-monospace,monospace;display:block;white-space:nowrap}
+.source{display:block;font:500 12px/1.4 system-ui,sans-serif}
+p,.caption{font-size:14px}
+fieldset{margin:14px 0 12px;border:1px solid #b7b8aa;border-radius:14px;padding:11px 13px}
+legend{font-weight:700}
+label{display:block;font-size:14px}
+input[type=text]{margin-top:5px;width:100%;background:#fffaf1;cursor:text;font-size:16px}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#274955}
+.primary{background:#205449;color:white;border-color:#205449}
+.actions button{flex:1;font-size:14px}
+#note{min-height:41px}
+#status{font:500 24px Georgia,serif;color:#ffcc88}
+#map{width:100%;height:257px;display:block}
+#manifest{width:100%;border-collapse:collapse;margin-bottom:13px;font-size:14px}
+th,td{text-align:left;padding:6px 3px;border-bottom:1px solid #48606b}
+th{color:#b6d5dc;font-weight:500}
+td:last-child,th:last-child{text-align:right}
+footer{font-size:13px}
+footer p{max-width:750px}
+@media(max-width:1010px){.grid{grid-template-columns:1fr}header,footer{flex-wrap:wrap}}
+</style>
+<main>
+<header><div><div class="kicker">Sortit · Packing study 06L</div><h1>Fold by measure</h1></div>
+<p>Compare the same four items in one bag.<br>Offline synthetic trial · Nothing is saved or marked packed.</p>
+<button id="reset">Reset example</button></header>
+<div class="grid">
+<section>
+<div class="row"><h2>1 &nbsp; Choose a garment</h2><select id="item" aria-label="Garment"><option value="parka">parka · 420 g</option><option value="tee">tee · 175 g</option></select></div>
+<nav class="strip" aria-label="Use a recorded exterior">
+<button id="original">
+<svg viewBox="0 0 120 64" aria-hidden="true"><path fill="#dda15f" stroke="#93663f" stroke-width="2" d="M49 5Q60 16 71 5L87 10L109 42L97 51L84 35V60H36V35L23 51L11 42L33 10Z"/><path stroke="#704d38" stroke-dasharray="3 2" fill="none" d="M60 14V59M36 35V11M84 35V11"/></svg>
+Original<small id="originalSize"></small><span class="source" id="originalSource"></span></button>
+<button id="folded">
+<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#946639" stroke-width="2" fill="#e7a858"><rect x="20" y="37" width="80" height="20" rx="9"/><rect x="20" y="23" width="80" height="18" rx="8"/><rect x="20" y="9" width="80" height="18" rx="8"/></g><path stroke="#8a5434" d="M30 11H89M34 29H86M40 44H92" stroke-dasharray="3 3"/></svg>
+Folded<small id="foldedSize"></small><span class="source" id="foldedSource"></span></button>
+<button id="compressed">
+<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="14" y="27" width="92" height="30" rx="9" fill="#7ebdad" stroke="#29594d" stroke-width="2"/><path fill="#315b55" d="M31 26H40V58H31ZM80 26H89V58H80Z"/><path stroke="#254c44" stroke-width="2" d="M17 41H103" stroke-dasharray="4 3"/></svg>
+Compressed<small id="compressedSize"></small><span class="source" id="compressedSource"></span></button>
+</nav>
+<p>Each shape has its own exterior reading in mm. Sketches have no scale. Entered values are unverified.</p>
+<fieldset>
+<legend>2 &nbsp; Replace a reading · <span id="fieldSource"></span></legend>
+<div class="row">
+<select id="mode" aria-label="Reading to replace"><option value="folded">Folded</option><option value="compressed">Compressed</option></select>
+<button id="sample">Load synthetic reading</button>
+</div>
+<div class="row">
+<label>Width<input id="w" type="text" inputmode="numeric"></label>
+<label>Depth<input id="d" type="text" inputmode="numeric"></label>
+<label>Height<input id="h" type="text" inputmode="numeric"></label>
+</div>
+<label style="margin:10px 0"><input id="confirm" type="checkbox"> I measured this exterior, including any wrap, in this state.</label>
+<div class="row actions">
+<button id="apply" class="primary">Use reading</button>
+<button id="clear">Clear reading</button>
+<button id="unknown">Plan as unknown</button>
+</div>
+</fieldset>
+<p id="note" role="status"></p>
+</section>
+<section>
+<div class="row"><h2>3 &nbsp; Check the plan</h2><span role="status" id="status"></span></div>
+<p style="margin-top:9px">Inside 440 × 320 × 110 mm · Opening 420 × 300 mm</p>
+<svg id="map" viewBox="0 0 500 368" role="img" aria-label="Top view of the proposed placements. Dashed outline shows the centered opening. See table for all items."></svg>
+<table id="manifest"><thead><tr><th>Item</th><th>Exterior · mm</th><th>Suggestion</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="reason"></p>
+</section>
+</div>
+<footer><p>Only geometry is checked. No estimate of pressure, rebound, closure or protection. The lens is already inside its measured case. The case and contents cannot be reshaped.</p>
+<div>Shelf 5000992 · Core 254fa3a<br>50 ms limit · Seed 7 · Trial 09</div></footer>
+<noscript>This offline experiment needs local JavaScript enabled.</noscript>
+</main>
+<script>
+'use strict'
+const modules = new Map([['node:perf_hooks',{performance}]])
+function load(name,init) {
+  const module = {}
+  init(module,key => modules.get(key))
+  modules.set(name,module.exports)
+}
+load('./core.cjs', function(module, require){
+'use strict'
+// Synthetic, single-compartment trial. A candidate never records a physical move.
+const { performance } = require('node:perf_hooks')
+const int = Number.isSafeInteger
+const positive = n => int(n) && n > 0
+const dimensions = (v,n) => Array.isArray(v) && v.length === n && Array.from(v).every(positive)
+const identity = id => typeof id === 'string' && id.trim().length > 0
+const flags = ['turn','fragile','first','soft','protected']
+const volume = ([w,d,h]) => BigInt(w)*BigInt(d)*BigInt(h)
+
+function issue(item) {
+  if (!dimensions(item.sizeMm,3)) return 'size'
+  if (!positive(item.massG)) return 'mass'
+  if (flags.some(k => k in item && typeof item[k] !== 'boolean')) return 'flag'
+  if (item.fragile && !item.protected) return 'protection'
+  if ('inside' in item && !identity(item.inside)) return 'host'
+}
+
+// Hosts were measured with contents already inside. No new nesting or guessed capacity.
+// Visit children before parents. A bad child blocks the entire group. Cycles have no root.
+function normalize(items) {
+  const nodes = items.map(item => ({
+    id:item.id, inside:item.inside, reason:issue(item), count:0, occupied:0n,
+    box:{id:item.id, sizeMm:dimensions(item.sizeMm,3) ? [...item.sizeMm] : null,
+      massG:item.massG, ...Object.fromEntries(flags.map(k => [k,item[k] === true]))}
+  }))
+  const byId = new Map(nodes.map(n => [n.id,n]))
+  for (const n of nodes) {
+    if (n.inside === undefined) continue
+    n.parent = byId.get(n.inside)
+    if (!n.parent) n.reason ||= 'host'
+    else if (++n.parent.count === 2) n.parent.row = [0n,0n,0n]
+  }
+  const queue = nodes.filter(n => !n.count)
+  for (const n of queue) {
+    const p = n.parent
+    if (n.box.fragile && !n.box.protected) n.reason ||= 'protection'
+    // A shared axis gives a constructive aligned row. Other arrangements remain unknown.
+    if (!n.reason && n.row && !n.row.some((sum,i) => sum <= BigInt(n.box.sizeMm[i])))
+      n.reason = 'no aligned row witness'
+    if (!p) continue
+    if (!n.reason && !p.reason) {
+      const [w,d,h] = n.box.sizeMm, [W,D,H] = p.box.sizeMm
+      p.occupied += volume(n.box.sizeMm)
+      // Only a sole child may need a local swap. Siblings must fit as declared.
+      const canSwap = !p.row && n.box.turn && w <= D && d <= W
+      if (h > H || !((w <= W && d <= D) || canSwap))
+        n.reason = 'child bounds'
+      else if (p.occupied > volume(p.box.sizeMm)) p.reason = 'contents volume'
+      else if (p.row) for (let i = 0; i < 3; i++) p.row[i] += BigInt(n.box.sizeMm[i])
+    }
+    if (n.reason) p.reason ||= 'unresolved contents'
+    else if (!p.reason) {
+      p.box.massG += n.box.massG
+      if (!positive(p.box.massG)) p.reason = 'mass'
+      p.box.fragile ||= n.box.fragile
+      p.box.first ||= n.box.first
+      // A fixed descendant locks every ancestor, including containment bounds above it.
+      p.box.turn &&= n.box.turn
+    }
+    if (!--p.count) queue.push(p)
+  }
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const n = queue[i]
+    n.root = n.parent ? n.parent.root : n
+  }
+  for (const n of nodes) {
+    if (!n.root) n.reason ||= 'cycle'
+    else n.reason ||= n.root.reason
+  }
+  return nodes
+}
+
+function constraints(inner,opening,limitG,items) {
+  const [W,D,H] = inner, [a,b] = opening
+  const x0 = Math.ceil((W-a)/2), y0 = Math.ceil((D-b)/2)
+  const x1 = W-x0, y1 = D-y0
+  const byId = new Map(items.map(i => [i.id,i]))
+  function orientations(item) {
+    const [w,d,h] = item.sizeMm
+    const shapes = [[w,d,h]]
+    if (item.turn && w !== d) shapes.push([d,w,h])
+    return shapes.filter(([u,v]) => u <= x1-x0 && v <= y1-y0 && h <= H)
+  }
+  const shapes = new Map(items.map(i => [i.id,orientations(i)]))
+
+  // Fast extension of a legal prefix. Final replay starts over with an empty prefix.
+  function canPlace(plan,p) {
+    if (!p || !byId.has(p.id) || !Array.isArray(plan)) return false
+    const {id,x,y,z,w,d,h} = p
+    if (!int(x) || !int(y) || !int(z) || x < x0 || y < y0 || z < 0 ||
+        !shapes.get(id).some(([u,v,t]) => w === u && d === v && h === t) ||
+        x > x1-w || y > y1-d || z > H-h) return false
+    let free = limitG - byId.get(id).massG
+    if (free < 0) return false
+    const wide = !int(w*d)
+    let needed = wide ? BigInt(w)*BigInt(d) : w*d
+    for (const q of plan) {
+      const base = byId.get(q.id)
+      if (!base || q.id === id || (free -= base.massG) < 0) return false
+      const dx = Math.min(x+w,q.x+q.w)-Math.max(x,q.x)
+      if (dx <= 0) continue
+      const dy = Math.min(y+d,q.y+q.d)-Math.max(y,q.y)
+      if (dy <= 0) continue
+      // A straight descent cannot pass a prior box, even to reach an empty gap.
+      if (base.first || base.fragile || q.z+q.h > z) return false
+      // Tops at this height are disjoint by induction on the validated prefix.
+      if (q.z+q.h === z) needed -= wide ? BigInt(dx)*BigInt(dy) : dx*dy
+    }
+    return !z || !needed
+  }
+  return {canPlace,orientations}
+}
+
+function run(input,{ms=50,seed=7}={},search) {
+  const start = performance.now()
+  const expired = () => performance.now()-start >= ms
+  const rows = Array.isArray(input?.items) ? Array.from(input.items) : []
+  const ids = rows.map(i => i?.id ?? null)
+  const reject = (status,reason) => ({status,plan:[],nested:[],massG:0,left:ids.map(id => ({id,reason}))})
+  if (!Array.isArray(input?.items) || !ids.every(identity) || new Set(ids).size !== ids.length)
+    return reject('invalid','identity or manifest')
+  if (!Number.isFinite(ms) || ms < 0 || !int(seed)) return reject('invalid','options')
+  if (expired()) return reject('timeout','timeout')
+  if (!rows.length || !dimensions(input.innerMm,3) || !dimensions(input.openingMm,2) ||
+      input.openingMm.some((a,i) => a > input.innerMm[i]) || !positive(input.limitG))
+    return reject('unresolved','manifest or compartment')
+  const innerMm = Object.freeze([...input.innerMm]), openingMm = Object.freeze([...input.openingMm])
+  const limitG = input.limitG
+  const nodes = normalize(rows)
+  const items = nodes.filter(n => !n.reason && !n.parent).map(n => {
+    Object.freeze(n.box.sizeMm)
+    return Object.freeze(n.box)
+  })
+  const {canPlace,orientations} = constraints(innerMm,openingMm,limitG,items)
+  const plan = [], placed = new Set()
+  try {
+    const result = items.length && !expired()
+      ? search({items:items.slice(),innerMm,openingMm,limitG,expired,orientations,canPlace,seed}) : []
+    if (!Array.isArray(result) || result.length > items.length) return reject('invalid','plan')
+    for (let i = 0; i < result.length; i++) {
+      const {id,x,y,z,w,d,h} = result[i]
+      const p = {id,x,y,z,w,d,h}
+      if (!canPlace(plan,p)) return reject('invalid','placement')
+      plan.push(p)
+      placed.add(id)
+    }
+  } catch {
+    return reject('invalid','search or placement error')
+  }
+  const nested = [], left = []
+  let massG = 0
+  for (const n of nodes) {
+    if (n.reason) left.push({id:n.id,reason:n.reason})
+    else if (placed.has(n.id)) massG += n.box.massG
+    else if (placed.has(n.root.id)) nested.push({id:n.id,inside:n.inside})
+    else {
+      const root = n.root.box
+      const reason = !orientations(root).length ? 'aperture or height' :
+        root.massG > limitG ? 'load limit' : 'unplaced'
+      left.push({id:n.id,reason})
+    }
+  }
+  const status = expired() ? 'timeout' : nodes.some(n => n.reason) ? 'unresolved' :
+    left.length ? 'partial' : 'candidate'
+  return {status,plan,left,nested,massG}
+}
+module.exports = {run}
+
+})
+load('./solver.cjs', function(module, require){
+'use strict'
+const {performance} = require('node:perf_hooks')
+const {run} = require('./core.cjs')
+
+function solve(input,{ms=50,seed=7}={}) {
+  // Reserve half the budget for the core's independent replay of the legal prefix.
+  const stop = performance.now() + (Number.isFinite(ms) ? ms/2 : 0)
+  return run(input,{ms,seed},({items,innerMm,openingMm,expired,orientations,canPlace}) => {
+    const x0 = Math.ceil((innerMm[0]-openingMm[0])/2)
+    const y0 = Math.ceil((innerMm[1]-openingMm[1])/2)
+    const plan = []
+    let x = x0, y = y0, z = 0, rowEnd = y0, top = 0
+    const done = () => expired() || performance.now() >= stop
+    nextItem: for (const item of items) {
+      if (done()) break
+      const shapes = orientations(item)
+      // Advance only on acceptance. A skipped box must not consume a row or layer.
+      const starts = [[x,y,z]]
+      if (x > x0) starts.push([x0,rowEnd,z])
+      if (top > z) starts.push([x0,y0,top])
+      for (const [u,v,t] of starts) {
+        for (const [w,d,h] of shapes) {
+          if (done()) return plan
+          const p = {id:item.id,x:u,y:v,z:t,w,d,h}
+          if (!canPlace(plan,p)) continue
+          plan.push(p)
+          rowEnd = t > z ? v+d : Math.max(rowEnd,v+d)
+          top = Math.max(top,t+h)
+          x = u+w
+          y = v
+          z = t
+          continue nextItem
+        }
+      }
+    }
+    return plan
+  })
+}
+module.exports = {solve}
+
+})
+load('./garments.cjs', function(module, require){
+'use strict'
+const {solve} = require('./solver.cjs')
+const forms = ['folded','compressed']
+const measured = v => Array.isArray(v) && v.length === 3 &&
+  Array.from(v).every(n => Number.isSafeInteger(n) && n > 0 && n <= 2000)
+
+// Each supplied size describes the entire exterior as presented for loading.
+// Synthetic measurements include the same wrapping and mass in all three states.
+function example() {
+  return {
+    id:'day-bag',innerMm:[440,320,110],openingMm:[420,300],limitG:1800,
+    items:[
+      {id:'parka',sizeMm:[500,290,95],massG:420,soft:true,garment:true,first:true},
+      {id:'tee',sizeMm:[170,140,35],massG:175,soft:true,garment:true,first:true},
+      {id:'case',sizeMm:[120,105,100],massG:225,protected:true,fragile:true},
+      {id:'lens',sizeMm:[90,85,90],massG:650,protected:true,fragile:true,inside:'case'}
+    ]
+  }
+}
+const samples = {
+  parka:{folded:[235,180,111],compressed:[240,180,86]},
+  tee:{folded:[145,110,48],compressed:[150,110,30]}
+}
+
+function book(input,{synthetic=false}={}) {
+  const source = structuredClone(input)
+  const records = new Map()
+  const hosts = new Set(source.items.map(i => i.inside))
+  for (const item of source.items) {
+    if (typeof item.id !== 'string' || !item.id.trim() || records.has(item.id))
+      throw Error('Use unique item IDs')
+    // Do not reshape a group or a soft protective case. Let the core keep any
+    // missing protection or invalid flags unresolved, including nested contents.
+    const editable = item.garment === true && item.soft === true &&
+      !item.fragile && !item.protected && !('inside' in item) && !hosts.has(item.id)
+    const original = editable ? measured(item.sizeMm) : Array.isArray(item.sizeMm)
+    records.set(item.id,{editable,original:item.sizeMm ?? null,folded:null,compressed:null,
+      origin:{original:original ? (synthetic ? 'synthetic' : 'provided') : null,folded:null,compressed:null},
+      active:editable && !measured(item.sizeMm) ? 'unknown' : 'original'})
+  }
+  function entry(id) {
+    if (!records.has(id)) throw Error('Unknown ID')
+    return records.get(id)
+  }
+  function edit(id) {
+    const r = entry(id)
+    if (!r.editable) throw Error('Only independent ordinary clothing can change')
+    return r
+  }
+  function select(id,form) {
+    const r = edit(id)
+    if (form !== 'unknown' && form !== 'original' && !forms.includes(form))
+      throw Error('Unknown form')
+    r.active = measured(r[form]) ? form : 'unknown'
+    return r.active
+  }
+  function record(id,form,sizeMm,confirmed,origin='entered') {
+    const r = edit(id)
+    if (!forms.includes(form)) throw Error('Only folded or compressed readings can change')
+    if (origin !== 'entered' && origin !== 'synthetic') throw Error('Unknown reading source')
+    // Clearing, incomplete edits and missing confirmation retire the previous
+    // reading immediately. Never silently fall back to the original.
+    r[form] = confirmed === true && measured(sizeMm) ? [...sizeMm] : null
+    r.origin[form] = r[form] ? origin : null
+    return select(id,form)
+  }
+  function project() {
+    const copy = structuredClone(source)
+    for (const i of copy.items) {
+      const r = entry(i.id)
+      if (r.editable) i.sizeMm = r.active === 'unknown' ? null : [...r[r.active]]
+    }
+    return copy
+  }
+  function preview(ms=50) {
+    const load = project()
+    const start = performance.now()
+    const result = solve(load,{ms,seed:7})
+    const elapsed = performance.now()-start
+    if (result.status !== 'invalid' && elapsed >= ms) result.status = 'timeout'
+    return {load,result,elapsed}
+  }
+  return {read:id => structuredClone(entry(id)),select,record,project,preview}
+}
+module.exports = {book,example,samples}
+
+})
+const {book,example,samples} = modules.get('./garments.cjs')
+const el = id => document.getElementById(id)
+const forms = ['original','folded','compressed']
+const axes = ['w','d','h']
+const fmt = v => v ? v.join(' × ') : 'Unknown'
+const originLabel = origin => ({synthetic:'Synthetic',entered:'Entered · unverified',provided:'Supplied · unverified'})[origin] ?? 'No reading'
+const colors = {parka:'#edbc79',tee:'#83cab8',case:'#b8c0ef'}
+const item = () => el('item').value
+const mode = () => el('mode').value
+let trial
+function draw(result) {
+  let map = '<rect x="30" y="18" width="440" height="320" rx="11" stroke="#c2dad9" stroke-width="2" fill="#13262e"/>'
+  map += '<g transform="translate(30 18)">'
+  for (const [i,p] of result.plan.entries()) {
+    map += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.d}" fill="${colors[p.id]}" stroke="#13262e" stroke-width="2"/>`
+    if (p.w >= 89 && p.d >= 35)
+      map += `<text x="${p.x+p.w/2}" y="${p.y+p.d/2+6}" text-anchor="middle" fill="#14262d" font-size="18" font-weight="700">${i+1} · ${p.id}</text>`
+  }
+  el('map').innerHTML = map + '</g><rect x="40" y="28" width="420" height="300" fill="none" stroke="#fff6db" stroke-width="2" stroke-dasharray="6 7"/><text x="250" y="361" font-size="17" text-anchor="middle" fill="#c6d9dd">Top view · dashed opening · fixed orientation</text>'
+}
+function render(note) {
+  const current = trial.read(item())
+  el('fieldSource').textContent = originLabel(current.origin[mode()])
+  for (const form of forms) {
+    el(form).setAttribute('aria-pressed',String(current.active === form))
+    el(form+'Size').textContent = fmt(current[form]).replaceAll(' ','')
+    el(form+'Source').textContent = originLabel(current.origin[form])
+  }
+  el('note').textContent = note
+  const {load,result} = trial.preview()
+  el('status').textContent = ({candidate:'Candidate only',partial:'Partial plan',unresolved:'Unresolved',timeout:'Time limit',invalid:'Invalid'})[result.status]
+  draw(result)
+  el('rows').innerHTML = load.items.map(i => {
+    const index = result.plan.findIndex(p => p.id === i.id)
+    const host = result.nested.find(p => p.id === i.id)
+    const reason = result.left.find(p => p.id === i.id)?.reason
+    const label = index >= 0 ? 'Step '+(index+1) : host ? 'Inside '+host.inside :
+      reason === 'size' ? 'Size unknown' : reason === 'aperture or height' ?
+      (i.sizeMm[2] > load.innerMm[2] ? 'Over height' : 'Outside opening') : reason
+    const reading = trial.read(i.id)
+    const state = i.garment ? ' · '+reading.active : ''
+    const source = originLabel(reading.origin[reading.active])
+    return `<tr><td>${i.id}${state}</td><td>${fmt(i.sizeMm)}<span class="source">${source}</span></td><td>${label}</td></tr>`
+  }).join('')
+  el('reason').textContent = 'Proposed load '+result.massG+' g / '+load.limitG+' g allowed. '+({
+    candidate:'All four IDs accounted for. Exact bounds allow no slack. Check clearance by hand.',
+    partial:'The shelf search left items out. This does not rule out other arrangements.',
+    unresolved:'Check the missing reading. No size was inferred.',
+    timeout:'Search expired. Treat this plan as incomplete.',
+    invalid:'Do not use the plan.'
+  })[result.status]
+}
+function fields() {
+  const reading = trial.read(item())[mode()]
+  axes.forEach((axis,i) => {el(axis).value = reading?.[i] ?? ''})
+  el('confirm').checked = false
+}
+function activate(form) {
+  if (form !== 'original') el('mode').value = form
+  const active = trial.select(item(),form)
+  fields()
+  render(active === 'unknown' ? 'No reading for this state. Load the example or measure all three sides.' :
+    'Using the '+active+' exterior for '+item()+'. Editing any side clears that reading until you confirm all three.')
+}
+function sample() {
+  trial.record(item(),mode(),samples[item()][mode()],true,'synthetic')
+  fields()
+  render('Using the synthetic '+mode()+' reading for '+item()+'. No compression ratio was used.')
+}
+function reset() {
+  trial = book(example(),{synthetic:true})
+  for (const id of ['parka','tee']) {
+    for (const form of ['folded','compressed']) trial.record(id,form,samples[id][form],true,'synthetic')
+    trial.select(id,'original')
+  }
+  el('item').value = 'parka'
+  el('mode').value = 'folded'
+  trial.select('parka','folded')
+  fields()
+  render('The folded parka exceeds the bag height by 1 mm. Try Compressed to use a separate synthetic exterior reading.')
+}
+for (const form of forms) el(form).onclick = () => activate(form)
+el('item').onchange = () => {
+  const active = trial.read(item()).active
+  el('mode').value = active === 'compressed' ? active : 'folded'
+  fields()
+  render('Review '+item()+'. Other items keep their selected states.')
+}
+el('mode').onchange = () => activate(mode())
+el('sample').onclick = sample
+for (const axis of axes) el(axis).oninput = () => {
+  trial.record(item(),mode(),null,false)
+  el('confirm').checked = false
+  render('Reading cleared. Enter three whole numbers from 1 to 2000 mm and confirm the measured exterior.')
+}
+el('apply').onclick = () => {
+  const size = axes.map(axis => /^\d{1,4}$/.test(el(axis).value) ? Number(el(axis).value) : null)
+  // Input events retire the old source. Reapplying untouched example fields
+  // must not turn them into a user-entered measurement.
+  const prior = trial.read(item())
+  const source = prior.origin[mode()] === 'synthetic' && size.every((v,i) => prior[mode()][i] === v)
+    ? 'synthetic' : 'entered'
+  const active = trial.record(item(),mode(),size,el('confirm').checked,source)
+  el('confirm').checked = false
+  render(active === 'unknown' ? 'Reading cleared. Confirm all three measured sides, each 1 to 2000 whole mm.' :
+    originLabel(source)+' '+active+' exterior for '+item()+'. Switch to Original to restore the starting shape.')
+}
+el('clear').onclick = () => {
+  trial.record(item(),mode(),null,false)
+  fields()
+  render('Cleared the '+mode()+' reading for '+item()+'. The active size is unknown.')
+}
+el('unknown').onclick = () => {
+  trial.select(item(),'unknown')
+  fields()
+  render('No size used for '+item()+'. Choose a recorded exterior above to restore it.')
+}
+el('reset').onclick = reset
+reset()
+</script>
+</html>

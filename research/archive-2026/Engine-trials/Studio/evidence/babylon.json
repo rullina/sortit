@@ -1,0 +1,1723 @@
+{
+  "id": "babylon",
+  "blocked": false,
+  "events": [
+    {
+      "key": "initial",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "room-1366",
+      "viewport": [
+        1366,
+        768
+      ],
+      "buffer": [
+        960,
+        600
+      ],
+      "clipped": []
+    },
+    {
+      "before": {
+        "engine": "babylon",
+        "mode": "ready",
+        "view": "room",
+        "frame": {
+          "eye": [
+            1.58,
+            2.15,
+            3.72
+          ],
+          "target": [
+            0,
+            0.9,
+            0.04
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 4,
+          "place": "front",
+          "leg": "out",
+          "missing": [],
+          "packed": true,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": false,
+        "info": {
+          "version": "9.40.0",
+          "pick": "createPickingRay + multiPickWithRay triangles",
+          "shadowMap": 1024,
+          "filter": 6,
+          "pcf": true,
+          "spotCd": 5,
+          "hemispheric": 0.86,
+          "directional": 1.65,
+          "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+        },
+        "epoch": 1
+      },
+      "mid": {
+        "engine": "babylon",
+        "mode": "ready",
+        "view": "s03",
+        "frame": {
+          "eye": [
+            1.5786300875000001,
+            2.14935848,
+            3.7181756775000006
+          ],
+          "target": [
+            -0.0005212349999999551,
+            0.90010892475,
+            0.03993985750000001
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 1,
+          "place": "s03",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "9.40.0",
+          "pick": "createPickingRay + multiPickWithRay triangles",
+          "shadowMap": 1024,
+          "filter": 6,
+          "pcf": true,
+          "spotCd": 5,
+          "hemispheric": 0.86,
+          "directional": 1.65,
+          "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+        },
+        "epoch": 1
+      },
+      "after": {
+        "engine": "babylon",
+        "mode": "ready",
+        "view": "cab",
+        "frame": {
+          "eye": [
+            1.5786300875000001,
+            2.14935848,
+            3.7181756775000006
+          ],
+          "target": [
+            -0.0005212349999999551,
+            0.90010892475,
+            0.03993985750000001
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 2,
+          "place": "cab",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "9.40.0",
+          "pick": "createPickingRay + multiPickWithRay triangles",
+          "shadowMap": 1024,
+          "filter": 6,
+          "pcf": true,
+          "spotCd": 5,
+          "hemispheric": 0.86,
+          "directional": 1.65,
+          "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+        },
+        "epoch": 1
+      }
+    },
+    {
+      "key": "coarse",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs1",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shelf",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3244828017864,
+        361.02376774399477
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shelf pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shifted",
+      "expected": [
+        513.3245058078987,
+        361.02378287774906
+      ],
+      "actual": [
+        513.3245338468021,
+        361.023741050416
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shifted pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.26999999999999996,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.5800000000000001,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0.2,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "cancelled",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3244828017864,
+        361.02376774399477
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "cancelled pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs2",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs3",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 3,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs4",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "through window",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058445193177,
+        373.7284212289412
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "through window pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "empty pocket",
+      "expected": [
+        567.8932385749354,
+        356.61919611585046
+      ],
+      "actual": [
+        567.8931702369175,
+        356.6189886081443
+      ],
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "front"
+    },
+    {
+      "key": "empty pocket pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "front",
+      "keys": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "opaque rear",
+      "expected": [
+        480,
+        361.1420778227279
+      ],
+      "actual": [
+        479.99996782436193,
+        361.1420359394087
+      ],
+      "hits": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "id": "bag"
+    },
+    {
+      "key": "opaque rear pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "rear",
+      "frame": {
+        "eye": [
+          0.44,
+          0.906,
+          -0.43299999999999994
+        ],
+        "target": [
+          0.44,
+          0.906,
+          0.032
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "bag",
+      "keys": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs5",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "resize",
+      "expected": [
+        361.5119797440224,
+        325.57416727167424
+      ],
+      "actual": [
+        361.5120258760715,
+        325.5741643685397
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "resize pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.5012,
+          0.9853999999999999,
+          0.8193999999999999
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 720,
+        "height": 540,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "front-band",
+        "front-base",
+        "lining",
+        "body",
+        "pad",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "fresh canvas",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "front-band",
+        "front-base",
+        "lining",
+        "body",
+        "pad",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "recreated",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058445193177,
+        373.7284212289412
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "recreated pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "obs6",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 6,
+        "place": "front",
+        "leg": "back",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "reload before import",
+      "engine": "babylon",
+      "mode": "loading",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return during import",
+      "engine": "babylon",
+      "mode": "loading",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return after import",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "delayed",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058445193177,
+        373.7284212289412
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "delayed pointer",
+      "engine": "babylon",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "9.40.0",
+        "pick": "createPickingRay + multiPickWithRay triangles",
+        "shadowMap": 1024,
+        "filter": 6,
+        "pcf": true,
+        "spotCd": 5,
+        "hemispheric": 0.86,
+        "directional": 1.65,
+        "note": "PBR, equal sky and ground, glTF spot falloff. Host recreates canvas. Storage probe disabled in module scope."
+      },
+      "epoch": 1
+    }
+  ],
+  "faults": [],
+  "warnings": [],
+  "external": [],
+  "routes": [
+    [
+      "?engine=babylon",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "babylon/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/babylon/babylon.js",
+      200
+    ],
+    [
+      "?engine=babylon",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "babylon/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/babylon/babylon.js",
+      200
+    ]
+  ],
+  "requests": [
+    "?engine=babylon",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "manrope.woff2",
+    "trip.json",
+    "babylon/adapter.mjs",
+    "vendor/babylon/babylon.js",
+    "?engine=babylon",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "trip.json",
+    "manrope.woff2",
+    "babylon/adapter.mjs",
+    "vendor/babylon/babylon.js"
+  ],
+  "checks": [
+    [
+      "correct startup",
+      true
+    ],
+    [
+      "drawing buffer",
+      true
+    ],
+    [
+      "one engine pin",
+      true
+    ],
+    [
+      "compact viewport and controls",
+      true
+    ],
+    [
+      "compact native buffer",
+      true
+    ],
+    [
+      "interrupt continuity",
+      true
+    ],
+    [
+      "cabinet only",
+      true
+    ],
+    [
+      "shelf projection",
+      true
+    ],
+    [
+      "shelf ray",
+      true
+    ],
+    [
+      "shelf pointer",
+      true
+    ],
+    [
+      "preview offset",
+      true
+    ],
+    [
+      "shifted projection",
+      true
+    ],
+    [
+      "shifted ray",
+      true
+    ],
+    [
+      "shifted pointer",
+      true
+    ],
+    [
+      "cancel",
+      true
+    ],
+    [
+      "cancelled projection",
+      true
+    ],
+    [
+      "cancelled ray",
+      true
+    ],
+    [
+      "cancelled pointer",
+      true
+    ],
+    [
+      "stand alone",
+      true
+    ],
+    [
+      "outbound checked",
+      true
+    ],
+    [
+      "through window projection",
+      true
+    ],
+    [
+      "through window ray",
+      true
+    ],
+    [
+      "through window pointer",
+      true
+    ],
+    [
+      "transparent first",
+      true
+    ],
+    [
+      "empty pocket projection",
+      true
+    ],
+    [
+      "empty pocket ray",
+      true
+    ],
+    [
+      "empty pocket pointer",
+      true
+    ],
+    [
+      "opaque rear projection",
+      true
+    ],
+    [
+      "opaque rear ray",
+      true
+    ],
+    [
+      "opaque rear pointer",
+      true
+    ],
+    [
+      "lamp visibly affects scene",
+      true
+    ],
+    [
+      "return reset",
+      true
+    ],
+    [
+      "resize projection",
+      true
+    ],
+    [
+      "resize ray",
+      true
+    ],
+    [
+      "resize pointer",
+      true
+    ],
+    [
+      "forced loss available",
+      true
+    ],
+    [
+      "readable fallback",
+      true
+    ],
+    [
+      "same pending state",
+      true
+    ],
+    [
+      "recreated projection",
+      true
+    ],
+    [
+      "recreated ray",
+      true
+    ],
+    [
+      "recreated pointer",
+      true
+    ],
+    [
+      "return complete",
+      true
+    ],
+    [
+      "no writes before reload",
+      true
+    ],
+    [
+      "reload fixture defaults",
+      true
+    ],
+    [
+      "pending while loading",
+      true
+    ],
+    [
+      "startup keeps changed observation",
+      true
+    ],
+    [
+      "delayed projection",
+      true
+    ],
+    [
+      "delayed ray",
+      true
+    ],
+    [
+      "delayed pointer",
+      true
+    ],
+    [
+      "picking keeps pending",
+      true
+    ],
+    [
+      "no writes",
+      true
+    ],
+    [
+      "local clean load",
+      true
+    ]
+  ],
+  "images": {
+    "room": "e5c476532624b883b27363acc0d5dd5044e12514d00f6fcb6f19942a3b4fd7de",
+    "room-1366": "510fcaaf6b0f7ccb9ffd420461304e46ca5c23e9094c01234f32e06a51111c0c",
+    "cabinet": "fe9b527fcbaac3e32b9898e564c476f125e7b4bb7f5b1e8ab3d18ee637e55bf1",
+    "shelf": "ed59ae1432a4f43481b55d712299e4bfae403797e9f2a128238fab99f12d2544",
+    "draft": "96b3930088d26ad4c87627fe0f7ebb64d31b7086a26cd114b0fb2c53859aaaeb",
+    "pocket": "f7ada8b86a3128ff1b7f41a7a07bc3b3004feecd0e58fef1b3b6645133e00607",
+    "rear": "827d8364e3f41d3ee7d070223792c62ce77348c6d8f2963f17749e46a4ba7d19",
+    "lamp-on": "db87df52ee09f0b279543c9a8dda27987b269bdd0b380f4926a026442f5c0bcf",
+    "lamp-off": "cbbf57b552bfc581e48c8cf56022c32e5bddaa98ff94e015e86bd5ba6215e45a",
+    "resized": "9c93986ec03f9f5571e2146562e9d59984ec464aee54489fcc94fd44e7fec3e5",
+    "loss": "a016f7f763393abdeaf179a2b6898619659d45abfc157f467d48ba0737fd278c",
+    "recreated": "4eb7709f7ffb9c310c4f2e6c8bdb891811590ded42357551af9a6de11f818882"
+  },
+  "gl": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "attributes": {
+      "alpha": false,
+      "antialias": true,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "default",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "size": [
+      960,
+      600
+    ],
+    "error": 0
+  },
+  "assets": [
+    {
+      "file": "babylon/babylon.js",
+      "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js",
+      "bytes": 9118086,
+      "sha256": "0lLdHRblaNEZQnMXnCJzQcYC5b41NuuE4RixYNcog6A=",
+      "origin": "jsDelivr"
+    }
+  ],
+  "light": {
+    "changed": 77164,
+    "delta": 4328846,
+    "width": 970,
+    "height": 607
+  },
+  "beforeReload": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  },
+  "storage": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  }
+}

@@ -1,0 +1,13 @@
+role,revision,subject,B_event,A_down_active,A_down_cm,A_move3_active,A_move3_cm,B_active,B_cm,A_move20_active,A_move20_cm,A_up_active,A_up_cm,callbacks_cm,stub_capture
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,cabinet,none,1,0,1,5,,,1,20,0,20,0 20,
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,cabinet,release at 0,1,0,1,5,0,5,0,5,0,5,0 5,
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,cabinet,move to 40,1,0,1,5,1,40,1,20,0,20,0 20,
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,camera rig,none,1,0,1,5,,,1,20,0,20,5 20,
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,camera rig,release at 0,1,0,1,5,0,5,0,5,0,5,5,
+control,814d21da03540d65eb44ef5daa3eefd5fd6186b4,camera rig,move to 40,1,0,1,5,1,40,1,20,0,20,5 40 20,
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,cabinet,none,1,0,1,5,,,1,20,0,20,0 20,set_A release_A
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,cabinet,release at 0,1,0,1,5,1,5,1,20,0,20,0 20,set_A release_A
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,cabinet,move to 40,1,0,1,5,1,5,1,20,0,20,0 20,set_A release_A
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,camera rig,none,1,0,1,5,,,1,20,0,20,5 20,
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,camera rig,release at 0,1,0,1,5,1,5,1,20,0,20,5 20,
+candidate,6738984a4d16bbbf5c787a33882fb738e4a9221f,camera rig,move to 40,1,0,1,5,1,5,1,20,0,20,5 20,

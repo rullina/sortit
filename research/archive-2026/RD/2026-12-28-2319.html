@@ -1,0 +1,363 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Sortit · Автономный дом</title><style>.paper{display:none}@media print{.paper{display:block}.paper p{margin:9px 0}#sim p{margin:6px 0}#sim h3{margin:12px 0}#sim{font-size:9.4pt}#sim .prices a{padding:7px}}*{box-sizing:border-box}html{scroll-padding-top:86px;--bg:#0a1421;--ink:#e8f1f8;--mint:#70e3cc;--dim:#a7bfd3;--line:#2a4154;--box:#132538;--gold:#ffc181;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",Arial,sans-serif}body{margin:0}a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{color:var(--gold)}header,nav,.label,.bar,.yes,.no{display:flex;align-items:center;justify-content:space-between;gap:12px}header{position:sticky;top:0;background:#0a1421f5;border-bottom:1px solid var(--line);z-index:5;padding:10px max(3%,(100% - 1240px)/2);font-size:14px;white-space:nowrap}nav{overflow:auto;gap:18px;padding:9px 2px}nav a,.logo,.grid a,.prices a,.jump a{text-decoration:none;color:var(--ink)}.logo{font-weight:900;letter-spacing:.07em;font-size:20px}.logo span,h1 span,b,.tag{color:var(--mint)}
+main,footer{width:min(1120px,92%);margin:auto}footer,small{color:var(--dim);font-size:14px;display:block}footer{padding:30px 0}section,article{padding:54px 0;border-bottom:1px solid var(--line)}#intro{background:radial-gradient(ellipse at 76% 26%,#17415170,transparent 56%)}.tag,.label small{font-size:13px;font-weight:700;letter-spacing:.12em}h1,h2,h3{line-height:1.1;text-wrap:balance;letter-spacing:-.035em;margin:22px 0}h1{font-size:clamp(35px,5vw,58px)}section h1{font-size:clamp(36px,6vw,76px)}h2{font-size:clamp(28px,4vw,46px)}article h2{font-size:clamp(25px,3vw,34px);margin-top:46px}h3{font-size:23px;margin-top:32px}.lead{font-size:21px;color:var(--dim);margin:0 0 32px}.grid,.prices,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.prices{grid-template-columns:repeat(4,1fr);margin:15px 0}.grid a,.prices a,.call,blockquote,#result,.map{background:var(--box);border:1px solid var(--line);padding:23px;border-radius:18px}.grid a:hover,.prices a:hover{border-color:var(--mint)}.grid a{font-size:16px;color:var(--dim)}.grid b{font-size:14px}.grid strong,.prices b{display:block;font-size:22px;color:var(--ink);margin:8px 0}.prices b{font-size:26px;color:var(--mint)}.bar{color:var(--gold);padding:18px 0 0;flex-wrap:wrap}.split{grid-template-columns:1fr 1fr;gap:4%;align-items:center}.map{padding:12px;background:radial-gradient(#294356 1px,transparent 1px) 0 0/18px 18px,#101e2e}.map svg{display:block;width:100%}.room{cursor:pointer;fill:#263d54}.room.wet{fill:#196777}.room:hover,.room.on{fill:var(--mint)}text{font:bold 15px "Segoe UI",sans-serif;text-anchor:middle;fill:var(--ink)}.room:hover text,.room.on text{fill:#0a2331}.zones,.jump{display:flex;flex-wrap:wrap;gap:8px}.jump a,select,button{cursor:pointer;border:1px solid #3d566d;background:#112134;padding:11px 15px;color:var(--ink);border-radius:10px;font:600 15px "Segoe UI",sans-serif;max-width:100%}button:hover,.jump a:hover{border-color:var(--mint)}button[aria-pressed=true]{background:var(--mint);color:#071b27}#faults button[aria-pressed=true]{background:var(--gold)}.call,blockquote,#result{margin:18px 0;border-left:3px solid var(--mint)}.call p,#result p,blockquote p{margin:9px 0}.yes,.no,label{padding:13px 0;border-bottom:1px solid var(--line)}.yes span{color:var(--mint)}.no span{color:var(--gold)}label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}input{accent-color:var(--mint);width:20px;height:20px;flex-shrink:0}#tasks{margin-bottom:14px}article p,article li{max-width:90ch}article li{margin:9px 0}article{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:16px;margin:22px 0}td,th{padding:14px 13px;border:1px solid var(--line);vertical-align:top;text-align:left}th{background:#19354a;color:var(--mint)}tr:nth-child(even){background:#101f30}td:first-child{min-width:13%;font-weight:600}code{color:var(--gold);font-size:.92em}blockquote{margin:24px 0}::selection{background:#325d7e;color:white}
+@media screen and (max-width:880px){.grid,.split{grid-template-columns:1fr;gap:15px}.prices{grid-template-columns:1fr 1fr}.map{max-width:500px;width:100%;margin:auto}.label{align-items:start;flex-direction:column}section,article{padding:32px 0}.logo{font-size:14px}header{gap:8px}header button{padding:8px}.yes,.no{flex-wrap:wrap;gap:3px}table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}td{border:0;border-bottom:1px solid var(--line)}td:before{content:attr(data-title);display:block;color:var(--mint);font-size:14px;font-weight:700;margin-bottom:4px}.prices a{padding:12px}.prices b{font-size:21px}ul,ol{padding-left:24px}.call,blockquote,#result{padding:16px}.tag,.label small{letter-spacing:.04em}}
+@page{size:A4;margin:15mm 13mm 17mm}
+@media print{html{--bg:white;--line:#bed1d8;--ink:#162334;--mint:#006d63;--dim:#334b60;--box:#f5f9fb;--gold:#9b450a;color-scheme:light;font-size:10pt}header,.jump,#faults,.zones button{display:none}main,footer{width:100%}article,section{padding:0;border:0;break-before:page}main>*:first-child{break-before:auto}#intro{background:white}.grid,.prices{gap:6px}.grid a,.prices a,.call,blockquote,#result{padding:10px}.grid a,small,.tag,select,.label small,footer{font-size:9pt}.grid strong,.prices b{font-size:12pt}.lead{font-size:12pt}h1,section h1{font-size:25pt}h2,article h2{font-size:17pt;margin:18px 0 10px}h3{font-size:13pt}h1,h2,h3,.tag{break-after:avoid}table{font-size:8.7pt}td,th{padding:6px}th,tr:nth-child(even),select{background:#f1f6f8}tr,li,label,.map,.prices{break-inside:avoid}#plan{break-before:auto;padding-top:22px}.map{max-width:340px;print-color-adjust:exact}.room text{fill:#fff}.room.on text{fill:#fff}.yes,.no,label{padding:6px 0}a{text-decoration:none}article p,article li{max-width:none}#result{margin:10px 0}article p{orphans:3;widows:3}}@media print{#route .zones{display:flex}#route select{color:#142034}#faults{display:flex}#faults button[aria-pressed=true]{display:block;color:#562900}a{color:#00645e}#intro .grid a{color:#263b4a}.tag{display:block}header{display:none}#result,.prices{break-inside:avoid}#Valves table{table-layout:fixed}#Valves td{font-size:8.5pt;line-height:1.37}}
+
+#intro {padding:52px 0 38px}#intro h1{max-width:980px}#intro .lead{max-width:820px}
+#intro .grid a{background:linear-gradient(145deg,#15293c,#0d1e30);position:relative}
+#intro .grid a:after{content:'↗';position:absolute;right:20px;top:16px;color:var(--mint)}
+#intro .grid strong{font-size:30px} #intro .grid a:last-child b,.warn{color:var(--gold)}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:12px;margin-top:18px}
+.inputs label{font-size:14px;display:grid;align-content:space-between;border:0;margin:0}
+input[type=number]{font:inherit;font-size:18px;min-width:0;width:100%;border:1px solid #537693;border-radius:10px;height:46px;background:#102236;color:var(--ink);padding:10px}
+#numbers{display:grid;grid-template-columns: 1fr auto;gap:6px 16px;margin:18px 0}
+meter{grid-column:1/-1;height:16px;width:100%;margin-bottom:8px;appearance:none;border:0;border-radius:8px;background:none}
+meter::-webkit-meter-bar{background:#294157;border:0}meter::-webkit-meter-optimum-value{background:var(--mint)}#used::-webkit-meter-optimum-value{background:var(--gold)}
+#numbers strong{text-align:right}#numbers p{grid-column:1/-1;margin:8px 0}
+#ideasnav{padding:30px 0}.grid a{overflow-wrap:anywhere} .jump{margin-top:24px}
+@media print{#intro .grid a{background:white}input[type=number]{background:white}button{display:none}}
+</style>
+<header><a href="#intro" class="logo">sortit<span> / R&amp;D</span></a><nav><a href="#calc">Расходы</a><a href="#ideasnav">Идеи</a><a href="#choice">Выбор</a><a href="#bridge">Шлюзы</a><a href="#reuse">Своя техника</a><a href="#thin">Б/у</a><a href="#failures">Отказы</a><a href="#ideas">Переезд</a><a href="#duplicates">Дубли</a></nav></header>
+<main><section id="intro"><span class="tag">28 ДЕК 2026　 /　 ТЮМЕНЬ　 /　 06 ИССЛЕДОВАНИЙ</span>
+<h1>Что работает дома,<br>когда <span>ПК выключен?</span></h1>
+<p class="lead">Сервер за 30 тысяч пока можно вычеркнуть. Начните с задачи, которую квартира должна выполнить самостоятельно.</p>
+<div class="grid">
+<a href="#pc"><b>01　ПОПРОБОВАТЬ HA</b><strong>0 ₽</strong>Запустить на вашем ПК. Когда он выключен, сценарии HA стоят.</a>
+<a href="#bridge"><b>02　УСЛЫШАТЬ ВОДУ</b><strong>5 312 ₽</strong>Шлюз и три датчика. Для звука нужны питание и локальная сцена.</a>
+<a href="#water"><b>03　ПЕРЕКРЫТЬ ВОДУ</b><strong>16 500 ₽</strong>Пример с двумя кранами. Нужна сеть 230 В. Монтаж отдельно.</a>
+</div><div class="jump"><a href="#choice">Все варианты ↓</a><a href="#calc">Сколько стоит 24/7?</a><a href="#ideasnav">Идеи для Sortit</a></div></section>
+<section id="calc"><span class="tag">КАЛЬКУЛЯТОР　 /　 ТОЛЬКО ДОПОЛНИТЕЛЬНЫЕ РАСХОДЫ</span>
+<h2>Стоит ли оставлять ПК на ночь?</h2>
+<p>Введите часы, когда компьютер обычно выключен, и мощность из розетки. Если он уже работает, учитываем только прибавку от Home Assistant. Стартовые значения условные.</p>
+<div class="zones"><button data-h="12" aria-pressed="true">Выключаю на 12 ч</button><button data-h="8">Только на ночь</button><button data-h="0">Работает 24/7</button><button id="reset">Сбросить</button></div>
+<div class="inputs"><label>Был выключен, ч/сут<input type="number" id="hours" min="0" max="24" step="any" value="12" required></label><label>ПК в простое, Вт<input type="number" id="idle" min="0" max="3000" step="any" value="60" required></label><label>Прибавка днём, Вт<input type="number" id="vm" min="0" max="3000" step="any" value="5" required></label><label>Отдельный хост, Вт<input type="number" id="mini" min="0" max="3000" step="any" value="10" required></label><label>Цена хоста, ₽<input type="number" id="price" min="0" max="1000000" step="any" value="9900" required></label><label>Тариф, ₽/кВт·ч<input type="number" id="rate" min="0" max="1000" step="any" value="4.77" required></label></div><div class="call" aria-live="polite" id="numbers"></div><small>В графиках только электричество за год. За три года прибавляется покупка хоста. Одинаковые датчики и радиомодуль исключены из обеих сумм. Тариф постоянный. <a href="#cost">Формула и тюменские ставки</a></small></section>
+<section id="ideasnav"><span class="tag">SORTIT　 /　 ПРЕДЛОЖЕНИЯ ДЛЯ ПРОВЕРКИ</span><h2>Три идеи из исследований</h2>
+<div class="grid"><a href="#ideas"><b>ПОИСК</b><strong>«Я здесь уже искал»</strong>Отметить открытые коробки. После перерыва продолжить с оставшихся.</a>
+<a href="#duplicates"><b>УЧЁТ</b><strong>«Ещё одно фото?»</strong>Перед изменением количества показать похожие вещи. Защитить сумму имущества от дублей.</a>
+<a href="#failures"><b>3D-КАРТА</b><strong>«Нет связи с 14:20»</strong>Если датчик пропал, показать последнее событие и способ ручной проверки.</a></div></section><article id="choice"><span class="tag">00 / ВЫБОР</span><h1>Автономный дом без лишних покупок</h1><p><strong>Вывод · высокий приоритет · высокая уверенность.</strong> Покупку отдельного сервера я бы отложил. На имеющемся ПК можно бесплатно проверить Home Assistant. Для квартиры, которая остаётся без присмотра, первым делом выбирал бы способ локально обнаружить воду и перекрыть её при выключенном ПК. Уверенность в конкретной модели средняя до осмотра вводов и испытания комплекта.</p>
+<h2>Что именно должно работать само</h2>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>Минимальный вариант</th>
+<th>Когда он перестанет помогать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Услышать воду дома</td>
+<td>Батарейная пищалка у источника</td>
+<td>Вы в отъезде, звук не слышен или вода прошла мимо контактов</td>
+</tr>
+<tr>
+<td>Получить тревогу в поездке</td>
+<td>Wi-Fi датчик или шлюз с приложением</td>
+<td>Нет связи, питания роутера, доступа к облаку или разрешения на уведомления</td>
+</tr>
+<tr>
+<td>Остановить подачу воды в пустой квартире</td>
+<td>Свой контроллер с датчиками, приводами и резервным питанием</td>
+<td>Вода до контролируемого участка, другой стояк, отопление, соседи, отказ привода</td>
+</tr>
+<tr>
+<td>Объединить разные марки, вести историю, связать с Sortit</td>
+<td>Постоянно работающий Home Assistant</td>
+<td>Остановился хост или нужный для связи компонент. Защиту воды оставляем независимой</td>
+</tr>
+</tbody>
+</table>
+<p>При отключении провайдера <a href="https://www.home-assistant.io/faq/works-without-internet/">локальные сценарии Home Assistant</a> продолжаются при исправных устройствах и связи между ними. При отключении электричества проверять нужно всю цепочку. Батарейка в датчике питает только сам датчик. Для удалённого оповещения нужны ещё питание связи и доступный канал до телефона.</p>
+<h2>Сколько стоит услышать тревогу</h2>
+<p>Ориентиры в рублях по состоянию на 28 декабря 2026 года. В средней колонке учтён один датчик со всем указанным общим оборудованием. Справа тот же вариант для трёх точек, например мойки, стиральной машины и сантехнического шкафа. Конкретные места зависят от того, как потечёт вода. Все строки этой таблицы оставляют воду открытой. Доставка, дополнительные батарейки, резерв питания и монтаж отдельно.</p>
+<table>
+<thead>
+<tr>
+<th>Решение</th>
+<th style="text-align:right">1 точка</th>
+<th style="text-align:right">3 точки</th>
+<th>Что вы получите и чем платите за простоту</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://biose.ru/catalog/nasha_produktsiya/avtonomnyy_signalizator_protechki_vody_biose.html">Автономный БИОС</a></td>
+<td style="text-align:right">680</td>
+<td style="text-align:right">2 040</td>
+<td>Звук на месте, не нужны роутер и ПК. Нет внешнего оповещения</td>
+</tr>
+<tr>
+<td><a href="https://alice.yandex.ru/store/products/leak-sensor-v2-100287">Яндекс</a> при уже имеющемся совместимом Zigbee-центре</td>
+<td style="text-align:right">1 490</td>
+<td style="text-align:right">4 470</td>
+<td><a href="https://alice.yandex.ru/support/ru/leak-sensor/how-use">Уведомления, звонок и SMS при определённых условиях</a>. Связь дома с сервисом нужна. <a href="https://alice.yandex.ru/support/ru/smart-home/scenarios/local.html">Локальность зависит от сценария</a></td>
+</tr>
+<tr>
+<td><a href="https://gidrolock-msk.ru/datchiki-protechki-vody-gidrolock/datchik-protechki-vody-GIDROLOCK-TYW1-Wi-Fi.html">GIDROLOCK TYW1</a></td>
+<td style="text-align:right">2 020</td>
+<td style="text-align:right">6 060</td>
+<td>Wi-Fi без шлюза, местный сигнал и приложение. Проверить звук с выключенным роутером. <a href="https://obogrev.ru/upload/iblock/380/11xs2xnwzsy9sfdqt9b2r2wpmi45lpzi.pdf">Паспорт</a>. Передачу в HA для этой модели не проверяли</td>
+</tr>
+<tr>
+<td>Home Assistant на вашем ПК и USB-координатор</td>
+<td style="text-align:right">3 096</td>
+<td style="text-align:right">4 762</td>
+<td>Гибкие правила и история. ПК должен работать. Внешняя сирена в смету не включена</td>
+</tr>
+<tr>
+<td><a href="https://market.yandex.ru/category/shlyuzy-sonoff-zigbee">SONOFF Bridge Pro</a> с <a href="https://interlink.ru/soho/smarthome/sonoff/snzb-05p/">SNZB-05P</a></td>
+<td style="text-align:right">3 552</td>
+<td style="text-align:right">5 312</td>
+<td>Зуммер шлюза и приложение без ПК. Цена шлюза 2 672 с Пэй, питание отдельно. <a href="https://sonoff.tech/en-us/products/sonoff-zigbee-bridge-pro">Производитель описывает локальные сцены</a>. Проверить конкретную связку</td>
+</tr>
+<tr>
+<td><a href="https://market.ur1s.ru/product/tsentr-upravleniya-umnym-domom-aqara-usb-hub-e1-belyy-he1-g01/">Aqara E1</a> и <a href="https://interlink.ru/soho/smarthome/aqara/wl-s02d/">T1</a></td>
+<td style="text-align:right">4 113</td>
+<td style="text-align:right">7 759</td>
+<td>Управление без ПК, <a href="https://m.media-amazon.com/images/I/71jIAfNUj9L.pdf#page=3">собственного динамика у E1 нет</a>. Звук потребует ещё одного устройства</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Проверка сметы.</strong> Для ПК взяты <a href="https://www.sonoff.ru/product/stik-sonoff-zigbee-30-usb-dongle-plus-e">ZBDongle-E за 2 155 ₽</a>, <a href="https://www.vseinstrumenti.ru/product/udlinitelnyj-kabel-telecom-usb2-0-am-af-1-5-m-chernyj-tus6990-1-5m-1258274/">удлинитель за 108 ₽</a> и <a href="https://www.sonoff.ru/product/datchik-protechki-sonoff-snzb-05p-zigbee-kabel-wldc200-2">SNZB-05P по 833 ₽</a>. Старая смета 3 123 ₽ считала кабель за 135 ₽. Для Bridge Pro сохранена отдельная цена 880 ₽ за датчик из исследования шлюзов. При покупке тех же датчиков по 833 ₽ выйдет 5 171 ₽ за три точки со шлюзом. Разница с вариантом на ПК всего 409 ₽ до доставки и питания.</p>
+<p><strong>Лично я</strong> для одной точки с телефоном выбрал бы TYW1, если совместимого шлюза ещё нет. Для трёх проверил бы один Bridge Pro с одним датчиком. Перед расширением трижды проверил бы зуммер без интернета и его слышимость за закрытой дверью. При возможном переходе на <a href="https://www.home-assistant.io/integrations/zha/">ZHA</a> датчики придётся заново привязать к координатору. Покупать одновременно USB-стик и Bridge Pro для одних и тех же датчиков не нужно.</p>
+<h2 id="water">Когда дома никого нет</h2>
+<table>
+<thead>
+<tr>
+<th>Комплект</th>
+<th style="text-align:right">Цена до работы сантехника</th>
+<th>Что уточнить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://biose.ru/catalog/nasha_produktsiya/blokirator_protechek_vody_akvablok_zolushka.html">Акваблок-Золушка</a></td>
+<td style="text-align:right">4 450 ₽ в карточке</td>
+<td>Питание 4 AA, два проводных датчика. В описании варианты с одним и двумя клапанами. Нужна письменная цена конкретного варианта. Ограничения по воде, температуре 1–75 °C и давлению 0,02–0,8 МПа требуют проверки</td>
+</tr>
+<tr>
+<td><a href="https://neptunsale.ru/products/neptun-aquacontrol">Neptun Aquacontrol 2153588</a></td>
+<td style="text-align:right">16 500 ₽</td>
+<td>Два крана, два датчика. Рассчитывать на закрытие при пропаже 230 В без проверенного резерва нельзя</td>
+</tr>
+<tr>
+<td><a href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Gidrolock Premium Plus</a></td>
+<td style="text-align:right">28 500 ₽</td>
+<td>В выбранной комплектации два крана ½″, три датчика и аккумулятор. Диаметр и число вводов квартиры пока не подтверждены</td>
+</tr>
+</tbody>
+</table>
+<p>Первый шаг за 0 ₽ — зафиксировать в паспорте квартиры фото доступных вводов, маркировку и точки риска. Сантехник проверит количество линий, диаметр, давление, условия монтажа, доступ к ручному перекрытию и применимость комплекта. До приёмки запросить испытание по инструкции при выключенном ПК и отключённом интернете, отдельно на резерве. Проверить фактическое прекращение расхода на каждом вводе. Восстановление подачи только после выяснения причины и ручного подтверждения. Даты следующей проверки брать из паспорта выбранного устройства.</p>
+<h2 id="pc">Полный Home Assistant на вашем компьютере</h2>
+<p>Локально проверено на этом ПК — Windows 11 Домашняя, Intel Core i5-13500, 32 ГБ памяти, аппаратная виртуализация включена. На D: было около 68 ГиБ свободно. Автоматический переход в сон по таймеру при питании от сети отключён в текущей схеме. Это оставляет перезагрузки, ручное выключение и отключение электричества. Установку и замеры мощности не проводили.</p>
+<ol>
+<li>Для пробы я бы выделил 2 виртуальных процессора и 4 ГБ памяти, образ HAOS для VirtualBox на D:, UEFI в виртуальной машине и сетевой мост. <a href="https://www.home-assistant.io/installation/windows/">Инструкция Home Assistant для Windows</a>. На основном компьютере никакой перезаписи диска.</li>
+<li>Без покупок проверить виртуальный переключатель, журнал и уведомление на телефон. Затем проверить восстановление после перезагрузки Windows без ручного запуска. Закрыть браузер можно, останавливать виртуальную машину для постоянных сценариев нельзя.</li>
+<li>При подключении USB проверить, что <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/EN-VBOX-7-1-USER.pdf#page=95">VirtualBox снова захватывает устройство</a>. <a href="https://community.home-assistant.io/t/zha-stopped-working/394407">Пример сбоя ZHA у владельца</a> даёт сценарий теста, частота таких сбоев неизвестна.</li>
+<li>Для переезда на выделенный сервер подготовить <a href="https://www.home-assistant.io/common-tasks/general/backups/">резервную копию и ключ восстановления</a>, держать копию вне этого ПК. Проверить восстановление, радио и сценарии на новом хосте. Для одиночного датчика отдельный сервер избыточен.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Где работает HA</th>
+<th style="text-align:right">Покупка хоста</th>
+<th style="text-align:right">Вместе с тремя USB/Zigbee-точками</th>
+<th>Основной компромисс</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Нынешний ПК</td>
+<td style="text-align:right">0 ₽</td>
+<td style="text-align:right">4 762 ₽</td>
+<td>Дом зависит от режима работы Windows</td>
+</tr>
+<tr>
+<td>Свободный совместимый ноутбук либо уже работающий NAS</td>
+<td style="text-align:right">0 ₽ при наличии</td>
+<td style="text-align:right">от 4 762 ₽</td>
+<td>Износ, потребление, USB. У Container нет встроенного управления приложениями HAOS</td>
+</tr>
+<tr>
+<td><a href="https://www.litera-l.ru/computers/pc-brands/hp-pc/hp-200-g1-dm.html">Б/у HP 260 G1 DM</a></td>
+<td style="text-align:right">9 900 ₽</td>
+<td style="text-align:right">14 662 ₽</td>
+<td>Проверить точный артикул, накопитель и <a href="https://www.home-assistant.io/installation/mini-pc/">загрузку HAOS</a> на экземпляре</td>
+</tr>
+<tr>
+<td><a href="https://compacttool.ru/nabor-raspberry-pi-4---starter-kit-2gb">Raspberry Pi 4 в комплекте</a></td>
+<td style="text-align:right">19 850 ₽</td>
+<td style="text-align:right">24 612 ₽</td>
+<td>В этом наборе 2 ГБ и microSD. <a href="https://www.home-assistant.io/installation/raspberrypi/">Установка</a>. Имеет смысл, если плата уже есть</td>
+</tr>
+<tr>
+<td><a href="https://www.knstyumen.ru/product/kompyuter-gmktec-nucbox-g3s-n95-8plus256gb/">Новый GMKtec N95</a></td>
+<td style="text-align:right">29 028 ₽</td>
+<td style="text-align:right">33 790 ₽</td>
+<td>Запас ресурсов для других сервисов. Сам по себе сервер не перекрывает воду</td>
+</tr>
+</tbody>
+</table>
+<p>Цены на отдельные предложения не доказывают минимальную цену рынка. Для полноценного HA без вашего настольного ПК я сначала искал бы свободный ноутбук или NAS, затем проверял б/у HP. Для запуска одного HA покупку нового N95 за эту цену я бы пропустил.</p>
+<h2 id="cost">Сколько стоит не выключать ПК</h2>
+<p>При условных 12 дополнительных часах по 60 Вт и прибавке 5 Вт в остальные 12 часов получается 284,7 кВт·ч за год. Хост на 10 Вт за год потребит 87,6 кВт·ч. При 4,77 ₽ за кВт·ч разница около 940 ₽ в год. Покупка за 9 900 ₽ окупается только электричеством примерно за 10,5 года при неизменном тарифе. Если ПК уже работает постоянно, отдельная машина на 10 Вт при тех же вводных добавит около 209 ₽ расходов в год.</p>
+<p>Для примера взяты <a href="https://tyumen.vostok-electra.ru/clients/physical-persons/tariffs-for-electricity?BRANCH=%D0%A2%D1%8E%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F+%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C&amp;SECT=2016">тарифы в Тюмени</a> первого диапазона на октябрь–декабрь 2026 года. Ставки 4,77 и 3,34 ₽ зависят от категории жилья. Введите ставку из квитанции для дополнительных кВт·ч. Для нескольких зон используйте средневзвешенное значение. Мощность берите со счётчика у розетки, паспортная мощность блока питания для этого не подходит.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="bridge"><span class="tag">01 / ШЛЮЗЫ</span><h1>Шлюз для трёх датчиков протечки</h1><p>Для первого прогона я бы взял <strong>SONOFF Zigbee Bridge Pro (ZBBridge-P) и один SNZB-05P</strong> из доступного оборудования. Производитель указывает эту пару, встроенный зуммер и выполнение локальных сцен при отключении Wi-Fi. Ultra имеет смысл, если нужен Ethernet или хочется передавать показания в Home Assistant (HA), сохранив шлюз. <a href="https://support.sonoff.tech/snzb-05p-usermanual/">Инструкция SNZB-05P</a> · <a href="https://sonoff.tech/en-us/products/sonoff-zigbee-bridge-pro">SONOFF Pro</a> · <a href="https://sonoff.tech/en-us/products/sonoff-zigbee-bridge-ultra">SONOFF Ultra</a></p>
+<h2>Цены в России на 28 декабря 2026 года</h2>
+<p>Ориентиры по опубликованным предложениям. В сумме один шлюз и три датчика. Доставка, питание и отдельная сирена считаются отдельно.</p>
+<table>
+<thead>
+<tr>
+<th>Шлюз</th>
+<th>Датчик</th>
+<th style="text-align:right">Комплект</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SONOFF Zigbee Bridge Pro (ZBBridge-P)</strong> — 2 672 ₽ с Пэй в открытой выдаче Маркета</td>
+<td><strong>SNZB-05P</strong>, 3 × 880 ₽</td>
+<td style="text-align:right"><strong>5 312 ₽</strong>. <a href="https://market.yandex.ru/category/shlyuzy-sonoff-zigbee">Шлюз в выдаче</a> · <a href="https://interlink.ru/soho/smarthome/sonoff/snzb-05p/">Датчик</a></td>
+</tr>
+<tr>
+<td><strong>SONOFF Zigbee Bridge Ultra (ZBBridge-U)</strong> — 10 235 ₽ под заказ для юрлиц</td>
+<td><strong>SNZB-05P</strong>, 3 × 880 ₽</td>
+<td style="text-align:right"><strong>12 875 ₽</strong>. <a href="https://zavod.dev/product/sonoff-zigbee-bridge-ultra">Шлюз</a> · <a href="https://interlink.ru/soho/smarthome/sonoff/snzb-05p/">Датчик</a></td>
+</tr>
+<tr>
+<td><strong>Aqara Hub E1 (HE1-G01)</strong> — 2 290 ₽</td>
+<td><strong>Aqara Water Leak Sensor T1 (WL-S02D)</strong>, 3 × 1 823 ₽</td>
+<td style="text-align:right"><strong>7 759 ₽</strong>. <a href="https://market.ur1s.ru/product/tsentr-upravleniya-umnym-domom-aqara-usb-hub-e1-belyy-he1-g01/">Шлюз</a> · <a href="https://interlink.ru/soho/smarthome/aqara/wl-s02d/">Датчик</a></td>
+</tr>
+</tbody>
+</table>
+<h2>Что сработает при обрыве интернета</h2>
+<ul>
+<li><strong>Pro.</strong> После настройки в eWeLink связка «протечка → зуммер шлюза» рассчитана на локальное исполнение. Для неё нужны питание шлюза и связь Zigbee с датчиком. Push eWeLink на телефон проверяется отдельно и требует доступа шлюза в интернет. Wi-Fi у Pro — 2,4 ГГц. <a href="https://sonoff.tech/en-us/products/sonoff-zigbee-bridge-pro">Шлюз и локальные сцены</a> · <a href="https://sonoff.tech/en-eu/products/sonoff-zigbee-water-leak-sensor-snzb-05p">Сценарии тревоги SNZB-05P</a></li>
+<li><strong>Ultra.</strong> SONOFF подтверждает совместимость с SNZB-05P, встроенный звуковой сигнал и локальную передачу статуса по Matter при работающей локальной сети. В журнале прошивок есть поддержка отдельных локальных сцен. Для точной цепочки «SNZB-05P → встроенный зуммер» без интернета подтверждения не нашёл. Push остаётся отдельным интернет-каналом. <a href="https://sonoff.tech/blogs/news/zigbee-bridge-ultra-supported-devices-list/">Список устройств Matter</a> · <a href="https://forum.ewelink.cc/t/release-note-zigbee-bridge-ultra-stable-version-history/47897">Журнал прошивок</a> · <a href="https://sonoff.tech/en-us/products/sonoff-zigbee-bridge-ultra">Характеристики Ultra</a></li>
+<li><strong>Aqara E1.</strong> У шлюза нет динамика и зуммера. Для звука нужно отдельное устройство и сценарий, помеченный в Aqara Home как локальный. Push Aqara Home выполняется через сервер. Для настройки используйте регион «Россия» и проверяйте артикулы в его каталоге. <a href="https://m.media-amazon.com/images/I/71jIAfNUj9L.pdf#page=3">FAQ Hub E1</a> · <a href="https://aqara.ru/faq/">FAQ Aqara Россия</a></li>
+</ul>
+<p><strong>Опыт владельца.</strong> В январе 2025 года участник форума eWeLink сообщил, что несколько SNZB-05P определялись на его Ultra, но работали у него на Pro и iHost. Это наблюдение на старой прошивке. <a href="https://forum.ewelink.cc/t/release-note-zigbee-bridge-ultra-stable-version-history/47897/7">Сообщение владельца</a></p>
+<h2>Переход в Home Assistant</h2>
+<p>Ultra на прошивке от 1.15.0 позволяет добавлять Zigbee-устройства через локальную веб-панель и передавать их в HA через Matter или локальный MQTT. В списке Matter для SNZB-05P указаны статус протечки и батарея. Aqara добавила Matter Bridge в E1, а Aqara Россия маркирует WL-S02D как Matter over Bridge. Наличие статуса протечки в HA на конкретной прошивке E1 стоит проверить. В обоих случаях Zigbee-сеть остаётся на шлюзе. <a href="https://sonoff.tech/blogs/news/a-bridge-that-works-without-an-app-meet-the-local-web-of-zbbridge-u">Веб-панель Ultra</a> · <a href="https://www.aqara.com/eu/?p=62447">Обновление E1</a> · <a href="https://aqara.ru/product/%D0%B4%D0%B0%D1%82%D1%87%D0%B8%D0%BA-%D0%BF%D1%80%D0%BE%D1%82%D0%B5%D1%87%D0%BA%D0%B8-aqara-water-leak-sensor-t1/">Карточка WL-S02D</a> · <a href="https://www.home-assistant.io/integrations/matter/#using-a-matter-bridge">Matter в HA</a></p>
+<p>Для ухода со штатного шлюза, в том числе с Pro, нужен свой Zigbee-координатор. Сбросьте и привяжите каждый датчик заново, затем пересоберите сцены в HA. Zigbee2MQTT документирует обе модели, в том числе WL-S02D под идентификатором SJCGQ12LM. <a href="https://www.home-assistant.io/integrations/zha/">ZHA</a> · <a href="https://www.zigbee2mqtt.io/devices/SNZB-05P.html">SNZB-05P</a> · <a href="https://www.zigbee2mqtt.io/devices/SJCGQ12LM.html">WL-S02D</a></p>
+<h2>Один эксперимент</h2>
+<p>На Pro с одним SNZB-05P запишите версии прошивок и настройте звук и push. Намочите контакты датчика, проверьте зуммер и push на телефоне через мобильную сеть, затем вытрите контакты. Отключите интернет на стороне роутера, оставив Wi-Fi и питание, и повторите трижды с просушкой между пробами. Перед третьей пробой перезапустите шлюз при отключённом интернете. <strong>Стоп:</strong> если онлайн не приходит push или хотя бы в одной офлайн-пробе зуммер молчит либо звучит позже 5 секунд, комплект до трёх датчиков не расширять. Пять секунд — порог эксперимента.</p>
+<p><strong>Ограничение проверки.</strong> Карточка Pro на Маркете дважды открыла SmartCaptcha, поэтому цена с Пэй взята из доступной выдачи. Прямые запросы с компьютера к sonoff.ru, NEURACUBE и market.ur1s.ru завершились тайм-аутом чтения. Проверил их через веб-поиск, открыв доступные страницы. Для Ultra использовал цену из карточки Zavod.dev с отметкой «под заказ». Работу оборудования проверял по документации и сообщениям владельцев.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="reuse"><span class="tag">02 / СВОЯ ТЕХНИКА</span><h1>Home Assistant на технике, которая уже есть</h1><p>Если NAS уже работает круглосуточно, начните с Home Assistant Container при условии, что NAS поддерживает контейнеры и видит нужный координатор. Для выделенного сервера я бы первым проверил запасной ноутбук с Home Assistant OS (HAOS). Роутер и ТВ-приставка годятся для пробы, если их конкретная ревизия уже запускает актуальный контейнер. Home Assistant бесплатен, локальный запуск обходится без подписки. <a href="https://www.home-assistant.io/installation/how-home-assistant-runs/">Установка и поддержка</a> · <a href="https://www.home-assistant.io/faq/is-it-free/">Стоимость Home Assistant</a></p>
+<h2>Что поддерживается</h2>
+<ul>
+<li><strong>Ноутбук.</strong> Для HAOS подходит 64-битный Intel или AMD с UEFI, возможностью отключить Secure Boot и поддерживаемой сетью. Предпочтителен Ethernet. Установка стирает целевой диск, поэтому для пробы нужен отдельный свободный накопитель. На ноутбуке с уже настроенным Linux и Docker можно использовать Container. <a href="https://www.home-assistant.io/installation/mini-pc/">Руководство HAOS</a> · <a href="https://contributors.home-assistant.io/os/operating-system/generic/">Требования к сети и накопителю</a></li>
+<li><strong>NAS.</strong> У Home Assistant есть инструкции для совместимых Synology DSM и QNAP QTS. Для Synology проверьте наличие Container Manager для своей модели. Настройте сеть хоста, постоянный каталог /config и автозапуск. Приложения HAOS доступны в HAOS, а сопутствующие службы для Container при необходимости ставятся и обновляются отдельно. Для USB-координатора проверьте, видит ли его система NAS и доступен ли он контейнеру после перезагрузки. <a href="https://www.home-assistant.io/installation/alternative/#install-home-assistant-container">Инструкции Home Assistant</a> · <a href="https://www.synology.com/en-global/dsm/packages/ContainerManager">Модели Synology</a></li>
+<li><strong>Роутер.</strong> На совместимом 64-битном OpenWrt возможен Container, если прошивка поддерживает актуальный Docker, а памяти и места на отдельном накопителе хватает для образа и базы. Основной роутер оставьте маршрутизатором. Сбой общей машины отключит и сеть, и HA. <a href="https://raw.githubusercontent.com/openwrt/packages/master/utils/dockerd/Makefile">Пакет dockerd в OpenWrt</a> · <a href="https://community.home-assistant.io/t/solved-ha-installation-in-openwrt-using-dockers/262262">Опыт запуска на NanoPi R4S</a></li>
+<li><strong>ТВ-приставка.</strong> Вариант для лаборатории — совместимый 64-битный Linux плюс Container. Проверяйте точную ревизию платы, загрузку с внешнего носителя, Ethernet и USB до любой записи во внутреннюю память. Для большинства приставок образы Armbian выпускает сообщество, поэтому обновление и восстановление зависят от конкретной платы. <a href="https://docs.armbian.com/user-guide/faq/#why-no-support-for-tv-boxes">FAQ Armbian</a></li>
+</ul>
+<h2>Что ломалось у владельцев</h2>
+<p>На Home Assistant Community описывают сон ноутбука при закрытии крышки и потерю доступа к USB-радио на Synology после обновления DSM. На 4PDA владелец Xiaomi Router 7000/BE7000 столкнулся с ошибкой распаковки актуального образа, а владелец H96 MAX Smart tv Box RK3318 после обновления Armbian перестал видеть eMMC. Причина отказа eMMC неизвестна. Эти случаи дают точки проверки, частоту отказов по ним оценить нельзя. <a href="https://community.home-assistant.io/t/ha-os-on-laptop/941487">Крышка</a> · <a href="https://community.home-assistant.io/t/z-wave-stick-and-skyconnect-on-synology-nas-with-docker/571879">USB и DSM</a> · <a href="https://4pda.to/forum/index.php?showtopic=1070166&amp;st=7820">Xiaomi</a> · <a href="https://4pda.to/forum/index.php?showtopic=952710&amp;st=23220">H96 MAX</a></p>
+<h2>Электричество и первые 10 минут</h2>
+<p>Каждый ватт круглосуточной нагрузки даёт 0,72 кВт·ч за 30 дней. При 5, 15 и 30 Вт это 3,6, 10,8 и 21,6 кВт·ч, или примерно 12, 36 и 72 ₽ при 3,34 ₽/кВт·ч. Это пример для городского жилья с электроплитой или электроотоплением в первом диапазоне Тюменской области с 1 октября по 31 декабря 2026 года. Сверьте свою квитанцию. Для NAS, который уже работает круглосуточно, сравните суточный расход до и после при одинаковой обычной нагрузке. <a href="https://gesbt.ru/o-kompanii/press-tsentr/novosti-kompanii/s-1-oktyabrya-2026-goda-izmenyatsya-tarify-na-elektroenergiyu/">АО «Газпром энергосбыт Тюмень»</a></p>
+<ol>
+<li><strong>0–3 мин.</strong> Запишите модели. У ноутбука осмотрите корпус и проверьте состояние батареи. При вздутии прекратите использование и зарядку. Исправная батарея держит ноутбук, а роутеру и сетевому координатору нужен свой резерв питания. Если производитель предусмотрел ограничение заряда для работы от сети, проверьте его в настройках. <a href="https://www.dell.com/support/contents/en-gb/article/warranty/laptop-battery-warranty-support">Dell о батареях</a> · <a href="https://dl.dell.com/topicspdf/latitude-14-5495-laptop_owners-manual_en-us.pdf#page=86">Пример настроек BIOS</a></li>
+<li><strong>3–7 мин.</strong> Проверьте UEFI, Ethernet, свободный накопитель и настройку включения при возврате питания. На NAS проверьте наличие контейнерного пакета, свободное место и доступ к координатору, если он уже есть.</li>
+<li><strong>7–10 мин.</strong> Выберите один хост. Если есть розеточный ваттметр, запишите расход при погашенном экране и заряженной батарее. Суточный замер точнее снимка мощности. Без ваттметра оставьте расход неизвестным.</li>
+</ol>
+<p><strong>Один эксперимент.</strong> На выбранном хосте запустите пустой HA и заведите тестовый переключатель. После штатной перезагрузки проверьте, что HA сам доступен по локальному IP и переключатель работает. На ноутбуке с исправной батареей повторите проверку с закрытой крышкой и на минуту отключите только его блок питания. <strong>Стоп-условие.</strong> Остановите пробу, если запуск требует прошивки основного роутера или записи на занятый диск, если HA пропадает при работе ноутбука от батареи или если за пять минут после перезагрузки он не возвращается сам.</p>
+<p><strong>Идея для Sortit.</strong> Добавить в карточку узла HA схему питания из трёх позиций — хост, роутер, координатор. Для каждой хранить источник резерва и дату последней успешной проверки. Если записи нет, показывать «Не проверено».</p>
+<p><strong>Пределы проверки.</strong> Конкретные устройства не испытаны. Вики OpenWrt вернула проверку Anubis, а одна страница 4PDA — HTTP 403 при прямом запросе. Пакет проверен по исходникам OpenWrt, сообщение о Xiaomi найдено на соседней странице той же темы.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="thin"><span class="tag">03 / Б/У</span><h1>Бюджетный мини-ПК для Home Assistant OS</h1><p><strong>Первым проверил бы HP 260 G1 DM за 9 900 ₽.</strong> У него больше запаса на доставку и кабели. Lenovo за 11 900 ₽ укладывается в условные 12 000 ₽ при самовывозе, если всё для запуска уже есть. На 28 декабря 2026 года обе карточки «Литера-Л.ру» показывали наличие в Санкт-Петербурге и кнопку «В корзину». Магазин описывает машины как рабочие б/у и даёт три месяца гарантии. Историю ремонта или замены деталей он не публикует.</p>
+<h2>Что есть в продаже</h2>
+<ul>
+<li><strong>HP 260 G1 DM, артикул 318477 — 9 900 ₽, 3 шт.</strong> Intel Celeron 2957U, 4 ГБ DDR3, установленный SSD 128 ГБ, гигабитный Ethernet. В комплекте внешний адаптер 19,5 В / 3,33 А. У разъёмов монитора форматы DisplayPort и VGA. Модель и формат установленного SSD, а также отдельный сетевой шнур в карточке не указаны. <a href="https://www.litera-l.ru/computers/pc-brands/hp-pc/hp-200-g1-dm.html">Карточка HP</a></li>
+<li><strong>Lenovo ThinkCentre M625q Tiny, MT-M 10TL-0014RU, артикул 318256 — 11 900 ₽, 7 шт.</strong> AMD E2-9000e, 4 ГБ DDR4, установленный SSD M.2 NVMe 128 ГБ, гигабитный Ethernet и два DisplayPort. Адаптер в комплекте, его мощность продавец не указал. В спецификации Lenovo для семейства перечислены варианты на 65 и 135 Вт. <a href="https://www.litera-l.ru/computers/pc-brands/lenovo-pc/lenovo-thinkcentre-m625q.html">Карточка Lenovo</a>, <a href="https://psref.lenovo.com/syspool/Sys/PDF/datasheet/ThinkCentre_M625_Tiny_Thin_Client_datasheet_EN.pdf#page=2">спецификация Lenovo</a></li>
+</ul>
+<p>Магазин отправляет в регионы. Итог зависит от города и тарифа. Для проверки подготовьте USB-флешку, клавиатуру, совместимый монитор с видеокабелем и Ethernet-кабель. Если планируется Zigbee, координатор считайте отдельно. <a href="https://www.litera-l.ru/dostavka.html">Условия доставки</a></p>
+<h2>Совместимость и риски</h2>
+<p>HAOS Generic x86-64 загружается в режиме UEFI с выключенным Secure Boot. Для SATA в инструкции указан режим AHCI, если прошивка позволяет его выбрать. При первом запуске нужен проводной интернет. У HP Intel подтверждает 64-битный набор команд, а сервисное руководство HP описывает выбор UEFI-носителя и отключение Secure Boot. Lenovo документирует режим UEFI для своих тонких клиентов и NVMe для M625q. Доступ к настройкам прошивки и состояние SSD предстоит проверить у конкретного экземпляра. <a href="https://www.home-assistant.io/installation/mini-pc/">Установка HAOS</a>, <a href="https://www.intel.com/content/www/us/en/products/sku/78942/intel-celeron-processor-2957u-2m-cache-1-40-ghz/specifications.html">Intel</a>, <a href="https://manualzz.com/doc/48945248/maintenance-and-service-guide">руководство HP, копия</a>, <a href="https://support.lenovo.com/us/en/solutions/hf004001/">поддержка Lenovo</a></p>
+<p><strong>Опыт владельца.</strong> Один пользователь M625q получил чёрный экран после GRUB. После повторной записи образа роутер увидел IP-адрес, но автор не подтвердил работу интерфейса. При проверке смотрите, открывается ли HAOS по сети. <a href="https://community.home-assistant.io/t/help-new-installation-haos-x86-will-not-boot/779117">Home Assistant Community</a></p>
+<p><strong>Ограничения поиска.</strong> Карточка Dell Optiplex 9020 Micro вернула HTTP 404 при прямой проверке. Страница HP t630 на Festima дважды не открылась из-за тайм-аута разрешения DNS. Страница руководств HP также не ответила вовремя при прямом запросе, поэтому настройки сверены по копии сервисного руководства. <a href="https://www.litera-l.ru/computers/pc-brands/dell-pc/dell-optiplex-9020-micro.html">Dell</a>, <a href="https://festima.ru/docs/472520687/piter/tonkii-klient-hp-t630">Festima</a>, <a href="https://support.hp.com/us-en/product/setup-user-guides/hp-260-g1-desktop-mini-pc/7375834">HP Support</a></p>
+<h2>Один эксперимент</h2>
+<p>По согласованию с продавцом проверьте один HP 318477. С Ubuntu Live проверьте SMART и объём SSD, затем с разрешения продавца запишите HAOS на внутренний диск. Запись сотрёт его содержимое. Уберите флешку, подключите Ethernet и дождитесь интерфейса на порту 8123. Проверьте повторный запуск после полного выключения. Успехом считайте два запуска с внутреннего SSD и доступный интерфейс после каждого. Прекратите проверку, если итог достигает 12 000 ₽, UEFI заблокирован паролем, SSD показывает критические ошибки или интерфейс снова недоступен после одной исправляющей попытки в пределах часа. <a href="https://www.home-assistant.io/installation/mini-pc/">Установка и восстановление загрузки HAOS</a></p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="failures"><span class="tag">04 / ОТКАЗЫ</span><h1>Sortit · три отказа недорогой автоматизации</h1><p>На 3D-карте стоит показывать последнее сообщение устройства, время события и результат очной проверки. Карта помещения, местные инструкции и ручные отметки должны открываться с диска при недоступных Home Assistant (HA) и интернете.</p>
+<h2>Открытое окно отображается закрытым</h2>
+<p><strong>Опыт владельца.</strong> Dawi оставлял окно открытым. Примерно через 30–60 минут Tuya TS0203 отображался как закрытый и в Zigbee2MQTT, и в HA. После перехода на ZHA автор сообщил, что у него проблема ушла. Причина неизвестна. В отдельном тесте пяти вариантов TS0203 указаны цены от 6,74 до 10,58 доллара США за датчик. Какой вариант был у Dawi, неизвестно. <a href="https://community.home-assistant.io/t/door-window-sensor-goes-back-to-closed/788679">Home Assistant Community</a>, <a href="https://smarthomescene.com/reviews/aliexpress-zigbee-door-sensors-tested/">SmartHomeScene, таблица теста</a>.</p>
+<p><strong>Документация.</strong> Zigbee2MQTT публикует положение контакта в поле <code>contact</code>. Принудительно прочитать это поле через <code>/get</code> нельзя. <a href="https://www.zigbee2mqtt.io/devices/TS0203.html#contact-binary">Zigbee2MQTT, TS0203</a>.</p>
+<p><strong>Для Sortit.</strong> Подпись «Датчик сообщил: закрыто, 18:42» сопровождается действием «Проверить на месте». Свежее сообщение тоже может быть ошибочным. Если владелец отметил, что окно открыто, карточка показывает расхождение и время обеих отметок. При потере связи прежнее значение остаётся в истории, а на метке видно «Текущее положение неизвестно».</p>
+<h2>Push приходит после разблокировки</h2>
+<p><strong>Опыт владельца.</strong> У G2740 уведомления HA об открытии дверей приходили на Samsung S23 Ultra после разблокировки отпечатком. При включённом экране они приходили быстро. Автор использовал группу датчиков Aqara, точная модель не указана. Для масштаба цены базовый Aqara Door and Window Sensor указан у производителя за 17,99 доллара США. <a href="https://community.home-assistant.io/t/late-notifications-to-locked-samsung/751738">Home Assistant Community</a>, <a href="https://us.aqara.com/products/door-and-window-sensor">Aqara</a>.</p>
+<p><strong>Документация.</strong> HA Companion описывает задержку обычных Android-уведомлений при выключенном экране и для облачного push предлагает <code>priority: high</code> и <code>ttl: 0</code>. При <code>ttl: 0</code> Firebase Cloud Messaging отбрасывает сообщение, если его нельзя доставить сразу. <a href="https://companion.home-assistant.io/docs/notifications/critical-notifications/#android">HA Companion, Android</a>, <a href="https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan">Firebase, срок жизни сообщения</a>.</p>
+<p><strong>Для Sortit.</strong> Локально заведённая отметка «Проверить» видна на карте сразу и остаётся после перезапуска до явной отметки осмотра. Опоздавший push показывает исходное время события. Статус отправки сам по себе отметку не закрывает.</p>
+<h2>При сбое облака пропадает просмотр камер</h2>
+<p><strong>Опыт владельца.</strong> 16 февраля 2024 года у itbedave несколько Wyze Cam v3 одновременно стали недоступны. После отключения питания и перезапуска домашней сети камеры всё ещё были недоступны. Wyze объявляла эту модель в 2020 году за 19,99 доллара США. <a href="https://forums.wyze.com/t/multiple-v3-cams-go-offline-this-morning-about-the-same-time/290301.json">Сообщение itbedave</a>, <a href="https://forums.wyze.com/t/wyze-cam-v3-now-available-10-27-20/138796">анонс Wyze</a>.</p>
+<p><strong>Подтверждено Wyze.</strong> Компания сообщила о сбое у AWS, проблемах с подключением устройств и входом в приложение. Для Cam v3 производитель отдельно описывает запись без сети на заранее настроенную microSD при наличии питания. Сохранилась ли запись у itbedave, неизвестно. <a href="https://forums.wyze.com/t/service-advisory-02-16-2024/289732">Сообщение о сбое</a>, <a href="https://support.wyze.com/hc/en-us/articles/360051120111-Can-I-use-Wyze-Cam-v3-without-Wi-Fi">справка Wyze Cam v3</a>.</p>
+<p><strong>Для Sortit.</strong> На метке «Камера недоступна» остаются её место, зона обзора и указание, куда идти для очной проверки. Последний кадр, если он есть, помечен временем съёмки.</p>
+<h2>Один опыт перед реализацией</h2>
+<p>На распечатке текущей 3D-карты разыграйте три карточки за 10 минут с человеком, который их раньше не видел. Дайте ему противоречащие друг другу отчёт датчика и отметку осмотра, задержите карточку push на 60 секунд, затем уберите изображение камеры. На каждом шаге засеките, за сколько он найдёт точку, объяснит, что известно, и назовёт местное действие. Ожидаемые действия — осмотреть окно, найти открытую отметку до прихода push и пройти к зоне обзора камеры. <strong>Стоп:</strong> хотя бы одна ошибочная уверенность, что окно закрыто, тревога снята или кадр прямой, либо больше 30 секунд на поиск действия. При остановке изменить подписи и повторить тот же прогон. Пороги предложены для макета.</p>
+<p><strong>Границы проверки.</strong> Форумные сообщения описывают отдельные установки. Прямые запросы к двум веткам 4PDA вернули HTTP 403. Веб-инструмент прочитал обсуждение Smart Life, но вернул ошибку для второй ветки. Причина отказа доступа не установлена. Первое сообщение Wyze прочитано через публичное JSON-представление после ошибки веб-просмотра. <a href="https://4pda.to/forum/index.php?showtopic=975327&amp;st=28460">Открытая через веб-инструмент ветка</a>, <a href="https://4pda.to/forum/index.php?showtopic=1042958&amp;st=12500">недоступная ветка</a>.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="ideas"><span class="tag">05 / ПЕРЕЕЗД</span><h1>Sortit после переезда</h1><p>Сначала попробуйте отмечать коробки, уже проверенные в текущем поиске. Это работает с неподписанными коробками и требует всего нескольких бумажек. Уверенность в пользе для квартиры пока низкая. Каждая проба занимает неделю, смета — 0 ₽ при использовании бумаги, карандаша и таймера телефона. Для третьей пробы подойдёт обычная заметка.</p>
+<h2>1. Продолжить поиск с места остановки</h2>
+<p><strong>Идея.</strong> Отмечать на коробке «проверена до дна» только для одного текущего поиска. Например, пока ищете рулетку, кладите бумажку на каждую полностью просмотренную коробку. Снимите отметки после находки. Если содержимое коробки изменилось, сразу снимите с неё бумажку. В Sortit это может стать короткой отметкой в рамках поиска.</p>
+<p><strong>Опыт.</strong> Участница Woman.ru вспоминает, что после переезда из однушки в трёшку вещи было трудно найти даже в подписанных коробках. В рецензируемом эксперименте Klein и MacInnes после поиска цели на картинке участники медленнее реагировали на пробы возле уже осмотренных мест, пока картинка оставалась перед глазами. Пользу бумажных отметок при возобновлении домашнего поиска предстоит измерить. <a href="https://www.woman.ru/home/medley9/thread/4096824/2/">Woman.ru</a> · <a href="https://www.psychologicalscience.org/journals/psychological-science/1467-9280.00166/">Psychological Science</a></p>
+<p><strong>7 дней.</strong> Возьмите шесть поисков, которые пришлось прервать хотя бы на 10 минут. Чередуйте обычный поиск и поиск с бумажками. После паузы считайте повторные открытия. <strong>Отказ</strong> — бумажки сэкономили меньше двух повторных открытий за три попытки или из-за отметки пропустили коробку с искомой вещью хотя бы раз.</p>
+<h2>2. Искать по вещи, которую могли упаковать рядом</h2>
+<p><strong>Идея.</strong> Вспомнить, что лежало рядом с искомой вещью в старой квартире. Если эту вещь уже заметили в одной из коробок, начните с неё. Например, ищете игольницу, а деревянные пяльцы из того же ящика вчера видели в коробке у окна. Sortit может задать один такой вопрос при поиске. Совместную упаковку пока считайте догадкой.</p>
+<p><strong>Опыт.</strong> На Reddit участница описала, как находила вещи по старым шкафам и ящикам, фотографии и номера которых связала с коробками при упаковке. На Бэбиблоге Джун рассказала, как при срочном переезде последние вещи запаковали вперемешку и утюг потерялся среди оставшихся коробок. Такой способ особенно легко даст промах на последних коробках. <a href="https://www.reddit.com/r/declutter/comments/1wgutwp/comment/p9xayqn/">Reddit</a> · <a href="https://www.babyblog.ru/community/flylady/post/1803293">Бэбиблог</a></p>
+<p><strong>7 дней.</strong> На шести поисках, где можете вспомнить такого соседа, чередуйте обычный старт и старт с коробки соседа. Считайте открытые коробки. Если после пятой вещь не нашли, запишите пять и отметьте промах. <strong>Отказ</strong> — подсказка сэкономила по медиане меньше одной коробки или уменьшила число находок.</p>
+<h2>3. Записывать только места трудных находок</h2>
+<p><strong>Идея.</strong> Если на поиск ушло больше двух минут, после находки можно записать, куда положили вещь после использования. Хватит «штопор — верхний ящик у мойки». Так в Sortit постепенно появятся места вещей, которые уже понадобились. Если вещь переехала, считайте запись устаревшей.</p>
+<p><strong>Опыт.</strong> Автор Reddit распаковывал нужное постепенно и оставлял остальное в гараже. Другой участник той же площадки заметил, что часть коробок так и не распаковал с предыдущего переезда. Пользу записи проверяем на вещах, за которыми уже пришлось идти. <a href="https://www.reddit.com/r/declutter/comments/1jtw61s/">Опыт постепенной распаковки</a> · <a href="https://www.reddit.com/r/declutter/comments/yo7g13/">Опыт с коробками от предыдущего переезда</a></p>
+<p><strong>7 дней.</strong> В дни 1–6 запишите место каждой второй трудной находки. На седьмой день повторите шесть поисков в перемешанном порядке, три с заметкой и три обычных. Считайте время с чтением заметки, ставьте 90 секунд за промах. <strong>Отказ</strong> — экономия по медиане меньше 30 секунд или на запись обычно уходит больше 15 секунд.</p>
+<p>Если за неделю набралось меньше шести подходящих случаев, результат неопределённый. Пороги выбраны для домашней пробы. Открытие Woman.ru через поисковый инструмент дало внутреннюю ошибку без HTTP-статуса. Прямой запрос вернул HTTP 200 и нужный комментарий. PubMed показал проверку браузера, научный результат сверил на сайте журнала.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article id="duplicates"><span class="tag">06 / ДУБЛИ</span><h1>Sortit · новая покупка или ещё одно фото?</h1><p>По снимку Sortit предлагает до трёх карточек. Количество меняется только после явного подтверждения покупки. Если в квартире две одинаковые зарядки и на кадре нет различимой метки, по одному фото выбрать экземпляр нельзя. Для взаимозаменяемых вещей достаточно количества по местам хранения. Отдельные карточки нужны, когда важны гарантия, выдача, комплект или история перемещений.</p>
+<h2>Правила решения</h2>
+<table>
+<thead>
+<tr>
+<th>Что известно</th>
+<th>Действие Sortit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Совпал обычный товарный штрихкод EAN/UPC</td>
+<td>Подставить модель и показать её карточки и количество. Повторное сканирование само по себе ничего не добавляет.</td>
+</tr>
+<tr>
+<td>Совпал сверенный серийный номер в рамках модели или QR-метка конкретного предмета</td>
+<td>Открыть единственную подходящую карточку и предложить прикрепить фото. При конфликте номеров отправить на ручную сверку.</td>
+</tr>
+<tr>
+<td>У той же модели сверены разные номера</td>
+<td>Показать, что это разные экземпляры. Создать карточку по подтверждению, если второго номера ещё нет в учёте.</td>
+</tr>
+<tr>
+<td>Есть только похожее фото, место или дата</td>
+<td>Отсортировать кандидатов. При отсутствии уверенного выбора сохранить снимок до разбора. Повтор той же загрузки подавить, а новую съёмку той же вещи сохранить как отдельный снимок.</td>
+</tr>
+</tbody>
+</table>
+<p>GS1 различает GTIN товара и пару GTIN + серийный номер экземпляра. Обычный EAN/UPC несёт GTIN, а серийный номер может быть напечатан отдельно или передан полем AI (21) в коде GS1. Номер с наклейки стоит сверять на самом предмете. Коробку можно перепутать, а распознавание текста может ошибиться. <a href="https://support.gs1.org/support/solutions/articles/43000734238-how-does-serialisation-differ-from-unique-identification-in-the-gs1-system-">GS1 о серийных номерах</a>, <a href="https://ref.gs1.org/standards/digital-link/1.1.4/#page=68">стандарт GS1 Digital Link</a>.</p>
+<p>В работе Yagi и соавторов по EPIC-KITCHENS визуально одинаковую посуду размечали как один экземпляр. В re-OBJ фон помогал различать похожие предметы в статичных сценах ScanNet. Для Sortit место пригодно как подсказка. Вещь можно переложить, а на прежнее место поставить её двойника. Автоматическое слияние карточек по фото стоит исключить. Ошибочная склейка скрывает реальное количество и смешивает историю вещей. <a href="https://signull8192.kilo.jp/manuscripts/YHS_EPIC2022_instance_identification_arxiv.pdf#page=2">Yagi и соавторы, § 4.2</a>, <a href="https://durham-repository.worktribe.com/output/2024592/re-objjointly-learning-the-foreground-and-background-for-object-instance-re-identification">Bansal и соавторы, re-OBJ</a>.</p>
+<p><strong>Опыт пользователей.</strong> В обсуждении Homebox #56 dewoodruff хотел видеть остатки ягод отдельно в двух морозильниках и счёл Grocy слишком подробным для семьи. В #796 владелец описал, как сначала внёс коробки, а поштучное заполнение оказалось самой утомительной частью. Это два отдельных случая. Для сравнения, по официальному тарифу Sortly Free стоит 0 USD в месяц и включает 100 карточек, при этом количество внутри карточки лимит не расходует. <a href="https://github.com/sysadminsmedia/homebox/discussions/56">Homebox #56</a>, <a href="https://github.com/hay-kot/homebox/discussions/796">HomeBox #796</a>, <a href="https://www.sortly.com/pricing/">тариф Sortly</a>.</p>
+<h2>Минимальный экран</h2>
+<p>Карточка кандидата показывает миниатюру, последнее известное место и различимую метку, например «№ 02» или последние цифры сверенного серийного номера. Действия — «Добавить фото», «Учесть покупку», «Решить позже». При покупке пользователь подтверждает новую карточку или прибавление к количеству в выбранном месте. С карточки предмета можно сразу снять ещё одно фото.</p>
+<h2>Один эксперимент</h2>
+<p>Заложить 60–90 минут и 0 ₽ дополнительных расходов. На нейтральном фоне снять 12 уже имеющихся тестовых пар без личных деталей. В шести парах внести оба экземпляра, в остальных — только один. Присвоить предметам бумажные номера и записать по ним правильные ответы. Сами номера скрыть от алгоритма. Подготовить 36 повторных кадров учтённых вещей и 12 кадров новых двойников. Менять ракурс, свет и место. В части кадров оставить видимую царапину или другую примету, в остальных показать неразличимые двойники. В тестовой таблице вслепую сравнить тройки по модели и месту с тройками, дополненными локальным сопоставлением ORB. В случайном порядке проиграть выбор на макете. Для повторных кадров считать попадания нужной карточки в тройку, для всех кадров — ошибки записи, отложенные решения и время до выбора. <a href="https://docs.opencv.org/4.13.0/dc/dc3/tutorial_py_matcher.html">OpenCV, сопоставление ORB</a>, <a href="https://opencv.org/license/">лицензия OpenCV</a>.</p>
+<p><strong>Порог остановки.</strong> При первой ошибочной записи, включая прибавление от пересъёмки или прикрепление нового двойника к старой карточке, остановить пилот и исправить сценарий. Если фото добавит меньше 4 попаданий из 36 к сравнению по модели и месту или медиана выбора превысит 8 секунд, оставить поиск по полям. Отложенные случаи считать отдельно. Это пороги пилота, точность на домашних фото пока не измерена.</p>
+<div class="jump"><a href="#intro">К началу ↑</a></div></article><article><h2>Какую идею проверить первой</h2>
+<p>Предлагаю начать с кнопки «Уже смотрел здесь». На время одного поиска Sortit отмечает осмотренные коробки и после паузы подсказывает, с чего продолжить. Риск — устаревшая отметка после перемещения. Сохранять только в рамках поиска, разрешить сброс. До разработки провести пробу с бумажными метками. Если за неделю они ни разу не спасут от повторного открытия, отложить функцию.</p>
+<p><strong>Следующий вопрос.</strong> Какие вводы фактически питают квартиру и что можно перекрыть, когда выключены ПК, интернет и сетевое питание?</p>
+<p><strong>Границы проверки.</strong> Прямой запрос к «ВсеИнструменты» для кабеля вернул HTTP 403, карточку с ценой удалось прочитать через веб-поиск. Часть страниц 4PDA также ответила HTTP 403, <a href="https://4pda.to/forum/index.php?showtopic=1042958&amp;st=12500">одна ветка</a> осталась недоступна. Причина не установлена. Wiki OpenWrt показала проверку Anubis, сведения о Docker сверили по исходникам. В расчёты не вошли данные из непрочитанных обсуждений. Цены и доступность в Тюмени нужно проверить перед покупкой. Форумы дают примеры отказов, без оценки их вероятности.</p>
+</article></main><footer>Sortit · Локальный отчёт · Расчёт выполняется на устройстве. Изменения полей не сохраняются.</footer><script>const $=s=>document.querySelector(s),inputs=[...document.querySelectorAll('input')],buttons=[...document.querySelectorAll('[data-h]')];
+const fmt=(x,n=0)=>x.toLocaleString('ru-RU',{maximumFractionDigits:n}),rub=x=>fmt(x)+' ₽';
+function recalc(){
+ const [h,p,v,m,c,r]=inputs.map(e=>e.valueAsNumber);
+ buttons.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.h)===h));
+ if(inputs.some(e=>!e.validity.valid)){$('#numbers').textContent='Заполните все поля. Часы от 0 до 24, остальные значения неотрицательные в пределах шкалы.';return}
+ const a=365*(h*p+(24-h)*v)/1000,b=8.76*m,x=a*r,y=b*r,d=x-y;
+ function line(label,t,k,id){return '<span>'+label+' · '+fmt(k,2)+' кВт·ч</span><strong>'+rub(t)+'/год</strong><meter aria-label="'+label+'" id="'+id+'" max="'+Math.max(x,y,1)+'" value="'+t+'"></meter>'}
+ const note=d>0.001?'На электричестве отдельный хост экономит '+rub(d)+' в год. '+(c>0?'Покупка окупится примерно за '+fmt(c/d,1)+' г.':'Покупка не требуется.'):d<-.001?'Отдельный хост потребляет ещё на '+rub(-d)+' в год. Экономии на электричестве нет.':'Электричество стоит одинаково.';
+ $('#numbers').innerHTML=line('Ваш ПК',x,a,'desk')+line('Отдельный хост',y,b,'used')+'<p><b>За 3 года</b>　Ваш ПК '+rub(3*x)+'　/　Хост с покупкой '+rub(c+3*y)+'</p><p>'+note+'</p>'
+}
+inputs.forEach(e=>e.oninput=recalc);buttons.forEach(b=>b.onclick=()=>{$('#hours').value=b.dataset.h;recalc()});$('#reset').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);recalc()};recalc();
+document.querySelectorAll('table').forEach(t=>{const h=Array.from(t.querySelectorAll('th')).map(x=>x.textContent);t.querySelectorAll('td').forEach(c=>c.dataset.title=h[c.cellIndex])})</script></html>

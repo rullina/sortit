@@ -1,0 +1,1218 @@
+{
+  "utc": "2026-12-27T14:22:18.162Z",
+  "mode": "Node camera / ray probes, no browser, shared Three factory directly for both versions",
+  "runs": [
+    {
+      "id": "three",
+      "w": 960,
+      "h": 600,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.6077746776921858e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 1.6077746776921858e-13,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 1.7053025658242404e-13,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 2.5421149729252077e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.6077746776921858e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "current",
+      "w": 960,
+      "h": 600,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 1.7053025658242404e-13,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 2.2737367544323206e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "babylon",
+      "w": 960,
+      "h": 600,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.000027537460384634272,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 0.00002994646768575408,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 0.000027537460384634272,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00019130716519904294,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 0.00021847089689524477,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0.00005281556697219713,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00019130716519904294,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00019130716519904294,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00005035579302936306,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.000027537460384634272,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 960,
+      "h": 600,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.0000451274117653802,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 0.0000190090134689481,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 0.0000451274117653802,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00007918683226418671,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 0.00008968957964249156,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0.000025666719327817974,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00007918683226418671,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00007918683226418671,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00003944062595577837,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.0000451274117653802,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "three",
+      "w": 720,
+      "h": 540,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 1.6077746776921858e-13,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 0,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.1368683772161603e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "current",
+      "w": 720,
+      "h": 540,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 5.684341886080802e-14,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 5.684341886080802e-14,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 5.684341886080802e-14,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 1.6077746776921858e-13,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 8.038873388460929e-14,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 1.7053025658242404e-13,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 5.684341886080802e-14,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "babylon",
+      "w": 720,
+      "h": 540,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00006753039067282571,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 0.000011790386786565164,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 0.00006753039067282571,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00004622330734989766,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 0.00005571090171670133,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0.00009206731707344077,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00004622330734989766,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00004622330734989766,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.000025891476761774648,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00006753039067282571,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    },
+    {
+      "id": "playcanvas",
+      "w": 720,
+      "h": 540,
+      "checks": [
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.000030288141767104737,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "cab",
+          "n": 2,
+          "offset": 0,
+          "expected": "cab",
+          "got": "cab",
+          "diff": 0.000011289511021702998,
+          "keys": [
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 3,
+          "offset": 0,
+          "expected": "s03",
+          "got": "s03",
+          "diff": 0.000030288141767104737,
+          "keys": [
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00006736944891561601,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 4,
+          "offset": 0,
+          "expected": "front",
+          "got": "front",
+          "diff": 0.00006884512811082964,
+          "keys": [
+            "window",
+            "lining",
+            "body",
+            "wall"
+          ]
+        },
+        {
+          "view": "rear",
+          "n": 4,
+          "offset": 0,
+          "expected": "bag",
+          "got": "bag",
+          "diff": 0.0000320175579075009,
+          "keys": [
+            "body",
+            "lining",
+            "front-ball",
+            "window"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 5,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00006736944891561601,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "front",
+          "n": 6,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00006736944891561601,
+          "keys": [
+            "window",
+            "front-ball",
+            "lining",
+            "body",
+            "top",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0.2,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.00003613459779479113,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        },
+        {
+          "view": "s03",
+          "n": 1,
+          "offset": 0,
+          "expected": "head",
+          "got": "head",
+          "diff": 0.000030288141767104737,
+          "keys": [
+            "s03-ball",
+            "shelf",
+            "back",
+            "wall"
+          ]
+        }
+      ],
+      "fail": []
+    }
+  ]
+}

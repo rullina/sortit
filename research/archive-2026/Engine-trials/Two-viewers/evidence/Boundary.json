@@ -1,0 +1,34 @@
+{
+  "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "original": [
+    {
+      "n": 120,
+      "draft": false,
+      "merged": 0,
+      "originalGroupVisible": true,
+      "item": "head"
+    },
+    {
+      "n": 121,
+      "draft": false,
+      "merged": 1,
+      "originalGroupVisible": false,
+      "item": "head"
+    },
+    {
+      "n": 121,
+      "draft": true,
+      "merged": 0,
+      "originalGroupVisible": true,
+      "item": "head"
+    }
+  ],
+  "candidate": {
+    "visible": "head",
+    "hidden": null,
+    "selectProxy": "head",
+    "stale": "head",
+    "guarded": null
+  },
+  "limits": "Three original group visibility vs Babylon mesh visibility. Synthetic boxes, no pointer events or WebGL."
+}

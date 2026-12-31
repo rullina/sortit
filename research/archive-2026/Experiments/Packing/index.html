@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Sortit · Packing evidence</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+</style></head>
+<body><main id="top">
+<header><span class="eyebrow">Sortit &nbsp; / &nbsp; Packing study</span>
+<span class="eyebrow">Synthetic trials &nbsp; · &nbsp; 27 Dec 2026</span></header>
+<h1>Can it all fit?</h1>
+<p><strong>All seven original methods missed a feasible 12-tile layout.</strong>
+Beam placed ten pieces on its first pass. The paired diagrams show exactly where it ran out of room.
+A separate follow-up found all twelve after the case was known.</p>
+<nav aria-label="Evidence">
+<a class="cta" href="trial-03.html">Replay a load →</a>
+<a href="pair/pair.html">Compare the 12 tiles</a><a href="#results">See the counts</a>
+<a href="#gallery">Browse screenshots</a></nav>
+<p class="links"><a href="decision.html">Decision &amp; limits</a><a href="votes.html">Three independent assessments</a>
+<a href="holdout/README.html">Fresh holdout study</a></p>
+<section id="conclusions"><div class="pair">
+<div><span class="eyebrow">Mixed loads · 2 of 3 votes</span><h2>Try Minimal first</h2>
+<p>It kept fragile gear off soft supports and completed both example loads in all five 50 ms passes.
+One reviewer preferred Corner, which kept all exterior camera gear on the floor. These are geometric tests only.</p></div>
+<div><span class="eyebrow">Independent holdout · 32 new loads</span><h2>Beam and Tile tied</h2>
+<p>Each finished <strong>85 of 110</strong> witnessed attempts within 50 ms. Tile solved more exact floor layouts.
+Beam solved every slack, layered and nested example. None of the four methods reported a complete plan on an impossible load.</p></div>
+</div><nav aria-label="Separate clothing experiment and references"><a href="fold.html">Try the garment measurements →</a>
+<a href="clothing.html">Reading guide</a><a href="versions.txt">Source versions</a><a href="SHA256SUMS.txt">File hashes</a></nav></section>
+<div class="pair"><div>
+<h2>Replay offline</h2>
+<p>Extract the entire ZIP. Open <strong>index.html</strong> in a desktop browser. Keep the folders together.
+The replay needs JavaScript and SVG. No installation, server or internet access is required.
+The separate clothing demonstration runs a small solver in the browser. Its measurements start as synthetic examples.</p>
+<p>Select a case and method, then choose <strong>Start</strong> and <strong>Next</strong>.
+Select a manifest item to jump to its step. Outside the menus, use ← and → or Home and End.
+Open <strong>Pass 1 · Details</strong> for full IDs, coordinates, warnings and pins.
+The viewer replays saved results. It never runs a solver or marks items packed.</p>
+</div><div>
+<h2>Read the layout</h2>
+<p>Boxes enter vertically through the dashed opening. Only permitted horizontal turns count.
+Every footprint needs full support. First-use and protected fragile groups must stay clear above.
+Declared contents add mass once and move with the host. Missing facts can block completion.</p>
+<p><strong>A candidate is a geometric suggestion.</strong> Partial plans leave items out.
+Timeouts can retain a valid prefix and cannot prove impossibility. Check strength under fragile items,
+access inside cases and clearance separately. The model cannot verify closure, compression,
+restraint, shaking, damage or travel readiness.</p>
+</div></div>
+<section id="results"><h2>Validity and timing</h2>
+<p>Each table shows the 50 ms budget. Each method had 200 calls across five passes.
+Of 40 cases per pass, 21 had a known layout, eight lacked evidence, ten violated a constraint
+and one stress case had no known full layout. That gives <strong>105 known-feasible attempts</strong>.
+Both runs used seed 7 and the same inputs. The linked reports include 1 ms and zero-budget tests.</p>
+<p><strong>Full</strong> counts complete suggestions that passed replay.
+<strong>Strict</strong> also excludes diagnostics, identity failures, timeouts and elapsed times
+at or above 50 ms before rounding. <strong>Late full</strong> counts full plans at or beyond the deadline.
+<strong>Over budget</strong> counts all calls above it, including incomplete results.
+Timeout flags and wall overruns can differ. Process RSS is sampled before and after.
+Shared host load limits speed and memory comparisons.</p>
+<h3>Frozen comparison · 4,200 calls</h3>
+<p>The original controls use a 10 mm grid with an exact validation step. Production had
+21 raw crashes at 50 ms. Filtered results retain leftover IDs. These trials used short budgets
+and a trial adapter, so they cannot establish product behavior in normal use.</p><div class="scroll" tabindex="0"><table><thead><tr><th>Method</th>
+      <th>Full</th><th>Strict</th><th>Late full</th><th>Timeout</th><th>Over budget</th>
+      <th>p95 ms</th><th>Median RSS · MiB</th><th>Peak MiB</th></tr></thead>
+      <tbody><tr><th scope="row"><a href="#production">production</a></th><td>37</td><td><b>37</b></td><td>0</td><td>43</td><td>35</td><td>62.757</td><td>62.975 → 63.164</td><td>81.30</td></tr><tr><th scope="row"><a href="#repair">repair</a></th><td>33</td><td><b>33</b></td><td>0</td><td>58</td><td>39</td><td>62.714</td><td>62.061 → 62.344</td><td>79.74</td></tr><tr><th scope="row"><a href="#shelf">shelf</a></th><td>45</td><td><b>45</b></td><td>0</td><td>0</td><td>0</td><td>0.563</td><td>44.066 → 44.145</td><td>47.84</td></tr><tr><th scope="row"><a href="#cut">cut</a></th><td>85</td><td><b>85</b></td><td>0</td><td>0</td><td>0</td><td>1.691</td><td>48.139 → 48.260</td><td>52.41</td></tr><tr><th scope="row"><a href="#corner">corner</a></th><td>85</td><td><b>85</b></td><td>0</td><td>0</td><td>0</td><td>1.033</td><td>46.781 → 46.840</td><td>50.77</td></tr><tr><th scope="row"><a href="#beam">beam</a></th><td>100</td><td><b>100</b></td><td>0</td><td>0</td><td>0</td><td>31.109</td><td>52.844 → 52.846</td><td>61.05</td></tr><tr><th scope="row"><a href="#backtrack">backtrack</a></th><td>90</td><td><b>90</b></td><td>0</td><td>0</td><td>0</td><td>29.512</td><td>47.342 → 47.418</td><td>52.32</td></tr></tbody></table></div>
+      <p class="links"><a href="comparison-01/strict.html">Deadlines &amp; per-case counts</a>
+      <a href="comparison-01/summary.html">Outcomes &amp; memory</a></p>
+<h3>Follow-up · 2,400 separate calls</h3>
+<p>Cut and Corner ran again as controls. Tile and Minimal were developed after the first comparison.
+Tile completed 105 of 105 known-feasible attempts in sample. Minimal completed 80, including both example loads.
+These cases were already known. Keep the two batches separate.</p><div class="scroll" tabindex="0"><table><thead><tr><th>Method</th>
+      <th>Full</th><th>Strict</th><th>Late full</th><th>Timeout</th><th>Over budget</th>
+      <th>p95 ms</th><th>Median RSS · MiB</th><th>Peak MiB</th></tr></thead>
+      <tbody><tr><th scope="row"><a href="#cut">cut</a></th><td>85</td><td><b>85</b></td><td>0</td><td>0</td><td>0</td><td>1.012</td><td>49.010 → 49.102</td><td>50.66</td></tr><tr><th scope="row"><a href="#corner">corner</a></th><td>85</td><td><b>85</b></td><td>0</td><td>0</td><td>0</td><td>0.860</td><td>47.871 → 47.979</td><td>49.03</td></tr><tr><th scope="row"><a href="#tile">tile</a></th><td>105</td><td><b>105</b></td><td>0</td><td>0</td><td>0</td><td>1.098</td><td>49.238 → 49.918</td><td>52.56</td></tr><tr><th scope="row"><a href="#minimal">minimal</a></th><td>80</td><td><b>80</b></td><td>0</td><td>0</td><td>0</td><td>0.588</td><td>46.416 → 46.443</td><td>48.72</td></tr></tbody></table></div>
+      <p class="links"><a href="supplement-01/strict.html">Deadlines &amp; per-case counts</a>
+      <a href="supplement-01/summary.html">Outcomes &amp; memory</a></p>
+</section>
+<section id="gallery"><h2>Recorded steps</h2>
+<p>The gallery uses the frozen seven methods plus Tile and Minimal from the follow-up.
+Cut and Corner always show their original runs. Each image opens at 1366 × 768.
+Captions give the case, step and highlighted item. Counts, payload, status and elapsed time refer
+to the whole recorded attempt, even on the first step. A clock below 50 ms alone says nothing about validity.</p>
+<p>Photographer’s bag · 420 × 300 × 180 mm · opening 400 × 280 mm · 2,780 / 4,800 g<br>
+Clothing load · 480 × 340 × 200 mm · opening 460 × 320 mm · 2,205 / 4,200 g</p>
+<small>Pass 1 · 50 ms · 56 PNGs · Offline Chrome 160.0.8195.44 · 130 actions</small>
+<nav aria-label="Jump to solver"><a href="#production">Production</a><a href="#repair">Repair</a><a href="#shelf">Shelf</a><a href="#cut">Cut</a><a href="#corner">Corner</a><a href="#beam">Beam</a><a href="#backtrack">Backtrack</a><a href="#tile">Tile</a><a href="#minimal">Minimal</a></nav><article id="production"><header><h3>Production · PR7</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · production · Solver / adapter</small> <code>b02ad84e156ed08c2378ecfe03654754c925d2fa / 1020cd168b55e961463691ab8c643a185d8cb54b</code>
+      <div class="pair"><figure><a href="capture-01/production-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/production-photo-final.png" alt="production · photo · Step 0 / 0 · No placements">photo · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      65.821 / 50 ms · <b class="warn">over budget</b>
+      <span>0 steps   ·   0 nested   ·   9 left · 0 / 4800 g</span><span>Left · camera-case, camera, lens-case, head, charger, power-bank, filter-tin, cables, card-wallet</span><span class="warn">First use left out · camera-case, card-wallet</span> <span class="warn">Wall overrun</span> <span class="warn">Raw cutoff</span></figcaption></figure><figure><a href="capture-01/production-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/production-clothing-final.png" alt="production · clothing · Step 0 / 0 · No placements">clothing · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      57.187 / 50 ms · <b class="warn">over budget</b>
+      <span>0 steps   ·   0 nested   ·   8 left · 0 / 4200 g</span><span>Left · jeans, hoodie, tee-a, tee-b, towel, socks-a, socks-b, rain-shell</span><span class="warn">First use left out · rain-shell</span> <span class="warn">Wall overrun</span> <span class="warn">Raw cutoff</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/production-adversarial-final.png">adversarial · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      21.128 / 50 ms · <b class="">under budget</b>
+      <span>0 steps   ·   0 nested   ·   3 left · 0 / 1100 g</span><span>Left · retrieve, left, right</span><span class="warn">First use left out · retrieve</span> <span class="warn">Raw crash</span> <span class="warn">TypeError: Cannot read properties of null (reading &#x27;m&#x27;)</span></figcaption></figure><figure><a href="capture-01/production-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      45.514 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/production-held-tiles-2579-final.png">held-tiles-2579 · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      23.486 / 50 ms · <b class="">under budget</b>
+      <span>0 steps   ·   0 nested   ·   12 left · 0 / 1265 g</span><span>Left · tile-11, tile-5, tile-9, tile-8, tile-10, tile-6, tile-2, tile-3, tile-0, tile-1, tile-7, tile-4</span><span class="warn">First use left out · tile-0</span> <span class="warn">Raw crash</span> <span class="warn">TypeError: Cannot read properties of null (reading &#x27;m&#x27;)</span></figcaption></figure><figure><a href="capture-01/production-v1-exact-control.png">v1-exact · Step 1 / 1 · head ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      46.329 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   0 left · 230 / 230 g</span></figcaption></figure><figure><a href="capture-01/production-v1-exact-control-01.png">v1-exact · Step 1 / 1 · head ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      46.329 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   0 left · 230 / 230 g</span></figcaption></figure></div></article><article id="repair"><header><h3>Deadline repair</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · repair · Solver / adapter</small> <code>8c1ba1417c25b2ffcee308632e3ed79c91c3c38b / 1020cd168b55e961463691ab8c643a185d8cb54b</code>
+      <div class="pair"><figure><a href="capture-01/repair-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/repair-photo-final.png" alt="repair · photo · Step 5 / 5 · charger">photo · Step 5 / 5 · charger ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      50.118 / 50 ms · <b class="warn">over budget</b>
+      <span>5 steps   ·   1 nested   ·   3 left · 1790 / 4800 g</span><span>Left · lens-case, head, filter-tin</span><span class="warn">Wall overrun</span> <span class="warn">Raw cutoff</span> <span class="warn">Raw rejected · filter-tin (first use), head (fixed turn)</span></figcaption></figure><figure><a href="capture-01/repair-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/repair-clothing-final.png" alt="repair · clothing · Step 0 / 0 · No placements">clothing · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      55.603 / 50 ms · <b class="warn">over budget</b>
+      <span>0 steps   ·   0 nested   ·   8 left · 0 / 4200 g</span><span>Left · jeans, hoodie, tee-a, tee-b, towel, socks-a, socks-b, rain-shell</span><span class="warn">First use left out · rain-shell</span> <span class="warn">Wall overrun</span> <span class="warn">Raw cutoff</span> <span class="warn">Replay interrupted</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/repair-photo-step-01.png">photo · Step 1 / 5 · camera-case ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      50.118 / 50 ms · <b class="warn">over budget</b>
+      <span>5 steps   ·   1 nested   ·   3 left · 1790 / 4800 g</span><span>Left · lens-case, head, filter-tin</span><span class="warn">Wall overrun</span> <span class="warn">Raw cutoff</span> <span class="warn">Raw rejected · filter-tin (first use), head (fixed turn)</span></figcaption></figure><figure><a href="capture-01/repair-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="warn">timeout</strong> ·
+      49.116 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span><span class="warn">Raw cutoff</span></figcaption></figure><figure><a href="capture-01/repair-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      46.734 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/repair-held-tiles-2579-final.png">held-tiles-2579 · Step 6 / 6 · tile-3 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      48.700 / 50 ms · <b class="">under budget</b>
+      <span>6 steps   ·   0 nested   ·   6 left · 655 / 1265 g</span><span>Left · tile-9, tile-8, tile-6, tile-2, tile-1, tile-4</span><span class="warn">Raw rejected · tile-2 (support, overlap or identity), tile-9 (fixed turn), tile-1 (support, overlap or identity), tile-6 (fixed turn)</span></figcaption></figure></div></article><article id="shelf"><header><h3>Shelf rows</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · shelf · Solver</small> <code>50009927ca72d2c9351f41f44ead473c48ff26ac</code>
+      <div class="pair"><figure><a href="capture-01/shelf-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/shelf-photo-final.png" alt="shelf · photo · Step 7 / 7 · card-wallet">photo · Step 7 / 7 · card-wallet ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.386 / 50 ms · <b class="">under budget</b>
+      <span>7 steps   ·   1 nested   ·   1 left · 2650 / 4800 g</span><span>Left · cables</span></figcaption></figure><figure><a href="capture-01/shelf-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/shelf-clothing-final.png" alt="shelf · clothing · Step 2 / 2 · hoodie">clothing · Step 2 / 2 · hoodie ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.209 / 50 ms · <b class="">under budget</b>
+      <span>2 steps   ·   0 nested   ·   6 left · 1180 / 4200 g</span><span>Left · tee-a, tee-b, towel, socks-a, socks-b, rain-shell</span><span class="warn">First use left out · rain-shell</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/shelf-photo-step-01.png">photo · Step 1 / 7 · camera-case ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.386 / 50 ms · <b class="">under budget</b>
+      <span>7 steps   ·   1 nested   ·   1 left · 2650 / 4800 g</span><span>Left · cables</span></figcaption></figure><figure><a href="capture-01/shelf-adversarial-final.png">adversarial · Step 1 / 1 · retrieve ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.068 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   2 left · 200 / 1100 g</span><span>Left · left, right</span></figcaption></figure><figure><a href="capture-01/shelf-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.886 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/shelf-held-tiles-2579-final.png">held-tiles-2579 · Step 8 / 8 · tile-3 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.191 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   4 left · 803 / 1265 g</span><span>Left · tile-0, tile-1, tile-7, tile-4</span><span class="warn">First use left out · tile-0</span></figcaption></figure><figure><a href="capture-01/shelf-v1-unknown-empty.png">v1-unknown · Step 0 / 0 · No placements ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.098 / 50 ms · <b class="">under budget</b>
+      <span>0 steps   ·   0 nested   ·   1 left · 0 / 230 g</span><span>Left · head</span></figcaption></figure></div></article><article id="cut"><header><h3>Guillotine cuts</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · cut · Solver</small> <code>996fa776b1f9d684176536c64db01fdaa95d6f25</code>
+      <div class="pair"><figure><a href="capture-01/cut-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/cut-photo-final.png" alt="cut · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.818 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span><span class="warn">Fragile on soft support · head on cables · Strength unverified</span></figcaption></figure><figure><a href="capture-01/cut-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/cut-clothing-final.png" alt="cut · clothing · Step 8 / 8 · socks-b">clothing · Step 8 / 8 · socks-b ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.478 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/cut-photo-step-01.png">photo · Step 1 / 8 · camera-case ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.818 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span><span class="warn">Fragile on soft support · head on cables · Strength unverified</span></figcaption></figure><figure><a href="capture-01/cut-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.180 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/cut-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.130 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/cut-held-tiles-2579-final.png">held-tiles-2579 · Step 9 / 9 · tile-2 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.401 / 50 ms · <b class="">under budget</b>
+      <span>9 steps   ·   0 nested   ·   3 left · 933 / 1265 g</span><span>Left · tile-9, tile-10, tile-6</span></figcaption></figure></div></article><article id="corner"><header><h3>Exposed corners</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · corner · Solver</small> <code>48ad5469df05f3c5da65a10c3e143255b9e52502</code>
+      <div class="pair"><figure><a href="capture-01/corner-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/corner-photo-final.png" alt="corner · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.001 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/corner-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/corner-clothing-final.png" alt="corner · clothing · Step 8 / 8 · rain-shell">clothing · Step 8 / 8 · rain-shell ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.338 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/corner-photo-step-01.png">photo · Step 1 / 8 · camera-case ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.001 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/corner-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.004 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/corner-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.097 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/corner-held-tiles-2579-final.png">held-tiles-2579 · Step 9 / 9 · tile-2 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.502 / 50 ms · <b class="">under budget</b>
+      <span>9 steps   ·   0 nested   ·   3 left · 928 / 1265 g</span><span>Left · tile-9, tile-0, tile-7</span><span class="warn">First use left out · tile-0</span></figcaption></figure></div></article><article id="beam"><header><h3>Beam</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · beam · Solver</small> <code>c9e5a760d9cd252ec3d6b5c329a23ac0f7318792</code>
+      <div class="pair"><figure><a href="capture-01/beam-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/beam-photo-final.png" alt="beam · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      10.279 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/beam-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/beam-clothing-final.png" alt="beam · clothing · Step 8 / 8 · rain-shell">clothing · Step 8 / 8 · rain-shell ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      6.800 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/beam-photo-step-01.png">photo · Step 1 / 8 · charger ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      10.279 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/beam-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.256 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/beam-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.153 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/beam-held-tiles-2579-final.png">held-tiles-2579 · Step 10 / 10 · tile-2 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      17.638 / 50 ms · <b class="">under budget</b>
+      <span>10 steps   ·   0 nested   ·   2 left · 1042 / 1265 g</span><span>Left · tile-9, tile-6</span></figcaption></figure></div></article><article id="backtrack"><header><h3>Backtracking</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Frozen · backtrack · Solver</small> <code>be63ac5de9f301939bb53596b7301ef413047d7e</code>
+      <div class="pair"><figure><a href="capture-01/backtrack-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/backtrack-photo-final.png" alt="backtrack · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.309 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/backtrack-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/backtrack-clothing-final.png" alt="backtrack · clothing · Step 8 / 8 · rain-shell">clothing · Step 8 / 8 · rain-shell ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.361 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/backtrack-photo-step-01.png">photo · Step 1 / 8 · charger ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      1.309 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/backtrack-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.105 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/backtrack-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.128 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/backtrack-held-tiles-2579-final.png">held-tiles-2579 · Step 10 / 10 · tile-0 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      14.906 / 50 ms · <b class="">under budget</b>
+      <span>10 steps   ·   0 nested   ·   2 left · 1042 / 1265 g</span><span>Left · tile-9, tile-6</span></figcaption></figure></div></article><article id="tile"><header><h3>Tile</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Follow-up · tile · Solver</small> <code>e3c7c6c4ba3e13d9e2ee4f900707c198ec022641</code>
+      <div class="pair"><figure><a href="capture-01/tile-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/tile-photo-final.png" alt="tile · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.336 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/tile-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/tile-clothing-final.png" alt="tile · clothing · Step 8 / 8 · rain-shell">clothing · Step 8 / 8 · rain-shell ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.176 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/tile-photo-step-01.png">photo · Step 1 / 8 · camera-case ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.336 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/tile-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.074 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/tile-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.045 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/tile-held-tiles-2579-final.png">held-tiles-2579 · Step 12 / 12 · tile-6 ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      11.620 / 50 ms · <b class="">under budget</b>
+      <span>12 steps   ·   0 nested   ·   0 left · 1265 / 1265 g</span></figcaption></figure></div></article><article id="minimal"><header><h3>Minimal</h3>
+      <a href="#gallery">Back to methods ↑</a></header>
+      <small>Follow-up · minimal · Solver</small> <code>732d7cc0d67f88e0d626c8fc630d6e6aa273e626</code>
+      <div class="pair"><figure><a href="capture-01/minimal-photo-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/minimal-photo-final.png" alt="minimal · photo · Step 8 / 8 · card-wallet">photo · Step 8 / 8 · card-wallet ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.409 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/minimal-clothing-final.png"><img loading="lazy" width="1366" height="768" src="capture-01/minimal-clothing-final.png" alt="minimal · clothing · Step 8 / 8 · socks-b">clothing · Step 8 / 8 · socks-b ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.167 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   0 nested   ·   0 left · 2205 / 4200 g</span></figcaption></figure></div>
+      <div class="strip"><figure><a href="capture-01/minimal-photo-step-01.png">photo · Step 1 / 8 · camera-case ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.409 / 50 ms · <b class="">under budget</b>
+      <span>8 steps   ·   1 nested   ·   0 left · 2780 / 4800 g</span></figcaption></figure><figure><a href="capture-01/minimal-adversarial-final.png">adversarial · Step 3 / 3 · retrieve ↗</a>
+      <figcaption><strong class="good">candidate</strong> ·
+      0.067 / 50 ms · <b class="">under budget</b>
+      <span>3 steps   ·   0 nested   ·   0 left · 1100 / 1100 g</span></figcaption></figure><figure><a href="capture-01/minimal-unknown-final.png">unknown · Step 1 / 1 · cell ↗</a>
+      <figcaption><strong class="warn">unresolved</strong> ·
+      0.053 / 50 ms · <b class="">under budget</b>
+      <span>1 steps   ·   0 nested   ·   5 left · 60 / 1300 g</span><span>Left · unknown-size, missing-mass, uncased, host, unknown-child</span></figcaption></figure><figure><a href="capture-01/minimal-held-tiles-2579-final.png">held-tiles-2579 · Step 9 / 9 · tile-2 ↗</a>
+      <figcaption><strong class="warn">partial</strong> ·
+      0.187 / 50 ms · <b class="">under budget</b>
+      <span>9 steps   ·   0 nested   ·   3 left · 933 / 1265 g</span><span>Left · tile-9, tile-10, tile-6</span></figcaption></figure></div></article></section>
+<a href="#top">Back to the study ↑</a></main></body></html>

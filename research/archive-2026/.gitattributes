@@ -1,0 +1,5 @@
+# Preserve original line endings for package and fixture checksums.
+* -text
+*.png binary
+*.jpg binary
+*.woff2 binary

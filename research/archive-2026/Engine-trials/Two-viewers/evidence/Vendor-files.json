@@ -1,0 +1,233 @@
+[
+  {
+    "desk": "02",
+    "file": "babylon/babylon.js",
+    "bytes": 6794120,
+    "sha256": "420088FC4C31C22591703CE207C7736F15419FAA556B0678D28F71DBF7EA523A",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "babylon/LICENSE.md",
+    "bytes": 9226,
+    "sha256": "9362EA9EA17CB221A20CBBD63F404710834CC273D2A9A7B60314FD68AB702CD6",
+    "heading": "# Apache License 2.0 (Apache)  Apache License Version 2.0, January 2004"
+  },
+  {
+    "desk": "02",
+    "file": "babylon/NOTICE.md",
+    "bytes": 46,
+    "sha256": "225463EFD81558F120A6E0CDD7F4C1007ED486006D1228C4849FEE0C49715823",
+    "heading": "Babylon.js Copyright 2023 The Babylon.js team"
+  },
+  {
+    "desk": "02",
+    "file": "ogl/LICENSE.txt",
+    "bytes": 1235,
+    "sha256": "436A6D536138F203AC333858CFF92A568BE62797752B3ADB94BCAA0F6FFE7EF6",
+    "heading": "This is free and unencumbered software released into the public domain.  Anyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled"
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/core/Geometry.js",
+    "bytes": 10815,
+    "sha256": "B38B6BE72E7B0BF0CA5A273EB60DF06CD6BD23429B8441F918E9C1B182D49C04",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/core/Mesh.js",
+    "bytes": 2733,
+    "sha256": "87EE0F924B3B7531AB18F21B2BB8AFDA8F180F8D52F100596D723368DCCB87F4",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/core/Program.js",
+    "bytes": 12277,
+    "sha256": "F29C2901D2ABD7BE08402C710B09D1CF4677E802A4B3CE448594C3B3B48D2D72",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/core/Renderer.js",
+    "bytes": 14512,
+    "sha256": "615E688DDFE3C669E3F2BA1D0ECF8ED0485FC5EE064EAC32230C58C5D40262B1",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/core/Transform.js",
+    "bytes": 2842,
+    "sha256": "83D6ADD0DC37A6C8EF96CD112934ED35BF33835AABBE89C14F85A4F80E2BCE54",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/Euler.js",
+    "bytes": 2388,
+    "sha256": "617DAE187CAA463BDF4B7C8536A10F56EF9012CF43CEBEBF6404A09ACBC7B366",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/Mat3.js",
+    "bytes": 1623,
+    "sha256": "B96F08EF6BAE2F249AB552F692656430AE1E7C5F729B6A5B8FB3AFD17F1F0D56",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/Mat4.js",
+    "bytes": 4532,
+    "sha256": "C091A2283BC334E19E17501F33158BA407AE0D3703AC589C15D636EF1BFEFCA6",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/Quat.js",
+    "bytes": 3645,
+    "sha256": "43AC0A8FE0B733D550E3A8021344DA9DB1063DBC16CC6AA640309432CFBD151C",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/Vec3.js",
+    "bytes": 3617,
+    "sha256": "A05A9E0726DF48E62B3CCF7003DD922FDDEEAD3618C8D06A1921644AF4CFB121",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/EulerFunc.js",
+    "bytes": 2094,
+    "sha256": "56F44178C29E64494C9FEA9BC72B3574546201B0AED21AAB7470BF74827F18D5",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/Mat3Func.js",
+    "bytes": 11097,
+    "sha256": "C24F81AEA1A9B4B62EBEA37AABEF2BC96E88D20C357ADF07EDA4A71BCCA4E96D",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/Mat4Func.js",
+    "bytes": 26642,
+    "sha256": "3C6AF31AF0A96E1C3BBA9655B7AFC5E490F569364293780415A712C82FA6718F",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/QuatFunc.js",
+    "bytes": 10660,
+    "sha256": "25D57A0D2E470A4097E7FB188ADD6B1D78D4188586DD4B244CA5F58BC5835231",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/Vec3Func.js",
+    "bytes": 9673,
+    "sha256": "1E1CBB442FA6661B4B8EEFF69F2D56DD3468F8999271120BCD77F2A5BAD1B56B",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "ogl/src/math/functions/Vec4Func.js",
+    "bytes": 2916,
+    "sha256": "9FC2276648E34F1DBE6993B3695C192F98ABD413B4742E3E63ABD4A46D3FEF7A",
+    "heading": ""
+  },
+  {
+    "desk": "02",
+    "file": "playcanvas/LICENSE",
+    "bytes": 1064,
+    "sha256": "0013F39523F1719669C31907F06CA42EFC1BB582AFE2A4FC2439F6635416B648",
+    "heading": "Copyright (c) 2011-2024 PlayCanvas Ltd.  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal"
+  },
+  {
+    "desk": "02",
+    "file": "playcanvas/playcanvas.min.mjs",
+    "bytes": 1934549,
+    "sha256": "4469956544F8AAEB033244370C2F6F6C92AF424609C8C48295E437966FDBF2AD",
+    "heading": "/**  * @license  * PlayCanvas Engine v2.8.0 revision dbce341 (RELEASE)  * Copyright 2011-2025 PlayCanvas Ltd. All rights reserved."
+  },
+  {
+    "desk": "11G",
+    "file": "manifest.json",
+    "bytes": 2275,
+    "sha256": "9DEC8A3A643176EBDE3676A0C7D6E4687420B0C3E17734707FA3693D68B6955F",
+    "heading": ""
+  },
+  {
+    "desk": "11G",
+    "file": "babylon/babylon.js",
+    "bytes": 9118086,
+    "sha256": "D252DD1D16E568D1194273179C227341C602E5BE3536EB84E118B160D72883A0",
+    "heading": ""
+  },
+  {
+    "desk": "11G",
+    "file": "babylon/license.md",
+    "bytes": 9226,
+    "sha256": "9362EA9EA17CB221A20CBBD63F404710834CC273D2A9A7B60314FD68AB702CD6",
+    "heading": "# Apache License 2.0 (Apache)  Apache License Version 2.0, January 2004"
+  },
+  {
+    "desk": "11G",
+    "file": "babylon/NOTICE.md",
+    "bytes": 46,
+    "sha256": "225463EFD81558F120A6E0CDD7F4C1007ED486006D1228C4849FEE0C49715823",
+    "heading": "Babylon.js Copyright 2023 The Babylon.js team"
+  },
+  {
+    "desk": "11G",
+    "file": "current/LICENSE",
+    "bytes": 1081,
+    "sha256": "8B378EBE60E2FE500158CB0AC71CB5E8B7D92953C2ABCC63A0EB90499653B5BC",
+    "heading": "The MIT License  Copyright © 2010-2026 three.js authors "
+  },
+  {
+    "desk": "11G",
+    "file": "current/three.core.js",
+    "bytes": 1500994,
+    "sha256": "D1B39908842386771BA74EA324AF1E0E9778F9C3667A95FB2E4BEF07038519A7",
+    "heading": ""
+  },
+  {
+    "desk": "11G",
+    "file": "current/three.module.js",
+    "bytes": 675006,
+    "sha256": "39285D39D35CC2200D6F702A4ECDD72289EE905FDC47EFEE823B3B254221E25D",
+    "heading": ""
+  },
+  {
+    "desk": "11G",
+    "file": "playcanvas/LICENSE",
+    "bytes": 1064,
+    "sha256": "42FA51DDD556BE151A29F381FB97EE975825DCC454E805EA3EA9C079CCA04D34",
+    "heading": "Copyright (c) 2011-2026 PlayCanvas Ltd.  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal"
+  },
+  {
+    "desk": "11G",
+    "file": "playcanvas/playcanvas.min.mjs",
+    "bytes": 2982314,
+    "sha256": "46B4DC7251E8B816486DF1836B3CA3FA4938DAB581CFB9D7ACA5A56778AEBA8C",
+    "heading": "/**  * @license  * PlayCanvas Engine v2.25.0 revision ef8f7b4 (RELEASE)  * Copyright 2011-2026 PlayCanvas Ltd. All rights reserved."
+  },
+  {
+    "desk": "11G",
+    "file": "three/THREE-LICENSE.txt",
+    "bytes": 1102,
+    "sha256": "A70D6DC2D2A6464EE9EE503B1881D5AA884ABDEC63B4C7064F0C5AD827A7D2B4",
+    "heading": "The MIT License  Copyright © 2010-2023 three.js authors "
+  },
+  {
+    "desk": "11G",
+    "file": "three/three.module.min.js",
+    "bytes": 670687,
+    "sha256": "8ACD07F8038B419C68744D1A94D24B26E3A203479B59640B08E557864CE928D6",
+    "heading": ""
+  }
+]

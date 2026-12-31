@@ -1,0 +1,84 @@
+{
+  "iso": {
+    "posts": [
+      {
+        "id": "pc",
+        "place": "bag",
+        "at": "2026-12-28T10:00:00.000Z",
+        "item": "c",
+        "kind": "seen"
+      },
+      {
+        "id": "phone",
+        "place": "shelf",
+        "at": "2026-12-28T09:00:00.000Z",
+        "item": "c",
+        "kind": "seen"
+      }
+    ],
+    "actual": "bag",
+    "normalized": "bag",
+    "reversed": "bag"
+  },
+  "mixed": {
+    "posts": [
+      {
+        "id": "pc",
+        "place": "bag",
+        "at": "2026-12-28T10:00:00.000Z",
+        "item": "c",
+        "kind": "seen"
+      },
+      {
+        "id": "phone",
+        "place": "shelf",
+        "at": "2026-12-28T12:00:00+03:00",
+        "item": "c",
+        "kind": "seen"
+      }
+    ],
+    "actual": "shelf",
+    "normalized": "bag",
+    "reversed": "shelf"
+  },
+  "same": {
+    "posts": [
+      {
+        "id": "pc",
+        "place": "bag",
+        "at": "2026-12-28T10:00:00Z",
+        "item": "c",
+        "kind": "seen"
+      },
+      {
+        "id": "phone",
+        "place": "shelf",
+        "at": "2026-12-28T10:00:00Z",
+        "item": "c",
+        "kind": "seen"
+      }
+    ],
+    "actual": "shelf",
+    "normalized": "shelf",
+    "reversed": "bag"
+  },
+  "persisted": true,
+  "cleared": true,
+  "attempts": [
+    {
+      "status": "accepted",
+      "chars": 2138,
+      "place": "bag"
+    },
+    {
+      "status": "duplicate",
+      "chars": 2138,
+      "place": "bag"
+    }
+  ],
+  "result": {
+    "place": "bag",
+    "sightings": 2
+  },
+  "browser": "160.0.8195.44"
+}

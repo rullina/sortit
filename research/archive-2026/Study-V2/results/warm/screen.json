@@ -1,0 +1,329 @@
+{
+  "version": "160.0.8195.44",
+  "runs": [
+    {
+      "mode": "three",
+      "events": [
+        {
+          "name": "start",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "second",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 220,
+          "active": true,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "drag",
+          "i": 1,
+          "v": {
+            "x": 500,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 500,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "fine",
+          "i": 2,
+          "v": {
+            "x": 507,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "rotation",
+          "i": 3,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": 2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "light",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "undo",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "redo",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        }
+      ],
+      "errors": [],
+      "pixels": {
+        "changed": true,
+        "lightChanged": true,
+        "undo": true,
+        "redo": true
+      }
+    },
+    {
+      "mode": "babylon",
+      "events": [
+        {
+          "name": "start",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "second",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 220,
+          "active": true,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "drag",
+          "i": 1,
+          "v": {
+            "x": 500,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 500,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "fine",
+          "i": 2,
+          "v": {
+            "x": 507,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "rotation",
+          "i": 3,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": 2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "light",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "undo",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "redo",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        }
+      ],
+      "errors": [],
+      "pixels": {
+        "changed": true,
+        "lightChanged": true,
+        "undo": false,
+        "redo": true
+      }
+    },
+    {
+      "mode": "playcanvas",
+      "events": [
+        {
+          "name": "start",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "second",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 219.9999988079071,
+          "active": true,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "drag",
+          "i": 1,
+          "v": {
+            "x": 500,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 500,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "fine",
+          "i": 2,
+          "v": {
+            "x": 507,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 507.00002908706665,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "rotation",
+          "i": 3,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": 2
+          },
+          "x": 507.00002908706665,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "light",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507.00002908706665,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "undo",
+          "i": 0,
+          "v": {
+            "x": 0,
+            "angle": 0,
+            "light": 2
+          },
+          "x": 0,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        },
+        {
+          "name": "redo",
+          "i": 4,
+          "v": {
+            "x": 507,
+            "angle": 30,
+            "light": -2
+          },
+          "x": 507.00002908706665,
+          "active": false,
+          "renderer": "WebKit WebGL"
+        }
+      ],
+      "errors": [],
+      "pixels": {
+        "changed": true,
+        "lightChanged": true,
+        "undo": true,
+        "redo": true
+      }
+    }
+  ]
+}

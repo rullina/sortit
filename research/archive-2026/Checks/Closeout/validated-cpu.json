@@ -1,0 +1,57 @@
+{
+  "step": "02A",
+  "landing": "0c905411343607f929913cab16021dd15300027e",
+  "accepted": "0e92509bb347e539a3bc6d924a65dde636812c76",
+  "tree": "19c88d0709f192ebc1fa3fa212d763d8c7ffdf4c",
+  "ledger": "4a6782873e9abd0ca504f84c8fe9c4540b81cb4c5b56f39f79e2745d7f285e25",
+  "approval": "e598537d8fbb99dbeb5544e1030b074ec5df310fc3927761fb7b151d73436011",
+  "docsBlob": "cfb663487a89a3ddda250c47b465ed939bcef143",
+  "scope": "QA CPU only",
+  "release": "hold",
+  "mirror": {
+    "product": "0c905411343607f929913cab16021dd15300027e",
+    "qa": "31ba6788422d5710c5ed6af15fa92f4d34028abe",
+    "productFiles": 228,
+    "identical": 227,
+    "cases": 22,
+    "runnerBlob": "8a5d139a56d1ecce8d242a72c77fc4de815356bd",
+    "unitBlob": "5f2bd4e37662e38a7562bf5717c2fcf1f809608f",
+    "identity": "76d557c384d0bd6f67101bed3668f26723753365c16cd191da5bb2a869569350"
+  },
+  "qaCPU": {
+    "attempt": "186299394fa44800811417be306e6404",
+    "files": 36,
+    "runner": 6,
+    "product": 140,
+    "tests": 146,
+    "presets": 3,
+    "manifest": 8,
+    "parity": [
+      "5a1edc42e096fae2a0023ed9585029efcae66abf0b4af31d3c4106cb5fe43327",
+      "5a1edc42e096fae2a0023ed9585029efcae66abf0b4af31d3c4106cb5fe43327",
+      "5a1edc42e096fae2a0023ed9585029efcae66abf0b4af31d3c4106cb5fe43327"
+    ],
+    "endUTC": "2026-12-27T21:12:38.175314+00:00",
+    "receipt": "faec73dfdaf47fd86432a7f72e1e5c37f6dc094d956e8ab9dde440ead6771c5c"
+  },
+  "productCPU": {
+    "files": 35,
+    "tests": 140,
+    "presets": 3,
+    "previous": "0e92509bb347e539a3bc6d924a65dde636812c76",
+    "manifest": 8,
+    "receipt": "eb3aea4a62cb18adae04c9402d5b1381c634503d3e8e224aea3e97927ba959a2",
+    "node": "7e9f5f3b59e62cd1e3b0f31dcf439b87bd20a87ae18e0c645a6f1787c1ae1669",
+    "endUTC": "2026-12-27T21:16:19+00:00"
+  },
+  "browser": null,
+  "binding": {
+    "qa": "31ba6788422d5710c5ed6af15fa92f4d34028abe",
+    "landing": "0c905411343607f929913cab16021dd15300027e",
+    "accepted": "0e92509bb347e539a3bc6d924a65dde636812c76",
+    "identity": "76d557c384d0bd6f67101bed3668f26723753365c16cd191da5bb2a869569350",
+    "cases": 22,
+    "auditor": "c70aaf40eab93e9d8c9addaa465bee7ce423b35ca4dc49a070d04ab93bbd61fc",
+    "capture": "e4d7355c347f365ec8c9969ebd844571210f46cc4d6e56cb05f2305eb530ba63"
+  }
+}

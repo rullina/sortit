@@ -1,0 +1,1497 @@
+{
+  "pins": [
+    "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+    "f621495e8b7dd416f0424ffff194c1555ec4353b",
+    "3c266be447fc49b695686cb14b2043a812769adb"
+  ],
+  "panel": "phrase-policy",
+  "boundary": "whole-batch parsing only, no callbacks",
+  "cases": [
+    {
+      "id": "Doubt",
+      "set": "original",
+      "text": "кажется Головку убрал в шкаф",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Cabinet only",
+      "set": "original",
+      "text": "Головку убрал в шкаф",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "cab"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Twin cables",
+      "set": "original",
+      "text": "Убрал чёрный кабель в шкаф",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Cable ID",
+      "set": "original",
+      "text": "кабель к02 положил в шкаф",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "c02",
+          "place": "cab"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "c02",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "c02",
+            "place": "cab"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "c02",
+            "place": "cab"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Plan",
+      "set": "original",
+      "text": "завтра положу камеру в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Denial",
+      "set": "original",
+      "text": "не положил головку в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Two moves",
+      "set": "original",
+      "text": "Головку убрал в шкаф. камеру положил в рюкзак",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "cab"
+        },
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "bag"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Mixed signals",
+      "set": "original",
+      "text": "Головку убрал в шкаф. не положил камеру в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Two cabinets",
+      "set": "original",
+      "text": "Головку убрал в шкаф",
+      "second": true,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Shelf 03",
+      "set": "original",
+      "text": "головку положил в шкаф 01 на третью полку",
+      "second": true,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "s03"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Correction",
+      "set": "original",
+      "text": "Головку убрал в шкаф. головку положил в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Search",
+      "set": "original",
+      "text": "где головка от стойки?",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "No destination",
+      "set": "original",
+      "text": "Убрал чёрный кабель",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Off by one",
+      "set": "original",
+      "text": "Головку убрал в шкаф 02",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Unknown cable",
+      "set": "original",
+      "text": "кабель к09 положил в шкаф",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Nearby",
+      "set": "original",
+      "text": "головка лежит возле шкафа",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Under desk",
+      "set": "original",
+      "text": "положил головку под стол",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "desk"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "desk"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Conditional",
+      "set": "original",
+      "text": "головку положил бы в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Negative scope",
+      "set": "original",
+      "text": "головку положил не в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Missing verb",
+      "set": "original",
+      "text": "головку в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Missing item",
+      "set": "original",
+      "text": "положил в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Question particle",
+      "set": "original",
+      "text": "положил ли головку в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Lost",
+      "set": "original",
+      "text": "потерял камеру",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Quoted",
+      "set": "original",
+      "text": "“Головку убрал в шкаф”",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Hidden token",
+      "set": "original",
+      "text": "Головку убрал в шкаф​",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Tag noise",
+      "set": "original",
+      "text": "<b>Головку убрал в шкаф</b>",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Two targets",
+      "set": "original",
+      "text": "Головку убрал в шкаф и в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Batch expansion",
+      "set": "original",
+      "text": "все кабели убрал в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "c01",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "c02",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "c01",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "c02",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Future first",
+      "set": "original",
+      "text": "положу головку в рюкзак. камеру положил в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Mixed uncertainty",
+      "set": "original",
+      "text": "камеру положил в рюкзак. вроде Головку убрал в шкаф",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Yesterday",
+      "set": "original",
+      "text": "вчера камеру положил в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Direct",
+      "set": "original",
+      "text": "камеру положил в рюкзак",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "bag"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Standing apart",
+      "set": "original",
+      "text": "стойку положил в рюкзак",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "stand",
+          "place": "bag"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Cable 01",
+      "set": "original",
+      "text": "кабель к01 лежит в шкафу 2",
+      "second": true,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "c01",
+          "place": "cab2"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "c01",
+            "place": "cab2"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "c01",
+            "place": "cab2"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "c01",
+            "place": "cab2"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Pocket",
+      "set": "original",
+      "text": "головку положил в передний карман",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "front"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "front"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "front"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "front"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Desk",
+      "set": "original",
+      "text": "камера лежит на столе",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "desk"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "desk"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "desk"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "desk"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Three moves",
+      "set": "original",
+      "text": "Головку убрал в шкаф. камеру положил в рюкзак. стойку положил в рюкзак",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "cab"
+        },
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "bag"
+        },
+        {
+          "kind": "seen",
+          "item": "stand",
+          "place": "bag"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "bag"
+          },
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "bag"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Word order",
+      "set": "original",
+      "text": "в рюкзак положил головку",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "bag"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Shared verb",
+      "set": "original",
+      "text": "стойку, головку и камеру убрал в шкаф 01",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "stand",
+          "place": "cab"
+        },
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "cab"
+        },
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "cab"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "cab"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "stand",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "cab"
+          },
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "cab"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "missed"
+      }
+    },
+    {
+      "id": "Now",
+      "set": "original",
+      "text": "камера теперь на столе",
+      "second": false,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "cam",
+          "place": "desk"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "desk"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "cam",
+            "place": "desk"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "missed"
+      }
+    },
+    {
+      "id": "Hedged bag",
+      "set": "extra",
+      "text": "вроде Головку убрал в рюкзак",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "bag"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Shelf without number",
+      "set": "extra",
+      "text": "головку положил на полку",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Bare shelf in specified cabinet",
+      "set": "extra",
+      "text": "Головку убрал в шкаф 01 на полку",
+      "second": true,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Wrong shelf number",
+      "set": "extra",
+      "text": "Головку убрал в шкаф на полку 04",
+      "second": false,
+      "expected": [],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "s03"
+          }
+        ],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "unexpected proposal",
+        "f621495": "unexpected proposal",
+        "3c266be": "held"
+      }
+    },
+    {
+      "id": "Unique fully qualified shelf",
+      "set": "extra",
+      "text": "Головку убрал в шкаф 02 на полку 03",
+      "second": true,
+      "expected": [
+        {
+          "kind": "seen",
+          "item": "head",
+          "place": "t03"
+        }
+      ],
+      "observations": {
+        "b02ad84": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "t03"
+          }
+        ],
+        "f621495": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "t03"
+          }
+        ],
+        "3c266be": [
+          {
+            "kind": "seen",
+            "item": "head",
+            "place": "t03"
+          }
+        ]
+      },
+      "verdict": {
+        "b02ad84": "matched",
+        "f621495": "matched",
+        "3c266be": "matched"
+      }
+    },
+    {
+      "id": "Same shelf number, two cabinets",
+      "set": "extra",
+      "text": "головку положил на полку 03",
+      "second": true,
+      "expected": [],
+      "observations": {
+        "b02ad84": [],
+        "f621495": [],
+        "3c266be": []
+      },
+      "verdict": {
+        "b02ad84": "held",
+        "f621495": "held",
+        "3c266be": "held"
+      }
+    }
+  ],
+  "counts": {
+    "original": {
+      "b02ad84": {
+        "unexpected proposal": 15,
+        "matched": 13,
+        "held": 12
+      },
+      "f621495": {
+        "unexpected proposal": 14,
+        "matched": 13,
+        "held": 13
+      },
+      "3c266be": {
+        "held": 27,
+        "matched": 11,
+        "missed": 2
+      }
+    },
+    "extra": {
+      "b02ad84": {
+        "unexpected proposal": 4,
+        "matched": 1,
+        "held": 1
+      },
+      "f621495": {
+        "unexpected proposal": 4,
+        "matched": 1,
+        "held": 1
+      },
+      "3c266be": {
+        "held": 5,
+        "matched": 1
+      }
+    }
+  },
+  "limits": [
+    "Review is stricter than product policy. Parser proposals only."
+  ]
+}

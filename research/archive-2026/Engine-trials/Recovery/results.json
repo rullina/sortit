@@ -1,0 +1,1474 @@
+{
+  "start": "2026-12-27T15:03:54.830Z",
+  "source": "9caa88206325657d2f5328b2520d7375e42b6f401061fd3182a16556a74abd4f",
+  "host": "0c42ec0f43a2e8d89c8c45f775a2606ddf5baba50e83bf6570e08f5191bad28c",
+  "common": "fa7cfd46ab427701e563cbde44071be42aad07f102d11bdbbc280f3926e7a4e8",
+  "adapters": {
+    "three": {
+      "hash": "e0920e69adb6ab30b57c04bf37a831f4ab9f07f60006e52b6048a92ad266381d",
+      "revision": "1d5b9f0077b69efcc2cf54fb6a5545b41200017e"
+    },
+    "babylon": {
+      "hash": "332a61d3d0bc538e4dc12de52f4d6dfc0e4f82d39641d31b897e07187cb00bc6",
+      "revision": "02586c917e9f8cfa1482f69627e831e2d69cd8e7"
+    },
+    "playcanvas": {
+      "hash": "39705884e8316742edced87da6133ed017e61283d3a6f72163ed5822e24d4924",
+      "revision": "ef6db78dc3b8a729b516ffef360f4b4ea6fa69ac"
+    },
+    "ogl": {
+      "hash": "5a2d9aa810a167cd65a77e0e96a3a31d7ee2aca0bfe8d89af114d5b2427c139e",
+      "revision": "6afbc27054e53a4109210278956bb599e213ab20"
+    }
+  },
+  "runs": [
+    {
+      "id": "three",
+      "args": [],
+      "simulatedWebglDenial": false,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 639.1000000000931,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "three-cabinet.png",
+          "hash": "d0d495f8f03694abb0d4836d5204f26761c2e912cbd5a8c2ed6f1745ac4636c5"
+        },
+        {
+          "at": 736.6999999997206,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "three-overview.png",
+          "hash": "89a3dcb2f88815936780bee9e9d8e6ece2bdc024cde0b1d3b389df38dc13fd7e"
+        },
+        {
+          "at": 838.6000000000931,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "three-head.png",
+          "hash": "f1c6615779db9b950739a954457b97d9fc8dda1124c4d775d3a79f109ed05f1f"
+        },
+        {
+          "at": 197,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "three-pending.png",
+          "hash": "95511e75d173f50bc13036fd818f526b5c19f4944a566d5ba103f291d6b35066"
+        },
+        {
+          "at": 392.39999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Overview",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 20,
+          "tag": "interrupted",
+          "png": "three-interrupted.png",
+          "hash": "a21e804952213145b284c0ac59cc6dd89ad356c976f7175071d052e0916114cc"
+        },
+        {
+          "at": 472.39999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 28,
+          "lost": {
+            "prevented": true
+          },
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "lost",
+          "png": "three-lost.png",
+          "hash": "7fd9ac0ffee438163d4de92f80544cd205d1ec70f98db1624cce5144ff943e63"
+        },
+        {
+          "at": 619.3999999999069,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 28,
+          "lost": {
+            "prevented": true
+          },
+          "restored": true,
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "restore",
+          "png": "three-restore.png",
+          "hash": "ba2aeb9ea4c098941ff5dd145a35aecfbc1e0548c816c1b0b023e91b98fb55cb"
+        },
+        {
+          "at": 154.10000000009313,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "three • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "reload",
+          "png": "three-reload.png",
+          "hash": "95511e75d173f50bc13036fd818f526b5c19f4944a566d5ba103f291d6b35066"
+        }
+      ],
+      "info": {
+        "engine": "three",
+        "usable": 625.6999999997206,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "attrs": {
+          "alpha": false,
+          "antialias": false,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        },
+        "dpr": 1,
+        "viewport": [
+          1366,
+          768
+        ],
+        "size": [
+          960,
+          540
+        ],
+        "state": {
+          "after": "obs2",
+          "focus": "cab",
+          "missing": [
+            "stand",
+            "head"
+          ]
+        },
+        "triangles": [
+          4728,
+          24
+        ],
+        "geometry": "37bd2a2a544e5eddd272921fb168ec449e6104e1293138b29606d72bb16db5b4",
+        "matrices": "93597cb6c30ac0c4c2e18e4c1388f8692102808a475d51b2998384a5bc3275ff"
+      },
+      "ext": true,
+      "interrupt": {
+        "draws": 14,
+        "view": "View · Overview"
+      },
+      "atLoss": 28
+    },
+    {
+      "id": "babylon",
+      "args": [],
+      "simulatedWebglDenial": false,
+      "events": [
+        "BJS - [18:04:00]: WebGL context lost.",
+        "BJS - [18:04:00]: WebGL context successfully restored."
+      ],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 633.1999999997206,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "babylon-cabinet.png",
+          "hash": "84ee824e2e6f64e61850a078fbde345f0413ecd9edbf2538579b4a547adc9835"
+        },
+        {
+          "at": 767.8999999999069,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "babylon-overview.png",
+          "hash": "4bb4297287f9c46afe1d068355133bca2d78b9a0de5b39e1f93b91122dadbd64"
+        },
+        {
+          "at": 865.6999999997206,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "babylon-head.png",
+          "hash": "19d8fc6e9207660129932d7d0633a4b836c0e833839f02c70c0f6b4d2b6f66cc"
+        },
+        {
+          "at": 542.6999999997206,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "babylon-pending.png",
+          "hash": "59429ac6e3585ef480dc98acb877e1fbdd63cc364ceb664e6dd5179551156e7a"
+        },
+        {
+          "at": 741.7999999998137,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Overview",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 20,
+          "tag": "interrupted",
+          "png": "babylon-interrupted.png",
+          "hash": "463fba2559a0c74a6a83dbe588ccee3f5cfbaaec77255944848d20822211fc66"
+        },
+        {
+          "at": 810.6999999997206,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 30,
+          "lost": {
+            "prevented": true
+          },
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "lost",
+          "png": "babylon-lost.png",
+          "hash": "7fd9ac0ffee438163d4de92f80544cd205d1ec70f98db1624cce5144ff943e63"
+        },
+        {
+          "at": 907.6999999997206,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 30,
+          "lost": {
+            "prevented": true
+          },
+          "restored": true,
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "restore",
+          "png": "babylon-restore.png",
+          "hash": "ba2aeb9ea4c098941ff5dd145a35aecfbc1e0548c816c1b0b023e91b98fb55cb"
+        },
+        {
+          "at": 473.39999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "babylon • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "reload",
+          "png": "babylon-reload.png",
+          "hash": "59429ac6e3585ef480dc98acb877e1fbdd63cc364ceb664e6dd5179551156e7a"
+        }
+      ],
+      "info": {
+        "engine": "babylon",
+        "usable": 600.6999999997206,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "attrs": {
+          "alpha": false,
+          "antialias": false,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        },
+        "dpr": 1,
+        "viewport": [
+          1366,
+          768
+        ],
+        "size": [
+          960,
+          540
+        ],
+        "state": {
+          "after": "obs2",
+          "focus": "cab",
+          "missing": [
+            "stand",
+            "head"
+          ]
+        },
+        "triangles": [
+          4728,
+          24
+        ],
+        "geometry": "37bd2a2a544e5eddd272921fb168ec449e6104e1293138b29606d72bb16db5b4",
+        "matrices": "93597cb6c30ac0c4c2e18e4c1388f8692102808a475d51b2998384a5bc3275ff"
+      },
+      "ext": true,
+      "interrupt": {
+        "draws": 14,
+        "view": "View · Overview"
+      },
+      "atLoss": 30
+    },
+    {
+      "id": "playcanvas",
+      "args": [],
+      "simulatedWebglDenial": false,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 458.5,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "playcanvas-cabinet.png",
+          "hash": "7b12a563798a591a4c3cbb3c21d0c1443dcf3e08ce576f7668d1fba6121acc0b"
+        },
+        {
+          "at": 581,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "playcanvas-overview.png",
+          "hash": "d8482a9c61615eb840c671e83231a4e98cda13bb392cf9b0af8feaee53dc3e11"
+        },
+        {
+          "at": 667.5,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "playcanvas-head.png",
+          "hash": "4cb7817dc504d23345019043042a34994f1b336a64a3077bb809af41116f8c48"
+        },
+        {
+          "at": 394.70000000018626,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "playcanvas-pending.png",
+          "hash": "66105c7f314fa526ebbd37e32355e76b317a8ba8242bb1e3b6b9dab3a06c0a98"
+        },
+        {
+          "at": 584.3000000002794,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Overview",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 20,
+          "tag": "interrupted",
+          "png": "playcanvas-interrupted.png",
+          "hash": "19459e10c8ac3ae79e21103d43e19b7b4153e3970093edb54834290635726809"
+        },
+        {
+          "at": 667.7000000001863,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 32,
+          "lost": {
+            "prevented": true
+          },
+          "tag": "lost",
+          "png": "playcanvas-lost.png",
+          "hash": "7fd9ac0ffee438163d4de92f80544cd205d1ec70f98db1624cce5144ff943e63"
+        },
+        {
+          "at": 767,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 32,
+          "lost": {
+            "prevented": true
+          },
+          "restored": true,
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "restore",
+          "png": "playcanvas-restore.png",
+          "hash": "ba2aeb9ea4c098941ff5dd145a35aecfbc1e0548c816c1b0b023e91b98fb55cb"
+        },
+        {
+          "at": 200.10000000009313,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "playcanvas • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "reload",
+          "png": "playcanvas-reload.png",
+          "hash": "66105c7f314fa526ebbd37e32355e76b317a8ba8242bb1e3b6b9dab3a06c0a98"
+        }
+      ],
+      "info": {
+        "engine": "playcanvas",
+        "usable": 426.1999999997206,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "attrs": {
+          "alpha": false,
+          "antialias": false,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        },
+        "dpr": 1,
+        "viewport": [
+          1366,
+          768
+        ],
+        "size": [
+          960,
+          540
+        ],
+        "state": {
+          "after": "obs2",
+          "focus": "cab",
+          "missing": [
+            "stand",
+            "head"
+          ]
+        },
+        "triangles": [
+          4728,
+          24
+        ],
+        "geometry": "37bd2a2a544e5eddd272921fb168ec449e6104e1293138b29606d72bb16db5b4",
+        "matrices": "93597cb6c30ac0c4c2e18e4c1388f8692102808a475d51b2998384a5bc3275ff"
+      },
+      "ext": true,
+      "interrupt": {
+        "draws": 14,
+        "view": "View · Overview"
+      },
+      "atLoss": 30
+    },
+    {
+      "id": "ogl",
+      "args": [],
+      "simulatedWebglDenial": false,
+      "events": [
+        "WebGL: INVALID_OPERATION: restoreContext: context restoration not allowed"
+      ],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 768.1000000000931,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "ogl-cabinet.png",
+          "hash": "93eba1e7c3a08839026f75bde86f5840b2b15d58224adeafe460668f62156911"
+        },
+        {
+          "at": 865.7999999998137,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "ogl-overview.png",
+          "hash": "0a35521e8366c91a251aaf44aef6d17af647d664a093d10ce9232f04740603ef"
+        },
+        {
+          "at": 960.2999999998137,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "ogl-head.png",
+          "hash": "3dfc5161dd132c0cbf58415fccb88a09aa3ee8e352da74dea8e0d7ac550404be"
+        },
+        {
+          "at": 182.5,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "ogl-pending.png",
+          "hash": "a7ad7036732dd77f2a82f226b1c6999513d02a1282ca7881c05b8ecde074146f"
+        },
+        {
+          "at": 358.1999999997206,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Overview",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 20,
+          "tag": "interrupted",
+          "png": "ogl-interrupted.png",
+          "hash": "434dbb6e2fecb8ad645f6ad9650f7127c01af2e77c7c47fac8f15e413904d007"
+        },
+        {
+          "at": 445.39999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 32,
+          "lost": {
+            "prevented": false
+          },
+          "tag": "lost",
+          "png": "ogl-lost.png",
+          "hash": "7fd9ac0ffee438163d4de92f80544cd205d1ec70f98db1624cce5144ff943e63"
+        },
+        {
+          "at": 2110.600000000093,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · WebGL2 context lost",
+          "storage": [
+            0,
+            0
+          ],
+          "draws": 32,
+          "lost": {
+            "prevented": false
+          },
+          "path": "TypeError: Cannot read properties of null (reading 'draw')",
+          "tag": "restore",
+          "png": "ogl-restore.png",
+          "hash": "4de4836c54f2ec39491e9de5eab59dd4ed7810d3a61665c992c209c704e13deb"
+        },
+        {
+          "at": 227.70000000018626,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "ogl • 960 × 540 • Synthetic",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "reload",
+          "png": "ogl-reload.png",
+          "hash": "a7ad7036732dd77f2a82f226b1c6999513d02a1282ca7881c05b8ecde074146f"
+        }
+      ],
+      "info": {
+        "engine": "ogl",
+        "usable": 741.8999999999069,
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "attrs": {
+          "alpha": false,
+          "antialias": false,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        },
+        "dpr": 1,
+        "viewport": [
+          1366,
+          768
+        ],
+        "size": [
+          960,
+          540
+        ],
+        "state": {
+          "after": "obs2",
+          "focus": "cab",
+          "missing": [
+            "stand",
+            "head"
+          ]
+        },
+        "triangles": [
+          4728,
+          24
+        ],
+        "geometry": "37bd2a2a544e5eddd272921fb168ec449e6104e1293138b29606d72bb16db5b4",
+        "matrices": "93597cb6c30ac0c4c2e18e4c1388f8692102808a475d51b2998384a5bc3275ff"
+      },
+      "ext": true,
+      "interrupt": {
+        "draws": 14,
+        "view": "View · Overview"
+      },
+      "atLoss": 32
+    },
+    {
+      "id": "three",
+      "args": [],
+      "simulatedWebglDenial": true,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 207.09999999962747,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "three-disabled-cabinet.png",
+          "hash": "660db56ef6e98ec084f053e1b42e3cd4010ced76125342a112a424dbe81de971"
+        },
+        {
+          "at": 269.6999999997206,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "three-disabled-overview.png",
+          "hash": "af9ff0971514dd1272467ae9dd6bfa7eb1a4d407eace1f02b639437696f68cbd"
+        },
+        {
+          "at": 370.79999999981374,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "three-disabled-head.png",
+          "hash": "b053b5f6417bd097ae343026c7fe7919a1d4504259d5c74f6d8b40238553a17d"
+        },
+        {
+          "at": 143.3000000002794,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "three-disabled-pending.png",
+          "hash": "f40b20ad1a66cd98553bcbe0745cd3aabf9899b2f150b4ab10672b0fecf1f84a"
+        },
+        {
+          "at": 242.10000000009313,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "fallback-head",
+          "png": "three-disabled-fallback-head.png",
+          "hash": "cf0408e6f5594ebcf22b95f07ee56cd78a196c4966b0aa86f783452cfcc99bb6"
+        }
+      ],
+      "info": {
+        "error": "Error: WebGL2 unavailable",
+        "disabled": true
+      }
+    },
+    {
+      "id": "babylon",
+      "args": [],
+      "simulatedWebglDenial": true,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 196,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "babylon-disabled-cabinet.png",
+          "hash": "660db56ef6e98ec084f053e1b42e3cd4010ced76125342a112a424dbe81de971"
+        },
+        {
+          "at": 364.20000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "babylon-disabled-overview.png",
+          "hash": "af9ff0971514dd1272467ae9dd6bfa7eb1a4d407eace1f02b639437696f68cbd"
+        },
+        {
+          "at": 451.70000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "babylon-disabled-head.png",
+          "hash": "b053b5f6417bd097ae343026c7fe7919a1d4504259d5c74f6d8b40238553a17d"
+        },
+        {
+          "at": 138.39999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "babylon-disabled-pending.png",
+          "hash": "f40b20ad1a66cd98553bcbe0745cd3aabf9899b2f150b4ab10672b0fecf1f84a"
+        },
+        {
+          "at": 238.89999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "fallback-head",
+          "png": "babylon-disabled-fallback-head.png",
+          "hash": "cf0408e6f5594ebcf22b95f07ee56cd78a196c4966b0aa86f783452cfcc99bb6"
+        }
+      ],
+      "info": {
+        "error": "Error: WebGL2 unavailable",
+        "disabled": true
+      }
+    },
+    {
+      "id": "playcanvas",
+      "args": [],
+      "simulatedWebglDenial": true,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 236.5,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "",
+          "status": "Text view · Error: WebGL not supported",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "playcanvas-disabled-cabinet.png",
+          "hash": "f9b31032a457c45582118d3d8b4aac429e9f3ed9cae70df3b20e66851724de4f"
+        },
+        {
+          "at": 344.20000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "Text view · Error: WebGL not supported",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "playcanvas-disabled-overview.png",
+          "hash": "379e7af61a0b33ec05829677a4bb9ea43ceb2f90ab1e9fd411342695a3f52175"
+        },
+        {
+          "at": 474.70000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "Text view · Error: WebGL not supported",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "playcanvas-disabled-head.png",
+          "hash": "dd3b301c3fddbb6ef1ec863ae8fcd7c01478451515cbb2cc06cebfc8d595763e"
+        },
+        {
+          "at": 288.59999999962747,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "",
+          "status": "Text view · Error: WebGL not supported",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "playcanvas-disabled-pending.png",
+          "hash": "2f7b47c46a1c37d66f3ec47bd303883c004cc2e10ca895fd52f0ea4bbeea8cf3"
+        },
+        {
+          "at": 430.1999999997206,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · Error: WebGL not supported",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "fallback-head",
+          "png": "playcanvas-disabled-fallback-head.png",
+          "hash": "73775d8f087cb0fec895df49522b53c7c5ae2b6627f34a1a631b0d721d90ae63"
+        }
+      ],
+      "info": {
+        "error": "Error: WebGL not supported",
+        "disabled": true
+      }
+    },
+    {
+      "id": "ogl",
+      "args": [],
+      "simulatedWebglDenial": true,
+      "events": [],
+      "errors": [],
+      "blocked": [],
+      "checks": [
+        {
+          "at": 224.20000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "cabinet",
+          "png": "ogl-disabled-cabinet.png",
+          "hash": "660db56ef6e98ec084f053e1b42e3cd4010ced76125342a112a424dbe81de971"
+        },
+        {
+          "at": 301.70000000018626,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Overview",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "overview",
+          "png": "ogl-disabled-overview.png",
+          "hash": "af9ff0971514dd1272467ae9dd6bfa7eb1a4d407eace1f02b639437696f68cbd"
+        },
+        {
+          "at": 385.90000000037253,
+          "state": {
+            "after": "obs2",
+            "focus": "cab",
+            "missing": [
+              "stand",
+              "head"
+            ]
+          },
+          "where": "Cabinet 01",
+          "why": "Departure · Check stand + head",
+          "view": "View · Cabinet 01",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "head",
+          "png": "ogl-disabled-head.png",
+          "hash": "b053b5f6417bd097ae343026c7fe7919a1d4504259d5c74f6d8b40238553a17d"
+        },
+        {
+          "at": 184.89999999990687,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "pending",
+          "png": "ogl-disabled-pending.png",
+          "hash": "f40b20ad1a66cd98553bcbe0745cd3aabf9899b2f150b4ab10672b0fecf1f84a"
+        },
+        {
+          "at": 313.29999999981374,
+          "state": {
+            "after": "obs5",
+            "focus": "front",
+            "missing": [
+              "head"
+            ]
+          },
+          "where": "Front pocket",
+          "why": "Return · Check head",
+          "view": "View · Front pocket",
+          "status": "Text view · Error: WebGL2 unavailable",
+          "storage": [
+            0,
+            0
+          ],
+          "tag": "fallback-head",
+          "png": "ogl-disabled-fallback-head.png",
+          "hash": "cf0408e6f5594ebcf22b95f07ee56cd78a196c4966b0aa86f783452cfcc99bb6"
+        }
+      ],
+      "info": {
+        "error": "Error: WebGL2 unavailable",
+        "disabled": true
+      }
+    }
+  ],
+  "chrome": "160.0.8195.44",
+  "end": "2026-12-27T15:04:30.784Z"
+}

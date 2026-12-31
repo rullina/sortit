@@ -1,0 +1,46 @@
+{
+  "inspected": "2026-12-27T14:44:07.2072819Z",
+  "kind": "Static inspection only. No storage touched by 11A.",
+  "sources": [
+    {
+      "desk": "02",
+      "version": "7.54.3",
+      "bytes": 6794120,
+      "sha256": "420088FC4C31C22591703CE207C7736F15419FAA556B0678D28F71DBF7EA523A",
+      "utf16offset": 5830964,
+      "excerpt": "localStorage.setItem(\"test\",\"\"),localStorage.removeItem(\"test\")"
+    },
+    {
+      "desk": "11G",
+      "version": "9.40.0",
+      "bytes": 9118086,
+      "sha256": "D252DD1D16E568D1194273179C227341C602E5BE3536EB84E118B160D72883A0",
+      "utf16offset": 7173089,
+      "excerpt": "localStorage.setItem(\"test\",\"\"),localStorage.removeItem(\"test\")"
+    }
+  ],
+  "testPath": "11g-02-babylon/scene/lab11g/adapter.test.mjs",
+  "testSHA256": "79597616A11C08436E0E316EE6DE6E88CDEC47179141AD79FE065EB0353E8088",
+  "expectedAssertions": [
+    "test('raw UMD negative control removes an existing synthetic key',async()=>{",
+    "  const {writes,data}=await load(raw.toString())",
+    "  assert.deepEqual(writes,[['set','test',''],['remove','test']])",
+    "  assert.equal(data.has('test'),false)",
+    "})",
+    "",
+    "test('loopback module preserves existing storage and original pinned payload',async t=>{",
+    "  const {server,url}=await serve()",
+    "  t.after(()=>server.close())",
+    "  const response=await fetch(url+'vendor/babylon/babylon.js',{redirect:'error'})",
+    "  assert.equal(response.status,200)",
+    "  const body=Buffer.from(await response.arrayBuffer())",
+    "  assert.equal(sha(body),sha(guarded))",
+    "  const {writes,data}=await load(body.toString())",
+    "  assert.deepEqual(writes,[])",
+    "  assert.equal(data.get('test'),'keep')",
+    "  t.diagnostic('Served SHA-256 (Base64) '+sha(body))",
+    "})"
+  ],
+  "product": "web/store.js:10",
+  "productKey": "export const KEY = 'sortit.log.v1'"
+}
