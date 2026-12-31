@@ -25,6 +25,12 @@ node ../Sortit-App/ledger/server.mjs
 
 **Где данные.** В Windows приложение использует `%LOCALAPPDATA%\Sortit\personal.sqlite`. База содержит личные записи и вложения. Перед переносом сохраните её резервную копию отдельно от кода. В Git хранится [модель квартиры](profile/README.md). Изменения в установленном профиле нужно копировать отдельно. [Сборка, хранение и восстановление](ledger/README.md).
 
+## Исследования и прототипы
+
+- [Каталог 209 рабочих веток](research/workers/README.md) хранит версии прототипов. Откройте раздел и выберите хеш, чтобы посмотреть код эксперимента.
+- [Исследования комнаты](research/02r/) и [сравнение движков](research/11r/) содержат исходные материалы и контрольные примеры.
+- [Проверки старых версий](research/workers/replays/README.md) описывают проблемы с записью из нескольких окон. Используйте для них отдельную копию и вымышленные записи.
+
 ## Engineering
 
 The packaged service uses loopback HTTP and SQLite. The independent static demo uses an example scene and browser storage. To run the demo only, serve the checkout locally.

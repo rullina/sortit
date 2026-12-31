@@ -1,0 +1,140 @@
+import {execFileSync} from 'node:child_process'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+
+const dir = resolve(process.argv[2])
+const git = (...args) => execFileSync('git', args, {cwd:dir,encoding:'utf8'}).trimEnd()
+const base = git('rev-parse','HEAD')
+assert.equal(base,'b02ad84e156ed08c2378ecfe03654754c925d2fa')
+const status = git('status','--short')
+assert.equal(status,'')
+const pins = [base,'ead6ca0cdf50df24015587eda8f4045d9666d797','b18396439d54551b83cefdb55beae73feb39137f']
+async function load(pin) {
+  assert.equal(git('diff','--name-only',base,pin,'--','inventory','trips','equipment','care'),'')
+  const code = git('show',pin+':web/store.js').replace(/from '([.][.][^']+)'/g,(_,p)=>"from '"+pathToFileURL(resolve(dir,'web',p)).href+"'")
+  return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
+}
+const legacy = await load(base)
+const key = legacy.KEY+'.synthetic'
+const add = id => ({kind:'item.add',id,item:id,label:id,received:'2026-01-01T00:00:00Z'})
+function pool(){
+  const active = new Set()
+  return {active,async request(name,options,callback){
+    assert.deepEqual(options,{mode:'exclusive',ifAvailable:true})
+    if(active.has(name)) return callback(null)
+    active.add(name)
+    try { return await callback({name}) } finally {active.delete(name)}
+  }}
+}
+function disk(raw=null){
+  return {raw,writes:0,reads:0,read(){this.reads++;return this.raw},write(text){this.writes++;this.raw=text}}
+}
+function blocked(reader, db, reason){
+  const initial = [db.raw,db.writes,reader.gen,reader.log]
+  assert.equal(reader.readOnly,true)
+  assert.equal(reader.lockReason,reason)
+  const sent = reader.send(add('stale'))
+  assert.deepEqual([sent.ok,sent.saved,sent.reason],[false,false,reason])
+  assert.equal(reader.merge([add('merge')]),0)
+  assert.equal(reader.undo(),null)
+  reader.replace([add('stale')],'stale')
+  if(reader.replaceSafely)assert.equal(reader.replaceSafely([add('stale')],{},'stale'),false)
+  assert.deepEqual([db.raw,db.writes,reader.gen,reader.log],initial)
+}
+const results = []
+for(const pin of pins.slice(1)){
+  const {createGuardedStore:open} = await load(pin)
+  const row = {pin,tests:[]}
+  results.push(row)
+  async function test(name,run){
+    try { row.tests.push({name,observed:await run(),ok:true}) }
+    catch(e){row.tests.push({name,ok:false,error:e.message.slice(0,420)})}
+  }
+  for(const [name,locks] of Object.entries({missing:null,throws:{request(){throw Error('denied')}},rejects:{async request(){throw Error('denied')}}})){
+    await test(name, async()=>{
+      const db=disk(),reader=await open(db,key,{locks})
+      blocked(reader,db,'writer-unavailable')
+      return {writes:db.writes}
+    })
+  }
+  await test('fresh-preview', async()=>{
+    const db=disk(),reader=await open(db,key,{locks:null})
+    const reads=db.reads
+    reader.replace([add('seed-example')])
+    return {extraReads:db.reads-reads,writes:db.writes,trouble:reader.trouble,visible:reader.log.length}
+  })
+  await test('preview-with-app-read-fence',async()=>{
+    const db=disk(),read=db.read
+    const reader=await open(db,key,{locks:null})
+    let attempts=0
+    db.read=()=>{attempts++;throw Error('Unreadable log')}
+    reader.replace([add('seed-example')])
+    db.read=read
+    return {attempts,writes:db.writes,trouble:reader.trouble,visible:reader.log.length}
+  })
+  await test('rejected-after-grant',async()=>{
+    let revoke
+    const locks={request(name,options,callback){
+      return Promise.race([callback({name}),new Promise((_,reject)=>{revoke=reject})])
+    }}
+    const db=disk(),a=await open(db,key,{locks})
+    assert.equal(a.readOnly,false)
+    assert.equal(a.send(add('initial')).saved,true)
+    revoke(Error('simulated rejection'))
+    await new Promise(resolve=>setImmediate(resolve))
+    blocked(a,db,'writer-unavailable')
+    await a.releaseWriter()
+    return {writes:db.writes}
+  })
+  await test('handover',async()=>{
+    const locks=pool(),db=disk(),opts={locks}
+    const [a,b] = await Promise.all([open(db,key,opts),open(db,key,opts)])
+    assert.equal(a.readOnly,false)
+    blocked(b,db,'writer-busy')
+    const c=await open(disk(),key+'.other',opts)
+    assert.equal(c.readOnly,false)
+    await c.releaseWriter()
+    assert.equal(a.send(add('one')).saved,true)
+    const stale=a.send,old=a.gen
+    await a.releaseWriter()
+    blocked(b,db,'writer-busy')
+    const d=await open(db,key,opts)
+    assert.equal(d.readOnly,false)
+    assert.equal(d.gen,old)
+    assert.equal(d.log[0].id,'one')
+    d.replace([add('two')],'new')
+    assert.equal(JSON.parse(db.raw).gen,'new')
+    const after=db.raw
+    assert.equal(stale(add('stale')).saved,false)
+    blocked(a,db,'writer-unavailable')
+    await a.releaseWriter()
+    const e=await open(db,key,opts)
+    blocked(e,db,'writer-busy')
+    assert.equal(db.raw,after)
+    await d.releaseWriter()
+    return {writes:db.writes,remainingLocks:locks.active.size,last:JSON.parse(after).events.map(e=>e.id)}
+  })
+  for(const mixed of [false,true]) await test(mixed?'mixed-during-write':'guarded-during-write',async()=>{
+    const db=disk(),opts={locks:pool()}
+    const a=await open(db,key,opts)
+    a.replace([add('root')],'old')
+    const b=mixed?legacy.createStore(db):await open(db,key,opts)
+    const write=db.write
+    let rb,mid
+    db.write=function(text){
+      db.write=write
+      rb=b.send(add('B'))
+      mid=JSON.parse(db.raw).events.map(e=>e.id)
+      write.call(this,text)
+    }
+    const ra=a.send(add('A'))
+    const final=JSON.parse(db.raw).events.map(e=>e.id)
+    await a.releaseWriter()
+    assert.equal(ra.saved,true)
+    assert.equal(rb.saved,mixed)
+    return {savedA:ra.saved,savedB:rb.saved,mid,final,lostB:rb.saved&&!final.includes('B')}
+  })
+}
+console.log(JSON.stringify({utc:new Date().toISOString(),node:process.version,base,status,results},null,2))
+process.exitCode=Number(results.some(r=>r.tests.some(t=>!t.ok)))

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apartment at dusk · Sortit</title>
+  <link rel="stylesheet" href="view.css">
+  <script defer src="vendor/three.js"></script>
+  <script defer src="vendor/babylon.js"></script>
+  <script defer src="fixture/data.js"></script>
+  <script defer src="fixture/maps.js"></script>
+  <script defer src="three.js"></script>
+  <script defer src="babylon.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="selection.js"></script>
+  <script defer src="view.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg width="30" height="32" viewBox="0 0 30 32" fill="none" aria-hidden="true">
+          <path fill="#FFD092" d="M1 9 15 1 29 9 15 17Z"/>
+          <path fill="#FB9967" d="M1 12 14 19.5V31L1 23.5Z"/>
+          <path fill="#D27568" d="M16 19.5 29 12v11.5L16 31Z"/>
+          <path stroke="#241C2B" stroke-width="1.6" d="m8 5 14 8m0-8-7 4"/>
+        </svg>
+        sortit
+      </div>
+      <h1>Apartment at dusk</h1>
+      <span class="subtitle">Six rooms · Synthetic snapshot</span>
+      <nav aria-label="Research files">
+        <a href="reference.png" target="_blank" rel="noopener">Original Three view ↗</a>
+        <a href="README.md" target="_blank" rel="noopener">Notes &amp; limits ↗</a>
+      </nav>
+    </header>
+    <section class="controls" aria-label="Shared controls">
+      <div class="control">
+        <span id="camera-label">Camera</span>
+        <div class="switch" role="group" aria-labelledby="camera-label">
+          <button id="overview" aria-pressed="true" aria-keyshortcuts="1" title="Whole apartment (1)">Apartment</button>
+          <button id="studio" aria-pressed="false" aria-keyshortcuts="2" title="Studio (2)">Studio</button>
+          <button id="exact" aria-pressed="false" aria-keyshortcuts="3" title="Set the G01 observation to Shelf 03 and focus (3)">G01 on shelf</button>
+          <button id="coarse" aria-pressed="false" aria-keyshortcuts="4" title="Set the G01 observation to cabinet only and focus (4)">Cabinet only</button>
+        </div>
+      </div>
+      <div class="control">
+        <span id="light-label">Studio tasks</span>
+        <div class="switch" role="group" aria-labelledby="light-label">
+          <button id="one" aria-pressed="true" aria-keyshortcuts="L" title="One task in the studio (L toggles)">One</button>
+          <button id="zero" aria-pressed="false" aria-keyshortcuts="L" title="No tasks in any room (L toggles)">None</button>
+        </div>
+      </div>
+      <button id="reset" aria-keyshortcuts="R" title="Reset the entire comparison (R)">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 3v6h6M2 9a7.5 7.5 0 1 1 2 6"/></svg>
+        Reset
+      </button>
+    </section>
+    <noscript>Enable JavaScript to compare the two renderers. The original reference and notes are available above.</noscript>
+    <section id="pair" aria-label="Synchronized views" aria-busy="true">
+      <section class="pane" aria-labelledby="left-title">
+        <h2 id="left-title">Three.js <small>0.160.1</small><span id="three-hit" class="hit"></span></h2>
+        <div class="stage">
+          <canvas id="three" tabindex="0" aria-label="Three.js view" aria-describedby="keys"></canvas>
+          <span id="three-pin" class="pin" hidden aria-hidden="true">G01</span>
+          <span id="three-cross" class="cross" hidden aria-hidden="true"></span>
+        </div>
+      </section>
+      <section class="pane" aria-labelledby="right-title">
+        <h2 id="right-title">Babylon.js <small>9.40.0</small><span id="babylon-hit" class="hit"></span></h2>
+        <div class="stage">
+          <canvas id="babylon" tabindex="0" aria-label="Babylon.js view" aria-describedby="keys"></canvas>
+          <span id="babylon-pin" class="pin" hidden aria-hidden="true">G01</span>
+          <span id="babylon-cross" class="cross" hidden aria-hidden="true"></span>
+        </div>
+      </section>
+      <div id="notice" role="status">
+        <strong id="status">Preparing both views…</strong>
+        <span id="detail">Loading the local scene and materials.</span>
+        <button id="retry" hidden>Reload viewer</button>
+      </div>
+    </section>
+    <footer>
+      <div id="readout" aria-live="polite" aria-atomic="true">
+        <span><b>G01</b> <span id="location">—</span></span>
+        <span id="levels"></span>
+        <span id="spoken" class="sr"></span>
+      </div>
+      <span id="hint">Click either view to compare IDs.</span>
+      <span id="decision" hidden style="margin-left:auto"></span>
+      <button id="help" aria-haspopup="dialog">Keys &amp; controls</button>
+    </footer>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">One camera for both views</h2>
+      <p>Use the four camera buttons or press <kbd>1</kbd>–<kbd>4</kbd>. The last two also change the simulated location of the detachable head G01. The cabinet view removes its exact position.</p>
+      <p><kbd>L</kbd> switches the studio between one task and none. Room levels are relative. Bright surfaces alone do not indicate work.</p>
+      <p id="keys">Click either canvas to compare picks at the same pixel. With a canvas focused, move the target with the arrow keys, hold Shift for fine steps and press Enter to pick. Escape clears the pick.</p>
+      <p id="selection-guide" hidden>Pane headings show raw hits. A candidate needs the same ID in both views at the center and four points ⅛ pixel away. Picks never change the observation. For thin objects, hold Shift and use the arrow keys for half-pixel steps. Press Enter to compare raw hits again. If a surface blocks it, change the view.</p>
+      <p><kbd>R</kbd> restores the apartment, one task and the shelf location. Nothing is saved.</p>
+      <form method="dialog"><button autofocus>Close</button></form>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {execFileSync} from 'node:child_process'
+const [tree,pin]=process.argv.slice(2)
+const verify=()=>{
+ const git=(...a)=>execFileSync('git',['-C',tree,...a],{encoding:'utf8'}).trim()
+ assert.equal(git('rev-parse','HEAD'),pin)
+ assert.equal(git('status','--porcelain'),'')
+}
+verify()
+const {createGuardedStore}=await import(pathToFileURL(resolve(tree,'web/store.js')))
+const item=id=>({id,kind:'item.add',item:id,label:id})
+const json=JSON.stringify
+const dated=events=>json({format:'sortit-log',version:1,exported:'2026-01-01T00:00:00.000Z',events})
+for(const mode of ['denial and retry','committed readback refused','missing','substituted','reformatted']){
+ let raw=json({format:'sortit-log',version:1,gen:'start',events:[item('A')]}),copy=null,fault='',readFails=false
+ const io={read(){if(readFails)throw Error('readback denied');return raw},write(s){
+  if(fault==='deny')throw Error('primary denied')
+  raw=s
+  if(fault==='readback')readFails=true
+    if(fault==='missing'){const v=JSON.parse(s);delete v.sortitPriorV1;raw=json(v)}
+  if(fault==='substituted'){const v=JSON.parse(s);v.sortitPriorV1=dated([item('C')]);raw=json(v)}
+  if(fault==='reformatted')raw=JSON.stringify(JSON.parse(s),null,2)
+ }}
+ const opts={locks:{request:(key,o,fn)=>Promise.resolve(fn({key}))}}
+ const open=()=>createGuardedStore(io,'fixture',opts)
+ let s=await open()
+ const aside={read:()=>s.prior??copy,keep(){copy=dated(s.log);return true},mirror(){return false}}
+ assert.ok(s.replaceSafely([item('B')],aside))
+ assert.ok(s.replaceSafely([item('A')],aside,undefined,{text:copy,log:s.log,gen:s.gen}))
+ await s.releaseWriter()
+ s=await open()
+ const prior=s.prior
+ assert.deepEqual(JSON.parse(prior).events,[item('B')])
+ assert.ok(s.send(item('NEXT')).saved)
+ const saved=raw,base=s.log.length,undo=s.undoable
+ fault=mode==='denial and retry'?'deny':mode==='committed readback refused'?'readback':mode
+ const result=s.undo()
+ const attempt={saved:!!result,lockReason:s.lockReason,events:s.log.length,primaryEvents:JSON.parse(raw).events.length,priorPreserved:JSON.parse(raw).sortitPriorV1===prior}
+ if(fault==='deny'){
+  assert.equal(result,null);assert.equal(raw,saved);assert.equal(s.undoable,undo);assert.equal(s.log.length,base)
+  fault='';assert.equal(s.undo(),undo);assert.equal(s.log.length,base+1)
+ }
+ if(fault==='readback'){
+  assert.equal(result,null);assert.ok(s.readOnly);assert.ok(attempt.priorPreserved)
+  assert.equal(s.send(item('LATE')).saved,false)
+ }
+ if(['missing','substituted','reformatted'].includes(fault)){
+  assert.equal(result,null);assert.equal(s.unverified,true);assert.ok(s.readOnly)
+  assert.equal(s.prior,prior);assert.equal(s.log.length,base)
+  const after=raw
+  assert.equal(s.send(item('LATE')).saved,false);assert.equal(raw,after)
+ }
+ readFails=false
+ await s.releaseWriter()
+ s=await open()
+ assert.equal(s.log.length,base+1)
+ assert.equal(s.prior===prior,!['missing','substituted'].includes(mode))
+ console.log(json({mode,attempt,reopenedPrior:s.prior===prior,reopenedCount:s.log.length}))
+ await s.releaseWriter()
+}
+
+verify()

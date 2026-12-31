@@ -1,0 +1,126 @@
+// Non-browser component check with vendored Preact, synthetic DOM and solver worker messages.
+import { registerHooks, createRequire } from 'node:module'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import assert from 'node:assert/strict'
+import { setTimeout as wait } from 'node:timers/promises'
+const url = file => pathToFileURL(resolve(file)).href
+const imports = { three: 'scene/vendor/three.module.min.js', preact: 'web/vendor/preact.js', 'preact/hooks': 'web/vendor/preact-hooks.js', htm: 'web/vendor/htm.js' }
+registerHooks({ resolve(id, context, next) {
+  return imports[id] ? { url: url(imports[id]), shortCircuit: true } : next(id, context)
+}})
+class Node {
+  constructor(name, text) { this.localName = name; this.nodeType = name ? 1 : 3; this.data = text; this.childNodes = []; this.attrs={}; this.events={}; this.style={} }
+  get firstChild() { return this.childNodes[0] }
+  get nextSibling() { const a = this.parentNode?.childNodes; return a?.[a.indexOf(this) + 1] }
+  get all() { return [this,...this.childNodes.flatMap(n=>n.all)] }
+  get text() { return this.nodeType === 3 ? String(this.data) : this.childNodes.map(n=>n.text).join('') }
+  has(id,val) { return this.all.find(n=> id in n.attrs && (val===undefined || n.attrs[id]===val)) }
+  querySelector() { return null }
+  focus() {}
+  setAttribute(k,v) { this.attrs[k]=v }
+  removeAttribute(k) { delete this.attrs[k] }
+  insertBefore(n, ref) { if(n===ref)return; n.remove();this.childNodes.splice(ref?this.childNodes.indexOf(ref):this.childNodes.length,0,n); n.parentNode=this }
+  prepend(n) { this.insertBefore(n,this.firstChild) }
+  removeChild(n) { this.childNodes.splice(this.childNodes.indexOf(n),1); n.parentNode=null }
+  remove() { this.parentNode?.removeChild(this) }
+  addEventListener(k,f) { this.events[k]=f }
+  removeEventListener(k) { delete this.events[k] }
+  click() { this.events.click.call(this,{type:'click'}) }
+  getContext() { return null }
+}
+const root = new Node('main'), scripts = []
+globalThis.window=globalThis
+globalThis.location={search:''}
+globalThis.document = {
+  createElementNS: (_,n)=>new Node(n),createElement: n=>new Node(n),createTextNode: s=>new Node(null,s),
+  head: {append(s) { scripts.push(s.src); s.onload() }}, addEventListener() {}, removeEventListener() {}
+}
+const req = createRequire(url('web/bag.js'))
+globalThis.Catalog=req('../packing/things.js')
+globalThis.Solver=req('../packing/solver.js')
+let fail=true, workers=0, closed=0
+globalThis.Worker = class {
+  constructor(){workers++}
+  postMessage({bag,things,options}) {
+    const result=Solver.solve(bag,things,{...options,ms:fail?0:75})
+    this.onmessage({ data:{result} })
+  }
+  terminate(){closed++}
+}
+const { render,h }=await import('preact')
+const { BagView,Compare }=await import(url('web/bag.js'))
+const items=['shoeL','sock1','lap'].map(id=>({id,pack:id,label:id})), bag={id:'myBag',look:'backpack',label:'My pack'}
+const log=[], props={items,bag,bags:[bag],inside:new Set(),onPick:id=>log.push(id),onClose:()=>{}}
+const show = (C,p=props)=>render(h(C,p),root)
+async function check(f) { for(let i=0;i<80;i++){ if(f()) return; await wait(20) }; throw Error(root.text+' '+JSON.stringify(root.all.map(n=>n.attrs))) }
+show(BagView)
+await check(()=>root.has('data-bag-retry','plan'))
+assert.ok(root.has('data-bag-status','timeout'))
+assert.match(root.text,/shoeL, sock1/)
+console.log('bag timeout',root.text)
+fail=false
+root.has('data-bag-retry','plan').click()
+await check(()=>root.has('data-bag-status','ready')&&root.has('data-bag-view','flat'))
+assert.equal(scripts.length,2)
+const next=()=>root.has('class','player').childNodes.at(-1).click()
+next(); await check(()=>root.has('data-bag-step',1))
+next(); await check(()=>root.has('data-bag-step',2))
+assert.match(root.text,/sock1[^]*shoeL/)
+console.log('step 2',root.text)
+fail=true
+show(Compare)
+await check(()=>root.has('data-bag-retry','compare')&&root.all.filter(n=>n.attrs['data-bag-row']).length===3)
+assert.ok(root.has('data-bag-row','timeout'))
+assert.ok(!root.has('class','note good'))
+console.log('compare timeout',root.text)
+fail=false
+root.has('data-bag-retry','compare').click()
+await check(()=>root.all.filter(n=>n.attrs['data-bag-row']==='ready').length===3)
+console.log('compare retry',root.text)
+const missing={id:'X',label:'X'}, mixed={...props,items:[...items,missing]}
+show(Compare,mixed)
+await check(()=>root.all.filter(n=>n.attrs['data-bag-row']==='partial').length===3)
+assert.ok(!root.has('class','note good'))
+show(BagView,{...props,items:[missing]})
+await check(()=>root.has('data-bag-status','unknown'))
+console.log('unknown',root.text)
+show(Compare,{...props,items:[missing]})
+await check(()=>root.all.filter(n=>n.attrs['data-bag-row']==='unknown').length===3)
+assert.ok(!root.has('class','note good'))
+render(null,root)
+let glLost=false, initialized=0, canvas, calls=[]
+Node.prototype.getContext=function () { return { isContextLost:()=>glLost } }
+globalThis.View={
+  init(c) { if (++initialized===1) throw Error('GPU init'); canvas=c },
+  drawBag(){},setLayout(){},update(){},
+  setHidden(items){ calls.push({hidden:items}) },setFocus(ids){ calls.push({focus:ids}) },dropIn(){},zoom(){}
+}
+show(BagView)
+await check(()=>root.has('data-bag-view','flat'))
+assert.equal(initialized,1)
+root.has('data-bag-view','flat').all.find(n=>n.localName==='button').click()
+await check(()=>root.has('data-bag-view','3d') && calls.length)
+assert.ok(root.all.includes(canvas))
+assert.deepEqual(calls.at(-2),{hidden:['lap','sock1','shoeL']})
+next(); await check(()=>root.has('data-bag-step',1))
+assert.deepEqual(calls.at(-1),{focus:['lap']})
+glLost=true
+canvas.events.webglcontextlost({preventDefault(){}})
+await check(()=>root.has('data-bag-view','flat'))
+assert.ok(!root.all.includes(canvas))
+assert.ok(root.has('data-bag-step',1))
+glLost=false
+canvas.events.webglcontextrestored()
+await check(()=>root.has('data-bag-view','3d'))
+assert.equal(initialized,2)
+assert.ok(root.all.includes(canvas))
+assert.deepEqual(calls.at(-1),{focus:['lap']})
+render(null,root)
+assert.ok(!root.all.includes(canvas))
+assert.deepEqual(canvas.events,{})
+console.log('Recovered synthetic renderer and preserved current step')
+assert.equal(workers,closed)
+assert.deepEqual(log,[])
+assert.deepEqual(props.inside,new Set())
+console.log('PASS',{workers,closed,picks:log.length,scripts:scripts.map(s=>s.split('/').pop())})

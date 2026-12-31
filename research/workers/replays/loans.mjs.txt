@@ -1,0 +1,137 @@
+import { registerHooks } from 'node:module'
+import { pathToFileURL } from 'node:url'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const base = pathToFileURL(process.cwd() + '/web/')
+const {imports} = JSON.parse(readFileSync(new URL('index.html',base),'utf8').match(/<script type="importmap">(.*?)<\/script>/)[1])
+registerHooks({
+  resolve(spec, context, next){return next(imports[spec] ? new URL(imports[spec],base).href : spec,context)},
+  load(url,context,next){
+    if(!url.endsWith('/web/views/loans.js')) return next(url,context)
+    // Use real handlers and vendored Preact nodes, replacing lifecycle hooks only.
+    const source=readFileSync(new URL(url),'utf8').replace('useApp, useState, useMemo, ','').replace('useApp, useState, ','')
+    return {format:'module',shortCircuit:true,source:'const {useApp,useState,useMemo}=globalThis.harness;\n'+source}
+  }
+})
+let states=[], call=0, closed=false, dialog, denied=false
+globalThis.harness={useApp:()=>app,useState:v=>{const slots=states,i=call++; if(!(i in slots))slots[i]=v; return [slots[i],n=>slots[i]=typeof n==='function' ? n(slots[i]) : n]},useMemo:f=>f()}
+const view = await import(new URL('views/loans.js',base))
+const {createStore} = await import(new URL('store.js',base))
+const {seedEvents} = await import(new URL('seed.js',base))
+const {default:demo} = await import(new URL('demo.js',base))
+const {locate,pathLabel} = await import(new URL('../inventory/index.js',base))
+let raw=null
+const store = createStore({read:()=>raw,write:s=>raw=s})
+store.replace(seedEvents(demo))
+const app = {store,get inv(){return store.view.inv},now:Date.now(),path:id=>pathLabel(store.view.inv,id),send:(events,note)=>!denied && store.send(events,note).ok,setDialog:d=>dialog=d}
+const collect=(x,t)=>Array.isArray(x)?x.flatMap(v=>collect(v,t)):x?.props?[...(x.type===t || x.type?.name===t ? [x]:[]),...collect(x.props.children,t)]:[]
+const close=()=>closed=true
+const reset=()=>{states=[];closed=false;dialog=undefined}
+const form=draft=>{call=0; return view.LoanDialog({draft,onClose:close})}
+const panel=()=>{call=0;return view.Loans({always:true})}
+const submit=node=>collect(node,'form')[0].props.onSubmit({preventDefault(){}})
+const row=id=>collect(panel(),'LoanRow').find(n=>n.props.id===id).props
+const text=x=>Array.isArray(x)?x.map(text).join(''):x?.props?text(x.props.children):typeof x==='string'?x:''
+const trigger=(n,value,checked)=>{const cb=n.props.onInput||n.props.onChange; cb({target:{value,checked}})}
+const active=()=>view.loans(app.inv,app.now)
+// Real loan callbacks and store, simulated modal opener, DOM bounds and frame queue.
+// Heights are stress inputs, not estimates of rendered CSS. Derive panel bounds from saved screen coordinates.
+const frame=[]
+globalThis.requestAnimationFrame=cb=>frame.push(cb)
+let targetId='stand'
+const person='Alex', date='2027-01-27'
+const openAndSave=({width=1366,height=768,entries=0,change=null,borrow=false})=>{
+ reset()
+ store.replace(seedEvents(demo))
+ for(let j=0;j<entries;j++)app.send(view.lendEvents(app.inv,{name:'Earlier '+j,who:person,due:'2027-01-03T20:00:00Z'}))
+ const panelSlots=states
+ const box={top:75,bottom:height-17}
+ const scroll={clientHeight:box.bottom-box.top,scrollTop:0,getBoundingClientRect:()=>box}
+ let rowTop=height-73, rowHeight=162, focused=false, pointer=false
+ const local={dataset:{loan:targetId},closest:q=>{assert.equal(q,'.scroll');return scroll},getBoundingClientRect:()=>({top:rowTop-scroll.scrollTop,bottom:rowTop+rowHeight-scroll.scrollTop,height:rowHeight})}
+ const identity={focus:args=>{assert.deepEqual(args,{preventScroll:true});focused=true},matches:q=>{assert.equal(q,':focus-visible');return !pointer},getBoundingClientRect:()=>({top:rowTop+rowHeight-60-scroll.scrollTop,bottom:rowTop+rowHeight-8-scroll.scrollTop})}
+ local.querySelector=q=>{assert.equal(q,'button.row');return identity}
+ const opener={ownerDocument:{},isConnected:true,closest:q=>{assert.equal(q,'section');return {querySelectorAll:sel=>{assert.equal(sel,'[data-loan]');return [{dataset:{loan:'another'}},local]}}}}
+ const section=panel()
+ section.props.aside.props.onClick({currentTarget:opener})
+ states=[]
+ const vnode=dialog.body(close)
+ const render=()=>{call=0;return vnode.type(vnode.props)}
+ if(borrow){
+  collect(render(),'button')[1].props.onClick()
+  trigger(collect(render(),'input')[0],'Tripod')
+ }else trigger(collect(render(),'select')[0],'stand')
+ trigger(collect(render(),'input').find(n=>n.props.list),'Alex')
+ trigger(collect(render(),'input').find(n=>n.props.type==='date'),date)
+ submit(render())
+ assert.ok(closed)
+ targetId=borrow?active().find(l=>l.dir==='in').item:'stand'
+ local.dataset.loan=targetId
+ states=panelSlots
+ const more=collect(panel(),'LoanRow')
+ const loan=active().find(l=>l.item===targetId)
+ assert.ok(more.length>active().findIndex(l=>l.item===targetId))
+ const line=more.find(n=>n.props.id===loan.item)
+ const card=line.type(line.props)
+ assert.equal(card.props['data-loan'],targetId)
+ assert.ok(text(card).includes(person))
+ const due=new Date(date+'T20:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})
+ assert.ok(text(card).includes(due))
+ const quick=collect(card,'Btn')[0]
+ const buttons=collect(card,'button')
+ assert.equal(buttons.length,borrow?1:2)
+ for(const btn of [quick,...buttons.slice(1)]){
+  const label=btn.props['aria-label']
+  for(const s of [person,due,app.inv.items.get(targetId).label])assert.ok(label.includes(s),s)
+ }
+ if(!borrow){
+  assert.ok(text(quick).includes(app.path('corner')))
+  assert.ok(quick.props['aria-label'].includes(app.path('corner')))
+ }
+ opener.ownerDocument.activeElement=change==='tab'?{}:opener
+ if(change==='unmount')opener.isConnected=false
+ if(change==='replacement')store.replace(store.log)
+ assert.equal(frame.length,1)
+ frame.shift()()
+ assert.equal(focused,!change)
+ if(change){assert.equal(scroll.scrollTop,0);console.log('No stale focus or scroll:',change);return}
+ const assertVisible=()=>{
+  const b=local.getBoundingClientRect()
+  assert.ok(b.top>=box.top+10&&b.bottom<=box.bottom-10,JSON.stringify(b))
+ }
+ assertVisible()
+ const onFocus=()=>card.props.onFocusCapture({currentTarget:local,target:identity})
+ for(const h of [104,163,225,355,504]){
+  rowHeight=h
+  rowTop=height-12
+  scroll.scrollTop=0
+  onFocus()
+  assertVisible()
+  const settled=scroll.scrollTop
+  onFocus()
+  assert.equal(scroll.scrollTop,settled)
+  scroll.scrollTop=height+20
+  onFocus()
+  assertVisible()
+ }
+ rowHeight=900
+ scroll.scrollTop=0
+ onFocus()
+ assert.ok(identity.getBoundingClientRect().bottom<=box.bottom-10)
+ pointer=true
+ scroll.scrollTop=0
+ onFocus()
+ assert.equal(scroll.scrollTop,0)
+ console.log('Synthetic panel bounds',width,height,'records',entries+1,'direction',loan.dir,'keyboard reveal, already visible, oversized, pointer and return names pass')
+}
+openAndSave({})
+openAndSave({width:1280,height:760,entries:9})
+openAndSave({width:1280,height:760,borrow:true})
+for(const change of ['tab','unmount','replacement'])openAndSave({change})
+reset()
+store.replace(seedEvents(demo))
+app.send([{kind:'item.add',item:'twin',label:app.inv.items.get('stand').label}, ...view.lendEvents(app.inv,{item:'stand',who:'Alex'})])
+const choices=row('stand').act
+assert.ok(collect(choices,'Btn')[0].props['aria-label'].includes('#stand'))
+assert.ok(collect(choices,'button')[0].props['aria-label'].includes('#stand'))
+console.log('Duplicate name: stable item ID in both return names.')

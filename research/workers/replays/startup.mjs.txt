@@ -1,0 +1,270 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+import {locks} from 'node:worker_threads'
+import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+
+const core=process.argv.includes('--core'), legacy=process.argv.includes('--legacy'), pin=core?'0c4e44834ecfbc8cf084f6bfe8274e9bd0c2e06a':'77b294e8f574fd0296a70496057ba77458b55404'
+const source=path=>(legacy||core)?execFileSync('git',['show',pin+':'+path],{encoding:'utf8'}):readFileSync(path,'utf8')
+const url=path=>pathToFileURL(resolve(path)).href
+const load=path=>import(url(path))
+const {h}=await load('web/vendor/preact.js'),{default:htm}=await load('web/vendor/htm.js')
+const html=htm.bind(h), noop=()=>{}
+const defaultLayout=JSON.parse(readFileSync('scene/layouts/demo.json','utf8'))
+const appSource=source('web/app.js'),storeSource=source('web/store.js')
+const seed=await load('web/seed.js')
+const item=id=>({id,kind:'item.add',item:id,label:id,received:'2026-01-01T12:00:00Z'})
+const key='sortit.log.v1.truth-qa',history=JSON.stringify({format:'sortit-log',version:1,gen:'first',events:[item('initial')]})
+const disk=(raw=history,id=key)=>({data:new Map(raw===null?[]:[[id,raw]]),effects:[],next:null,deny:false,quota:false})
+const flatten=v=>Array.isArray(v)?v.flatMap(flatten):v?.props?[v,...flatten(v.props.children)]:[]
+const foreign=(a,b)=>JSON.parse(JSON.stringify(a))
+async function open(d,opt={}){
+ const result={calls:[],writes:[],renders:[],effects:[],reloads:0,tells:[]}
+ const {calls,writes,renders,effects}=result
+ const id=opt.id||'truth-qa'
+ const root={style:{}}
+ const manager=Object.hasOwn(opt,'manager')?opt.manager:locks
+ const navigator={}
+ Object.defineProperty(navigator,'locks',{get(){
+   calls.push('access')
+   if(manager==='throw-access')throw Error('no lock permission')
+   if(manager===null)return undefined
+   return {request:(k,o,cb)=>{
+    calls.push('lock:'+k)
+    assert.equal(o.mode,'exclusive');assert.equal(o.ifAvailable,true)
+    if(manager==='throw')throw Error('blocked')
+    if(manager==='reject')return Promise.reject(Error('blocked'))
+    return manager.request(k,o,lock=>{calls.push(lock?'writer':'reader');return cb(lock)})
+   }}
+ }})
+ const storage={
+  getItem(k){calls.push('read:'+k);if(d.deny)throw Error('read failed');return d.data.get(k)??null},
+  setItem(k,v){writes.push(k);d.effects.push(k);if(d.quota)throw Error('quota');const f=d.next;d.next=null;f?.();d.data.set(k,v)},
+  removeItem(k){writes.push('remove '+k);d.effects.push('remove '+k);d.data.delete(k)}
+ }
+ const ctx=vm.createContext({AbortController,navigator,localStorage:storage,window:{SORTIT_HOME:{layout:{...defaultLayout,id},seed:{places:[],items:[{id:'seeded',label:'Starter'}]}}},self:opt.host?{claude:opt.host}:{},
+ document:{getElementById:name=>root},location:{hash:'',reload:()=>result.reloads++},innerWidth:1280,addEventListener:noop,
+ setTimeout:()=>0,clearTimeout:noop,console,URL,URLSearchParams})
+ const ui={
+   html, App:{Provider:'provider'}, Icon:'icon', Btn:'button',useEffect:noop,useRef:initial=>({current:initial}),
+   useMemo:f=>f(),useState:init=>[typeof init==='function'?init():init,value=>{if(value?.text)result.tells.push(value)}],
+   render(v){renders.push(v);if(typeof v.type==='function'){const top=v.type(v.props);result.app=top.props.value;assert.ok(result.app.store)}}
+ }
+ const mocks={
+   './ui.js':ui,'./photos.js':{openPhotos:(id,signal)=>{effects.push('photos');result.signal=signal}},
+   './seed.js':{seedEvents:s=>{effects.push('seed');return seed.seedEvents(s)}},
+   './cloud.js':{connect:async(s,db,o)=>{effects.push('connect');result.options=o;return()=>effects.push('stop')}}
+ }
+ const parse=(code,path)=>new vm.SourceTextModule(code,{context:ctx,identifier:url(path)})
+ const main=parse(appSource,'web/app.js')
+ async function link(specifier,from){
+   const moduleURL=new URL(specifier,from.identifier)
+   if(specifier==='./store.js')return parse(storeSource,'web/store.js')
+   if(specifier==='./home.js')return parse(source('web/home.js'),'web/home.js')
+   let values=mocks[specifier]
+   if(!values && (/\/views\//.test(specifier)||['./stage.js','./command.js','./files.js'].includes(specifier))){
+     const line=appSource.split('\n').find(x=>x.startsWith('import ')&&x.endsWith("'"+specifier+"'"))
+     values=Object.fromEntries(line.split('{')[1].split('}')[0].split(',').map(x=>[x.trim(),noop]))
+   }
+   if(!values)values=await import(moduleURL)
+   return new vm.SyntheticModule(Object.keys(values),function(){for(const [name,value] of Object.entries(values))this.setExport(name,value)},{context:ctx,identifier:moduleURL.href})
+ }
+ await main.link(link)
+ await main.evaluate()
+ result.store=ctx.window.sortit
+ result.tree=()=>flatten(renders.at(-1))
+ result.text=()=>result.tree().find(n=>n.type==='textarea')?.props.value
+ return result
+}
+function checkReader(r,reason,records=true){
+ assert.equal(r.store.readOnly,true);assert.equal(r.store.lockReason,reason)
+ assert.equal(r.renders.at(-1).type,'main')
+ const nodes=r.tree(),fields=nodes.filter(n=>n.type==='textarea'),buttons=nodes.filter(n=>n.type==='button')
+ assert.equal(fields.length,records?1:0);assert.equal(buttons.length,1)
+ assert.equal(nodes.filter(n=>n.props.role==='alert'&&n.props.children).length,1)
+ if(records){
+   assert.equal(fields[0].props.readOnly,true)
+   const payload=JSON.parse(fields[0].props.value)
+   assert.ok(Number.isFinite(Date.parse(payload.exported)))
+   assert.equal('photos' in payload,false)
+   assert.deepEqual(payload.events,foreign(r.store.log))
+ }
+ buttons[0].props.onClick();assert.equal(r.reloads,1)
+}
+function fence(r,reason){
+ const {store}=r,log=store.log,gen=store.gen,w=r.writes.length,c=r.calls.length
+ const a=store.send(item('refused'))
+ assert.deepEqual(foreign(a),{ok:false,saved:false,reason,ids:[],receipts:[]})
+ assert.equal(store.undo(),null)
+ assert.equal(store.merge([item('refused')]),0)
+ store.replace([item('refused')]);store.replace([item('seed-preview')])
+ store.sync()
+ assert.equal(store.log,log);assert.equal(store.gen,gen);assert.equal(r.writes.length,w);assert.equal(r.calls.length,c)
+}
+test('actual two starts, overlapped write before delivery and third reopening',async()=>{
+ const d=disk()
+ const pair=await Promise.all([open(d),open(d)])
+ const [a,b]=pair[0].store.readOnly?pair.reverse():pair
+ try{
+   let nested
+   d.next=()=>{nested=b.store.send(item('B'))}
+   const first=a.store.send(item('A'))
+   await a.store.releaseWriter?.();await b.store.releaseWriter?.()
+   const c=await open(d)
+   try{
+    const visible=Array.from(c.store.log,x=>x.id),missing=[first,nested].flatMap(r=>r.saved?Array.from(r.ids):[]).filter(x=>!visible.includes(x))
+    console.log(JSON.stringify({first,nested,visible,missing,writes:d.effects}))
+    assert.equal(first.saved,true)
+    if(legacy){assert.equal(nested.saved,true);assert.deepEqual(missing,['B']);return}
+    assert.equal(nested.ok,false);assert.equal(nested.reason,'writer-busy');assert.deepEqual(missing,[])
+    assert.equal(c.store.readOnly,false)
+    assert.equal(c.store.send(item('C')).saved,true);assert.deepEqual(JSON.parse(d.data.get(key)).events.map(e=>e.id),['initial','A','C'])
+   } finally {await c.store.releaseWriter?.()}
+ }finally{for(const p of pair)await p.store.releaseWriter?.()}
+})
+if(!legacy){
+test('simultaneous blank openings lock before initial read and seed exactly once',async()=>{
+ const d=disk(null)
+ const pair=await Promise.all([open(d),open(d)])
+ const [a,b]=pair[0].store.readOnly?pair.reverse():pair
+ try{
+  for(const r of pair)assert.deepEqual(r.calls.slice(0,4),['access','lock:'+key,r===a?'writer':'reader','read:'+key])
+  assert.equal(a.store.readOnly,false);assert.deepEqual(a.effects,['seed','photos']);assert.deepEqual(d.effects,[key])
+  assert.equal(a.store.view.inv.items.get('seeded').label,'Starter')
+  assert.equal(b.store.readOnly,true);assert.equal(b.app,undefined);assert.deepEqual(b.effects,[]);assert.deepEqual(b.writes,[])
+  checkReader(b,'writer-busy',!!b.store.log.length)
+ }finally{for(const r of pair)await r.store.releaseWriter()}
+})
+test('busy snapshot stays frozen, migration and hosted effects skipped',async()=>{
+ const d=disk(),a=await open(d)
+ d.data.set('sortit.variant.v1.truth-qa','{}')
+ const b=await open(d,{host:{use(){assert.fail('reader provider')},hot:{ready(){assert.fail('reader hot')}}}})
+ try{
+  assert.equal(b.app,undefined);assert.equal(b.renders.length,1);checkReader(b,'writer-busy')
+  const old=b.text()
+  assert.equal(a.app.send(item('new'),'record'),true)
+  fence(b,'writer-busy');assert.equal(b.text(),old);assert.equal(b.store.log.length,1)
+  assert.deepEqual(b.writes,[]);assert.deepEqual(b.effects,[])
+  assert.deepEqual(b.calls,['access','lock:'+key,'reader','read:'+key])
+  await b.store.releaseWriter();assert.equal(a.store.readOnly,false)
+  const busy=await open(d);try{checkReader(busy,'writer-busy')}finally{await busy.store.releaseWriter()}
+ }finally{await a.store.releaseWriter();await b.store.releaseWriter()}
+})
+for(const manager of [null,'throw-access','throw','reject'])for(const blank of [true,false]){
+ test('unavailable '+manager+' blank='+blank,async()=>{
+   const d=disk(blank?null:history),r=await open(d,{manager})
+   try{assert.equal(r.app,undefined);checkReader(r,'writer-unavailable',!blank);fence(r,'writer-unavailable');assert.deepEqual(d.effects,[]);assert.deepEqual(r.effects,[])}
+   finally{await r.store.releaseWriter()}
+ })
+}
+for(const raw of ['','{','{}','null','denied']){
+ test('no automatic overwrite for '+JSON.stringify(raw),async()=>{
+  const d=disk(raw);d.deny=raw==='denied'
+  const r=await open(d)
+  try{
+   checkReader(r,'writer-unavailable',false);fence(r,'writer-unavailable')
+   if(!core) assert.ok(source('web/views/home.js').includes(r.tree().find(n=>n.props.role==='alert').props.children.split('. ')[1]))
+   assert.deepEqual(d.effects,[]);assert.equal(d.data.get(key),raw);assert.deepEqual(r.effects,[])
+   const successor=await open(disk());try{assert.equal(successor.store.readOnly,false)}finally{await successor.store.releaseWriter()}
+  }finally{await r.store.releaseWriter()}
+ })
+}
+test('release immediately unmounts Site and bars captured handles, aside and preferences',async()=>{
+ const d=disk(),a=await open(d),s=a.store
+ const {send,replace,undo,merge,sync}=s
+ assert.equal(send(item('saved')).saved,true);assert.equal(a.app.aside.keep(),true)
+ const original=new Map(d.data),originalWrites=d.effects.length,n=s.log.length
+ const releasing=s.releaseWriter()
+ if(!core)assert.equal(a.signal.aborted,true)
+ checkReader(a,'writer-unavailable')
+ assert.equal(send(item('old')).ok,false);assert.equal(undo(),null);replace([]);assert.equal(merge([item('late')]),0);sync()
+ assert.equal(a.app.aside.put('late'),false);assert.equal(a.app.aside.keep(),false)
+ assert.equal(a.app.send(item('late')),false);a.app.undo();a.app.showVariant('stale')
+ assert.equal(d.effects.length,originalWrites);assert.deepEqual(d.data,original);assert.equal(s.log.length,n)
+ await releasing;await s.releaseWriter()
+ const b=await open(d)
+ try{assert.equal(b.store.readOnly,false);assert.equal(b.store.send(item('next')).saved,true);fence(a,'writer-unavailable');assert.equal(a.store.log.length,n)}
+ finally{await b.store.releaseWriter()}
+})
+test('writer migrates a prior variant once, undo and replacement still work',async()=>{
+ const d=disk(),v='sortit.variant.v1.truth-qa'
+ d.data.set(v,'{}')
+ const a=await open(d)
+ try{
+  assert.equal(d.data.has(v),false);assert.equal(a.store.log.filter(e=>e.kind==='variant.save').length,1)
+  assert.equal(a.store.send(item('again')).saved,true);assert.equal(a.store.undo().ids.length,1)
+  assert.equal(a.store.view.inv.items.has('again'),false);a.store.replace([item('new')],'new')
+  assert.equal(JSON.parse(d.data.get(key)).gen,'new')
+ }finally{await a.store.releaseWriter()}
+})
+test('independent keys can both write',async()=>{
+ const a=await open(disk()),b=await open(disk(null),{id:'south'})
+ try{assert.equal(a.store.send(item('alpha')).saved,true);assert.equal(b.store.send(item('beta')).saved,true)}
+ finally{await a.store.releaseWriter();await b.store.releaseWriter()}
+})
+test('quota retains the unsaved record in release snapshot, never claims a save',async()=>{
+ const d=disk(),a=await open(d)
+ d.quota=true
+ try{
+   const result=a.store.send(item('pending'))
+   assert.equal(result.saved,false);assert.equal(result.ok,true);assert.equal(a.store.trouble,'write')
+   await a.store.releaseWriter();checkReader(a,'writer-unavailable');assert.equal(JSON.parse(a.text()).events.at(-1).id,'pending');assert.equal(d.data.get(key),history)
+ }finally{await a.store.releaseWriter()}
+})
+test('released before provider resolves, no device, subscription or local writes',async()=>{
+ let resolve
+ const db=new Promise(done=>{resolve=done})
+ const d=disk(),a=await open(d,{host:{use:()=>db}})
+ await a.store.releaseWriter();resolve({});await new Promise(r=>setImmediate(r))
+ assert.deepEqual(a.effects,['photos']);assert.deepEqual(d.effects,[])
+})
+test('release stops an installed fake provider and fences local callbacks',async()=>{
+ const d=disk(),a=await open(d,{host:{use:async()=>({})}})
+ await new Promise(r=>setImmediate(r))
+ await a.store.releaseWriter()
+ const count=d.effects.length
+ a.options.started.write('late');a.options.onForeign('late')
+ assert.equal(d.effects.length,count);assert.deepEqual(a.effects,['photos','connect','stop'])
+})
+}
+
+
+if(!legacy){
+test('writer loses a previously granted lock, retained Site and hot closures stay fenced',async()=>{
+ let deny,hotCallback
+ const loss=new Promise((_,reject)=>{deny=reject})
+ const manager={request:(key,options,callback)=>Promise.race([callback({name:key}),loss])}
+ const hot={snapshot:noop,ready:start=>{hotCallback=start;start()}}
+ const d=disk(),r=await open(d,{manager,host:{hot}})
+ try{
+   assert.equal(r.store.readOnly,false);assert.equal(r.app.send(item('before')),true)
+   deny(Error('lost'));await tickTurn()
+   const text=r.text();checkReader(r,'writer-unavailable');assert.equal(JSON.parse(text).events.at(-1).id,'before')
+   fence(r,'writer-unavailable');assert.equal(r.app.send(item('after')),false)
+   assert.equal(r.app.aside.keep(),false);assert.equal(d.effects.length,1)
+   d.data.set(key,history);hotCallback({});assert.equal(r.text(),text);assert.equal(r.renders.at(-1).type,'main')
+   if(!core)assert.equal(r.signal.aborted,true)
+ }finally{await r.store.releaseWriter()}
+})
+test('blank reader during a held pre-seed lock skips all work, reload alone can own',async()=>{
+ const d=disk(null)
+ let r
+ await locks.request(key,async()=>{
+   r=await open(d);checkReader(r,'writer-busy',false);fence(r,'writer-busy')
+   assert.equal(r.effects.length,0);assert.equal(d.effects.length,0);assert.equal(r.app,undefined)
+ })
+ const w=await open(d)
+ try{
+  assert.equal(w.store.readOnly,false);assert.equal(w.store.log.length,1);assert.equal(d.effects.length,1)
+  fence(r,'writer-busy');assert.equal(r.store.log.length,0);assert.equal(r.text(),undefined)
+ }finally{await r.store.releaseWriter();await w.store.releaseWriter()}
+})
+test('invalid lock implementation returning no callback fails closed',async()=>{
+ const d=disk(),r=await open(d,{manager:{request:async()=>null}})
+ try{checkReader(r,'writer-unavailable');fence(r,'writer-unavailable');assert.deepEqual(d.effects,[])}finally{await r.store.releaseWriter()}
+})
+}
+function tickTurn(){return new Promise(resolve=>setImmediate(resolve))}
