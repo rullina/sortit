@@ -1,0 +1,7 @@
+.up-places{display:grid;gap:6px;width:100%;max-width:310px;grid-template-columns:minmax(0,1fr)}
+.up-places button{display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;column-gap:6px;padding:8px 11px;border:1px solid #87ecd635;border-radius:12px;background:#26415680;color:var(--ink);line-height:1.4}
+.up-places button:hover,.up-places button:focus-visible{background:#35646065;border-color:#87ecd688}
+.up-places .icon{grid-column:2;grid-row:1/3;color:#89edd8}
+/* Keep the destination and its disambiguating suffix visible on long paths. */
+.up-places b{direction:rtl;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.up-places small{color:#b2d9d5;font-size:12px}

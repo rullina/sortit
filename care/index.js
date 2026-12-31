@@ -10,6 +10,7 @@ export function fold(events) {
     if (e.kind === 'care.edit' && tasks.has(e.task)) for (const k of ['label', 'zone', 'days', 'minutes', 'how', 'howto']) if (e[k] !== undefined) tasks.get(e.task)[k] = e[k]
     if (e.kind === 'care.drop') tasks.delete(e.task)
     if (e.kind === 'care.done') done.set(e.task, t)
+    if (e.kind === 'box.review' && !e.complete) done.delete('zone:' + e.place)
     if (e.kind === 'zone.checked') done.set('zone:' + e.zone, t)
     if (e.kind === 'device.set') devices.set(e.device, { ...devices.get(e.device), id: e.device, ...Object.fromEntries(['label', 'model', 'manual', 'furniture'].filter(k => e[k] !== undefined).map(k => [k, e[k]])) })
   }

@@ -4,8 +4,8 @@
 
 export const KINDS = ['place.add', 'place.edit', 'place.move', 'place.retire', 'item.add', 'item.edit', 'item.retire', 'seen', 'packed', 'absent', 'attached', 'detached', 'void']
 
-const PLACE_FIELDS = ['label', 'type', 'code', 'aliases', 'note', 'look', 'color', 'sizeMm', 'massG', 'limitG']
-const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power', 'perNight', 'last', 'soon', 'owner', 'due', 'ends', 'lengthM', 'carries', 'supply']
+const PLACE_FIELDS = ['label', 'type', 'code', 'aliases', 'note', 'look', 'color', 'sizeMm', 'innerMm', 'outerMm', 'massG', 'limitG']
+const ITEM_FIELDS = ['label', 'home', 'fits', 'critical', 'group', 'count', 'aliases', 'look', 'color', 'sizeMm', 'massG', 'soft', 'fragile', 'measured', 'note', 'category', 'pack', 'power', 'perNight', 'last', 'soon', 'owner', 'due', 'ends', 'lengthM', 'carries', 'supply', 'purchaseKop', 'valueKop', 'purchased', 'valuedAt', 'model', 'productUrl', 'modelUrl', 'sizeSource', 'traits', 'wardrobe', 'mystery', 'partOf', 'notFor', 'transfer']
 const pick = (from, fields) => Object.fromEntries(fields.filter(k => from[k] !== undefined).map(k => [k, from[k]]))
 
 // ---- order of events: by the time something happened, then by the order it reached us
@@ -25,18 +25,104 @@ const same = (a, b) => {
 
 export const empty = () => ({ places: new Map(), items: new Map(), sightings: new Map(), hosts: new Map(), doubts: new Map(), voided: new Set() })
 
+// Dimensions use W,D,H. A null axis is unknown, a null field clears that measurement.
+const axes = [0, 1, 2]
+const validDimensions = v => v === null || (Array.isArray(v) && v.length === 3 &&
+  axes.every(i => v[i] === null || (Number.isFinite(v[i]) && v[i] > 0 && v[i] < 1e6)))
+
+function placeSizeError(e, previous) {
+  const type = e.type === undefined ? previous?.type : e.type
+  const inner = Object.hasOwn(e, 'innerMm') ? e.innerMm : previous?.innerMm ?? null
+  const outer = Object.hasOwn(e, 'outerMm') ? e.outerMm : previous?.outerMm ?? null
+  if (!validDimensions(inner) || !validDimensions(outer)) return 'invalid-place-size'
+  if ((inner && !['shelf', 'box', 'cabinet', 'surface'].includes(type)) ||
+      (outer && type !== 'box')) return 'invalid-place-size-type'
+  if (inner && outer && axes.some(i => inner[i] !== null && outer[i] !== null && inner[i] > outer[i]))
+    return 'inner-exceeds-outer'
+  return null
+}
+
+// A form belongs to the revision at which it was opened. Check once per write, never on replay.
+export const staleFit = (events, batch) => batch.some(e => e &&
+  ['place.add', 'place.edit', 'item.edit', 'seen'].includes(e.kind) && Object.hasOwn(e, 'fitStamp') && e.fitStamp !== events.length)
+
+// Compatibility is independent of physical placement. A device can share a part.
+const partFields = ['mystery','partOf','notFor','transfer']
+export function partReferences(e) {
+  return [...(e.partOf || []), ...(e.notFor || []), ...(e.transfer || []).map(x => x.item)]
+}
+export function partCycle(state, id, parent) {
+  const seen = new Set(), stack = [parent]
+  while (stack.length) {
+    const next = stack.pop()
+    if (id === next) return true
+    const item = state.items.get(next)
+    if (!item || item.retired || seen.has(next)) continue
+    seen.add(next)
+    if (item.fits) stack.push(item.fits)
+    stack.push(...(item.partOf || []))
+  }
+  return false
+}
+
+function partError(state, e) {
+  if (!partFields.some(k => Object.hasOwn(e,k))) return null
+  if (!['item.add','item.edit'].includes(e.kind) || state.items.get(e.item)?.retired ||
+      (Object.hasOwn(e,'mystery') && typeof e.mystery !== 'boolean')) return 'invalid-parts'
+  const prior = state.items.get(e.item)
+  for (const key of ['partOf','notFor','transfer']) {
+    if (!Object.hasOwn(e,key)) continue
+    const rows = e[key]
+    if (!Array.isArray(rows) || rows.length > 1000) return 'invalid-parts'
+    const seen = new Set()
+    for (const row of rows) {
+      const id = key === 'transfer' ? row?.item : row
+      const target = state.items.get(id)
+      if (typeof id !== 'string' || !id || id === e.item || seen.has(id) || !target || target.retired)
+        return 'invalid-parts'
+      if (key === 'transfer' && (Object.keys(row).length !== 2 ||
+          !['give','keep','check'].includes(row.decision))) return 'invalid-parts'
+      if (key === 'partOf' && partCycle(state,e.item,id)) return 'parts-cycle'
+      seen.add(id)
+    }
+  }
+  const parents = e.partOf ?? prior?.partOf ?? []
+  const rejected = e.notFor ?? prior?.notFor ?? []
+  if (parents.some(id => rejected.includes(id)) ||
+      (e.mystery ?? prior?.mystery) && parents.some(id => !state.items.get(id)?.retired)) return 'invalid-parts'
+  return null
+}
+
+export function fitMessage(reason) {
+  switch (reason) {
+    case 'invalid-parts': return 'Состав вещей изменился. Сверь детали и открой карточку заново.'
+    case 'parts-cycle': return 'Эти вещи уже связаны в обратном порядке. Проверь, что к чему относится.'
+    case 'stale-fit': return 'Пока форма была открыта, записи изменились. Открой форму заново и сверь размеры.'
+    case 'invalid-place-size': return 'Укажи ширину, глубину и высоту в миллиметрах. Каждый размер должен быть больше нуля и меньше 1 000 000. Неизвестные размеры оставь пустыми.'
+    case 'invalid-place-size-type': return 'Для этого типа места такие размеры не подходят. Удали их перед сохранением.'
+    case 'inner-exceeds-outer': return 'Внутренний размер коробки не может быть больше внешнего по той же стороне.'
+  }
+}
+
 // ---- can this event be accepted on top of the current state? null = yes, otherwise a reason
-export function objection(state, e) {
+export function objection(state, e, replay = false) {
   if (!e || typeof e !== 'object' || !e.id) return 'no-id'
   if (e.at !== undefined && Number.isNaN(Date.parse(e.at))) return 'bad-time'
+  if (('innerMm' in e || 'outerMm' in e) && KINDS.includes(e.kind) &&
+      e.kind !== 'place.add' && e.kind !== 'place.edit') return 'invalid-place-size-type'
+  // A later void of a target cannot erase the unrelated part of a historic card.
+  if (!replay) {
+    const reason = partError(state,e)
+    if (reason) return reason
+  }
   const place = id => state.places.has(id), item = id => state.items.has(id)
   switch (e.kind) {
     case 'place.add':
       if (!e.place) return 'no-place'
       if (place(e.place)) return 'place-exists'
       if (e.parent != null && !place(e.parent)) return 'unknown-parent'
-      return e.label ? null : 'no-label'
-    case 'place.edit': return place(e.place) ? null : 'unknown-place'
+      return e.label ? placeSizeError(e) : 'no-label'
+    case 'place.edit': return place(e.place) ? placeSizeError(e, state.places.get(e.place)) : 'unknown-place'
     case 'place.move':
       if (!place(e.place) || !place(e.to)) return 'unknown-place'
       return within(state, e.to, e.place) ? 'cycle' : null
@@ -74,7 +160,7 @@ export function objection(state, e) {
 
 // ---- one step of the replay. Late events that no longer apply are skipped, never thrown
 function apply(state, e, t) {
-  if (objection(state, e)) return
+  if (objection(state, e, true)) return
   switch (e.kind) {
     case 'place.add': state.places.set(e.place, { id: e.place, parent: e.parent ?? null, ...pick(e, PLACE_FIELDS) }); break
     case 'place.edit': Object.assign(state.places.get(e.place), pick(e, PLACE_FIELDS)); break

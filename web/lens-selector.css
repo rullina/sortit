@@ -1,0 +1,27 @@
+.lens-selector { display: grid; gap: 8px; width: 100% }
+.lens-surface {
+  height: min(300px, 40vh); padding: 14px; border-radius: 14px;
+  background: #0e132c; box-shadow: inset 0 0 0 1px var(--line);
+}
+.lens-plane { position: relative; height: 100%; user-select: none; -webkit-user-select: none }
+.lens-plane:focus-visible { outline-offset: 9px; border-radius: 5px }
+.lens-plane img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none }
+.lens-overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.lens-overlay path { fill: #060b21a6; cursor: crosshair }
+.lens-overlay rect { fill: transparent; cursor: crosshair }
+.lens-overlay .lens-contrast { stroke: #070c22; stroke-width: 4; pointer-events: none }
+.lens-overlay .lens-frame { stroke: var(--amber); stroke-width: 2 }
+.lens-overlay circle { fill: var(--amber); stroke: #070c22; stroke-width: 2 }
+.lens-overlay [data-action="move"] { cursor: move }
+.lens-overlay :is([data-action="nw"], [data-action="se"]) { cursor: nwse-resize }
+.lens-overlay :is([data-action="ne"], [data-action="sw"]) { cursor: nesw-resize }
+.lens-plane[aria-disabled="false"] .lens-overlay { touch-action: none }
+.lens-plane[aria-disabled="true"] .lens-overlay { pointer-events: none }
+.lens-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.lens-caption .btn { flex: none }
+.lens-selector [role="status"] {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .lens-caption { flex-wrap: wrap }
+}

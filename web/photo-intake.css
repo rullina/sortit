@@ -1,0 +1,73 @@
+.modal:has(> .pi-intake) { max-width: calc(100vw - 48px); scrollbar-width: thin }
+.pi-intake { display: grid; gap: 13px; overflow-wrap: anywhere }
+.pi-intake .btn { white-space: normal; text-align: center; height: auto; min-height: 38px }
+.pi-intake .btn.big { min-height: 46px }
+.pi-intake .btn.small { min-height: 32px }
+
+.pi-choose {
+  display: grid; justify-items: center; gap: 6px; padding: 28px 12px 24px;
+  text-align: center; border: 1px solid var(--line); border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 0, #ffb45418, transparent 70%), #111735;
+}
+.pi-choose strong { font-size: 17px; letter-spacing: -.01em }
+.pi-frame {
+  display: grid; place-items: center; position: relative; width: 64px; height: 54px;
+  margin-bottom: 10px; color: var(--amber);
+}
+.pi-frame::before {
+  content: ""; position: absolute; inset: 0; border-radius: 14px; border: 2px solid currentColor;
+  mask: linear-gradient(90deg, #000 28%, transparent 28% 72%, #000 72%),
+    linear-gradient(#000 32%, transparent 32% 68%, #000 68%);
+  mask-composite: intersect;
+}
+.pi-choose:enabled:is(:hover,:focus-visible), .pi-photo:hover { border-color: var(--amber) }
+.pi-preview { margin: 0 }
+.pi-preview img, .pi-photo img { display: block; width: 100%; object-fit: contain; background: #0e132c; border-radius: 14px }
+.pi-preview img { height: min(38vh, 300px) }
+.pi-preview figcaption, .pi-overview { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.pi-preview figcaption { flex-wrap: wrap; margin-top: 5px; padding-left: 4px; font-variant-numeric: tabular-nums }
+.pi-privacy { display: flex; gap: 9px; color: var(--mute); font-size: 13px }
+.pi-privacy .icon { color: var(--green); margin-top: 1px }
+
+.pi-review { display: grid; gap: 16px; align-items: start }
+.pi-split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) }
+.pi-photo { position: relative; border: 1px solid var(--line); border-radius: 15px; cursor: zoom-out }
+.pi-photo img { height: min(50vh, 380px) }
+.pi-split .pi-photo { cursor: zoom-in }
+.pi-split .pi-photo img { height: min(31vh, 220px) }
+.pi-photo span {
+  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%; background: #101630cc; color: white;
+}
+.pi-list { --pick: 28px; --amount: 76px }
+.pi-columns, .pi-line {
+  display: grid; align-items: center; grid-template-columns: var(--pick) minmax(0,1fr) var(--amount);
+  gap: 3px 7px;
+}
+.pi-columns { font-size: 12px; color: var(--mute); font-weight: 700 }
+.pi-columns span:first-child { grid-column: 2 }
+.pi-columns span:last-child { text-align: center }
+.pi-lines { max-height: clamp(128px, 40vh, 370px); overflow: auto; scrollbar-width: thin; scroll-padding: 6px }
+.pi-line { padding: 5px 3px }
+.pi-pick { display: grid; height: 42px; place-items: center; cursor: pointer }
+.pi-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--amber); cursor: inherit }
+.pi-line input[type=number] { padding: 0 5px; text-align: center; font-variant-numeric: tabular-nums }
+.pi-line small { grid-column: 2 / -1; color: var(--amber) }
+.pi-off input, .pi-off small { color: var(--mute) }
+.pi-block, .pi-line .pi-block { color: #ffad95; font-size: 13px }
+.pi-place { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 12px; font-size: 13px; font-weight: 700 }
+.pi-place select { text-overflow: ellipsis; font-size: 14px }
+.pi-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 13px; border-top: 1px solid var(--line) }
+.pi-actions .main { margin-left: auto }
+.pi-status { color: var(--ink); font-size: 13px }
+.pi-status:empty { position: absolute }
+@media (max-width: 695px) {
+  .pi-split, .pi-place { grid-template-columns: 1fr; gap: 7px }
+  .pi-split .pi-photo img { height: min(23vh, 150px) }
+  .pi-actions .btn { flex: 1 1 auto }
+  .pi-actions .main { flex-basis: 100% }
+}
+@media (max-width: 460px) {
+  .pi-list { --amount: 60px; --pick: 20px }
+  .pi-line input[type=text] { padding-inline: 7px }
+}

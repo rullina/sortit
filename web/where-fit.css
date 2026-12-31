@@ -1,0 +1,120 @@
+.wf-entry{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:11px 13px;width:100%;min-height:44px}
+.wf-entry:hover,.wf-option:hover{background:rgba(255,255,255,.1)}
+.wf-entry>:first-child{color:var(--amber)}
+.wf-entry>:last-child{margin-left:auto;color:var(--mute)}
+.wf-entry small,.wf small,.wf-more small{display:block;color:var(--mute);font-size:12px;line-height:1.48}
+.wf,.wf-entry,.wf-more{overflow-wrap:anywhere}
+.wf-main{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:20px;align-items:start}
+.wf-main p,.wf-measure,.wf-measure legend{margin:0;padding:0;border:0}
+.wf-info,.wf-label,.wf-object,.wf-pref,.wf-results,.wf-list,.wf-comparison,.wf-blank,.wf-outer{display:grid;align-content:start;gap:10px}
+.wf-info,.wf-results{gap:14px}
+.wf-label,.wf-outer{gap:5px}
+.wf-label b{font-size:16px}
+.wf-object{padding:12px;background:#293259;border:1px solid var(--line);border-radius:14px;gap:7px}
+.wf-object strong{font-size:15px;line-height:1.4;letter-spacing:-.02em}
+.wf-turn,.wf-margin,.wf-head,.wf-top{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.wf-turn,.wf-margin{font-size:13px;font-weight:700}
+.wf-turn{justify-content:flex-start;min-height:30px;cursor:pointer}
+.wf-turn input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--amber)}
+.wf-margin select{width:96px;height:37px;padding:0 8px;font-size:13px}
+.wf-pref{gap:6px}
+.wf-margin{margin-top:6px}
+.wf-head{flex-wrap:wrap;margin:0;border:0}
+.wf-head button,.wf-more summary{min-height:32px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--amber);cursor:pointer}
+.wf-list{gap:8px;grid-auto-rows:max-content}
+.wf-row{min-height:max-content;border-radius:14px;background:#222b51;border:1px solid rgba(255,255,255,.11);overflow:hidden}
+.wf-option{display:grid;gap:5px;width:100%;padding:12px;line-height:1.42}
+.wf-option[aria-expanded=true]{background:rgba(255,255,255,.06)}
+.wf-top{align-items:flex-start}
+.wf-top b{font-size:13.5px}
+.wf-status{display:inline-flex;white-space:nowrap;border-radius:20px;font-size:11.5px;padding:3px 9px;background:#384267;color:#d1dbfa;font-weight:750;flex:none}
+.wf-fits .wf-status{background:#164f44;color:#9df2cd}
+.wf-tight .wf-status{background:#604427;color:#ffda97}
+.wf-blocked .wf-status{background:#613030;color:#ffc3ac}
+.wf-sub,.wf-flags,.wf-tip{font-size:12.5px}
+.wf-sub{color:#ced7fa}
+.wf-flags,.wf-tip{color:#ffd093}
+.wf-comparison{padding:12px;border-top:1px solid var(--line)}
+.wf-comparison .bar{gap:7px}
+.wf-comparison .btn{white-space:normal;min-height:36px}
+.wf-outer{border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.wf-gaps,.wf-triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wf-gaps>div{padding:7px 5px;text-align:center;background:#182042;border-radius:10px;font-size:12px;font-variant-numeric:tabular-nums}
+.wf-known{color:#8de9c6}
+.wf-red{color:#ffad8a}
+.wf-more{border:1px solid var(--line);border-radius:13px;padding:6px 12px}
+.wf-more summary:before{content:'＋';font-size:15px;margin-right:6px}
+.wf-more[open] summary:before{content:'−'}
+.wf-more[open]{padding-bottom:14px}
+.wf-more .wf-measure{margin-top:10px}
+.wf-more small{margin-top:8px}
+.wf-measure legend{font-size:14px;font-weight:750;padding-bottom:10px}
+.wf-measure input{font-variant-numeric:tabular-nums}
+.wf-blank{background:var(--soft);padding:20px;border-radius:14px}
+.wf-blank .icon{color:var(--amber)}
+.wf-blank p{color:var(--mute);font-size:13px}
+.wf-route{display:grid;grid-template-columns:auto 1fr;gap:10px 15px;padding:14px;background:var(--soft);border-radius:12px}
+.wf .link:focus-visible,.wf-option:focus-visible,.wf-entry:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+.modal:has(.wf),.modal:has(.wf-more){max-width:calc(100vw - 24px)}
+@media(min-width:761px){
+.modal.wide:has(.wf-main){width:734px;max-width:calc(100vw - 48px)}
+.wf-main .wf-list{max-height:min(485px,calc(100dvh - 305px));overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+}
+@media(max-width:760px){
+.veil:has(.wf),.veil:has(.wf-more){padding:12px}
+.modal:has(.wf),.modal:has(.wf-more){width:min(100%,530px);padding:16px;max-height:calc(100dvh - 24px)}
+.wf-main{display:block}
+.wf-top,.wf-head{flex-wrap:wrap}
+.wf-info,.wf-results{gap:10px}
+.wf-results{margin-top:15px}
+.wf-object{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.wf-object small{flex-basis:100%}
+.wf-pref{grid-template-columns:1fr 1fr;gap:5px 12px}
+.wf-pref small{grid-row:2}
+.wf-pref .wf-margin{margin:0;flex-wrap:wrap}
+.wf-margin select{width:83px;padding:0 5px}
+.wf-list .wf-option{padding:11px}
+.modal .wf-triple input{padding:0 7px}
+.wf .btn,.wf .link,.wf-entry{min-height:40px;white-space:normal}
+.modal .wf-triple label{font-size:12px}
+.modal form.wf>.bar:last-child{bottom:-16px;margin:0 -16px -16px;padding:10px 16px}
+}
+@media(max-height:460px){.wf-main .wf-list{max-height:none}}
+
+/* The desktop shell zooms the whole plan. Keep the item list, selected card
+   and fit dialogs at touch scale on the way into a measurement. */
+@media(max-width:1179px){
+  #app:has(.wf,.wf-more){zoom:1!important}
+  .veil:has(.wf,.wf-more){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:740px){
+  #app:has(.wf-entry,.personal-list):not(:has(.veil)){zoom:1!important}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top{left:8px;right:8px;top:10px;gap:6px}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top :is(.command,.logo),#app:has(.wf-entry,.personal-list,.wf,.wf-more) .top>span{display:none}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .tabs{overflow:auto;scrollbar-width:none;margin-right:auto}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .tabs button{flex:none}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .add-thing{padding:0 11px}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .iconbtn{margin-left:0}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .toast{max-width:calc(100% - 20px);bottom:16px;left:50%;transform:translateX(-50%)}
+  .panel.r:has(.wf-entry){width:auto;left:8px;right:8px;z-index:6;background:#171f3a}
+  .panel.r:has(.wf-entry) header .mini{width:40px;height:40px}
+  #app:has(.panel.r .wf-entry) .panel.l{visibility:hidden}
+  .modal .wf input,.modal .wf select,.modal .wf-more input,.personal-list input{font-size:16px}
+  .wf-row .wf-status{font-size:12px}
+}
+
+@media(max-width:740px){
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top{width:calc(100vw - 16px)}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top .tabs{flex:1 1 0%;min-width:0;max-width:calc(100vw - 124px)}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top .add-thing{width:44px;height:44px;font-size:0;gap:0;justify-content:center}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top .next{font-size:0;padding:0 10px;min-width:40px}
+  #app:has(.wf-entry,.personal-list,.wf,.wf-more) .top .next span{display:none}
+  .personal-list>.bar:has(input[type=search]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .personal-list>.bar:has(input[type=search]) input{grid-column:1/-1}
+  .personal-list>.bar:has(input[type=search]) select{width:100%}
+}
+
+.wf-shelves{font-size:13px}
+.wf-shelves[open]>:not(summary){display:block;margin-top:9px}
+.wf-shelves[open] .btn{display:inline-flex}
+.wf-shelves label select{margin-top:5px}

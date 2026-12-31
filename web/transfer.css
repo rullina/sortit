@@ -1,0 +1,21 @@
+.veil:has(.transfer) { grid-template-columns: minmax(0, 1fr) }
+.modal:has(.transfer) { max-width: 100%; overscroll-behavior: contain }
+.transfer { overflow-wrap: anywhere }
+.transfer-main { padding: 12px 14px; border-radius: 14px; background: var(--soft) }
+.transfer-main b { font-size: 17px }
+.transfer-info, .transfer-summary { display: grid; gap: 4px }
+.transfer-info span { font-size: 13px }
+.transfer-info .transfer-alert { color: var(--amber) }
+.transfer-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--line) }
+.transfer-row .transfer-info { flex: 1 1 240px }
+.transfer-row .bar { gap: 4px }
+.transfer .btn { height: auto; min-height: 38px; padding-block: 7px; white-space: normal }
+.transfer .btn.small { min-height: 33px; padding: 6px 10px }
+.transfer [aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--amber) }
+.transfer-summary .note { display: grid; gap: 4px; margin-top: 5px }
+.transfer textarea { min-height: 9em; font-weight: 500 }
+
+/* Keep consent in the same scroll flow as the action it enables. */
+.modal.wide:has(> form.transfer) { max-height: min(900px, calc(100dvh - 48px)) }
+.modal form.transfer > .bar:last-child { position: static; margin: 0; padding: 12px 0 0 }
+.modal form.transfer > label.tick { scroll-margin-block: 18px }

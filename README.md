@@ -1,16 +1,39 @@
-# sortit
+# Sortit
 
-Organize a physical room, find items, pack for a trip and bring everything back. Explore the same space as a desktop 3D scene. Keep real observations separate from design experiments.
+Квартира в 3D, учёт вещей и сборы в поездку. Вещи можно привязать к комнате или коробке, записать цену и дату покупки, разбить набор на части и проверить, поместится ли он на полке.
 
-**Current scope** — a working desktop site over an invented home, plus the illustrated research study. Records stay in the browser. No live voice ingestion, scheduled reminders or production backend.
+![План квартиры днём](docs/screens/home.png)
 
-## The site
+## Запуск на компьютере
+
+Установите Node.js 24. В корне репозитория соберите приложение в новую папку за пределами репозитория и запустите сервер.
 
 ```sh
-python3 -m http.server 8123
+node ledger/build.mjs ../Sortit-App
+node ../Sortit-App/ledger/server.mjs
 ```
 
-Open `http://localhost:8123/web/`. Find a thing in the 3D home, pack a trip, check it again before the way back, see what a cable feeds and put one place in order. [How it works, checks and limits](web/README.md).
+Откройте [Sortit на этом компьютере](http://127.0.0.1:18741/). В Windows после сборки можно запускать `Sortit-App\ledger\start.cmd`. Если папка с таким именем уже существует, для новой сборки выберите другое имя.
+
+- **Квартира** открывается днём. Переключитесь на текущее время, измените час или нажмите «На улицу». Геометрия восстановлена по плану и фотографиям. Размеры и свет приблизительны.
+- **Мои вещи** позволяет добавить вещь, распределить содержимое коробки по местам и увидеть, что осталось без пары. Для фоторазбора нужно отдельное подтверждение отправки изображения и настроенный Codex CLI.
+- **Паспорт квартиры** хранит записи, показания и документы. В разделе **Безопасность** показаны предлагаемые точки установки. Статусы вносятся вручную.
+
+| Вид двора | Карта безопасности |
+| --- | --- |
+| [![Двор летом](docs/screens/yard.png)](docs/screens/yard.png) | [![Семь точек на плане](docs/screens/safety.png)](docs/screens/safety.png) |
+
+**Где данные.** В Windows приложение использует `%LOCALAPPDATA%\Sortit\personal.sqlite`. База содержит личные записи и вложения. Перед переносом сохраните её резервную копию отдельно от кода. В Git хранится [модель квартиры](profile/README.md). Изменения в установленном профиле нужно копировать отдельно. [Сборка, хранение и восстановление](ledger/README.md).
+
+## Engineering
+
+The packaged service uses loopback HTTP and SQLite. The independent static demo uses an example scene and browser storage. To run the demo only, serve the checkout locally.
+
+```sh
+python3 -m http.server 8123 --bind 127.0.0.1
+```
+
+Open [the static demo](http://127.0.0.1:8123/web/). [Web architecture](web/README.md) · [Release checks](docs/CONSOLIDATION.md)
 
 ## Interactive packing study
 

@@ -1,5 +1,5 @@
 // One log for the whole site. Every module reads its own projection of it, nothing else is stored about belongings.
-import { appendAll, project } from '../inventory/index.js'
+import { appendAll, fitMessage, partReferences, project, staleFit } from '../inventory/index.js'
 import { fold as foldTrips, foldKits } from '../trips/index.js'
 import { fold as foldGear } from '../equipment/index.js'
 import { fold as foldCare } from '../care/index.js'
@@ -25,15 +25,63 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     get view() { return view ||= { inv: project(log), trips: foldTrips(log), kits: foldKits(log), gear: foldGear(log), care: foldCare(log), clothes: foldClothes(log), outfits: foldOutfits(log), supplies: foldSupplies(log) } },
     subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
     // All or nothing: a group of events that belong to one action is accepted together
-    send(list, note) {
+    send(list, note, options, undoing=false) {
       const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
-      this.sync(false); const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return { ok: false, reason: bad.reason, receipts, saved: false }
-      log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
-      if (ids.length && !events.every(e => e.kind === 'void')) undoStack.push({ ids, note }); changed()
+      if (!undoing) this.sync(false) // undo already synced and checked dependencies at this revision
+      if (staleFit(log, events)) { changed(); return { ok:false, reason:'stale-fit', message:fitMessage('stale-fit'), saved:false } }
+      const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason)
+      if (bad) {
+        const message = fitMessage(bad.reason)
+        return { ok: false, reason: bad.reason, ...(message && {message}), receipts, saved: false }
+      }
+      if (storage.commit) {
+        try { storage.commit(next.slice(log.length), log.length, options) }
+        catch (e) { return {ok:false, reason:'commit', message:e.message, saved:false} }
+      }
+      log = next; const saved = storage.commit ? true : save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
+      if(ids.length && !undoing && !events.every(e=>e.kind==='void')){
+        const createsPlace=events.some(e=>e.kind==='place.add'||e.kind==='item.add'||e.partOf||e.notFor||e.transfer||e.mystery!==undefined)
+        undoStack.push({ids,note,guard:!!((storage.commit&&createsPlace)||options?.guardUndo),end:log.length})
+      }else if(ids.length && !undoing && storage.commit){
+        const retired=events.length===1&&log.find(e=>e.id===events[0].of&&e.kind==='item.retire')
+        if(retired)undoStack.push({ids,note,restore:retired.item,guard:true,end:log.length})
+        else undoStack=[]
+      }
+      changed()
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
-    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); return r.ok ? last : null },
+    undoError:'',
+    undo(){
+      this.undoError=''
+      this.sync()
+      const last=undoStack.at(-1)
+      if(!last)return null
+      // A second window may have reused a box, moved its contents or changed its address.
+      if(last.guard){
+        const bound=log.slice(last.end),voided=new Set(bound.filter(e=>e.kind==='void').map(e=>e.of))
+        const ids=new Set(last.ids),places=new Set(),items=new Set(last.restore?[last.restore]:[])
+        for(const e of log)if(ids.has(e.id)){
+          if(e.item)items.add(e.item)
+          if(e.kind==='place.add'||e.kind==='place.edit'||e.kind==='place.move'||e.kind==='box.review')places.add(e.place)
+          if(e.kind==='box.review')for(const item of e.checked)items.add(item)
+        }
+        if(bound.some(e=>!voided.has(e.id)&&(ids.has(e.of)||items.has(e.item)||items.has(e.to)||
+          (e.kind==='item.add'||e.kind==='item.edit')&&partReferences(e).some(id=>items.has(id))||
+          [e.place,e.parent,e.to,e.home,e.bag,e.zone].some(id=>places.has(id))))){
+          this.undoError='Записи изменились. Сверь вещи перед новой правкой.'
+          return null
+        }
+      }
+      const r=this.send(last.restore?[{kind:'item.retire',item:last.restore}]:last.ids.map(of=>({kind:'void',of})),undefined,undefined,true)
+      if(r.ok)undoStack.pop()
+      else this.undoError=r.message||'Не удалось отменить изменение. Сверь записи.'
+      return r.ok?last:null
+    },
+    async refresh() {
+      if (storage.refresh) await storage.refresh()
+      this.sync()
+    },
     // another tab may have written meanwhile: keep the union, by id
     sync(tell = true) { const saved = load(); if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g')) { log = events; gen = as; undoStack = []; save(); changed() },
