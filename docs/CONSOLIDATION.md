@@ -10,6 +10,9 @@ Run from a clean checkout with Node 24. The tests build into temporary directori
 node --test --test-concurrency=2 "{capture,care,equipment,inventory,scene,trips,web,packing}/*.test.js" "web/*/*.test.js" "packing/*/*.test.cjs" "ledger/*.test.mjs" "ledger/tests/*.test.mjs" "profile/*.test.mjs"
 python3 contracts/v1/check.py
 python3 research/sorting/compare.py
+python3 research/workers/verify.py
+python3 research/verify-archive.py
+node --test "research/02r/**/*.test.mjs" "research/02r/**/*.test.cjs"
 ```
 
 ## Desktop acceptance sample
@@ -25,3 +28,13 @@ The three desktop images in the root README show these views on a synthetic ledg
 ## Data boundaries
 
 The six profile assets reproduce the embedded model and its neighbourhood. The public caption keeps city and floor. The release omits the private, separately hosted tour, its downloadable export, household databases, real photos, local backups, credentials, caches and automation profiles. The street geometry can still be recognizable. See [map attribution](../profile/README.md).
+
+## Concurrent writers
+
+The [desktop regression](../ledger/tests/writer-race.test.mjs) sends competing edits from the same revision for an append, an inventory card and a passport card. One request succeeds and one returns HTTP 409. Reopening the SQLite database twice must preserve the accepted data. A rejected editor must reload the latest revision before retrying.
+
+The separate browser demo has no equivalent cross-tab transaction. In an interleaving model both writers acknowledged a save while only one record survived reopening. Use one tab for the demo and use the desktop ledger for durable inventory. See [historical replays](../research/workers/replays/README.md) for the other fault models.
+
+## Archive checks
+
+Use a full clone for the catalog check. It verifies the original experiment revisions against the ancestry of HEAD. The [research archive](../research/archive-2026/README.md) is a frozen set of original deliverables. Its [checksums](../research/archive-2026.sha256) verify local file contents, independent of external links. [Scope and exclusions](../research/archive-2026/ARCHIVE.md) include legacy diagnostics and third-party assets.
