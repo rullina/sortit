@@ -21,3 +21,20 @@ study/model.json
 study/hero.png
 study/Sortit.html
 /web/home/
+
+# Local development, generated packages and personal exports
+.serena/
+node_modules/
+.playwright-cli/
+.coverage/
+Sortit-Apartment.html
+Apartment-Export-*/
+online-staged/
+online-source/
+online-viewer/
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pfx
+*.p12
+*.log
