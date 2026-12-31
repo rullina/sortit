@@ -32,3 +32,11 @@ Next evidence that can change the design: compare an actual recurring pile with 
 ## Checkpoint 03 · independent work
 
 The owner asked to split website development into independent areas and keep researching sorting. See [workstreams](WORKSTREAMS.md) for the proposed nine boundaries, shared integration role, reserved paths, first assignments and checks. The [sorting lab](../research/sorting/README.md) is separate. S01 found a counterexample in a synthetic tray model. Equal use frequencies can favor opposite layouts depending on retrieval and return grouping. Check this in S02 before advising real moves. Scope R01–R17 remains in effect. No workers, services or recurring jobs were launched. Check branches and PRs before picking the next task.
+
+## Checkpoint 04 · first working site, 27 Dec 2026
+
+The owner chose the evening diorama look and asked for one coherent site, planned, built and tested without waiting for answers. Voice input, servers and phones stay out for now. W01, W02, W03, W04, W06, W08 and W09 have first versions in their own folders, joined by [the site](../web/README.md). W07 is reused as it was. W05 has no assets yet, furniture is generated.
+
+Checked: module tests against the shared example, and twenty browser scenarios covering a clean start with new things told in words, a look around before leaving, coming back after a pause, supplies, a journal, outfits, cable setups and labels, a pasted dictation, a plan by the clock, laundry, spare cables, the first visit, a quick way out with a replacement, room finishes, a saved picture, item photos, search and phrases, a whole trip there and back, a new trip, a trip told in one phrase with nights and stops, a bag comparison, a shoot planned at home, a walk through the home shelf by shelf, things lent and borrowed, cables and charging, editing and backup, and the plan without WebGL. Not checked: speed on a real graphics card, a real bag, real item sizes, daily use.
+
+Waiting for the owner: [the engine](../scene/DECISION.md), sizes and photos of real things, the treadmill model, the real furniture positions. Then choose «Начать со своими вещами», walk one cabinet with «Обойти квартиру» to replace the invented things and run [the pilot](FIELDWORK.md).
