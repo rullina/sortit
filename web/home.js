@@ -4,6 +4,12 @@ import { problems } from '../scene/plan.js'
 
 const KEY = 'sortit.home.v1'
 export async function openHome() {
+  if (document.documentElement.hasAttribute('data-personal')) {
+    const layout = await (await fetch('/layout')).json()
+    const addInterior = layout.interior ? (await import('/interior.js')).addInterior : null
+    const yard = layout.yard ? await fetch('/yard.json').then(res=>res.ok ? res.json() : null).catch(()=>null) : null
+    return { personal:true, layout, seed:bareSeed(layout), addInterior, yard }
+  }
   if (window.SORTIT_HOME) return { ...window.SORTIT_HOME, own: true }
   const file = new URLSearchParams(location.search).get('home') // ?home=home/my.json, a file next to the page that Git ignores
   if (file && /^[\w./-]+$/.test(file) && !file.startsWith('/')) { try { const d = await (await fetch(file)).json(); if (!problems(d.layout).length) return { seed: bareSeed(d.layout), ...d, own: true } } catch (e) { console.warn('Не удалось открыть план', e) } }

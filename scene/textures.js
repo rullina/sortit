@@ -64,6 +64,32 @@ const parquet = (g, S, r) => {
   }
   grainNoise(g, S, r, 6)
 }
+const inlaid = (g,S,r) => {
+  const side = S/4
+  g.fillStyle='#714831'; g.fillRect(0,0,S,S)
+  for(let y=0;y<4;y++) for(let x=0;x<4;x++){
+    g.save()
+    g.translate(side*(x+.5),side*(y+.5))
+    for(let j=0;j<4;j++){
+      g.rotate(Math.PI/2)
+      const a=side*.49, b=side*.31
+      g.fillStyle=mix('#c78a58','#915029',r())
+      g.beginPath(); g.moveTo(-a,-a);g.lineTo(a,-a);g.lineTo(b,-b);g.lineTo(-b,-b);g.fill()
+      for(let i=0;i<7;i++){
+        g.fillStyle='rgba(242,188,137,.24)'
+        g.fillRect(-b+r()*b*.7,-a+r()*(a-b),b*1.25,1)
+      }
+    }
+    for(let i=0;i<4;i++){
+      const z=side*(.30-.075*i)
+      g.fillStyle=mix('#cb8655','#a15932',r())
+      g.fillRect(-z,-z,2*z,2*z)
+      g.strokeStyle='#80442188';g.lineWidth=1;g.strokeRect(-z,-z,2*z,2*z)
+    }
+    g.restore()
+  }
+  grainNoise(g,S,r,7)
+}
 const ornament = (g, S, r) => { // terracotta tiles with an octagon pattern
   const n = 2, s = S / n
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -97,7 +123,7 @@ function weaveOver(g, S, r) { for (let i = 0; i < 26000; i++) { g.fillStyle = `r
 // name: [painter, metres covered by one repeat]
 const RECIPES = {
   planks_oak: [planks('#d3a56f', '#bd8c58'), 1.5], planks_walnut: [planks('#ab7a55', '#8f613f'), 1.5], planks_pale: [planks('#dcc09a', '#cbab82'), 1.5],
-  parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#d8e0e4', '#aebac4', 6, 4), 1.0], tile_teal: [tiles('#6fa8a4', '#4c7f7e', 8, 4, 0.12), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
+  inlaid:[inlaid,1.64], parquet: [parquet, 1.2], terracotta: [ornament, 0.9], tile_white: [tiles('#d8e0e4', '#aebac4', 6, 4), 1.0], tile_teal: [tiles('#6fa8a4', '#4c7f7e', 8, 4, 0.12), 1.0], tile_grey: [tiles('#a9afba', '#868d9a', 2, 5, 0.06), 1.0], splash: [splash, 0.6],
   cherry: [wood('#93603c', '#5c361e'), 0.9], oak: [wood('#cca06c', '#8f683f'), 0.9], pine: [wood('#dcb17a', '#b1824c'), 0.9], walnut: [wood('#6e4630', '#3e2416'), 0.9],
   plaster: [paper('#ece5d6', '#f6f1e6', '#d8cdb9', 2600, 3), 1.4], pink: [paper('#e29d8a', '#f3c0b2', '#c97d6c', 4200, 3), 1.1], blue: [paper('#d3dff0', '#f4f8ff', '#b2c4e2', 1200, 4), 1.2], sagewall: [paper('#b9c6ac', '#d2dcc8', '#9aab8c', 2600, 3), 1.2],
   rug: [carpet('#e6d9c4', '#c98a62', '#6f7fa8'), 1], rug_blue: [carpet('#38508c', '#e3b56b', '#9fb4e8'), 1], cloth: [weave('#ffffff'), 0.35]

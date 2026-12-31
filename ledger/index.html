@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои вещи · Sortit</title>
+<link rel="stylesheet" href="/style.css">
+<body>
+<header><div class="brand"><svg width="32" height="34" viewBox="0 0 32 34" fill="currentColor"><path d="M16 0 32 8 16 16 0 8Z M0 11 14.5 18.5V34L0 26.5Z M32 11 17.5 18.5V34L32 26.5Z"/></svg>Sortit</div>
+<span class="local" id="status">Подключение…</span>
+<a id="backup" href="/backup" download title="Скачать всю базу вместе с историей">↓ Скачать копию</a></header>
+<main>
+<div class="title"><h1>Мои вещи</h1><button id="add" disabled>＋ Добавить вещь</button></div>
+<section class="overview">
+<div class="hero">
+<svg viewBox="0 0 320 230" aria-hidden="true">
+<g stroke="#a1e8c4" opacity=".15" fill="none"><circle cx="173" cy="132" r="114"/><circle cx="173" cy="132" r="95"/><path d="M0 156 170 66 340 156 170 246Z M0 186 170 96 340 186 M0 126 170 36 340 126"/></g>
+<path fill="#102f28" d="M21 162 166 89 314 163 170 227Z"/>
+<path fill="#f1ae5c" d="M66 82 161 40 252 82 157 128Z"/>
+<path fill="#884e2f" d="M66 82 161 40 161 126 66 162Z"/>
+<path fill="#bc6b32" d="M161 40 252 82 252 162 161 126Z"/>
+<path fill="#ffd28a" d="M66 82 161 40 129 15 36 57Z"/>
+<path fill="#ffbd65" d="M161 40 252 82 279 51 191 11Z"/>
+<g transform="translate(105 49) rotate(-10)"><rect x="18" width="74" height="91" rx="5" fill="#78b8a6"/><rect x="10" y="2" width="74" height="91" rx="5" fill="#c9edde"/><path d="M20 4V92" stroke="#84bfb1" stroke-width="3"/><rect x="29" y="14" width="41" height="14" rx="2" fill="#fef3d8"/></g>
+<path fill="#ef9949" d="M66 82 157 128 157 211 66 166Z"/>
+<path fill="#d37a31" d="M157 128 252 82 252 165 157 211Z"/>
+<path fill="#ffe6ab" d="M66 82 157 128 124 151 34 105Z"/>
+<path fill="#ffbd65" d="M157 128 252 82 287 109 190 155Z"/>
+<path fill="#fff2ce" d="M84 140 123 160 123 181 84 161Z"/>
+<path stroke="#b06a37" stroke-width="3" d="m90 149 23 12m-23-6 14 7"/>
+<g transform="translate(165 117) rotate(-7)"><path fill="#89ada3" d="M7 19 25 8H78L97 19V65L80 74H7Z"/><rect x="10" y="11" width="73" height="14" rx="3" fill="#d7e9dc"/><rect x="24" y="2" width="33" height="16" rx="4" fill="#a8c8bb"/><rect y="19" width="82" height="54" rx="7" fill="#243f3b"/><circle cx="40" cy="47" r="26" fill="#c4d9cd"/><circle cx="35" cy="49" r="25" fill="#112e2c"/><circle cx="35" cy="49" r="17" stroke="#669d90" stroke-width="3" fill="#204b48"/><circle cx="29" cy="43" r="6" fill="#b6f3e1"/><circle cx="70" cy="29" r="4" fill="#f19953"/></g>
+<path fill="#ffe3a0" d="m49 122 4 11 11 4-11 4-4 11-4-11-11-4 11-4Zm217-107 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
+</svg>
+<div class="heroText"><div class="switch" hidden><button id="paid" aria-pressed="true">Покупки</button><button id="now" aria-pressed="false">Оценка сейчас</button></div>
+<div id="summary" aria-live="polite"></div></div></div>
+<div class="breakdown" hidden><div class="line"><h2>Стоимость</h2><select id="group" aria-label="Группировка"><option value="place">По месту</option><option value="category">По категории</option><option value="year">По году покупки</option></select></div>
+<div id="bars"></div></div>
+</section>
+<div class="tools" hidden><input id="search" type="search" placeholder="Найти вещь, модель или место" aria-label="Поиск">
+<button type="button" class="soft" id="analyse" aria-expanded="false">Статистика</button><select id="sort" aria-label="Порядок"><option value="new">Сначала новые</option><option value="price">Сначала дорогие</option><option value="name">По названию</option></select>
+<select id="filter" aria-label="Отбор"><option value="all">Все вещи</option><option value="unknown">Без суммы</option><option value="missing">Без места</option><option value="archived">Архив</option></select></div>
+<div id="list"></div>
+<p class="muted" id="foot"></p>
+</main>
+<dialog id="editor"><form id="form" autocomplete="off">
+<div class="line"><h2 id="title">Новая вещь</h2><button type="button" class="plain" id="close" aria-label="Закрыть">✕</button></div>
+<label>Что это<input name="label" maxlength="180" required placeholder="Название вещи или набора"></label>
+<label>Где сейчас<input name="place" maxlength="180" list="places" placeholder="Например, на полу у окна"></label>
+<datalist id="places"></datalist><datalist id="categories"></datalist>
+<label>Заплатил за всё, ₽<input inputmode="decimal" name="paid" placeholder="Если помните"></label>
+<details id="more"><summary>Подробнее</summary>
+<div class="grid"><label>Количество<input type="number" name="count" min="1" max="1000000" value="1" required></label><label>Оценка сейчас, ₽<input inputmode="decimal" name="now" placeholder="По вашему мнению"></label></div>
+<small id="hint">Суммы за всю карточку. Если не знаете цену, оставьте поле пустым.</small>
+<div class="grid"><label>Когда куплено<input name="purchased" maxlength="10" placeholder="2024 или 2024-05-12"></label><label>Категория<input name="category" list="categories" maxlength="180" placeholder="Например, техника"></label></div>
+<label>Заметка<textarea rows="2" name="note" maxlength="4000" placeholder="Комплектация, состояние, магазин…"></textarea></label>
+<div id="traits"></div>
+<button type="button" id="trait" class="soft">＋ Характеристика</button>
+<div id="ideas" hidden></div>
+<details id="spec"><summary>Модель, размеры и 3D</summary>
+<label>Производитель и модель<input name="model" maxlength="180"></label>
+<label>Ссылка на товар<input name="productUrl" type="url" placeholder="https://" maxlength="2048"></label>
+<label>Строка размеров из карточки товара<input id="snippet" placeholder="Например, 12,5 × 8 × 6 см"></label>
+<button type="button" class="soft" id="extract">Подставить размеры</button>
+<small id="advice" role="status">Проверьте порядок осей и комплектацию. Размеры упаковки не подходят.</small>
+<div class="grid triple"><label>Ширина, мм<input name="w" inputmode="decimal"></label><label>Высота, мм<input name="h" inputmode="decimal"></label><label>Глубина, мм<input name="d" inputmode="decimal"></label></div>
+<label>Источник размеров<input name="sizeSource" maxlength="2048" placeholder="Паспорт, замер или страница модели"></label>
+<label>Ссылка на 3D-модель<input name="modelUrl" type="url" maxlength="2048" placeholder="https://"></label>
+</details></details>
+<div id="error" role="alert"></div>
+<div class="actions"><button type="button" id="archive" class="plain">В архив</button><button id="save">Сохранить</button><button id="next" class="soft" type="submit">Сохранить и ещё</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/app.mjs"></script>
+</body></html>

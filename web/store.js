@@ -28,12 +28,16 @@ export function createStore(storage, { now = () => new Date().toISOString() } = 
     send(list, note) {
       const events = (Array.isArray(list) ? list : [list]).map(e => ({ id: newId('e'), received: now(), ...e }))
       this.sync(false); const { events: next, receipts } = appendAll(log, events), bad = receipts.find(r => r.reason); if (bad) return { ok: false, reason: bad.reason, receipts, saved: false }
-      log = next; const saved = save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
+      if (storage.commit) {
+        try { storage.commit(next.slice(log.length), log.length) }
+        catch (e) { return {ok:false, reason:'commit', message:e.message, saved:false} }
+      }
+      log = next; const saved = storage.commit ? true : save(), ids = receipts.filter(r => r.status === 'accepted').map(r => r.event)
       if (ids.length && !events.every(e => e.kind === 'void')) undoStack.push({ ids, note }); changed()
       return { ok: true, receipts, saved, ids }
     },
     get undoable() { return undoStack.at(-1) || null },
-    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); return r.ok ? last : null },
+    undo() { const last = undoStack.pop(); if (!last) return null; const r = this.send(last.ids.map(of => ({ kind: 'void', of }))); if (!r.ok) undoStack.push(last); return r.ok ? last : null },
     // another tab may have written meanwhile: keep the union, by id
     sync(tell = true) { const saved = load(); if (!saved) return; if (saved.gen && saved.gen !== gen) { gen = saved.gen; log = saved.events; undoStack = []; view = null; if (tell) changed(); return } const other = saved.events, have = new Set(log.map(e => e.id)), extra = other.filter(e => !have.has(e.id)); if (extra.length) { const theirs = new Set(other.map(e => e.id)); log = [...other, ...log.filter(e => !theirs.has(e.id))]; view = null; if (tell) changed() } },
     replace(events, as = newId('g')) { log = events; gen = as; undoStack = []; save(); changed() },

@@ -1,5 +1,6 @@
 // Cards on the right: one thing, one place, one room.
 import { html, useApp, useEffect, useRef, useState, Icon, Btn, Section, Empty } from '../ui.js'
+import { PriceCard } from './personal.js'
 import { locate, history, contents, childrenOf, partsOf, attachedTo, atHome, chain } from '../../inventory/index.js'
 import { when, things, num, count, lower } from '../format.js'
 import { currentLeg, due } from '../../trips/index.js'
@@ -12,9 +13,10 @@ export function ItemCard({ id }) {
   const app = useApp(), { inv, trip, now } = app, i = inv.items.get(id), l = locate(inv, id), host = l?.attached && inv.items.get(l.via), parts = partsOf(inv, id), riders = attachedTo(inv, id).filter(a => a.fits !== id), leg = trip && !trip.home && currentLeg(trip), [all, setAll] = useState(false), loan = loans(inv, now).find(x => x.item === id)
   if (!i || i.retired) return html`<${Panel} label="Вещь"><${Back} title="Этой вещи больше нет в списке" /></${Panel}>`
   const inTrip = trip && leg && due(trip, leg).includes(id), hist = history(inv, id), links = app.gear.links.filter(k => k.id === id || k.from.split('.')[0] === id || k.to.split('.')[0] === id), old = l?.at && now - new Date(l.at) > 14 * 864e5
-  const size = i.sizeMm && i.sizeMm.map(v => num(v / 10)).join(' × ') + ' см'
+  const size = i.sizeMm && (app.home.personal ? [i.sizeMm[0],i.sizeMm[2],i.sizeMm[1]] : i.sizeMm).map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
     <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
+    ${app.home.personal && html`<${PriceCard} item=${i} />`}
     <${Photo} id=${id} label=${i.label} />
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
@@ -28,7 +30,7 @@ export function ItemCard({ id }) {
     <${Stock} id=${id} />
     ${wearable(i) && html`<${Wearing} item=${i} />`}
     ${!!links.length && html`<${Section} title="Подключение" aside=${html`<button class="link" onClick=${() => { app.go('wires'); app.select({ item: links[0].id }) }}>Показать</button>`}>${links.map(k => html`<p class="muted">${inv.items.get(k.from.split('.')[0])?.label} → ${inv.items.get(k.id)?.label || k.id} → ${inv.items.get(k.to.split('.')[0])?.label}</p>`)}</${Section}>`}
-    <${Section} title="Сведения" aside=${html`<button class="link" onClick=${() => app.editItem(id)}>Изменить</button>`}><p class="muted">${[i.ends && `разъёмы: ${i.ends.join(' и ')}`, i.lengthM && `${num(i.lengthM)} м`, i.carries && `передаёт: ${i.carries}`, size, i.massG && (i.massG >= 1000 ? num(i.massG / 1000) + ' кг' : num(i.massG) + ' г'), i.home && `место: ${app.path(i.home)}`, i.aliases?.length && `ещё называют: ${i.aliases.join(', ')}`].filter(Boolean).join(' · ') || 'Размеры и постоянное место не указаны.'}</p>${i.note && html`<p>${i.note}</p>`}</${Section}>
+    <${Section} title="Сведения" aside=${html`<button class="link" onClick=${() => app.home.personal ? app.setDialog({type:"details",id}) : app.editItem(id)}>${app.home.personal ? "Для сборов и 3D" : "Изменить"}</button>`}><p class="muted">${[i.ends && `разъёмы: ${i.ends.join(' и ')}`, i.lengthM && `${num(i.lengthM)} м`, i.carries && `передаёт: ${i.carries}`, size, i.massG && (i.massG >= 1000 ? num(i.massG / 1000) + ' кг' : num(i.massG) + ' г'), i.home && `место: ${app.path(i.home)}`, i.aliases?.length && `ещё называют: ${i.aliases.join(', ')}`].filter(Boolean).join(' · ') || 'Размеры и постоянное место не указаны.'}</p>${i.note && html`<p>${i.note}</p>`}</${Section}>
     ${!!hist.length && html`<${Section} title="История" aside=${hist.length > 4 && html`<button class="link" onClick=${() => setAll(!all)}>${all ? 'Короче' : `Все ${hist.length}`}</button>`}><ul class="hist">${hist.slice(0, all ? 99 : 4).map(s => html`<li key=${s.id}><span>${app.path(s.place) || 'место убрано'}<br /><small>${when(s.timed ? s.at : null, now)}${s.kind === 'packed' ? ' · в сумку' : ''}</small></span></li>`)}</ul></${Section}>`}
   </${Panel}>`
 }
@@ -52,6 +54,7 @@ export function PlaceCard({ id }) {
   const add = () => app.setDialog({ type: 'custom', body: close => html`<${PutHere} place=${id} onClose=${close} />` })
   return html`<${Panel} label=${p.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="plus" onClick=${add}>Положить сюда</${Btn}><${Btn} onClick=${() => app.editPlace(null, id)}>Новое место</${Btn}></div>`}>
     <${Back} title=${p.label} sub=${room ? things(contents(inv, id, true).length) : app.path(p.parent)} />
+    ${room && app.viewer && app.layout.views?.some(v=>v.room===id) && html`<${Btn} icon="camera" onClick=${()=>app.setDialog({type:'inside',room:id})}>Посмотреть изнутри</${Btn}>`}
     ${!room && html`<div class="bar">${up?.parent && html`<${Btn} class="small" icon="left" onClick=${() => app.select({ place: up.id }, true)}>${up.label}</${Btn}>`}<${Btn} class="small" icon="edit" onClick=${() => app.editPlace(id)}>Изменить</${Btn}></div>`}
     ${!!kids.length && html`<${Section} title=${room ? 'Места' : 'Внутри'}>${kids.map(k => html`<button class="row" onClick=${() => app.select({ place: k.id }, true)}><${Icon} n=${k.type === 'bag' ? 'bag' : k.type === 'box' ? 'box' : 'pin'} s=${16} /><span><b>${k.label}</b></span><span class="n">${contents(inv, k.id, true).length || ''}</span></button>`)}</${Section}>`}
     ${(!!here.length || !kids.length) && html`<${Section} title=${kids.length ? 'Полка не названа' : 'Лежит здесь'}>${here.length ? here.map(i => { const l = locate(inv, i.id); return html`<${ItemRow} id=${i.id} sub=${l.attached ? `на вещи: ${inv.items.get(l.via).label}` : when(l.at, now)} />` }) : html`<${Empty}>По записям пусто.</${Empty}>`}</${Section}>`}
