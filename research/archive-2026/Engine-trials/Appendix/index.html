@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Sortit · The cost of replacing both viewers</title>
+<style>
+:root{--ink:#162f33;--sea:#05645f;--dim:#495e63;--line:#ccd8d5;--tint:#e6f3ef;--rust:#9a3b1c}
+*{box-sizing:border-box}
+body{margin:0;background:#e8edeb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:2rem 1rem}
+article{background:#fff;border-top:5px solid var(--sea);padding:clamp(1rem,4vw,3.5rem);margin-bottom:1.5rem}
+header,footer,nav{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}
+header,.label{color:var(--sea);font-size:.79em;font-weight:750;letter-spacing:.105em;text-transform:uppercase}
+a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover,a:focus-visible{color:var(--rust)}
+a:focus-visible{outline:2px solid currentColor;outline-offset:.2em}
+h1,h2,h3,p,figure{margin:0}
+h1,.title{font:normal clamp(2rem,4.3vw,3.45rem)/1.05 Georgia,serif;letter-spacing:-.035em;margin:.45em 0 .36em;text-wrap:balance}
+h2,h3{font-size:1.28em;line-height:1.25;margin:1.25em 0 .45em;letter-spacing:-.02em}
+section p+p{margin-top:.65em}
+.lead{font-size:1.14em;max-width:78ch}
+.note,figcaption,footer{font-size:.88em;color:var(--dim)}
+figure{margin:1em 0}
+.graph{display:grid;grid-template-columns:1fr minmax(0,5.6fr) 1fr;gap:.4em .9em}
+.hub,.route{display:flex;align-items:center;background:var(--tint);padding:.65em .85em;border-radius:.25em}
+.hub{grid-row:1/4;justify-content:center;font-weight:700;position:relative}
+.hub:first-child{grid-column:1}.hub:last-child{grid-column:3}
+.route{grid-column:2;justify-content:space-between;gap:.5em;position:relative;font-size:.94em}
+.route::before,.route::after{position:absolute;top:50%;content:'';border-top:1px solid var(--sea);width:1em}
+.route::before{right:100%}.route::after{left:100%}
+.route b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{color:var(--rust);background:#fff0e7}
+figcaption{margin-top:.7em}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7em}
+aside{margin:1em 0;border-left:3px solid var(--sea);background:#f3f7f6;padding:.9em 1em}
+table{border-collapse:collapse;width:100%;font-size:.9em;font-variant-numeric:tabular-nums;margin:.8em 0}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:.34em .55em}
+th:first-child,td:first-child{text-align:left;padding-left:.2em}
+thead th{color:var(--dim);font-size:.92em}
+tbody th{font-weight:550}
+code{font: .94em ui-monospace,Consolas,monospace}
+.current{background:var(--tint)}
+.bad{color:var(--rust);font-weight:700}
+ol{padding-left:1.45em;margin:.55em 0}
+li{padding-left:.3em;margin-bottom:.4em}
+li::marker{font-weight:700;color:var(--sea)}
+footer{margin-top:1.1em;border-top:1px solid var(--line);padding-top:.8em}
+nav{justify-content:flex-start}
+@media screen and (max-width:800px){
+.pair{grid-template-columns:minmax(0,1fr);gap:0}
+main{padding:0}
+.graph{grid-template-columns:1fr}
+.hub,.hub:last-child,.route{grid-column:1;grid-row:auto}
+.route::before,.route::after{display:none}
+.pins code{display:block}
+}
+@media screen and (max-width:530px){
+body{font-size:15px}
+th,td{padding:.4em .17em}
+.pins{font-size:.82em}
+.pins thead th{width:17%}
+.pins thead th:first-child{width:32%}
+.route{flex-wrap:wrap}
+}
+@page{size:A4;margin:13mm}
+@media print{
+body{background:white;font:9.2pt/1.3 Arial,sans-serif}
+main,article{padding:0;margin:0}
+article{padding-top:3mm;border-top:2px solid}
+article+article{break-before:page}
+h1,.title{font-size:24pt}
+h2,h3{margin-top:.85em}
+aside,figure,table{margin:.65em 0}
+.hub,.route{border:1px solid var(--line);padding:.45em .65em}
+thead{display:table-header-group}
+figure,tr,aside,li{break-inside:avoid}
+a{color:inherit}
+footer{margin-top:.7em}
+}
+</style>
+</head>
+<body>
+<main>
+<article aria-labelledby="cost">
+<header><span>Sortit &nbsp; / &nbsp; Renderer review</span><span>27 Dec 2026 &nbsp; · &nbsp; 01 &nbsp; Cost</span></header>
+<h1 id="cost">The cost of replacing both viewers</h1>
+<p class="lead"><strong>Keep Three 0.160.1 as the control.</strong> Test Babylon 9.40.0 first in a separate bag build. Swapping both canvases would still leave the item editor dependent on Three.</p>
+<h2>Three paths load the same engine</h2>
+<figure>
+<div class="graph">
+<div class="hub"><a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/web/app.js#L21-L24">App</a></div>
+<div class="route"><span><strong>Room</strong> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/web/stage.js#L3">Stage</a> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/scene/viewer.js#L3-L7">viewer</a>, Kit, rigs, textures</span><b>146 references</b></div>
+<div class="route"><span><strong>Trips</strong> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/web/bag.js#L2-L14">bag bridge</a> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/packing/view.js#L3">classic viewer</a></span><b>74 references</b></div>
+<div class="route warn"><span><strong>Item editor</strong> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/web/views/dialogs.js#L14">dialogs</a> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/scene/things.js#L2-L42">LOOKS</a> → <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/scene/kit.js#L3-L6">Kit</a></span><b>Shared code</b></div>
+<div class="hub">Three</div>
+</div>
+<figcaption><strong>220 filtered references</strong> across five files. Of 226 namespace uses, six belong to unused helpers. The viewers share 28 of 61 distinct names. Four room add-on calls and 365 calls to Kit in model recipes are separate. The editor reuses Kit, so its path adds no duplicate count.</figcaption>
+</figure>
+<aside><strong><data value="707212">707,212</data> of 739,048 bytes remain reachable</strong> after cutting both viewer imports in seven archived builds and the combined smoke build. Cutting the editor path as well leaves zero. This measures raw JavaScript with LF line endings in a simulated import graph. It gives no estimate of workdays or speed.</aside>
+<div class="pair">
+<p><strong>Remove the dependency.</strong> Extract ordered appearance keys, replace the bag’s global bridge and preserve startup without graphics. Prune copied vendor files in the <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/web/pack.mjs#L9-L13">folder builder</a> and rebuild the single file’s module list, workers, policy hashes and notices.</p>
+<p><strong>Count the full delivery.</strong> Keeping all Three files beside the tested 9,118,177-byte guarded Babylon bundle totals 9,857,225 JS bytes before app code. A smaller custom bundle is unmeasured. Retain applicable MIT, font and UI notices, Babylon’s Apache license, attribution and change notices.</p>
+</div>
+<h2>Which build is the control?</h2>
+<p class="note">Selected revisions at 17:35 UTC. Modules / imports exclude the three classic scripts. Room and bag show application call sites / distinct methods. Split planning can run independently of viewer startup.</p>
+<table class="pins" aria-label="Selected revisions and static application calls">
+<thead><tr><th scope="col">Revision</th><th scope="col">Modules / imports</th><th scope="col">Room</th><th scope="col">Bag</th><th scope="col">Planning</th></tr></thead>
+<tbody>
+<tr><th scope="row">PR7 baseline <code>b02ad84</code></th><td>70 / 286</td><td>94 / 30</td><td>11 / 8</td><td>Coupled</td></tr>
+<tr><th scope="row">Room recovery <code>d4c3848</code></th><td>70 / 286</td><td>95 / 29</td><td>11 / 8</td><td>Coupled</td></tr>
+<tr><th scope="row">Split host <code>4414b29</code></th><td>73 / 291</td><td>94 / 30</td><td>10 / 8</td><td>Split</td></tr>
+<tr class="current"><th scope="row">Combined smoke <code>814d21d</code></th><td>73 / 291</td><td>95 / 29</td><td>10 / 8</td><td>Split</td></tr>
+<tr><th scope="row">Trip guards <code>de4fa00</code></th><td>71 / 290</td><td>94 / 30</td><td>11 / 8</td><td>Coupled</td></tr>
+<tr><th scope="row">Event order and picker <code>4a951b3</code></th><td>71 / 290</td><td>94 / 30</td><td>11 / 8</td><td>Coupled</td></tr>
+<tr><th scope="row">Measurements <code>5a57061</code></th><td>77 / 301</td><td>94 / 30</td><td>10 / 8</td><td>Split</td></tr>
+<tr><th scope="row">Bag sizes <code>40aa87b</code></th><td>77 / 301</td><td>94 / 30</td><td>10 / 8</td><td>Split</td></tr>
+</tbody></table>
+<p class="note"><strong>Combined smoke</strong> is a 2,040,182-byte QA file. It combines draft recovery, split planning and writer protections with PR7 scene handlers and trip controls. It excludes the separate trip and sizing changes. Retest a stale Compare choice after a same-generation edit.</p>
+<footer><nav aria-label="Cost evidence"><a href="data/README.md">Data guide</a><a href="data/references.csv">References</a><a href="data/cuts.csv">Import cuts</a><a href="data/pins.csv">Full revisions</a></nav><span>Source links open public PR7 code online.</span></footer>
+</article>
+<article aria-labelledby="case">
+<header><span>Sortit &nbsp; / &nbsp; Renderer review</span><span>CPU evidence &nbsp; · &nbsp; 02 &nbsp; Challenge</span></header>
+<h2 class="title" id="case">Can Babylon retire custom controls?</h2>
+<p class="lead">The strongest case for switching is less interaction code to maintain. Babylon can track the active pointer and reproduce the bag camera. The <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/scene/viewer.js#L300-L317">room</a> and <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/packing/view.js#L470-L487">bag</a> register four and six listeners respectively. Both mix input handling with product rules.</p>
+<div class="pair">
+<section>
+<h3>15 pointer traces</h3>
+<p>Pointer A starts at zero and moves to 3 cm, snapped to 5 cm. Before A continues to 20 cm, B either releases or moves to 40 cm. Each row shows X in cm.</p>
+<table aria-label="Final X by route with intermediate X for B movement, centimetres">
+<thead><tr><th scope="col">Handler</th><th scope="col">A alone</th><th scope="col">B releases</th><th scope="col">B moves → end</th></tr></thead>
+<tbody>
+<tr><th scope="row">PR7 cabinet</th><td>20</td><td class="bad">5</td><td><span class="bad">40</span> → 20</td></tr>
+<tr><th scope="row">PR7 rig</th><td>20</td><td class="bad">5</td><td><span class="bad">40</span> → 20</td></tr>
+<tr><th scope="row">Filtered cabinet</th><td>20</td><td>20</td><td>5 → 20</td></tr>
+<tr><th scope="row">Filtered rig</th><td>20</td><td>20</td><td>5 → 20</td></tr>
+<tr><th scope="row">Babylon box</th><td>20</td><td>20</td><td>5 → 20</td></tr>
+</tbody></table>
+<p><strong>B ended both PR7 drags early.</strong> A final check alone misses the transient jump. Ignore moves and releases from other IDs while A owns the drag. Keep the absolute 5 cm grid in the host. A default gizmo with a 5 cm snap step yields zero at +3 cm.</p>
+<p class="note">Raw PR7 listeners in a CPU VM, a synthetic host filter around them and Babylon’s generic drag observer on a box. Browser capture, cancellation, actual saves and frequency remain untested here.</p>
+<p class="note">A <a href="data/guard.csv">separate 12-trace replay</a> of actual listeners reproduced both faults on <code>814d21d</code>. Candidate <code>6738984</code> ignored B on both objects. All six candidate routes ended at 20 cm on A.</p>
+</section>
+<section>
+<h3>30 camera cases</h3>
+<p>Two empty open suitcases × three poses × five zooms at 310 × 342. The table gives minimum clearance for the 65 × 55 × 18 cm bag in CSS px. Negative values mark clipping.</p>
+<table aria-label="Custom suitcase geometric clearance by zoom in CSS pixels">
+<thead><tr><th scope="col">Pose / zoom</th><th scope="col">1.00</th><th scope="col">0.85</th><th scope="col">0.81</th></tr></thead>
+<tbody>
+<tr><th scope="row">Free</th><td class="bad">−30.951</td><td class="bad">−3.105</td><td>4.455</td></tr>
+<tr><th scope="row">Rear</th><td class="bad">−11.957</td><td>21.777</td><td>30.317</td></tr>
+<tr><th scope="row">Top</th><td class="bad">−40.930</td><td class="bad">−2.909</td><td>6.790</td></tr>
+</tbody></table>
+<p><strong>Both engines agree on clipping for all 278,580 projected positions, including 3,092 outside.</strong> Screen coordinates differ by less than 0.000026 px. Native orbit reproduces the clipped lid seam. Using the stored target instead of the <a href="https://github.com/rullina/sortit/blob/b02ad84e156ed08c2378ecfe03654754c925d2fa/packing/view.js#L433-L457">draw target</a> shifts a stock rear point by 62.005 px.</p>
+<p class="note">CPU projections include repeated vertices. No pixels were rendered. The separate mesh check keeps the pocket inside in free and rear views. For a proposed 4 px reserve, 0.81239 passes and 0.81240 fails on the limiting free view. Fit transformed bounds for each pose and recheck loaded bags.</p>
+</section>
+</div>
+<aside><strong>A correct pick can hide poor framing.</strong> In a separate synthetic studio, all four original rear rays hit the opaque bag at 960 × 600. Its calculated vertical bounds ran from −530.53 to 679.00 px. A level 76° rear camera would leave at least 10.36% margin at that size and 720 × 540 while keeping the item occluded. The revised view has no capture. Product bag picking is inactive.</aside>
+<h3>Reversible test, bag first</h3>
+<ol>
+<li><strong>Establish the control.</strong> Test the repaired Three host with and without a thin adapter. Check pointer cancellation, capture loss, blur, disposal and the next drag. Compare bundled OrbitControls before counting any code retired.</li>
+<li><strong>Isolate Babylon.</strong> Replay one fixed solver output through the split bag host. Interrupt a drop, resize the rear view, lose graphics, advance a step and restore the latest visible copy and focus. Deny graphics and verify Compare, keyboard access and the checklist. Require unchanged owners, checks and log.</li>
+<li><strong>Test the room only after a bag benefit.</strong> Match hardware, quality and faults. Preserve cable priority, cabinet versus shelf identity and camera interruption. Recover a completed move, Save and reload once. Cancel and Escape must write nothing. Lose each canvas separately.</li>
+<li><strong>Reject regressions.</strong> Recheck both offline formats, blocked network and storage, notices and seeded keys. The stock Babylon bundle writes and removes <code>test</code>. Reject stale callbacks, changed records, clipping or degraded visual quality, device support or measured responsiveness.</li>
+</ol>
+<p><strong>Reconsider only if both workflows pass</strong> and Babylon either repeatedly fixes a fault the repaired host cannot or retires an entire path at lower total maintenance cost including adapters, tests and delivery. Otherwise discard the optional build and return to the original entry point. No migration or engine change is approved.</p>
+<footer><nav aria-label="Interaction evidence"><a href="Pointer.md">Pointer handoff</a><a href="data/pointer.csv">15 traces</a><a href="data/orbit.csv">30 camera cases</a><a href="data/mesh.csv">Mesh checks</a><a href="data/limits.csv">Zoom limits</a></nav><span>Static evidence · no speed ranking</span></footer>
+</article>
+</main>
+</body>
+</html>

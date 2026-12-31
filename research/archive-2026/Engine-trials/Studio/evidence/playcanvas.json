@@ -1,0 +1,1849 @@
+{
+  "id": "playcanvas",
+  "blocked": false,
+  "events": [
+    {
+      "key": "initial",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "room-1366",
+      "viewport": [
+        1366,
+        768
+      ],
+      "buffer": [
+        960,
+        600
+      ],
+      "clipped": []
+    },
+    {
+      "before": {
+        "engine": "playcanvas",
+        "mode": "ready",
+        "view": "room",
+        "frame": {
+          "eye": [
+            1.58,
+            2.15,
+            3.72
+          ],
+          "target": [
+            0,
+            0.9,
+            0.04
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 4,
+          "place": "front",
+          "leg": "out",
+          "missing": [],
+          "packed": true,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": false,
+        "info": {
+          "version": "2.25.0",
+          "revision": "ef8f7b4",
+          "samples": 4,
+          "ambientLinearScale": 0.27374650211806,
+          "directional": 0.7462410292703263,
+          "intensity": 0.6593240936077491,
+          "spotRange": 3.5,
+          "inner": 28.6,
+          "outer": 52,
+          "shadow": {
+            "resolution": 1024,
+            "pcf5": true
+          },
+          "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+          "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+        },
+        "epoch": 1
+      },
+      "mid": {
+        "engine": "playcanvas",
+        "mode": "ready",
+        "view": "s03",
+        "frame": {
+          "eye": [
+            1.5780235388239114,
+            2.1490744376931485,
+            3.717367932189892
+          ],
+          "target": [
+            -0.0007520193743166775,
+            0.9001571527666842,
+            0.03991322853373269
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 1,
+          "place": "s03",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "2.25.0",
+          "revision": "ef8f7b4",
+          "samples": 4,
+          "ambientLinearScale": 0.27374650211806,
+          "directional": 0.7462410292703263,
+          "intensity": 0.6593240936077491,
+          "spotRange": 3.5,
+          "inner": 28.6,
+          "outer": 52,
+          "shadow": {
+            "resolution": 1024,
+            "pcf5": true
+          },
+          "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+          "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+        },
+        "epoch": 1
+      },
+      "after": {
+        "engine": "playcanvas",
+        "mode": "ready",
+        "view": "cab",
+        "frame": {
+          "eye": [
+            1.5780235388239114,
+            2.1490744376931485,
+            3.717367932189892
+          ],
+          "target": [
+            -0.0007520193743166775,
+            0.9001571527666842,
+            0.03991322853373269
+          ],
+          "fov": 34,
+          "near": 0.01,
+          "far": 30,
+          "width": 960,
+          "height": 600,
+          "n": 2,
+          "place": "cab",
+          "leg": "out",
+          "missing": [
+            "stand",
+            "head"
+          ],
+          "packed": false,
+          "offset": 0,
+          "lamp": true
+        },
+        "picked": null,
+        "keys": [],
+        "flying": true,
+        "info": {
+          "version": "2.25.0",
+          "revision": "ef8f7b4",
+          "samples": 4,
+          "ambientLinearScale": 0.27374650211806,
+          "directional": 0.7462410292703263,
+          "intensity": 0.6593240936077491,
+          "spotRange": 3.5,
+          "inner": 28.6,
+          "outer": 52,
+          "shadow": {
+            "resolution": 1024,
+            "pcf5": true
+          },
+          "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+          "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+        },
+        "epoch": 1
+      }
+    },
+    {
+      "key": "coarse",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs1",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shelf",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3244689265853,
+        361.023808882595
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shelf pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "shifted",
+      "expected": [
+        513.3245058078987,
+        361.02378287774906
+      ],
+      "actual": [
+        513.324500469637,
+        361.023743800058
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "shifted pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.26999999999999996,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.5800000000000001,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0.2,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "cancelled",
+      "expected": [
+        513.3245058078987,
+        361.0237828777491
+      ],
+      "actual": [
+        513.3244689265853,
+        361.023808882595
+      ],
+      "hits": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "cancelled pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "s03",
+      "frame": {
+        "eye": [
+          -0.47,
+          1.19,
+          0.99
+        ],
+        "target": [
+          -0.78,
+          1.063,
+          -0.05
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 1,
+        "place": "s03",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "s03-ball",
+        "shelf",
+        "back",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs2",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs3",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 3,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs4",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "through window",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058861536852,
+        373.7285265000713
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "through window pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "empty pocket",
+      "expected": [
+        567.8932385749354,
+        356.61919611585046
+      ],
+      "actual": [
+        567.893214862586,
+        356.6191096176124
+      ],
+      "hits": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "front"
+    },
+    {
+      "key": "empty pocket pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "front",
+      "keys": [
+        "window",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "opaque rear",
+      "expected": [
+        480,
+        361.1420778227279
+      ],
+      "actual": [
+        479.99998258892595,
+        361.1420966810147
+      ],
+      "hits": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "id": "bag"
+    },
+    {
+      "key": "opaque rear pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "rear",
+      "frame": {
+        "eye": [
+          0.44,
+          0.906,
+          -0.43299999999999994
+        ],
+        "target": [
+          0.44,
+          0.906,
+          0.032
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "bag",
+      "keys": [
+        "body",
+        "lining",
+        "front-ball",
+        "window"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "obs5",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "resize",
+      "expected": [
+        361.5119797440224,
+        325.57416727167424
+      ],
+      "actual": [
+        361.5120310300767,
+        325.57412358662776
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "resize pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.5012,
+          0.9853999999999999,
+          0.8193999999999999
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 720,
+        "height": 540,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "fresh canvas",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "recreated",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058861536852,
+        373.7285265000713
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "recreated pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "obs6",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 6,
+        "place": "front",
+        "leg": "back",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 2
+    },
+    {
+      "key": "reload before import",
+      "engine": "playcanvas",
+      "mode": "loading",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return during import",
+      "engine": "playcanvas",
+      "mode": "loading",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return after import",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    },
+    {
+      "key": "delayed",
+      "expected": [
+        482.0058988246452,
+        373.72860466656783
+      ],
+      "actual": [
+        482.0058861536852,
+        373.7285265000713
+      ],
+      "hits": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "id": "head"
+    },
+    {
+      "key": "delayed pointer",
+      "engine": "playcanvas",
+      "mode": "ready",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": "head",
+      "keys": [
+        "window",
+        "front-ball",
+        "lining",
+        "body",
+        "top",
+        "wall"
+      ],
+      "flying": false,
+      "info": {
+        "version": "2.25.0",
+        "revision": "ef8f7b4",
+        "samples": 4,
+        "ambientLinearScale": 0.27374650211806,
+        "directional": 0.7462410292703263,
+        "intensity": 0.6593240936077491,
+        "spotRange": 3.5,
+        "inner": 28.6,
+        "outer": 52,
+        "shadow": {
+          "resolution": 1024,
+          "pcf5": true
+        },
+        "pick": "PlayCanvas screenToWorld + Ray + mesh AABB, CPU front triangles from rendered geometry",
+        "limitations": "Native light falloff matched at target only. Engine MSAA resolves to canvas. Host recreates on loss."
+      },
+      "epoch": 1
+    }
+  ],
+  "faults": [],
+  "warnings": [],
+  "external": [],
+  "routes": [
+    [
+      "?engine=playcanvas",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "playcanvas/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/playcanvas/playcanvas.min.mjs",
+      200
+    ],
+    [
+      "?engine=playcanvas",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ],
+    [
+      "playcanvas/adapter.mjs",
+      200
+    ],
+    [
+      "vendor/playcanvas/playcanvas.min.mjs",
+      200
+    ]
+  ],
+  "requests": [
+    "?engine=playcanvas",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "trip.json",
+    "manrope.woff2",
+    "playcanvas/adapter.mjs",
+    "vendor/playcanvas/playcanvas.min.mjs",
+    "?engine=playcanvas",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "manrope.woff2",
+    "trip.json",
+    "playcanvas/adapter.mjs",
+    "vendor/playcanvas/playcanvas.min.mjs"
+  ],
+  "checks": [
+    [
+      "correct startup",
+      true
+    ],
+    [
+      "drawing buffer",
+      true
+    ],
+    [
+      "one engine pin",
+      true
+    ],
+    [
+      "compact viewport and controls",
+      true
+    ],
+    [
+      "compact native buffer",
+      true
+    ],
+    [
+      "interrupt continuity",
+      true
+    ],
+    [
+      "cabinet only",
+      true
+    ],
+    [
+      "shelf projection",
+      true
+    ],
+    [
+      "shelf ray",
+      true
+    ],
+    [
+      "shelf pointer",
+      true
+    ],
+    [
+      "preview offset",
+      true
+    ],
+    [
+      "shifted projection",
+      true
+    ],
+    [
+      "shifted ray",
+      true
+    ],
+    [
+      "shifted pointer",
+      true
+    ],
+    [
+      "cancel",
+      true
+    ],
+    [
+      "cancelled projection",
+      true
+    ],
+    [
+      "cancelled ray",
+      true
+    ],
+    [
+      "cancelled pointer",
+      true
+    ],
+    [
+      "stand alone",
+      true
+    ],
+    [
+      "outbound checked",
+      true
+    ],
+    [
+      "through window projection",
+      true
+    ],
+    [
+      "through window ray",
+      true
+    ],
+    [
+      "through window pointer",
+      true
+    ],
+    [
+      "transparent first",
+      true
+    ],
+    [
+      "empty pocket projection",
+      true
+    ],
+    [
+      "empty pocket ray",
+      true
+    ],
+    [
+      "empty pocket pointer",
+      true
+    ],
+    [
+      "opaque rear projection",
+      true
+    ],
+    [
+      "opaque rear ray",
+      true
+    ],
+    [
+      "opaque rear pointer",
+      true
+    ],
+    [
+      "lamp visibly affects scene",
+      true
+    ],
+    [
+      "return reset",
+      true
+    ],
+    [
+      "resize projection",
+      true
+    ],
+    [
+      "resize ray",
+      true
+    ],
+    [
+      "resize pointer",
+      true
+    ],
+    [
+      "forced loss available",
+      true
+    ],
+    [
+      "readable fallback",
+      true
+    ],
+    [
+      "same pending state",
+      true
+    ],
+    [
+      "recreated projection",
+      true
+    ],
+    [
+      "recreated ray",
+      true
+    ],
+    [
+      "recreated pointer",
+      true
+    ],
+    [
+      "return complete",
+      true
+    ],
+    [
+      "no writes before reload",
+      true
+    ],
+    [
+      "reload fixture defaults",
+      true
+    ],
+    [
+      "pending while loading",
+      true
+    ],
+    [
+      "startup keeps changed observation",
+      true
+    ],
+    [
+      "delayed projection",
+      true
+    ],
+    [
+      "delayed ray",
+      true
+    ],
+    [
+      "delayed pointer",
+      true
+    ],
+    [
+      "picking keeps pending",
+      true
+    ],
+    [
+      "no writes",
+      true
+    ],
+    [
+      "local clean load",
+      true
+    ]
+  ],
+  "images": {
+    "room": "dd410c841c5f7704f44a2e974ff44671c33eea26a5291231b49be2460d52c297",
+    "room-1366": "6173d865e3c791cc6aaa936f54372a492cb8ce9d07d4d875ad9dfcfea4f9e1b5",
+    "cabinet": "c9c6cd7cff76c3be0cb09f73ee98e4bd48d8b2d39aad7d3ceea721c6e77b5648",
+    "shelf": "5face6b4858e21cd3f67e741e7ea89de816542d77190523343d534a28dbba13b",
+    "draft": "7a47209bd2796a62771ad498189ad15595c8b8fdd1c1e7257fa6d2a4139536fd",
+    "pocket": "6ee9790b488df32d73741fb63a1da44406063b687128724e9d2a134607a65b0b",
+    "rear": "2f51c877ca7031504dbb3a59dd23fdf7552577a1b64617c3346e4815cccdefc9",
+    "lamp-on": "58bc4c1635f31ae926a9cabe45b8a7c8e9ca0d03ea4cbfe3ad72dcd67f9f8c14",
+    "lamp-off": "016288da4857d2b74e723341da9edc1aba78a2583b1ce65d4bbe991752bbadc0",
+    "resized": "f869a8bbd62318a24865f3fcda52cf302e8feda2b53ac02c163ac4dd9f265dea",
+    "loss": "10b6cd36d5bf753995472a3af5daba2519aad52b79e311b9d61edf9e5e773dad",
+    "recreated": "8439c543ff0ce70077db7cf07c26ed244fce0f79305b3cc65210c25d6e1a93b6"
+  },
+  "gl": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "attributes": {
+      "alpha": false,
+      "antialias": false,
+      "depth": true,
+      "desynchronized": false,
+      "failIfMajorPerformanceCaveat": false,
+      "powerPreference": "high-performance",
+      "premultipliedAlpha": true,
+      "preserveDrawingBuffer": false,
+      "stencil": false,
+      "xrCompatible": false
+    },
+    "size": [
+      960,
+      600
+    ],
+    "error": 0
+  },
+  "assets": [
+    {
+      "file": "playcanvas/playcanvas.min.mjs",
+      "url": "https://cdn.jsdelivr.net/npm/playcanvas@2.25.0/build/playcanvas.min.mjs",
+      "bytes": 2982314,
+      "sha256": "RrTcclHouBZIbfGDazyj+kk42rWBz7nXrKWlZ3iuuow=",
+      "origin": "jsDelivr"
+    }
+  ],
+  "light": {
+    "changed": 90413,
+    "delta": 5965991,
+    "width": 970,
+    "height": 607
+  },
+  "beforeReload": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  },
+  "storage": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  }
+}

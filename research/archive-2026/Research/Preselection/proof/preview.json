@@ -1,0 +1,163 @@
+{
+ "utc": "2026-12-27T17:20:23.560Z",
+ "node": "v24.24.0",
+ "log": [
+  {
+   "id": "event0",
+   "at": "2026-12-27T08:00:00.000Z",
+   "kind": "place.add",
+   "place": "bag-a",
+   "label": "bag-a",
+   "type": "bag",
+   "look": "backpack",
+   "sizeMm": [
+    260,
+    180,
+    350
+   ]
+  },
+  {
+   "id": "event1",
+   "at": "2026-12-27T08:00:01.000Z",
+   "kind": "place.add",
+   "place": "bag-b",
+   "label": "bag-b",
+   "type": "bag",
+   "look": "backpack",
+   "sizeMm": [
+    280,
+    180,
+    350
+   ]
+  },
+  {
+   "id": "event2",
+   "at": "2026-12-27T08:00:02.000Z",
+   "kind": "place.add",
+   "place": "bag-c",
+   "label": "bag-c",
+   "type": "bag",
+   "look": "backpack",
+   "sizeMm": [
+    300,
+    180,
+    350
+   ]
+  },
+  {
+   "id": "event3",
+   "at": "2026-12-27T08:00:03.000Z",
+   "kind": "item.add",
+   "item": "filter",
+   "label": "filter",
+   "sizeMm": [
+    60,
+    40,
+    30
+   ],
+   "massG": 80
+  },
+  {
+   "id": "event4",
+   "at": "2026-12-27T08:00:04.000Z",
+   "kind": "item.add",
+   "item": "cable",
+   "label": "cable",
+   "sizeMm": [
+    70,
+    40,
+    30
+   ],
+   "massG": 80
+  },
+  {
+   "id": "event5",
+   "at": "2026-12-27T08:00:05.000Z",
+   "kind": "trip.plan",
+   "trip": "trial-29",
+   "title": "Synthetic",
+   "bag": "bag-a",
+   "need": [
+    "filter",
+    "cable"
+   ]
+  },
+  {
+   "id": "event6",
+   "at": "2026-12-27T08:00:06.000Z",
+   "kind": "packed",
+   "item": "filter",
+   "place": "bag-a",
+   "source": "tap",
+   "leg": "out",
+   "trip": "trial-29"
+  }
+ ],
+ "trace": [
+  {
+   "action": "six navigation changes, including both wrap boundaries",
+   "writes": 0
+  },
+  {
+   "action": "measure at step 1, switch item, recheck, cancel, reopen, close",
+   "writes": 0
+  },
+  {
+   "action": "close comparison during next search then deliver late completed result",
+   "writes": 0
+  },
+  {
+   "action": "three finished rows before selection",
+   "writes": 0
+  },
+  {
+   "action": "explicit bag selection",
+   "events": [
+    {
+     "kind": "trip.edit",
+     "trip": "trial-29",
+     "bag": "bag-b"
+    }
+   ],
+   "beforeBag": "bag-a",
+   "afterBag": "bag-b",
+   "previousEvidence": [
+    "filter"
+   ]
+  },
+  {
+   "action": "separate explicit row on original snapshot",
+   "events": [
+    {
+     "kind": "packed",
+     "item": "cable",
+     "place": "bag-a",
+     "leg": "out",
+     "trip": "trial-29",
+     "source": "tap"
+    }
+   ]
+  },
+  {
+   "action": "different trip projection while comparison is open",
+   "writes": 0
+  },
+  {
+   "action": "old selection after A to C",
+   "expectedRequests": 0,
+   "requests": [
+    {
+     "kind": "trip.edit",
+     "trip": "trial-29",
+     "bag": "bag-b"
+    }
+   ],
+   "current": "bag-c",
+   "replay": "bag-b",
+   "packed": [
+    "filter"
+   ]
+  }
+ ],
+ "closes": 3
+}

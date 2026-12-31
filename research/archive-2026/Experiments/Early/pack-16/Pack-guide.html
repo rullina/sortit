@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Sortit · Weekend bag packing guide</title>
+<style>
+@page { size:A4 portrait; margin:10mm }
+* { box-sizing:border-box }
+body { margin:0; color:#142c3b; font:10pt/1.26 Arial,Helvetica,sans-serif; background:#e9eef1; font-variant-numeric:tabular-nums }
+main { background:white; width:210mm; margin:18px auto; padding:10mm; box-shadow:0 3px 20px #142c3b1a }
+h1,h2,p { margin:0 }
+.bar,.hero,.brand,.stats,h2,.orient,.rolls,.step { display:flex;align-items:center }
+.bar,.hero { justify-content:space-between }
+.bar { font-size:8.8pt; font-weight:700; color:#455d6a; letter-spacing:1.4px; text-transform:uppercase }
+.brand { text-transform:lowercase; color:#142c3b; font-size:16pt; letter-spacing:-1px; gap:1.5mm }
+.brand svg { width:6mm }
+.hero { margin:2.6mm 0 3mm }
+h1 { font-size:26pt; letter-spacing:-1.3px; line-height:1.03 }
+.hero p { margin-top:1.5mm; color:#415663 }
+.stats { text-align:center; gap:4mm }
+.stats div { border-left:1px solid #b5c3ca; padding-left:4mm }
+.stats b { display:block; font-size:13pt; white-space:nowrap }
+.stats span { display:block; color:#445968; font-size:9pt; margin-top:.6mm }
+.orient { border-block:1px solid #b4c3ca; gap:3mm; padding:2.1mm 0; font-size:9.5pt; line-height:1.4 }
+.orient svg { flex:none; width:17mm }
+.orient p { flex:1 }
+.layer { display:grid; grid-template-columns:76mm 1fr; gap:5mm; align-items:center; padding:2.8mm 0; border-bottom:1px solid #afbec6; break-inside:avoid }
+.map { width:100%; height:auto; display:block }
+.key { min-width:0 }
+h2 { font-size:14pt; line-height:1.15; letter-spacing:-.4px; gap:2mm }
+h2 span { color:#ba390e; font-size:12pt; letter-spacing:.1px }
+h2 small { margin-left:auto; color:#3f5764; font-size:9.5pt; letter-spacing:0 }
+table { border-collapse:collapse; table-layout:fixed; width:100%; margin-top:1.5mm; font-size:10pt }
+th,td { padding:0; text-align:center; vertical-align:middle }
+tr>*:first-child { text-align:left; width:49% }
+tr>*:nth-child(2) { width:27% }
+thead th { font-size:8.6pt; color:#455b69; padding-bottom:.9mm; border-bottom:1px solid #adbdc6 }
+tbody th { font-weight:400; line-height:1.1; padding:1mm 0 }
+tbody th>span { display:inline-block; vertical-align:middle }
+tbody small { display:block; color:#425763; margin-top:.4mm; font-size:8.8pt }
+tbody tr+tr { border-top:1px solid #d9e0e4 }
+td:last-child { font-weight:700 }
+.num { width:5.7mm; height:5.7mm; margin-right:1.8mm; vertical-align:middle }
+.tip { font-size:9.6pt; line-height:1.32; border-left:2.5px solid #ed602b; padding-left:2.6mm; margin-top:2.4mm }
+.layer:has(.tip) tbody th { padding:1.6mm 0 }
+.roll { padding:3.3mm 0; border-bottom:2px solid #19323e }
+.rolls { align-items:flex-start; gap:4mm; margin-top:2.4mm }
+.step { gap:2.3mm; flex:1; font-size:9.5pt }
+.step svg { flex:none; width:15mm; fill:#d8f0df; stroke:#234f45; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round }
+footer { display:grid; grid-template-columns:1fr 1fr; gap:6mm; padding-top:3mm; font-size:9.4pt; line-height:1.35; color:#364f5c }
+footer b { color:#142c3b }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media screen and (max-width:810px) {
+ main { width:100%; padding:4vw; margin:0 }
+ .layer { grid-template-columns:40% 1fr; gap:3vw }
+ .stats { gap:2mm }
+ .stats div { padding-left:2mm }
+}
+@media screen and (max-width:725px) {
+ .hero,.rolls { align-items:stretch; flex-direction:column; gap:4mm }
+ .stats { justify-content:space-between }
+ .stats div { border:0; padding:0; text-align:left }
+ .stats b { font-size:11pt }
+ .layer,footer { grid-template-columns:1fr; gap:3mm }
+ .map { max-width:350px; margin:auto }
+ .orient svg { width:12mm }
+ .orient { gap:2mm }
+ .bar { font-size:8pt; letter-spacing:.6px }
+ tbody small { font-size:8pt }
+ table { font-size:9pt }
+ .num { width:4.5mm; margin-right:1mm }
+ tbody th>span { max-width:calc(100% - 6mm) }
+}
+@media print {
+ body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+ main { margin:0; padding:0; width:100%; box-shadow:none }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="bar"><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="#ff6127" d="M3 8 16 1.2a2 2 0 0 1 2 0L31 8l-14 7.2zM2 12l13 6.7v14L4 27a4 4 0 0 1-2-3.5zm30 0-13 6.7v14L30 27a4 4 0 0 0 2-3.5z"/></svg>sortit</div>Packing guide &nbsp; / &nbsp; 9 items</div>
+ <div class="hero">
+  <div><h1>Weekend bag</h1><p>One soft compartment · Pack in order from 1 to 9.</p></div>
+  <div class="stats"><div><b>50 × 31 × 21 cm</b><span>Inside W × D × H</span></div><div><b>3.643 kg</b><span>6 kg limit</span></div><div><b>16 cm</b><span>Packed height</span></div></div>
+ </div>
+</header>
+<div class="orient">
+ <svg viewBox="0 0 80 54" aria-hidden="true"><path d="M10 39V9H58M5 33L10 40L15 33M52 4L59 9L52 14" fill="none" stroke="#1f3b49" stroke-width="2.5"/><circle cx="10" cy="9" r="5" fill="#ed5320"/><g font-size="16" font-weight="bold" fill="#1f3b49"><text x="66" y="15">X</text><text x="20" y="51">Z</text></g></svg>
+ <p><b>Face the long front edge</b> at the bottom of each map. Start at the orange dot in the back left.<br>Measure to each item’s back-left corner in cm. <b>X</b> goes right, <b>Z</b> toward you and <b>Y</b> up from the lining.<br>Sizes run left to right × back to front × height. Gray shapes show items already packed.</p>
+</div>
+<section class="layer"><svg class="map" role="img" aria-label="Overhead view, on the lining, base height 0 cm" viewBox="-22 -23 534 349"><rect width="500" height="310" fill="white"/><g stroke="#667989" stroke-width="1.7"><path d="M0 -7v-10"/><path d="M10 -7v-3"/><path d="M20 -7v-3"/><path d="M30 -7v-3"/><path d="M40 -7v-3"/><path d="M50 -7v-7"/><path d="M60 -7v-3"/><path d="M70 -7v-3"/><path d="M80 -7v-3"/><path d="M90 -7v-3"/><path d="M100 -7v-10"/><path d="M110 -7v-3"/><path d="M120 -7v-3"/><path d="M130 -7v-3"/><path d="M140 -7v-3"/><path d="M150 -7v-7"/><path d="M160 -7v-3"/><path d="M170 -7v-3"/><path d="M180 -7v-3"/><path d="M190 -7v-3"/><path d="M200 -7v-10"/><path d="M210 -7v-3"/><path d="M220 -7v-3"/><path d="M230 -7v-3"/><path d="M240 -7v-3"/><path d="M250 -7v-7"/><path d="M260 -7v-3"/><path d="M270 -7v-3"/><path d="M280 -7v-3"/><path d="M290 -7v-3"/><path d="M300 -7v-10"/><path d="M310 -7v-3"/><path d="M320 -7v-3"/><path d="M330 -7v-3"/><path d="M340 -7v-3"/><path d="M350 -7v-7"/><path d="M360 -7v-3"/><path d="M370 -7v-3"/><path d="M380 -7v-3"/><path d="M390 -7v-3"/><path d="M400 -7v-10"/><path d="M410 -7v-3"/><path d="M420 -7v-3"/><path d="M430 -7v-3"/><path d="M440 -7v-3"/><path d="M450 -7v-7"/><path d="M460 -7v-3"/><path d="M470 -7v-3"/><path d="M480 -7v-3"/><path d="M490 -7v-3"/><path d="M500 -7v-10"/><path d="M-7 0h-10"/><path d="M-7 10h-3"/><path d="M-7 20h-3"/><path d="M-7 30h-3"/><path d="M-7 40h-3"/><path d="M-7 50h-7"/><path d="M-7 60h-3"/><path d="M-7 70h-3"/><path d="M-7 80h-3"/><path d="M-7 90h-3"/><path d="M-7 100h-10"/><path d="M-7 110h-3"/><path d="M-7 120h-3"/><path d="M-7 130h-3"/><path d="M-7 140h-3"/><path d="M-7 150h-7"/><path d="M-7 160h-3"/><path d="M-7 170h-3"/><path d="M-7 180h-3"/><path d="M-7 190h-3"/><path d="M-7 200h-10"/><path d="M-7 210h-3"/><path d="M-7 220h-3"/><path d="M-7 230h-3"/><path d="M-7 240h-3"/><path d="M-7 250h-7"/><path d="M-7 260h-3"/><path d="M-7 270h-3"/><path d="M-7 280h-3"/><path d="M-7 290h-3"/><path d="M-7 300h-10"/><path d="M-7 310h-10"/></g><circle cx="-11" cy="-11" r="6.5" fill="#ed5320"/><g transform="translate(0 0)" data-step="1"><title>1. Denim jeans</title><rect width="250" height="180" rx="10" fill="#c5dafa" stroke="#264d88" stroke-width="3"/><g fill="none" stroke="#264d88" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M12 37H238M12 45H238M33 11V37M205 11V37M39 45Q39 86 10 86M209 45Q209 86 240 86M106 46V83Q106 101 125 101M125 45V163M132 45V163M10 158H239"/><circle cx="117" cy="25" r="5"/></g><g transform="translate(125 90)"><circle r="22" fill="white" stroke="#264d88" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">1</text></g></g><g transform="translate(250 0)" data-step="2"><title>2. Travel towel</title><rect width="240" height="100" rx="10" fill="#a5e5de" stroke="#115f5c" stroke-width="3"/><g fill="none" stroke="#115f5c" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M27 6Q7 49 27 94M35 6Q15 49 35 94M211 6Q191 49 211 94M220 7Q200 49 220 93M34 77H204M36 24H204"/><ellipse cx="221" cy="50" rx="11" ry="38"/></g><g transform="translate(120 50)"><circle r="22" fill="white" stroke="#115f5c" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">2</text></g></g><g transform="translate(250 110)" data-step="3"><title>3. Sweatshirt</title><rect width="250" height="200" rx="10" fill="#ddcef7" stroke="#62458e" stroke-width="3"/><g fill="none" stroke="#62458e" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M12 39L78 12Q125 83 172 12L238 39M82 8Q125 64 168 8M75 13L30 109L8 130M175 13L220 109L242 130M9 170H241M9 180H241M43 163L67 124H183L207 163"/><path stroke-dasharray="4 5" d="M15 189H235"/></g><g transform="translate(125 100)"><circle r="22" fill="white" stroke="#62458e" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">3</text></g></g><g transform="translate(10 180)" data-step="4"><title>4. Crew socks</title><rect width="80" height="130" rx="10" fill="#f7df98" stroke="#81540b" stroke-width="3"/><g fill="none" stroke="#81540b" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M7 19H73M6 26H74M6 33H74M30 33V94Q30 115 10 115M48 33V91Q48 105 72 105M16 115H63"/></g><g transform="translate(40 65)"><circle r="22" fill="white" stroke="#81540b" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">4</text></g></g><g transform="translate(90 180)" data-step="5"><title>5. Camera</title><rect width="160" height="130" rx="10" fill="#ffbc9f" stroke="#963d1e" stroke-width="3"/><g fill="none" stroke="#963d1e" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><rect x="13" y="24" width="134" height="88" rx="14"/><path d="M23 23V15H56V23M84 24L90 14H118L123 24M14 46H146M25 36H38M126 36H135"/><circle cx="80" cy="65" r="37"/><circle cx="80" cy="65" r="31"/></g><g transform="translate(80 65)"><circle r="22" fill="white" stroke="#963d1e" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">5</text></g></g><rect x="-3" y="-3" width="506" height="316" rx="10" stroke="#182f3e" fill="none" stroke-width="4"/></svg><div class="key"><h2><span>01</span>On the lining<small>Y = 0 cm</small></h2><table aria-label="On the lining, in centimetres"><thead><tr><th>Item &amp; long side</th><th>W × D × H</th><th>X</th><th>Z</th><th>Y</th></tr></thead><tbody><tr data-item="jeans"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#264d88" fill="#c5dafa" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">1</text></svg><span><b><span class="sr">1. </span>Denim jeans</b><small>Folded · across</small></span></th><td>25 × 18 × 7</td><td>0</td><td>0</td><td>0</td></tr>
+<tr data-item="towel"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#115f5c" fill="#a5e5de" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">2</text></svg><span><b><span class="sr">2. </span>Travel towel</b><small>Roll · across</small></span></th><td>24 × 10 × 10</td><td>25</td><td>0</td><td>0</td></tr>
+<tr data-item="sweat"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#62458e" fill="#ddcef7" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">3</text></svg><span><b><span class="sr">3. </span>Sweatshirt</b><small>Folded · across</small></span></th><td>25 × 20 × 8</td><td>25</td><td>11</td><td>0</td></tr>
+<tr data-item="socks"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#81540b" fill="#f7df98" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">4</text></svg><span><b><span class="sr">4. </span>Crew socks</b><small>Paired roll · front to back</small></span></th><td>8 × 13 × 7</td><td>1</td><td>18</td><td>0</td></tr>
+<tr data-item="cam"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#963d1e" fill="#ffbc9f" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">5</text></svg><span><b><span class="sr">5. </span>Camera</b><small>Padded wrap · across</small></span></th><td>16 × 13 × 11</td><td>9</td><td>18</td><td>0</td></tr>
+
+
+
+</tbody></table></div></section>
+<section class="layer"><svg class="map" role="img" aria-label="Overhead view, on the jeans, base height 7 cm" viewBox="-22 -23 534 349"><rect width="500" height="310" fill="white"/><g stroke="#667989" stroke-width="1.7"><path d="M0 -7v-10"/><path d="M10 -7v-3"/><path d="M20 -7v-3"/><path d="M30 -7v-3"/><path d="M40 -7v-3"/><path d="M50 -7v-7"/><path d="M60 -7v-3"/><path d="M70 -7v-3"/><path d="M80 -7v-3"/><path d="M90 -7v-3"/><path d="M100 -7v-10"/><path d="M110 -7v-3"/><path d="M120 -7v-3"/><path d="M130 -7v-3"/><path d="M140 -7v-3"/><path d="M150 -7v-7"/><path d="M160 -7v-3"/><path d="M170 -7v-3"/><path d="M180 -7v-3"/><path d="M190 -7v-3"/><path d="M200 -7v-10"/><path d="M210 -7v-3"/><path d="M220 -7v-3"/><path d="M230 -7v-3"/><path d="M240 -7v-3"/><path d="M250 -7v-7"/><path d="M260 -7v-3"/><path d="M270 -7v-3"/><path d="M280 -7v-3"/><path d="M290 -7v-3"/><path d="M300 -7v-10"/><path d="M310 -7v-3"/><path d="M320 -7v-3"/><path d="M330 -7v-3"/><path d="M340 -7v-3"/><path d="M350 -7v-7"/><path d="M360 -7v-3"/><path d="M370 -7v-3"/><path d="M380 -7v-3"/><path d="M390 -7v-3"/><path d="M400 -7v-10"/><path d="M410 -7v-3"/><path d="M420 -7v-3"/><path d="M430 -7v-3"/><path d="M440 -7v-3"/><path d="M450 -7v-7"/><path d="M460 -7v-3"/><path d="M470 -7v-3"/><path d="M480 -7v-3"/><path d="M490 -7v-3"/><path d="M500 -7v-10"/><path d="M-7 0h-10"/><path d="M-7 10h-3"/><path d="M-7 20h-3"/><path d="M-7 30h-3"/><path d="M-7 40h-3"/><path d="M-7 50h-7"/><path d="M-7 60h-3"/><path d="M-7 70h-3"/><path d="M-7 80h-3"/><path d="M-7 90h-3"/><path d="M-7 100h-10"/><path d="M-7 110h-3"/><path d="M-7 120h-3"/><path d="M-7 130h-3"/><path d="M-7 140h-3"/><path d="M-7 150h-7"/><path d="M-7 160h-3"/><path d="M-7 170h-3"/><path d="M-7 180h-3"/><path d="M-7 190h-3"/><path d="M-7 200h-10"/><path d="M-7 210h-3"/><path d="M-7 220h-3"/><path d="M-7 230h-3"/><path d="M-7 240h-3"/><path d="M-7 250h-7"/><path d="M-7 260h-3"/><path d="M-7 270h-3"/><path d="M-7 280h-3"/><path d="M-7 290h-3"/><path d="M-7 300h-10"/><path d="M-7 310h-10"/></g><circle cx="-11" cy="-11" r="6.5" fill="#ed5320"/><g transform="translate(0 0)" class="prior"><rect width="250" height="180" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(250 0)" class="prior"><rect width="240" height="100" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(250 110)" class="prior"><rect width="250" height="200" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(10 180)" class="prior"><rect width="80" height="130" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(90 180)" class="prior"><rect width="160" height="130" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(0 0)" data-step="6"><title>6. Cotton T-shirt</title><rect width="210" height="80" rx="10" fill="#addfb9" stroke="#235f40" stroke-width="3"/><g fill="none" stroke="#235f40" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M20 5Q4 40 20 75M29 5Q13 40 29 75M182 5Q166 40 182 75M27 60H178M30 66H179"/><ellipse cx="192" cy="40" rx="10" ry="30"/></g><g transform="translate(105 40)"><circle r="22" fill="white" stroke="#235f40" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">6</text></g></g><g transform="translate(0 80)" data-step="7"><title>7. Water bottle</title><rect width="230" height="80" rx="10" fill="#a7e3f6" stroke="#155a7f" stroke-width="3"/><g fill="none" stroke="#155a7f" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M6 23H34L51 7H209Q223 7 223 21V59Q223 73 209 73H51L34 57H6ZM30 23V57M37 21V59M62 7V73M191 7V73M200 7V73M14 28V52M21 28V52M76 17H177"/></g><g transform="translate(115 40)"><circle r="22" fill="white" stroke="#155a7f" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">7</text></g></g><rect x="-3" y="-3" width="506" height="316" rx="10" stroke="#182f3e" fill="none" stroke-width="4"/></svg><div class="key"><h2><span>02</span>On the jeans<small>Y = 7 cm</small></h2><table aria-label="On the jeans, in centimetres"><thead><tr><th>Item &amp; long side</th><th>W × D × H</th><th>X</th><th>Z</th><th>Y</th></tr></thead><tbody>
+
+
+
+
+<tr data-item="tee"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#235f40" fill="#addfb9" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">6</text></svg><span><b><span class="sr">6. </span>Cotton T-shirt</b><small>Roll · across</small></span></th><td>21 × 8 × 8</td><td>0</td><td>0</td><td>7</td></tr>
+<tr data-item="bottle"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#155a7f" fill="#a7e3f6" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">7</text></svg><span><b><span class="sr">7. </span>Water bottle</b><small>Empty · capped · across</small></span></th><td>23 × 8 × 8</td><td>0</td><td>8</td><td>7</td></tr>
+
+</tbody></table><p class="tip">Lay the bottle just in front of the cotton roll. Leave the padded camera uncovered.</p></div></section>
+<section class="layer"><svg class="map" role="img" aria-label="Overhead view, on the sweatshirt, base height 8 cm" viewBox="-22 -23 534 349"><rect width="500" height="310" fill="white"/><g stroke="#667989" stroke-width="1.7"><path d="M0 -7v-10"/><path d="M10 -7v-3"/><path d="M20 -7v-3"/><path d="M30 -7v-3"/><path d="M40 -7v-3"/><path d="M50 -7v-7"/><path d="M60 -7v-3"/><path d="M70 -7v-3"/><path d="M80 -7v-3"/><path d="M90 -7v-3"/><path d="M100 -7v-10"/><path d="M110 -7v-3"/><path d="M120 -7v-3"/><path d="M130 -7v-3"/><path d="M140 -7v-3"/><path d="M150 -7v-7"/><path d="M160 -7v-3"/><path d="M170 -7v-3"/><path d="M180 -7v-3"/><path d="M190 -7v-3"/><path d="M200 -7v-10"/><path d="M210 -7v-3"/><path d="M220 -7v-3"/><path d="M230 -7v-3"/><path d="M240 -7v-3"/><path d="M250 -7v-7"/><path d="M260 -7v-3"/><path d="M270 -7v-3"/><path d="M280 -7v-3"/><path d="M290 -7v-3"/><path d="M300 -7v-10"/><path d="M310 -7v-3"/><path d="M320 -7v-3"/><path d="M330 -7v-3"/><path d="M340 -7v-3"/><path d="M350 -7v-7"/><path d="M360 -7v-3"/><path d="M370 -7v-3"/><path d="M380 -7v-3"/><path d="M390 -7v-3"/><path d="M400 -7v-10"/><path d="M410 -7v-3"/><path d="M420 -7v-3"/><path d="M430 -7v-3"/><path d="M440 -7v-3"/><path d="M450 -7v-7"/><path d="M460 -7v-3"/><path d="M470 -7v-3"/><path d="M480 -7v-3"/><path d="M490 -7v-3"/><path d="M500 -7v-10"/><path d="M-7 0h-10"/><path d="M-7 10h-3"/><path d="M-7 20h-3"/><path d="M-7 30h-3"/><path d="M-7 40h-3"/><path d="M-7 50h-7"/><path d="M-7 60h-3"/><path d="M-7 70h-3"/><path d="M-7 80h-3"/><path d="M-7 90h-3"/><path d="M-7 100h-10"/><path d="M-7 110h-3"/><path d="M-7 120h-3"/><path d="M-7 130h-3"/><path d="M-7 140h-3"/><path d="M-7 150h-7"/><path d="M-7 160h-3"/><path d="M-7 170h-3"/><path d="M-7 180h-3"/><path d="M-7 190h-3"/><path d="M-7 200h-10"/><path d="M-7 210h-3"/><path d="M-7 220h-3"/><path d="M-7 230h-3"/><path d="M-7 240h-3"/><path d="M-7 250h-7"/><path d="M-7 260h-3"/><path d="M-7 270h-3"/><path d="M-7 280h-3"/><path d="M-7 290h-3"/><path d="M-7 300h-10"/><path d="M-7 310h-10"/></g><circle cx="-11" cy="-11" r="6.5" fill="#ed5320"/><g transform="translate(0 0)" class="prior"><rect width="250" height="180" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(250 0)" class="prior"><rect width="240" height="100" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(250 110)" class="prior"><rect width="250" height="200" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(10 180)" class="prior"><rect width="80" height="130" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(90 180)" class="prior"><rect width="160" height="130" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(0 0)" class="prior"><rect width="210" height="80" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(0 80)" class="prior"><rect width="230" height="80" rx="10" fill="#eef1f3" stroke="#a2afb7" stroke-width="2" stroke-dasharray="6 4"/></g><g transform="translate(310 110)" data-step="8"><title>8. Striped T-shirt</title><rect width="80" height="190" rx="10" fill="#f5c3d7" stroke="#8c315c" stroke-width="3"/><g fill="none" stroke="#8c315c" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><path d="M6 17Q40 4 74 17M6 163Q40 150 74 163M60 15V159"/><path stroke-width="7" opacity=".68" d="M5 36H75M5 58H75M5 80H75M5 102H75M5 124H75M5 146H75"/><ellipse cx="40" cy="171" rx="29" ry="10"/></g><g transform="translate(40 95)"><circle r="22" fill="white" stroke="#8c315c" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">8</text></g></g><g transform="translate(390 140)" data-step="9"><title>9. Wash bag</title><rect width="110" height="170" rx="10" fill="#ffd494" stroke="#8a4807" stroke-width="3"/><g fill="none" stroke="#8a4807" stroke-width="2.6" opacity=".70" stroke-linejoin="round"><rect x="11" y="10" width="88" height="150" rx="18"/><path d="M52 11V159M59 11V159M26 12V158M84 12V158"/><path stroke-dasharray="2 5" d="M55 20V150"/><rect x="48" y="23" width="15" height="26" rx="5"/></g><g transform="translate(55 85)"><circle r="22" fill="white" stroke="#8a4807" stroke-width="3"/><text y="10" font-size="29" fill="#122735" text-anchor="middle" font-weight="bold">9</text></g></g><rect x="-3" y="-3" width="506" height="316" rx="10" stroke="#182f3e" fill="none" stroke-width="4"/></svg><div class="key"><h2><span>03</span>On the sweatshirt<small>Y = 8 cm</small></h2><table aria-label="On the sweatshirt, in centimetres"><thead><tr><th>Item &amp; long side</th><th>W × D × H</th><th>X</th><th>Z</th><th>Y</th></tr></thead><tbody>
+
+
+
+
+
+
+<tr data-item="stripe"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#8c315c" fill="#f5c3d7" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">8</text></svg><span><b><span class="sr">8. </span>Striped T-shirt</b><small>Roll · front to back</small></span></th><td>8 × 19 × 8</td><td>31</td><td>11</td><td>8</td></tr>
+<tr data-item="pouch"><th scope="row"><svg viewBox="0 0 28 28" class="num" aria-hidden="true"><circle cx="14" cy="14" r="13" stroke="#8a4807" fill="#ffd494" stroke-width="1.4"/><text x="14" y="20" font-size="17" fill="#142732" text-anchor="middle" font-weight="bold">9</text></svg><span><b><span class="sr">9. </span>Wash bag</b><small>Zipped · front to back</small></span></th><td>11 × 17 × 8</td><td>39</td><td>14</td><td>8</td></tr></tbody></table><p class="tip">Set the wash bag against the front and right walls. Keep the striped roll beside it.</p></div></section>
+<section class="roll">
+ <h2>Roll both T-shirts <small>Items 6 &amp; 8</small></h2>
+ <div class="rolls">
+  <div class="step">
+   <svg viewBox="0 0 78 70" aria-hidden="true"><path d="M28 5Q39 19 50 5L62 10L75 24L65 34L58 28V64H20V28L13 34L3 24L16 10Z"/><path d="M20 12V29M58 12V29" stroke-dasharray="3 4"/><path d="M7 39Q12 47 28 42L23 39M28 42L25 48M71 39Q66 47 50 42L55 39M50 42L53 48" fill="none" stroke="#b4421c"/></svg>
+   <p><b>1 &nbsp; Smooth</b><br>Lay each shirt flat. Fold both sleeves inward.</p>
+  </div>
+  <div class="step">
+   <svg viewBox="0 0 78 70" aria-hidden="true"><path d="M10 9L28 5Q39 19 50 5L68 9V64H10Z"/><path d="M22 9V64M56 9V64" stroke-dasharray="3 4"/><path d="M3 36H31L24 30M31 36L24 42M75 36H47L54 30M47 36L54 42" fill="none" stroke="#b4421c"/></svg>
+   <p><b>2 &nbsp; Set the width</b><br>Fold the sides in to 21 cm for cotton or 19 cm for stripes.</p>
+  </div>
+  <div class="step">
+   <svg viewBox="0 0 78 70" aria-hidden="true"><path d="M14 12L28 7Q39 21 50 7L64 12V52H14Z"/><rect x="9" y="42" width="60" height="22" rx="10"/><ellipse cx="61" cy="53" rx="8" ry="11"/><path d="M39 49V22L32 30M39 22L46 30" fill="none" stroke="#b4421c"/></svg>
+   <p><b>3 &nbsp; Roll evenly</b><br>Roll from hem to collar. Aim for an 8 cm diameter.</p>
+  </div>
+ </div>
+</section>
+<footer>
+ <p><b>Measure first.</b> This plan assumes a clear 50 × 31 cm opening and a flat base. Measure packed items with padding and caps included. The weight excludes the bag.</p>
+ <p><b>Check the fit.</b> The model uses rigid boxes and reserves 1.5 cm for closure. Soft walls, seams and shifting can change the fit. Repack if the zip strains or the camera moves.</p>
+</footer>
+</main>
+</body>
+</html>

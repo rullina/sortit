@@ -1,0 +1,342 @@
+[
+  {
+    "format": "file",
+    "undoFocusCall": {
+      "sequence": 88,
+      "phase": "focus-call",
+      "ms": 1087,
+      "active": {
+        "id": 22,
+        "tag": "BUTTON",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": "Прихожая4",
+        "className": "row ",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": false,
+      "documentFocused": true,
+      "target": {
+        "id": 23,
+        "tag": "BUTTON",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": "Отменить последнеев этом окне ещё ничего не менялось",
+        "className": "row",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": true
+      },
+      "frames": [
+        "Object.__",
+        "B",
+        "Array.some",
+        "O"
+      ]
+    },
+    "escapeFocusCall": {
+      "sequence": 212,
+      "phase": "focus-call",
+      "ms": 1669,
+      "active": {
+        "id": 1,
+        "tag": "BODY",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": null,
+        "className": null,
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": false,
+      "documentFocused": true,
+      "target": {
+        "id": 22,
+        "tag": "BUTTON",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": "Прихожая4",
+        "className": "row ",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "frames": [
+        "(anonymous)",
+        "z",
+        "u",
+        "(anonymous)",
+        "j"
+      ]
+    },
+    "end": {
+      "active": {
+        "id": 22,
+        "tag": "BUTTON",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": "Прихожая4",
+        "className": "row ",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": false,
+      "documentFocused": true
+    },
+    "passed": null
+  },
+  {
+    "format": "served",
+    "undoFocusCall": {
+      "sequence": 63,
+      "phase": "focus-call",
+      "ms": 367,
+      "active": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": true,
+      "documentFocused": true,
+      "target": {
+        "id": 17,
+        "tag": "BUTTON",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": "Отменить последнеев этом окне ещё ничего не менялось",
+        "className": "row",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": true
+      },
+      "frames": [
+        "Object.__",
+        "B",
+        "Array.some",
+        "O"
+      ]
+    },
+    "escapeFocusCall": {
+      "sequence": 212,
+      "phase": "focus-call",
+      "ms": 764,
+      "active": {
+        "id": 1,
+        "tag": "BODY",
+        "name": null,
+        "role": null,
+        "connected": true,
+        "buttonText": null,
+        "className": null,
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": false,
+      "documentFocused": true,
+      "target": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": false,
+        "inDialog": false
+      },
+      "frames": [
+        "(anonymous)",
+        "z",
+        "u",
+        "(anonymous)",
+        "j"
+      ]
+    },
+    "end": {
+      "active": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "current": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "original": {
+        "id": 2,
+        "tag": "BUTTON",
+        "name": "Меню",
+        "role": null,
+        "connected": true,
+        "buttonText": "",
+        "className": "iconbtn glass",
+        "visible": true,
+        "focusVisible": true,
+        "inDialog": false
+      },
+      "sameOpener": true,
+      "exactActive": true,
+      "documentFocused": true
+    },
+    "passed": true
+  }
+]

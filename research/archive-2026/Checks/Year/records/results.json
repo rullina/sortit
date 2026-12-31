@@ -1,0 +1,577 @@
+{
+  "study": "Sortit desktop baseline",
+  "revision": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "runDateUTC": "2026-12-27",
+  "sourceSHA256": {
+    "05-year/year-v1.json": "904599175f411a6d4ff240f65bf4cd3ad8802cb30d8245f5e193c9bb38974fe2",
+    "05-year/repeat.json": "1da75616206b9c4cc840edf094d5a729049bea8ba46de6f505e87b4f2b83d693",
+    "06-review/review.json": "20017a157155d5763506135e9259e783ce85a95d82f83dd2b98af74a52700e94",
+    "06-browser/run01/search.json": "7a3e74cbbcc0c32cbbb06002663f9d8c03847c8c1299d2fc5b3fc2954d3498f8",
+    "08-keys/chrome-flat-01/keys.json": "a51fc5dd4caff224e23d9a27348c297c186ebc0b735ebbc63c9e30cfee60118c",
+    "08-keys/chrome-flat-02/keys.json": "98120008771d24e7586ae42f31828c792c922d67c4fd1bd977b99029087b3b50"
+  },
+  "inventory": {
+    "items": 600,
+    "places": 5,
+    "events": 2666,
+    "days": 365,
+    "sightings": 2061,
+    "sightingsPerDay": {
+      "604": 1,
+      "4": 363,
+      "5": 1
+    },
+    "lastAdapter": {
+      "place": "cab",
+      "before": "s03",
+      "exact": false,
+      "event": "evt2665"
+    }
+  },
+  "node": {
+    "utc": "2026-12-27T14:35:23.586Z",
+    "node": "v24.24.0",
+    "platform": "win32",
+    "items": 600,
+    "dates": 365,
+    "events": 2666,
+    "backupEvents": 2667,
+    "checks": "pass",
+    "initialCounts": {
+      "Adapter": 7,
+      "Adapter 600": 1,
+      "Adapter 9999": 600,
+      "noSuchThing": 0
+    },
+    "fallbackCounts": {
+      "Adapter": 7,
+      "Adapter 600": 599,
+      "Adapter 9999": 599,
+      "Lens 600": 1,
+      "noSuchThing": 0
+    },
+    "summaryMs": {
+      "load": {
+        "median": 2.096,
+        "p95": 4.345,
+        "max": 8.799
+      },
+      "allProjections": {
+        "median": 5.705,
+        "p95": 14.097,
+        "max": 20.454
+      },
+      "commandAlias": {
+        "median": 3.559,
+        "p95": 6.726,
+        "max": 8.492
+      },
+      "editAndReadView": {
+        "median": 16.541,
+        "p95": 25.551,
+        "max": 26.724
+      }
+    },
+    "postGcBytes": [
+      {
+        "cycles": 0,
+        "rss": 88657920,
+        "heapUsed": 11580856,
+        "heapTotal": 49106944
+      },
+      {
+        "cycles": 5,
+        "rss": 94277632,
+        "heapUsed": 11588368,
+        "heapTotal": 85807104
+      },
+      {
+        "cycles": 10,
+        "rss": 125792256,
+        "heapUsed": 11666696,
+        "heapTotal": 85807104
+      },
+      {
+        "cycles": 15,
+        "rss": 126578688,
+        "heapUsed": 11673080,
+        "heapTotal": 85807104
+      },
+      {
+        "cycles": 20,
+        "rss": 125808640,
+        "heapUsed": 11685112,
+        "heapTotal": 85282816
+      }
+    ],
+    "ms": {
+      "load": [
+        2.143,
+        8.799,
+        1.948,
+        1.984,
+        2.276,
+        3.315,
+        2.195,
+        2.05,
+        1.779,
+        2.288,
+        4.345,
+        2.303,
+        1.741,
+        2.188,
+        1.981,
+        1.63,
+        1.756,
+        1.844,
+        1.842,
+        2.336
+      ],
+      "allProjections": [
+        6.197,
+        9.088,
+        5.902,
+        11.414,
+        14.097,
+        10.972,
+        8.563,
+        8.455,
+        5.478,
+        6.207,
+        5.338,
+        5.508,
+        5.35,
+        4.505,
+        4.755,
+        4.784,
+        20.454,
+        4.935,
+        4.898,
+        5.385
+      ],
+      "commandAlias": [
+        3.389,
+        3.297,
+        3.263,
+        3.204,
+        8.492,
+        3.448,
+        4.939,
+        3.321,
+        4.327,
+        6.008,
+        2.975,
+        3.656,
+        4.869,
+        6.726,
+        5.299,
+        3.463,
+        4.422,
+        4.894,
+        3.461,
+        3.247
+      ],
+      "editAndReadView": [
+        20.197,
+        18.703,
+        15.738,
+        15.713,
+        26.724,
+        25.551,
+        16.625,
+        11.492,
+        18.876,
+        25.416,
+        14.681,
+        13.566,
+        12.247,
+        12.8,
+        18.996,
+        11.817,
+        15.423,
+        22.726,
+        18.957,
+        16.457
+      ]
+    }
+  },
+  "releaseControl": [
+    {
+      "phase": "baseline",
+      "heapUsed": 7299072,
+      "heapTotal": 17993728,
+      "rss": 60686336
+    },
+    {
+      "phase": "four loaded",
+      "heapUsed": 9396664,
+      "heapTotal": 27693056,
+      "rss": 59891712
+    },
+    {
+      "phase": "four projected",
+      "heapUsed": 10941384,
+      "heapTotal": 29003776,
+      "rss": 72507392
+    },
+    {
+      "phase": "released",
+      "heapUsed": 7374080,
+      "heapTotal": 26644480,
+      "rss": 72314880
+    },
+    {
+      "phase": "four loaded",
+      "heapUsed": 9594976,
+      "heapTotal": 27430912,
+      "rss": 70950912
+    },
+    {
+      "phase": "four projected",
+      "heapUsed": 10968704,
+      "heapTotal": 45256704,
+      "rss": 72417280
+    },
+    {
+      "phase": "released",
+      "heapUsed": 7361216,
+      "heapTotal": 43159552,
+      "rss": 72429568
+    }
+  ],
+  "search": {
+    "start": "2026-12-27T15:07:34.466Z",
+    "finish": "2026-12-27T15:08:20.809Z",
+    "chrome": "160.0.8195.44",
+    "playwright": "1.67.0-alpha-2026-12-17",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "renderer": "flat",
+    "samples": [
+      {
+        "pair": 0,
+        "warmup": true,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 18.3,
+        "twoFramesMs": 22.2
+      },
+      {
+        "pair": 0,
+        "warmup": true,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 68,
+        "twoFramesMs": 108.3
+      },
+      {
+        "pair": 1,
+        "warmup": false,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 13.8,
+        "twoFramesMs": 17.2
+      },
+      {
+        "pair": 1,
+        "warmup": false,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 71.4,
+        "twoFramesMs": 110.6
+      },
+      {
+        "pair": 2,
+        "warmup": false,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 12,
+        "twoFramesMs": 14.5
+      },
+      {
+        "pair": 2,
+        "warmup": false,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 59.4,
+        "twoFramesMs": 95
+      },
+      {
+        "pair": 3,
+        "warmup": false,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 12.1,
+        "twoFramesMs": 15.2
+      },
+      {
+        "pair": 3,
+        "warmup": false,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 60.8,
+        "twoFramesMs": 95.3
+      },
+      {
+        "pair": 4,
+        "warmup": false,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 12.6,
+        "twoFramesMs": 15.2
+      },
+      {
+        "pair": 4,
+        "warmup": false,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 68.7,
+        "twoFramesMs": 105.2
+      },
+      {
+        "pair": 5,
+        "warmup": false,
+        "query": "Adapter 600",
+        "choices": 1,
+        "card": "Adapter 600",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 14.4,
+        "twoFramesMs": 17.5
+      },
+      {
+        "pair": 5,
+        "warmup": false,
+        "query": "Adapter 9999",
+        "choices": 600,
+        "card": "Adapter 1",
+        "events": 2666,
+        "logStable": true,
+        "primaryStable": true,
+        "domMs": 59.3,
+        "twoFramesMs": 95.6
+      }
+    ],
+    "medianExcludingWarmup": {
+      "Adapter 600": {
+        "domMs": 12.6,
+        "twoFramesMs": 15.2
+      },
+      "Adapter 9999": {
+        "domMs": 60.8,
+        "twoFramesMs": 95.6
+      }
+    },
+    "errors": [],
+    "cleanup": [
+      "context",
+      "browser",
+      "server"
+    ]
+  },
+  "keyboard": [
+    {
+      "run": 1,
+      "start": "2026-12-27T15:07:09.006Z",
+      "end": "2026-12-27T15:07:33.153Z",
+      "chrome": "160.0.8195.44",
+      "renderer": "forced flat plan, SVG present",
+      "namedControlSamples": {
+        "home": 32,
+        "inventory": 39,
+        "menu": 7
+      },
+      "arrowMoved": false,
+      "checks": {
+        "home controls have accessible names": true,
+        "CSS motion disabled under reduce": true,
+        "keyboard opens inventory": true,
+        "inventory controls have accessible names": true,
+        "keyboard returns home": true,
+        "slash opens command": true,
+        "search lists head": true,
+        "Enter opens head": true,
+        "navigation and search preserve log": true,
+        "menu takes focus": false,
+        "first Tab stays in modal": false,
+        "menu controls have accessible names": true,
+        "backward wraps to last": true,
+        "forward wraps to first": true,
+        "Escape closes and restores focus": true,
+        "Escape preserves log": true,
+        "slash stays in modal": false,
+        "command behind modal cannot change log": false,
+        "original records after reload": false
+      },
+      "focusBeforeSlash": "close",
+      "focusAfterSlash": "command",
+      "modalStillOpen": true,
+      "initialEvents": 164,
+      "reloadedEvents": 165,
+      "persisted": {
+        "id": "e-my5zf6vn20uar",
+        "kind": "seen",
+        "received": "2026-12-27T15:07:15.731Z",
+        "item": "head",
+        "place": "cab"
+      },
+      "errors": [],
+      "cleanup": {
+        "context": true,
+        "browser": true,
+        "server": true
+      }
+    },
+    {
+      "run": 2,
+      "start": "2026-12-27T15:11:47.771Z",
+      "end": "2026-12-27T15:11:53.078Z",
+      "chrome": "160.0.8195.44",
+      "renderer": "forced flat plan, SVG present",
+      "namedControlSamples": {
+        "home": 32,
+        "inventory": 39,
+        "menu": 7
+      },
+      "arrowMoved": false,
+      "checks": {
+        "home controls have accessible names": true,
+        "CSS motion disabled under reduce": true,
+        "keyboard opens inventory": true,
+        "inventory controls have accessible names": true,
+        "keyboard returns home": true,
+        "slash opens command": true,
+        "search lists head": true,
+        "Enter opens head": true,
+        "navigation and search preserve log": true,
+        "menu takes focus": false,
+        "first Tab stays in modal": false,
+        "menu controls have accessible names": true,
+        "backward wraps to last": true,
+        "forward wraps to first": true,
+        "Escape closes and restores focus": true,
+        "Escape preserves log": true,
+        "slash stays in modal": false,
+        "command behind modal cannot change log": false,
+        "original records after reload": false
+      },
+      "focusBeforeSlash": "close",
+      "focusAfterSlash": "command",
+      "modalStillOpen": true,
+      "initialEvents": 164,
+      "reloadedEvents": 165,
+      "persisted": {
+        "id": "e-my5zl3z12qgeb",
+        "kind": "seen",
+        "received": "2026-12-27T15:11:51.901Z",
+        "item": "head",
+        "place": "cab"
+      },
+      "errors": [],
+      "cleanup": {
+        "context": true,
+        "browser": true,
+        "server": true
+      }
+    }
+  ],
+  "screenshots": {
+    "exact": {
+      "source": "06-browser/run01/exact-5-enter.png",
+      "sha256": "3da592ad6b56d48396cc49c4360a9976ba9b67a5bccb00f963f9fa172bc08e24",
+      "bytes": 237202,
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "choices": {
+      "source": "06-browser/run01/absent-5-choices.png",
+      "sha256": "609e7df84ff1d369073c4f58654a930a4e27bb02dc3c00b196d8f832f37a36ad",
+      "bytes": 276043,
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "wrong": {
+      "source": "06-browser/run01/absent-5-enter.png",
+      "sha256": "4dd32d88e7d94cbb6737ceadea2cc664129823cd68f9e56f1b127564a8a25180",
+      "bytes": 241826,
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "menu": {
+      "source": "08-keys/chrome-flat-02/04-initial.png",
+      "sha256": "baab940592af52ba77bc1c9e509aa73c3e60ec707d11b2017ef09852a11b97d2",
+      "bytes": 168679,
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "preview": {
+      "source": "08-keys/chrome-flat-02/06-preview.png",
+      "sha256": "6ce913472477395ebeee157a7f169c6a37ebe5ab165cebb5da2627b201feeb07",
+      "bytes": 174817,
+      "pixels": [
+        1440,
+        900
+      ]
+    },
+    "saved": {
+      "source": "08-keys/chrome-flat-02/07-submit.png",
+      "sha256": "ddf388153f4e6bdef51dbfe2d74f5403d775d575dc7f77e34b7d10e2b29a9ea3",
+      "bytes": 181881,
+      "pixels": [
+        1440,
+        900
+      ]
+    }
+  }
+}

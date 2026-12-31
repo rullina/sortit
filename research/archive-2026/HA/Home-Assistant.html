@@ -1,0 +1,702 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel=icon href="data:,"><title>Sortit · Home Assistant для квартиры</title><style>.paper{display:none}@media print{.paper{display:block}.paper p{margin:9px 0}#sim p{margin:6px 0}#sim h3{margin:12px 0}#sim{font-size:9.4pt}#sim .prices a{padding:7px}}*{box-sizing:border-box}html{scroll-padding-top:86px;--bg:#0a1421;--ink:#e8f1f8;--mint:#70e3cc;--dim:#a7bfd3;--line:#2a4154;--box:#132538;--gold:#ffc181;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",Arial,sans-serif}body{margin:0}a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{color:var(--gold)}header,nav,.label,.bar,.yes,.no{display:flex;align-items:center;justify-content:space-between;gap:12px}header{position:sticky;top:0;background:#0a1421f5;border-bottom:1px solid var(--line);z-index:5;padding:10px max(3%,(100% - 1240px)/2);font-size:14px;white-space:nowrap}nav{overflow:auto;gap:18px;padding:9px 2px}nav a,.logo,.grid a,.prices a,.jump a{text-decoration:none;color:var(--ink)}.logo{font-weight:900;letter-spacing:.07em;font-size:20px}.logo span,h1 span,b,.tag{color:var(--mint)}
+main,footer{width:min(1120px,92%);margin:auto}footer,small{color:var(--dim);font-size:14px;display:block}footer{padding:30px 0}section,article{padding:54px 0;border-bottom:1px solid var(--line)}#intro{background:radial-gradient(ellipse at 76% 26%,#17415170,transparent 56%)}.tag,.label small{font-size:13px;font-weight:700;letter-spacing:.12em}h1,h2,h3{line-height:1.1;text-wrap:balance;letter-spacing:-.035em;margin:22px 0}h1{font-size:clamp(35px,5vw,58px)}section h1{font-size:clamp(36px,6vw,76px)}h2{font-size:clamp(28px,4vw,46px)}article h2{font-size:clamp(25px,3vw,34px);margin-top:46px}h3{font-size:23px;margin-top:32px}.lead{font-size:21px;color:var(--dim);margin:0 0 32px}.grid,.prices,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.prices{grid-template-columns:repeat(4,1fr);margin:15px 0}.grid a,.prices a,.call,blockquote,#result,.map{background:var(--box);border:1px solid var(--line);padding:23px;border-radius:18px}.grid a:hover,.prices a:hover{border-color:var(--mint)}.grid a{font-size:16px;color:var(--dim)}.grid b{font-size:14px}.grid strong,.prices b{display:block;font-size:22px;color:var(--ink);margin:8px 0}.prices b{font-size:26px;color:var(--mint)}.bar{color:var(--gold);padding:18px 0 0;flex-wrap:wrap}.split{grid-template-columns:1fr 1fr;gap:4%;align-items:center}.map{padding:12px;background:radial-gradient(#294356 1px,transparent 1px) 0 0/18px 18px,#101e2e}.map svg{display:block;width:100%}.room{cursor:pointer;fill:#263d54}.room.wet{fill:#196777}.room:hover,.room.on{fill:var(--mint)}text{font:bold 15px "Segoe UI",sans-serif;text-anchor:middle;fill:var(--ink)}.room:hover text,.room.on text{fill:#0a2331}.zones,.jump{display:flex;flex-wrap:wrap;gap:8px}.jump a,select,button{cursor:pointer;border:1px solid #3d566d;background:#112134;padding:11px 15px;color:var(--ink);border-radius:10px;font:600 15px "Segoe UI",sans-serif;max-width:100%}button:hover,.jump a:hover{border-color:var(--mint)}button[aria-pressed=true]{background:var(--mint);color:#071b27}#faults button[aria-pressed=true]{background:var(--gold)}.call,blockquote,#result{margin:18px 0;border-left:3px solid var(--mint)}.call p,#result p,blockquote p{margin:9px 0}.yes,.no,label{padding:13px 0;border-bottom:1px solid var(--line)}.yes span{color:var(--mint)}.no span{color:var(--gold)}label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}input{accent-color:var(--mint);width:20px;height:20px;flex-shrink:0}#tasks{margin-bottom:14px}article p,article li{max-width:90ch}article li{margin:9px 0}article{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:16px;margin:22px 0}td,th{padding:14px 13px;border:1px solid var(--line);vertical-align:top;text-align:left}th{background:#19354a;color:var(--mint)}tr:nth-child(even){background:#101f30}td:first-child{min-width:13%;font-weight:600}code{color:var(--gold);font-size:.92em}blockquote{margin:24px 0}::selection{background:#325d7e;color:white}
+@media screen and (max-width:880px){.grid,.split{grid-template-columns:1fr;gap:15px}.prices{grid-template-columns:1fr 1fr}.map{max-width:500px;width:100%;margin:auto}.label{align-items:start;flex-direction:column}section,article{padding:32px 0}.logo{font-size:14px}header{gap:8px}header button{padding:8px}.yes,.no{flex-wrap:wrap;gap:3px}table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}td{border:0;border-bottom:1px solid var(--line)}td:before{content:attr(data-title);display:block;color:var(--mint);font-size:14px;font-weight:700;margin-bottom:4px}.prices a{padding:12px}.prices b{font-size:21px}ul,ol{padding-left:24px}.call,blockquote,#result{padding:16px}.tag,.label small{letter-spacing:.04em}}
+@page{size:A4;margin:15mm 13mm 17mm}
+@media print{html{--bg:white;--line:#bed1d8;--ink:#162334;--mint:#006d63;--dim:#334b60;--box:#f5f9fb;--gold:#9b450a;color-scheme:light;font-size:10pt}header,.jump,#faults,.zones button{display:none}main,footer{width:100%}article,section{padding:0;border:0;break-before:page}main>*:first-child{break-before:auto}#intro{background:white}.grid,.prices{gap:6px}.grid a,.prices a,.call,blockquote,#result{padding:10px}.grid a,small,.tag,select,.label small,footer{font-size:9pt}.grid strong,.prices b{font-size:12pt}.lead{font-size:12pt}h1,section h1{font-size:25pt}h2,article h2{font-size:17pt;margin:18px 0 10px}h3{font-size:13pt}h1,h2,h3,.tag{break-after:avoid}table{font-size:8.7pt}td,th{padding:6px}th,tr:nth-child(even),select{background:#f1f6f8}tr,li,label,.map,.prices{break-inside:avoid}#plan{break-before:auto;padding-top:22px}.map{max-width:340px;print-color-adjust:exact}.room text{fill:#fff}.room.on text{fill:#fff}.yes,.no,label{padding:6px 0}a{text-decoration:none}article p,article li{max-width:none}#result{margin:10px 0}article p{orphans:3;widows:3}}@media print{#route .zones{display:flex}#route select{color:#142034}#faults{display:flex}#faults button[aria-pressed=true]{display:block;color:#562900}a{color:#00645e}#intro .grid a{color:#263b4a}.tag{display:block}header{display:none}#result,.prices{break-inside:avoid}#Valves table{table-layout:fixed}#Valves td{font-size:8.5pt;line-height:1.37}}
+
+.buy,.buy label,.config{display:flex;align-items:center;gap:12px}.buy{border-bottom:1px solid var(--line);justify-content:space-between}
+.buy label{flex:1;border:0}.buy a{white-space:nowrap;text-decoration:none;font-weight:700}.buy b{color:var(--ink)}
+.buy:has(input:not(:checked)){opacity:.69}.config{display:grid;grid-template-columns:1fr 340px;align-items:start;gap:34px}
+.total{position:sticky;top:94px;background:var(--box);padding:24px;border:1px solid var(--line);border-radius:20px}
+.total strong{display:block;color:var(--mint);font-size:37px}.total div{font-size:15px;margin:16px 0;color:var(--gold)}
+.grid button{border-radius:20px;padding:20px;font-size:16px;line-height:1.6;color:var(--dim);text-align:left}
+.grid button[aria-pressed=true]{background:#174c48;border-color:var(--mint);color:white}
+.grid button strong{font-size:30px;display:block}.grid button b{font-size:13px;text-transform:uppercase;letter-spacing:.09em}
+.lanes{margin:22px 0;display:grid;gap:10px}.lanes div{padding:16px;border:1px solid var(--line);border-radius:12px}
+.lanes div b{display:inline-block;width:165px}#intro{padding-bottom:30px}#cart h2{margin-top:5px}
+@media screen and (max-width:880px){.config{display:flex;flex-direction:column-reverse}.total{position:static;width:100%}.buy,.buy label{gap:5px}.buy{font-size:14px}.lanes div b{display:block}}
+@media print{.grid button,.grid button[aria-pressed=true]{background:#f3f8f8;color:var(--ink);font-size:9pt;padding:9px}.grid button strong{font-size:16pt}.grid button b{font-size:8pt}.total{position:static;padding:10px}.total strong{font-size:20pt}.config{grid-template-columns:1fr 180px;gap:12px}.buy label{padding:6px 0}.buy label span{flex:1}.total p,.total>a{display:none}.buy,.buy small,.total div,.total small{font-size:8pt}.buy{break-inside:avoid}.config h3{font-size:11pt;margin:12px 0}.buy input{height:12px;width:12px}.lanes div{padding:8px}}
+</style><body><header><a class="logo" href="#intro">S / HA</a><nav><a href="#cart">Смета</a><a href="#Plan">План запуска</a><a href="#Brain">Сервер</a><a href="#Sensors">Датчики</a><a href="#WaterHA">Перекрытие воды</a></nav><button id="print">Печать</button></header><main><section id="intro"><div class="label"><b class="tag">SORTIT &nbsp; / &nbsp; ИНЖЕНЕРНЫЙ ОТДЕЛ</b><small>Тюмень · 28.12.2026 · Смета оборудования</small></div>
+<h1>Дом, который заметит <span>протечку.</span></h1>
+<p class="lead">Как собрать Home Assistant, проверить связь и сохранить защиту при сбоях</p>
+<div class="lanes"><div><b>Наблюдение</b> Датчик Zigbee → координатор USB → Home Assistant → приложение</div><div><b>Перекрытие</b> Проводной датчик → блок с батареей → квартирные краны</div><div><b>Пожар</b> Автономный извещатель → сигнал в комнате</div></div>
+<p>Начните с радиотеста у мойки. Если компьютер обычно выключен, для постоянного наблюдения понадобится отдельный сервер. Состав сантехнического комплекта зависит от осмотра вводов.</p>
+<div class="grid"><button data-set="0"><b>Проба</b><strong>3 123 ₽</strong>Уже есть компьютер</button><button data-set="1" aria-pressed="true"><b>Для квартиры</b><strong>40 590 ₽</strong>С новым мини-ПК и ИБП</button><button data-set="2"><b>С перекрытием</b><strong>74 684 ₽</strong>Без работ и доставки</button></div>
+<p><small>Выберите вариант, чтобы изменить корзину. Стоимость трёх этапов не складывается. Расчёт не является заказом или подтверждением наличия.</small></p></section>
+<section id="cart"><h2>Что покупать</h2><div class="config"><div><h3>01 · Начать с одного датчика</h3><div class="buy"><label><input data-stage="0" data-val="2155" type="checkbox" checked><span><b>SONOFF ZBDongle-E</b><small>Координатор Zigbee · режим ZHA</small></span></label><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/stik-sonoff-zigbee-30-usb-dongle-plus-e">2 155 ₽ ↗</a></div><div class="buy"><label><input data-stage="0" data-val="135" type="checkbox" checked><span><b>Telecom TUS6990 · 1,5 м</b><small>USB-удлинитель для координатора</small></span></label><a target="_blank" rel="noreferrer" href="https://www.vseinstrumenti.ru/product/udlinitelnyj-kabel-telecom-usb2-0-am-af-1-5-m-chernyj-tus6990-1-5m-1258274/">135 ₽ ↗</a></div><div class="buy"><label><input data-stage="0" data-val="833" type="checkbox" checked><span><b>SONOFF SNZB-05P</b><small>Одна пробная точка у мойки</small></span></label><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-protechki-sonoff-snzb-05p-zigbee-kabel-wldc200-2">833 ₽ ↗</a></div><h3>02 · Выделенный сервер и квартира</h3><div class="buy"><label><input data-stage="1" data-val="29063" type="checkbox" checked><span><b>GMKtec NucBox G3S · N95</b><small>8 ГБ / SSD 256 ГБ · установка HAOS</small></span></label><a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/kompyuter-gmktec-nucbox-g3s-n95-8plus256gb/">29 063 ₽ ↗</a></div><div class="buy"><label><input data-stage="1" data-val="4388" type="checkbox" checked><span><b>PowerCom Raptor RPT-600A EURO</b><small>ИБП сервера и сети · проверить нагрузку</small></span></label><a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/ups-powercom-rpt-600a-euro/">4 388 ₽ ↗</a></div><div class="buy"><label><input data-stage="1" data-val="351" type="checkbox" checked><span><b>Hyperline Cat 5e · 2 м</b><small>Кабель Ethernet до роутера</small></span></label><a target="_blank" rel="noreferrer" href="https://oryol.arsplus.ru/catalog/mednye_patch_kordy/patch_kord_mednyy_utp_kat_5e_2_m_hyperline_pc_lpm_utp_rj45_rj45_c5e_2m_lszh_gy_4_pary_rj_45_lszh_ser_1/">351 ₽ ↗</a></div><div class="buy"><label><input data-stage="1" data-val="979" type="checkbox" checked><span><b>SONOFF SNZB-02P</b><small>Температура и влажность</small></span></label><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-temperatury-i-vlazhnosti-sonoff-snzb-02p-zigbee">979 ₽ ↗</a></div><div class="buy"><label><input data-stage="1" data-val="979" type="checkbox" checked><span><b>SONOFF SNZB-04P</b><small>Контакт одной створки входной двери</small></span></label><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-otkrytiya-dveriokna-sonoff-snzb-04p-zigbee">979 ₽ ↗</a></div><div class="buy"><label><input data-stage="1" data-val="1707" type="checkbox" checked><span><b>РУБЕЖ ИП 212-142</b><small>3 × 569 ₽ · автономный звук, без HA</small></span></label><a target="_blank" rel="noreferrer" href="https://gvozditut.ru/products/izveshchatel-pozharnyj-dymovoj-ip-212-142-optiko-elektronnyj-avtonomnyj-30mka-7-2-9v-85db-1sht-krona-rbz-054543-rubezh/">1 707 ₽ ↗</a></div><h3>03 · Только после проверки вводов</h3><div class="buy"><label><input data-stage="2" data-val="28500" type="checkbox" ><span><b>Gidrolock Premium Plus ½″</b><small>Два крана, АКБ и три точки · после замера</small></span></label><a target="_blank" rel="noreferrer" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">28 500 ₽ ↗</a></div><div class="buy"><label><input data-stage="2" data-val="3040" type="checkbox" ><span><b>Wiren Board WB-MCM8</b><small>Входы для сигналов · наличие под вопросом</small></span></label><a target="_blank" rel="noreferrer" href="https://wirenboard.com/ru/contents/product/WB-MCM8/">3 040 ₽ ↗</a></div><div class="buy"><label><input data-stage="2" data-val="1350" type="checkbox" ><span><b>Waveshare USB to RS485 (C)</b><small>Изолированный преобразователь</small></span></label><a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">1 350 ₽ ↗</a></div><div class="buy"><label><input data-stage="2" data-val="1204" type="checkbox" ><span><b>Mean Well HDR-15-12</b><small>Питание модуля наблюдения</small></span></label><a target="_blank" rel="noreferrer" href="https://www.virage24.ru/product/blok-pitaniia-12v-15w-125a-na-din-reiku-mean-well-244125">1 204 ₽ ↗</a></div><h3>Вариант без монтажа</h3><div class="buy"><label><input data-stage="3" data-val="1666" type="checkbox" ><span><b>Ещё два SNZB-05P</b><small>2 × 833 ₽ · если нельзя ставить краны</small></span></label><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-protechki-sonoff-snzb-05p-zigbee-kabel-wldc200-2">1 666 ₽ ↗</a></div></div>
+<aside class="total"><small>Оборудование по выбранным строкам</small><strong id="total" aria-live="polite"></strong><div id="hints"></div><small>Уберите то, что уже есть. Цены открывают карточки продавцов. Остатки, доставку и совместимость следует подтвердить перед оплатой.</small><p><a href="#intro">Сменить комплект ↑</a></p><a href="#Plan">Порядок запуска →</a></aside></div></section>
+<article id="Plan"><b class="tag">01 &nbsp; / &nbsp; ПЛАН ЗАПУСКА</b><h1>Как собрать систему по шагам</h1><div class="jump"><a href="#Plan0">Перед первым заказом</a><a href="#Plan1">Три сценария покупки</a><a href="#Plan2">Что где разместить</a><a href="#Plan3">Запуск на месте</a><a href="#Plan4">Правила автоматики и проверки отказов</a><a href="#Plan5">Как потом связать с Sortit</a></div>
+<p><strong>Мой выбор для этой квартиры</strong> — начать с одной точки воды и радиотеста. Основу постоянной системы собрать на отдельном мини-ПК с Home Assistant OS, Ethernet, одним координатором SONOFF ZBDongle-E и встроенной интеграцией ZHA. За дым отвечают автономные извещатели, за отключение подачи воды — отдельный местный контроллер. Домашний сервер нужен для наблюдения, уведомлений и истории.</p>
+<h2 id="Plan0">Перед первым заказом</h2>
+<ol>
+<li>Уточнить, есть ли уже устройство под HAOS, которое может работать круглосуточно. На основном компьютере можно обкатать систему в виртуальной машине с доступом к USB, если она поддерживает передачу адаптера. Сон компьютера и перезапуск системы прервут мониторинг. Не устанавливать HAOS поверх диска с личными файлами.</li>
+<li>Снять на телефон модели роутера и оптического терминала, проверить свободный LAN-порт, длину кабеля и число розеток. Не сохранять публично пароли с наклеек. Уточнить, где есть питание и где не жарко, нет брызг и металлического шкафа.</li>
+<li>Проверить уже установленные дымовые устройства и общедомовую систему, тип плиты и расположение водяных вводов. Сфотографировать узлы с безопасного расстояния. Не снимать пломбы и крышки. В Sortit занести только подтверждённые сведения, отдельно отметить случаи, где нужен мастер.</li>
+<li>Если вы снимаете квартиру, перед врезкой и стационарными изменениями согласовать работы с собственником и обслуживающей организацией. Уточнить, какие узлы относятся к общему имуществу.</li>
+<li>Выбрать второго получателя уведомлений и согласовать с ним порядок реагирования. Сохранить реальный номер аварийной службы из квитанции, назначить человека, который сможет встретить мастера.</li>
+</ol>
+<h2 id="Plan1">Три сценария покупки</h2>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Состав</th>
+<th style="text-align:right">Итого</th>
+<th>Условие перехода</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Проба на имеющемся компьютере</td>
+<td>Один ZBDongle-E, USB-удлинитель, SNZB-05P</td>
+<td style="text-align:right">3 123 ₽</td>
+<td>Есть подходящая машина, сетевой доступ и USB. Проверить доставку событий и восстановление</td>
+</tr>
+<tr>
+<td>Отдельная система</td>
+<td>Включает пробу. Новый мини-ПК, кабель, ИБП, датчики двери и климата, три автономных дымовых извещателя</td>
+<td style="text-align:right">40 590 ₽</td>
+<td>Проверены наличие приборов, место для сервера, радиосвязь и потребление</td>
+</tr>
+<tr>
+<td>С наблюдением за перекрытием</td>
+<td>Предыдущий состав плюс Gidrolock и предварительный комплект для связи с HA</td>
+<td style="text-align:right">74 684 ₽</td>
+<td>Два подходящих ввода ½″, монтаж согласован, интерфейс и длины линий подтверждены мастером</td>
+</tr>
+</tbody>
+</table>
+<p>Цены оборудования на 28.12.2026. Доставка, выезд, врезка, монтаж, дополнительные кабели и согласование сигналов, замена батарей и возможные подписки в суммы не входят. Суммы вложенные. Повторно покупать состав первого этапа не требуется. Три дымовых извещателя входят в расчёт как отдельная мера безопасности, они сами не отправляют данные в HA. При уже установленной подходящей защите снимите эту строку в калькуляторе.</p>
+<p><strong>Если водопровод нельзя менять.</strong> Можно добавить ещё два SNZB-05P за 1 666 ₽. Итого 42 256 ₽ с тремя зонами воды без автоперекрытия. Когда монтируется проводной комплект с тремя датчиками, первую беспроводную точку можно оставить для наблюдения в дополнительной зоне. Решение зависит от реального пути воды.</p>
+<p><strong>Если хочется меньше настройки.</strong> Home Assistant Green поставляется с системой и Ethernet-кабелем. Останется подключить отдельный радиокоординатор. Мне нравится этот вариант при наличии надёжного продавца и внятной гарантии. В найденной карточке Green остались вопросы к описанию и поставке, поэтому основной расчёт дан на мини-ПК. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/green/">Home Assistant Green</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/">Способы установки</a>.</p>
+<p><strong>Почему три отдела получили разные суммы.</strong> В главе про сервер посчитан альтернативный радиомодуль ZBDongle-P и удлинитель Telecom. В смете датчиков — ZBDongle-E с Vention. Оба радиоварианта пригодны для ZHA при совместимой прошивке. Для единой корзины выбран E по доступной карточке и один удлинитель Telecom. Один координатор обслуживает одну сеть, ему нужен один управляющий процесс. Не запускать ZHA и Zigbee2MQTT параллельно на том же адаптере.</p>
+<h2 id="Plan2">Что где разместить</h2>
+<table>
+<thead>
+<tr>
+<th>Узел</th>
+<th>Первое место для пробы</th>
+<th>Что может помешать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сервер и ИБП</td>
+<td>Вентилируемое сухое место рядом с роутером</td>
+<td>Закрытый шкаф, шум вентилятора, короткий Ethernet. Проверить восстановление питания после полного отключения</td>
+</tr>
+<tr>
+<td>Координатор</td>
+<td>На USB-удлинителе ближе к открытой части прихожей, если длина позволяет</td>
+<td>Металл, соседство с USB 3.0 и точкой Wi-Fi. Пробовать до фиксации</td>
+</tr>
+<tr>
+<td>Точки 1–3 на карте</td>
+<td>Дно тумбы или пол у мойки, слив ванны, бачок</td>
+<td>Экран, порог, цоколь, брызги и недоступная батарея. Влажный тест только по паспорту, без пролива пола</td>
+</tr>
+<tr>
+<td>Точки 4–6</td>
+<td>Обе жилые комнаты и прихожая</td>
+<td>Светильники, вентиляция, пар, слабая слышимость за закрытой дверью. Сверить с существующей защитой и паспортами</td>
+</tr>
+<tr>
+<td>Точка 7</td>
+<td>Стена у выхода с учётом обеих створок</td>
+<td>Сужение прохода, недоступность при пожаре. Огнетушитель выбирается отдельно</td>
+</tr>
+<tr>
+<td>Контакт двери</td>
+<td>Первой проверить внутреннюю створку на открытие и закрытие</td>
+<td>Металлическая коробка может экранировать сигнал. Один контакт не отвечает на вопрос, закрыт ли замок или вторая дверь</td>
+</tr>
+<tr>
+<td>Температура и влажность</td>
+<td>Начать в жилой комнате в стороне от батареи, окна и прямых лучей</td>
+<td>Локальный нагрев и сквозняк. После проверки добавить второй прибор для сравнения</td>
+</tr>
+<tr>
+<td>Ретранслятор</td>
+<td>Только после обнаружения слепой зоны, между ней и координатором</td>
+<td>Батарейные датчики обычно не улучшают покрытие. Проверить роль устройства в сети</td>
+</tr>
+</tbody>
+</table>
+<p>У карты Sortit нет данных о реальных силовых линиях, прохождении труб, месте оптики и уровне радиосигнала. Это гипотезы для обхода. Для сигнализации и перекрытия воды применяются паспорта конкретных моделей и очное обследование. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA и помехи</a> · <a target="_blank" rel="noreferrer" href="https://72.mchs.gov.ru/deyatelnost/press-centr/intervyu/5806904">МЧС Тюменской области об извещателях</a>.</p>
+<h2 id="Plan3">Запуск на месте</h2>
+<ol>
+<li>Выделить отдельный накопитель, подготовить резервную копию. На мини-ПК поставить HAOS по <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/generic-x86-64/">руководству для x86-64</a>. Прямое восстановление образа перезаписывает выбранный диск. Убедиться в поддержке UEFI и проверить автозапуск после сбоя питания. Для Green следовать штатному первому запуску.</li>
+<li>Подключить сервер к роутеру кабелем. Создать учётную запись владельца, установить часовой пояс Екатеринбурга для Тюмени, метрику и комнаты как в Sortit. Настроить резервное копирование до экспериментов. Не публиковать точный адрес и координаты в открытых журналах.</li>
+<li>Подключить координатор и добавить ZHA. Сначала один датчик. Проверить модель, отображаемое состояние, обновление батареи и реакцию на штатную пробу. Повторить на конечной точке с закрытыми дверцами. Записать идентификатор в карточке оборудования Sortit.</li>
+<li>Установить приложение Companion и выдать разрешение на уведомления. Пробу повторить на заблокированном телефоне через домашний Wi-Fi и с выключенным Wi-Fi телефона. Для второго человека создать отдельный доступ. Отдельно проверить режимы экономии батареи и тишины.</li>
+<li>Для удалённого доступа сначала проверить условия <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/docs/configuration/remote/">Home Assistant Cloud или защищённого VPN</a>. Не выставлять напрямую наружу порт сервера и локальную базу Sortit. Доступность платных услуг и оплаты из России не подтверждена. <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notification-local/">Локальные уведомления</a> требуют соединения с сервером. Доставка с выключенным домашним интернетом за пределами дома не гарантирована.</li>
+<li>Для дополнительных беспроводных стандартов дождаться конкретной потребности. Для Matter через Thread нужен пограничный маршрутизатор Thread, а для Matter по Wi-Fi он не требуется. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/matter/">Документация Matter</a>. Для стартового набора это лишняя покупка.</li>
+</ol>
+<h2 id="Plan4">Правила автоматики и проверки отказов</h2>
+<table>
+<thead>
+<tr>
+<th>Событие</th>
+<th>Что должна сделать система</th>
+<th>Как проверить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Обнаружена вода</td>
+<td>Локальная защита выполняет свой алгоритм. HA добавляет зону и время, оповещает двух получателей</td>
+<td>Отдельный тест каждой ветви с монтажником. Состояние команды, положение привода и факт прекращения потока подтверждать раздельно</td>
+</tr>
+<tr>
+<td>Сервер перезапущен, датчик уже мокрый</td>
+<td>После восстановления сущностей повторно проверить текущее состояние и незакрытую тревогу</td>
+<td>Подготовить безопасный тест по паспорту. Событие могло произойти во время загрузки</td>
+</tr>
+<tr>
+<td>Датчик пропал</td>
+<td>Отдельное сообщение о неисправности, статус «нет данных»</td>
+<td>Проверить разрешённым тестом потери связи. Срок ожидания брать по поведению прибора, не требовать от спящего датчика ежеминутной связи</td>
+</tr>
+<tr>
+<td>Телефон недоступен</td>
+<td>Не ждать первого ответа до отправки второму получателю. Повторять по согласованному правилу</td>
+<td>Проверить с выключенным первым телефоном. Если нужна независимость, предусмотреть отдельную сотовую связь с резервом</td>
+</tr>
+<tr>
+<td>Свет исчез</td>
+<td>Контроллер воды сохраняет способность перекрыть вводы. ИБП сервера отдельно держит роутер и оптический терминал</td>
+<td>Испытать под нагрузкой с мастером, включая возвращение питания. Не обещать продолжительность по числу ВА</td>
+</tr>
+<tr>
+<td>Вода ушла</td>
+<td>Тревога остаётся в журнале до очной проверки</td>
+<td>Запретить автоматическое открытие после высыхания и перезагрузки</td>
+</tr>
+<tr>
+<td>Уход из дома</td>
+<td>Предложить памятку и показать неотвечающие устройства</td>
+<td>Датчик двери и геолокация не доказывают, что квартира пуста. Не отключать тепло, газ и общие сети по такому сигналу</td>
+</tr>
+</tbody>
+</table>
+<p>Основания — <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/triggers/homeassistant/">запуск при старте HA</a>, <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notifications-basic/">Companion</a>, <a target="_blank" rel="noreferrer" href="https://www.reddit.com/r/homeassistant/comments/1w8pnfb/bad_luck_with_water_leak/">случай пропущенной протечки при перезапуске</a>. Это проект испытаний. На вашей квартире он ещё не выполнялся.</p>
+<h2 id="Plan5">Как потом связать с Sortit</h2>
+<p><strong>Роль Sortit.</strong> Карточки приборов, документы, история обслуживания и сроки живут в личной базе. HA отвечает за показания. Защита воды и местное обнаружение дыма работают автономно в пределах своих паспортов.</p>
+<p><strong>Первая интеграция.</strong> Отдельный процесс на стороне локального сервера сопоставляет выбранные идентификаторы сущностей HA с карточками приборов. После первоначального снимка слушает события, фиксирует время измерения, время получения и состояние связи. После разрыва запрашивает полный снимок. Повторная доставка не дублирует инцидент. Состояние «недоступно» не превращается в «сухо». <a target="_blank" rel="noreferrer" href="https://developers.home-assistant.io/docs/api/websocket/">WebSocket API</a>.</p>
+<p><strong>Ограничения доступа.</strong> Секреты подключения держать вне браузера и экспорта паспорта. Вывести только необходимые показания и запретить отправку команд на уровне связующего процесса. Программный фильтр не гарантирует физическую однонаправленность. Если это критично, согласовать аппаратно отделённый сигнальный выход. Отказ Sortit или выключение компьютера владельца не должны влиять на защиту.</p>
+<p><strong>Восстановление.</strong> Для HA включить автоматические копии, одну хранить вне сервера. Сохранить комплект восстановления с ключом отдельно. Проверить восстановление на запасном носителе, не подключая второй активный экземпляр к той же автоматике. Для Sortit отдельно сохранить файл SQLite. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/common-tasks/general/backups/">Официальный раздел резервных копий</a>. Короткий адрес /docs/backup/ вернул HTTP 404, раздел найден через официальную навигацию.</p>
+<p><strong>Граница текущей работы.</strong> Подготовлены смета и проект. Никаких покупок, установки HA, изменения сети или подключения к реальным приборам не выполнялось.</p>
+</article><article id="Brain"><b class="tag">02 &nbsp; / &nbsp; СЕРВЕР</b><h1>Home Assistant для Sortit в Тюмени</h1><div class="jump"><a href="#Brain0">Green, мини-ПК или Raspberry Pi</a><a href="#Brain1">Какой Zigbee-координатор брать</a><a href="#Brain2">Стартовая корзина</a><a href="#Brain3">Монтаж и проверка после доставки</a><a href="#Brain4">Что известно о помехах и отзывах</a></div>
+<p>Срез предложений на 28 декабря 2026 года. Для первого запуска я выбрал <strong>GMKtec NucBox G3S/N95/8+256GB с Home Assistant OS, один SONOFF ZBDongle-P, ИБП PowerCom Raptor RPT-600A EURO и проводное подключение к имеющемуся роутеру</strong>. Сумма по пяти карточкам — <strong>37 424 ₽</strong> без доставки. У мини-ПК есть сменный SSD, а продавец показывает срок получения в Тюмени. Заранее понадобятся флешка, клавиатура и экран для установки. <a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/kompyuter-gmktec-nucbox-g3s-n95-8plus256gb/">Мини-ПК в KNS Тюмень</a> · <a target="_blank" rel="noreferrer" href="https://www.gmktec.com/products/intel-alder-lake-n95-nucbox-g3s-mini-pc?variant=67875041083546">Комплектация GMKtec</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/mini-pc/">Установка Home Assistant OS на мини-ПК</a></p>
+<h2 id="Brain0">Green, мини-ПК или Raspberry Pi</h2>
+<table>
+<thead>
+<tr>
+<th>Платформа</th>
+<th>Что получаем и что требуется</th>
+<th>Цена и доступность</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Home Assistant Green</strong></td>
+<td>Готовый HAOS. RK3566, 4 ГБ ОЗУ, 32 ГБ eMMC, Gigabit Ethernet, два USB 2.0 Type-A. В коробке хаб, Gigabit Ethernet-кабель и адаптер 12 В / 1 А с европейской вилкой. Green подключается к сети по Ethernet. Для Zigbee нужен отдельный координатор. Слот microSD служит для восстановления. Производитель указывает около 1,7 Вт в простое и 3 Вт под нагрузкой на входе 12 В, без учёта потерь адаптера. Подходит, когда важны простой запуск и малое потребление. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/green/">Спецификация</a></td>
+<td><strong>30 986 ₽</strong> в публичной карточке Wildberries, арт. <strong>1658091055</strong>, китайский продавец. В описании есть постороннее поле «Материал штор/тюля», поэтому состав комплекта стоит сверить по фотографиям коробки и этикетке. У Ozon, арт. <strong>3786403305</strong>, <strong>43 594 ₽</strong> при оплате другим банком и отдельно указано <strong>около 4 600 ₽</strong> таможенного платежа. Остаток и срок в Тюмени у обоих не подтверждены. <a target="_blank" rel="noreferrer" href="https://www.wildberries.ru/catalog/1658091055/detail.aspx">Wildberries</a> · <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/home-assistant-green-hab-dlya-umnogo-doma-mi-home-homekit-zigbee-3786403305/">Ozon</a></td>
+</tr>
+<tr>
+<td><strong>GMKtec NucBox G3S/N95/8+256GB</strong></td>
+<td>Intel N95, 8 ГБ ОЗУ, 256 ГБ SSD, Ethernet. В заводском комплекте мини-ПК, блок питания, HDMI-кабель, крепление VESA и документы. Вилку EU и комплект конкретной поставки сверить перед оплатой. HAOS ставится на внутренний SSD и при записи стирает штатную Windows вместе с разделами. Сменный SSD упрощает замену накопителя и оставляет больше места для истории и приложений. Точное потребление необходимо измерить с остальной нагрузкой на ИБП. <a target="_blank" rel="noreferrer" href="https://www.gmktec.com/products/intel-alder-lake-n95-nucbox-g3s-mini-pc?variant=67875041083546">GMKtec</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/mini-pc/">HAOS x86-64</a></td>
+<td><strong>29 063 ₽</strong>, KNS, код <strong>771905</strong>. Склад в Москве. Для Тюмени продавец указывает <strong>1–3 рабочих дня после подтверждения заказа</strong>. Как ориентир по более дешёвому x86, FIREBAT AM02 <strong>N100/16 ГБ/512 ГБ</strong> выставлен за <strong>21 000 ₽</strong>, с заявленной доставкой по России. Отдельный остаток этой конфигурации, её комплект и срок до Тюмени на странице не раскрыты. <a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/kompyuter-gmktec-nucbox-g3s-n95-8plus256gb/">GMKtec в KNS Тюмень</a> · <a target="_blank" rel="noreferrer" href="https://minipc-shop.ru/firebat/firebat-am02">FIREBAT AM02</a></td>
+</tr>
+<tr>
+<td><strong>Raspberry Pi 5 4 ГБ, Starter Kit Black</strong></td>
+<td>В наборе ONPAD плата, microSD 64 ГБ A1, USB-кардридер, корпус, радиатор с вентилятором, кабель micro-HDMI — HDMI и USB-C БП 27 Вт. Для старта HAOS образ для Pi 5 записывается поверх комплектной Raspberry Pi OS. Для отдельного SSD нужны совместимые накопитель и подключение. В штатную корзину Pi имеет смысл включать прежде всего при наличии своей платы и питания. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/raspberrypi">HAOS для Pi</a> · <a target="_blank" rel="noreferrer" href="https://www.raspberrypi.com/products/raspberry-pi-5/">Raspberry Pi 5</a></td>
+<td><strong>27 990 ₽</strong>, набор <strong>RASP5432BKIT_7</strong>. Карточка показывает цену и кнопку корзины. Остаток и срок для Тюмени не подтверждены. Патч-корд и координатор посчитать отдельно. <a target="_blank" rel="noreferrer" href="https://onpad.ru/catalog/cubie/raspberrypi/raspberrypi_kit/RaspberryPi5ModelB/3685.html">ONPAD, состав и цена</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Почему HAOS.</strong> Для выделенного сервера это рекомендуемый Home Assistant способ установки. В нём есть Supervisor, обновления из интерфейса, резервное копирование и приложения. Home Assistant Container подходит для уже обслуживаемого Docker-хоста. Его окружение и дополнительные службы обслуживает владелец. Для первого запуска достаточно встроенной интеграции <strong>Zigbee Home Automation (ZHA)</strong>. Zigbee2MQTT имеет смысл выбирать при конкретной потребности в совместимости, с отдельной настройкой приложения и MQTT. Один координатор закрепляется за одной системой управления Zigbee. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/how-home-assistant-runs/">Варианты установки</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA и поддерживаемые адаптеры</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/guide/getting-started/">Zigbee2MQTT</a></p>
+<h2 id="Brain1">Какой Zigbee-координатор брать</h2>
+<table>
+<thead>
+<tr>
+<th>Вариант</th>
+<th>Что входит и как подключается</th>
+<th>Российская цена и статус</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SONOFF ZBDongle-P</strong>, TI CC2652P</td>
+<td>USB-A, съёмная антенна, заводская прошивка координатора Zigbee. Работает с ZHA и Zigbee2MQTT. USB-удлинитель покупается отдельно. В заказе сверить маркировку <strong>ZBDongle-P</strong>. <a target="_blank" rel="noreferrer" href="https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-p">SONOFF</a> · <a target="_blank" rel="noreferrer" href="https://sonoff.tech/en-us/blogs/news/sonoff-dongle-setup-guide-installation-firmware-troubleshooting">Подключение и комплект</a></td>
+<td><strong>3 487 ₽</strong> при оплате другим банком, Ozon <strong>6425759900</strong>, витрина <strong>SONOFF Smart Home</strong>. Карточка показала продажу по этой цене, остаток и дату выдачи в Тюмени уточняет выбранный ПВЗ. <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/zigbee-koordinator-shlyuz-sonoff-zbdongle-p-usb-dongle-plus-6425759900/?at=1g-t1QUe9nxOznwNtuzO0Sqk8vlGtFZm">Цена и продавец</a></td>
+</tr>
+<tr>
+<td><strong>Home Assistant Connect ZBT-2</strong>, Silicon Labs MG24</td>
+<td>Антенна на подставке и кабель 1,5 м в коробке. USB 5 В, отдельный сетевой БП не нужен. Заводской режим Zigbee. Устройство можно перевести на Thread, для одновременного Zigbee и Thread нужны отдельные радиомодули. Надпись «Matter» в магазине сама по себе не обещает одновременную работу с Zigbee. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/connect/zbt-2/">ZBT-2, состав и режимы</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/connectivity/thread/">Thread в Home Assistant</a></td>
+<td><strong>10 506 ₽</strong> при оплате другим банком, Ozon <strong>3786406979</strong>. Публичное предложение просмотрено, срок и остаток для Тюмени не подтверждены. <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/home-assistant-connect-zbt-2-koordinator-dlya-umnogo-doma-podderzhka-zigbee-i-matter-3786406979/">Карточка</a></td>
+</tr>
+<tr>
+<td><strong>SONOFF ZBDongle-E</strong>, EFR32MG21</td>
+<td>USB-A, внешняя антенна, Zigbee. Поддерживается ZHA. Для удаления от корпуса также нужен удлинитель. <a target="_blank" rel="noreferrer" href="https://sonoff.tech/products/sonoff-zigbee-3-0-usb-dongle-plus-zbdongle-e">SONOFF</a> · <a target="_blank" rel="noreferrer" href="https://dongle.sonoff.tech/guide/zbdongle-e/introduction/">Руководство SONOFF</a></td>
+<td><strong>2 155 ₽</strong> в каталоге sonoff.ru. В самой карточке одновременно видны «в наличии» и кнопка «Предзаказ». Фактический остаток и дата СДЭК в Тюмень не подтверждены. <a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/collection/zigbee-dongle-stik?lang=en">Цена в разделе</a> · <a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/stik-sonoff-zigbee-30-usb-dongle-plus-e">Карточка</a> · <a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/page/delivery">Условия доставки</a></td>
+</tr>
+<tr>
+<td><strong>SMLIGHT SLZB-06</strong>, CC2652P</td>
+<td>Для точки, удалённой от мини-ПК. Есть Ethernet, USB и Wi‑Fi. У версии с PoE питание по 802.3af или через USB-C. Комплект производителя включает антенну и крепёж, для Ethernet нужен свой патч-корд и питание. При PoE резервировать также коммутатор или инжектор. <a target="_blank" rel="noreferrer" href="https://smlight.tech/product/slzb-06">SMLIGHT, спецификация</a> · <a target="_blank" rel="noreferrer" href="https://smlight.tech/manual/slzb-06/guide/getting-started/">Комплект и питание</a></td>
+<td>Ozon <strong>1775911744</strong>, <strong>7 435 ₽</strong> при оплате другим банком. Проверенная карточка прямо обозначена <strong>POE-free</strong>. Цена относится к версии без PoE. Для варианта 802.3af необходимо отдельное подтверждение артикула, комплекта, цены и доставки. <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/smlight-slzb-06-poe-free-zigbee-3-0-dlya-ethernet-usb-i-wifi-shlyuza-1775911744/">Карточка версии без PoE</a></td>
+</tr>
+</tbody>
+</table>
+<p>Для первого запуска достаточно одного <strong>ZBDongle-P</strong> на USB 2.0 удлинителе 1,5 м. Вынесите антенну от корпуса мини-ПК, USB 3.0 устройств и роутера. Перед переносом Zigbee на другой адаптер сохраните резервную копию и проверьте правила миграции. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">Размещение и миграция ZHA</a> · <a target="_blank" rel="noreferrer" href="https://sonoff.tech/en-us/blogs/news/sonoff-dongle-setup-guide-installation-firmware-troubleshooting">Рекомендации SONOFF</a></p>
+<h2 id="Brain2">Стартовая корзина</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Количество</th>
+<th>Точный товар</th>
+<th style="text-align:right">Цена за единицу</th>
+<th>Что подтверждено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>GMKtec NucBox G3S/N95/8+256GB</strong>, KNS <strong>771905</strong></td>
+<td style="text-align:right"><strong>29 063 ₽</strong></td>
+<td>Московский склад. В Тюмень 1–3 рабочих дня от подтверждения. <a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/kompyuter-gmktec-nucbox-g3s-n95-8plus256gb/">KNS Тюмень</a></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>PowerCom Raptor RPT-600A EURO</strong>, KNS <strong>435549</strong>, 600 ВА / 360 Вт</td>
+<td style="text-align:right"><strong>4 388 ₽</strong></td>
+<td>Московский склад. В Тюмень 1–3 рабочих дня от подтверждения. Встроенная батарея и три розетки с резервом. <a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/ups-powercom-rpt-600a-euro/">KNS Тюмень</a> · <a target="_blank" rel="noreferrer" href="https://www.xcom-shop.ru/powercom_rpt-600a-euro_503238.html">Модель и состав</a></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>SONOFF ZBDongle-P</strong>, Ozon <strong>6425759900</strong></td>
+<td style="text-align:right"><strong>3 487 ₽</strong></td>
+<td>Цена без карты Ozon. ПВЗ, срок и доставка в Тюмень требуют проверки по адресу. <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/zigbee-koordinator-shlyuz-sonoff-zbdongle-p-usb-dongle-plus-6425759900/?at=1g-t1QUe9nxOznwNtuzO0Sqk8vlGtFZm">Ozon</a></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>Hyperline PC-LPM-UTP-RJ45-RJ45-C5e-2M-LSZH-GY</strong>, «Арсенал+» <strong>КА-00038825</strong></td>
+<td style="text-align:right"><strong>351 ₽</strong></td>
+<td>Патч-корд Cat 5e, 2 м. Карточка отдельно показывает <strong>14 шт. в Тюмени</strong>. Сверить длину от роутера до сервера. <a target="_blank" rel="noreferrer" href="https://oryol.arsplus.ru/catalog/mednye_patch_kordy/patch_kord_mednyy_utp_kat_5e_2_m_hyperline_pc_lpm_utp_rj45_rj45_c5e_2m_lszh_gy_4_pary_rj_45_lszh_ser_1/">Остаток в Тюмени и цена</a></td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><strong>Telecom TUS6990-1.5M</strong>, USB 2.0 A(m)–A(f), 1,5 м, «ВсеИнструменты.ру» <strong>1258274</strong></td>
+<td style="text-align:right"><strong>135 ₽</strong></td>
+<td>Публичная цена. Остаток и доставка в Тюмени по открытому представлению не подтверждены. <a target="_blank" rel="noreferrer" href="https://www.vseinstrumenti.ru/product/udlinitelnyj-kabel-telecom-usb2-0-am-af-1-5-m-chernyj-tus6990-1-5m-1258274/">Карточка</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>29 063 + 4 388 + 3 487 + 351 + 135 = 37 424 ₽.</strong> Количество — по одной единице каждой позиции. Расчёт предполагает существующий роутер со свободным LAN-портом и имеющиеся флешку, экран и клавиатуру. При отдельном оптическом терминале (ONT) используется его существующий Ethernet-кабель и третья розетка ИБП. Если для локальной сети нужен отдельный коммутатор, его питание и дополнительную розетку потребуется учесть при проверке места. Стоимость доставки определяется по каждой площадке. Заказ не оформлялся. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/how-home-assistant-runs/">Подключение HA к роутеру</a> · <a target="_blank" rel="noreferrer" href="https://www.knstyumen.ru/product/ups-powercom-rpt-600a-euro/">Три розетки ИБП</a></p>
+<h2 id="Brain3">Монтаж и проверка после доставки</h2>
+<ol>
+<li><strong>Питание и сеть.</strong> ИБП питает мини-ПК и роутер, при наличии отдельного ONT — также ONT. Координатор питается от USB мини-ПК. Подключите мини-ПК патч-кордом к LAN роутера. Для PowerCom <strong>отключите Green Mode по руководству конкретной ревизии</strong>. В руководстве указано, что при нагрузке менее 30 Вт этот режим может выключать резерв уже примерно через четыре минуты. Время работы связки измерьте после зарядки с фактической нагрузкой. Мощность 360 Вт сама по себе времени работы не задаёт. <a target="_blank" rel="noreferrer" href="https://drv.dns-shop.ru/Manuals/I/ibp-powercom-raptor-rpt-600a-euro_instrukcia.pdf#page=6">PowerCom, руководство, § 3.1–3.4</a> · <a target="_blank" rel="noreferrer" href="https://drv.dns-shop.ru/Manuals/I/ibp-powercom-raptor-rpt-600a-euro_instrukcia.pdf#page=9">Отключение на малой нагрузке</a></li>
+<li><strong>Запуск HAOS.</strong> Если понадобится вернуться к штатной Windows, заранее сохраните образ SSD. В UEFI включите загрузку UEFI и отключите Secure Boot. Запишите официальный образ HAOS для generic x86-64 на нужный внутренний накопитель через установщик, предварительно сверив диск по ёмкости. На G3S включите Auto Power On, если пункт доступен в конкретной прошивке. Первый запуск выполните с интернетом и откройте <code>http://homeassistant.local:8123</code> или адрес из списка DHCP роутера. Закрепите адрес в настройках DHCP роутера. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/installation/mini-pc/">Официальная установка</a> · <a target="_blank" rel="noreferrer" href="https://www.notice-facile.com/en/manual/2996641/gmktec%2Bnucbox-g3s">GMKtec G3S, инструкция к BIOS</a></li>
+<li><strong>Радио и резервная копия.</strong> Подключите координатор через удлинитель, добавьте ZHA и убедитесь, что после штатной перезагрузки HA обнаруживает то же радио. Настройте автоматические копии, выгрузите первую за пределы мини-ПК и сохраните ключ восстановления отдельно. При наличии запасного оборудования проверьте восстановление в отдельной среде. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/common-tasks/general/backups/">Резервные копии и восстановление</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/more-info/backup-emergency-kit/">Ключ восстановления</a></li>
+<li><strong>Четыре пробы.</strong> Штатно перезапустите HAOS и проверьте интерфейс и ZHA. Затем отключите только WAN, сохранив LAN, и проверьте интерфейс по локальному адресу и выполнение тестовой локальной автоматизации. Отдельно испытайте переключение ИБП на батарею по руководству и засеките время доступности HA, роутера и ONT. До ввода в работу проверьте возврат после полного снятия и восстановления питания с тестового стенда, включая автозапуск мини-ПК, сеть и координатор. Запишите время восстановления и требуемое ручное действие, если какой-либо узел не поднялся. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/faq/works-without-internet/">Работа HA без интернета</a> · <a target="_blank" rel="noreferrer" href="https://drv.dns-shop.ru/Manuals/I/ibp-powercom-raptor-rpt-600a-euro_instrukcia.pdf#page=6">Инструкция ИБП</a></li>
+</ol>
+<p>Для Sortit используйте HA для приёма и отображения событий. Сохраните автономное местное оповещение при отключении HA и домашней сети. Удалённое уведомление проверяйте отдельно на телефоне вне Wi‑Fi. Питание ONT от ИБП сохраняет питание устройства в квартире, а доступность линии провайдера проверяется отдельно. Local Push требует соединения приложения с HA. <a href="../Safety/Smart.md">Досье Sortit, раздел «Как устроить систему»</a> · <a target="_blank" rel="noreferrer" href="https://72.mchs.gov.ru/deyatelnost/press-centr/novosti/3608753">МЧС по Тюменской области об автономном оповещении</a> · <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notification-local/">Документация Local Push</a></p>
+<h2 id="Brain4">Что известно о помехах и отзывах</h2>
+<ul>
+<li><strong>Техническое исследование.</strong> В лабораторном отчёте Intel измерено влияние отдельных устройств и кабелей USB 3.0 на приём в диапазоне 2,4 ГГц. Отсюда практический смысл вынести антенну из зоны помех. Отчёт не измерял квартиры Sortit, дальность в Тюмени или вероятность потери тревоги. <a target="_blank" rel="noreferrer" href="https://www.usb.org/sites/default/files/327216.pdf">Отчёт Intel, PDF</a></li>
+<li><strong>Пользовательский опыт.</strong> На Home Assistant Community один участник описал ошибки сопряжения Sonoff, исчезнувшие после USB-удлинителя. Другой описал непредсказуемую доступность части светильников после перехода на ZBT-2 с Zigbee2MQTT. В обсуждении Pi 5 и Green пользователь назвал удобство готовой платформы причиной выбрать Green и привёл старый опыт проблем с BLE на своём мини-ПК. Эти сообщения дают сценарии проверки, частоту отказов платформ из них определить нельзя. <a target="_blank" rel="noreferrer" href="https://community.home-assistant.io/t/sonoff-zigbee-sensors-failing-to-pair-with-sonoff-usb-dongle/517874">Sonoff и удлинитель</a> · <a target="_blank" rel="noreferrer" href="https://community.home-assistant.io/t/the-best-gets-better-home-assistant-connect-zbt-2/953028/177">Переход на ZBT-2</a> · <a target="_blank" rel="noreferrer" href="https://community.home-assistant.io/t/raspberry-pi-5-vs-ha-green/855826?page=2">Pi 5, Green и мини-ПК</a></li>
+</ul>
+<p><strong>Границы проверки магазинов.</strong> У KNS открылись городские карточки с условиями поставки из Москвы. У «Арсенал+» публичная карточка явно показала остаток патч-корда в Тюмени, хотя URL относится к другой витрине сети. Товарные представления Ozon и Wildberries с ценами удалось прочитать через веб-поиск. Прямые запросы к Ozon для Green дали цикл HTTP 307, для ZBT-2 — HTTP 403 с Antibot Challenge. Wildberries вернул HTTP 498, точная причина неизвестна. Яндекс Маркет после задания региона показал CAPTCHA в ответе HTTP 200. Локальное наличие на этих площадках нельзя вывести из публичной цены. Для подтверждения перед оплатой выберите конкретный ПВЗ Тюмени в обычной сессии и проверьте продавца, комплектацию, дату выдачи, доставку и возможную пошлину. <a target="_blank" rel="noreferrer" href="https://www.ozon.ru/product/home-assistant-green-hab-dlya-umnogo-doma-mi-home-homekit-zigbee-3786403305/">Green на Ozon</a> · <a target="_blank" rel="noreferrer" href="https://www.wildberries.ru/catalog/1658091055/detail.aspx">Green на Wildberries</a> · <a target="_blank" rel="noreferrer" href="https://market.yandex.ru/card/baizhou-weiye-home-assistant-connect-zbt-2/5107141613?lr=55">ZBT-2 на Яндекс Маркете, Тюмень</a></p>
+</article><article id="Sensors"><b class="tag">03 &nbsp; / &nbsp; ДАТЧИКИ</b><h1>Датчики для квартиры · Sortit и Home Assistant</h1><div class="jump"><a href="#Sensors0">Комплект и бюджет</a><a href="#Sensors1">Дым и огнетушитель</a><a href="#Sensors2">Точки воды, микроклимат и дверь</a><a href="#Sensors3">ZHA и Zigbee2MQTT по точным моделям</a><a href="#Sensors4">Что известно об отказах</a><a href="#Sensors5">Приёмка пилота и расширения</a><a href="#Sensors6">Что удалось проверить</a></div>
+<p>Проверка моделей и цен — <strong>28.12.2026</strong>. Для первого этапа беру <strong>три автономных извещателя РУБЕЖ ИП 212-142</strong> и <strong>один SONOFF SNZB-05P</strong> под кухонную мойку. Датчики микроклимата и входной двери можно подключить одновременно. После проверки кухонной точки добавляем ещё два датчика воды и, если связь в санузлах требует этого, постоянно запитанный Zigbee-маршрутизатор. Извещатели дыма устанавливаются сразу и работают независимо от испытаний Home Assistant.</p>
+<h2 id="Sensors0">Комплект и бюджет</h2>
+<p>Цены за единицу в российских магазинах. У «У Михалыча» карточка для Тюмени показывала 569 ₽ и 16 шт. На sonoff.ru раздел складов показывал наличие, а цены ниже взяты из карточек. Остатки конкретного магазина, доставку в Тюмень и цену при оформлении заказа следует сверить. В суммы входят перечисленные товары. Доставка, монтаж, ИБП, сервер Home Assistant и возможная система перекрытия воды рассчитываются отдельно.</p>
+<table>
+<thead>
+<tr>
+<th>Этап и назначение</th>
+<th>Точная модель</th>
+<th style="text-align:right">Кол-во × цена</th>
+<th style="text-align:right">Сумма</th>
+<th>Карточка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пилот · дым</td>
+<td>РУБЕЖ <strong>ИП 212-142</strong>, Rbz-054543, товар 261769</td>
+<td style="text-align:right">3 × 569 ₽</td>
+<td style="text-align:right">1 707 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://gvozditut.ru/products/izveshchatel-pozharnyj-dymovoj-ip-212-142-optiko-elektronnyj-avtonomnyj-30mka-7-2-9v-85db-1sht-krona-rbz-054543-rubezh/">«У Михалыча», Тюмень</a></td>
+</tr>
+<tr>
+<td>Пилот · кухня</td>
+<td>SONOFF <strong>SNZB-05P</strong>, базовая версия</td>
+<td style="text-align:right">1 × 833 ₽</td>
+<td style="text-align:right">833 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-protechki-sonoff-snzb-05p-zigbee-kabel-wldc200-2">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Пилот · температура и влажность</td>
+<td>SONOFF <strong>SNZB-02P</strong></td>
+<td style="text-align:right">1 × 979 ₽</td>
+<td style="text-align:right">979 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-temperatury-i-vlazhnosti-sonoff-snzb-02p-zigbee">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Пилот · входная дверь</td>
+<td>SONOFF <strong>SNZB-04P</strong></td>
+<td style="text-align:right">1 × 979 ₽</td>
+<td style="text-align:right">979 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-otkrytiya-dveriokna-sonoff-snzb-04p-zigbee">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Пилот · координатор</td>
+<td>SONOFF <strong>ZBDongle-E</strong>, EFR32MG21, прошивка координатора</td>
+<td style="text-align:right">1 × 2 155 ₽</td>
+<td style="text-align:right">2 155 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/stik-sonoff-zigbee-30-usb-dongle-plus-e">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Пилот · вынос координатора</td>
+<td><strong>Vention CBCBG</strong>, USB 2.0 A–A, штекер–гнездо, 1,5 м</td>
+<td style="text-align:right">1 × 460 ₽</td>
+<td style="text-align:right">460 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://bootcomp.ru/kabelnaya-produktsiya-i-instrumenty-cid10/kabeli-cid127/usb-kabeli-cid536/udlinitel-usb-2-0-am-usb-2-0-af-vention-cbcbg-1-5-metra-51645.html">BootComp</a></td>
+</tr>
+<tr>
+<td><strong>Пилот, всего</strong></td>
+<td></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"><strong>7 113 ₽</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Расширение · ванная и туалет</td>
+<td>SONOFF <strong>SNZB-05P</strong>, базовая версия</td>
+<td style="text-align:right">2 × 833 ₽</td>
+<td style="text-align:right">1 666 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/datchik-protechki-sonoff-snzb-05p-zigbee-kabel-wldc200-2">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Расширение · маршрутизатор при необходимости</td>
+<td>Второй SONOFF <strong>ZBDongle-E</strong>, прошивка Zigbee Router</td>
+<td style="text-align:right">1 × 2 155 ₽</td>
+<td style="text-align:right">2 155 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.sonoff.ru/product/stik-sonoff-zigbee-30-usb-dongle-plus-e">sonoff.ru</a></td>
+</tr>
+<tr>
+<td>Расширение · питание маршрутизатора</td>
+<td>USB 5 В / 1 А <strong>5VPOW-A</strong>, можно взять исправный имеющийся блок</td>
+<td style="text-align:right">1 × 410 ₽</td>
+<td style="text-align:right">410 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.mirtelcom.ru/electrical-product/power-adapter/setevoe-zaryadnoe-ustrojstvo-usb-220v-szu-5v-1a-1-detail">«Мир Телеком», Тюмень</a></td>
+</tr>
+<tr>
+<td><strong>Расширение с маршрутизатором и питанием</strong></td>
+<td></td>
+<td style="text-align:right"></td>
+<td style="text-align:right"><strong>4 231 ₽</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Пилот и расширение</strong></td>
+<td>3 точки воды, 3 извещателя дыма, микроклимат, дверь, координатор, маршрутизатор</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"><strong>11 344 ₽</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>По желанию · огнетушитель</td>
+<td>Ярпожинвест <strong>ОП-2(з) АВСЕ</strong>, 2 кг, ручной закачной, исполнение с алюминиевым ЗПУ в карточке</td>
+<td style="text-align:right">1 × 636 ₽</td>
+<td style="text-align:right">636 ₽</td>
+<td><a target="_blank" rel="noreferrer" href="https://www.ofsi.ru/product/ognetushitel_poroshkovyy_op_2_z_abce.html">ОФСИ</a>, минимум заказа 1 000 ₽</td>
+</tr>
+</tbody>
+</table>
+<p>Расширение при устойчивой прямой связи обойдётся в <strong>1 666 ₽</strong>, а весь набор — в <strong>8 779 ₽</strong>. Если маршрутизатор нужен и дома уже есть подходящий USB-блок, весь набор — <strong>10 934 ₽</strong>. С огнетушителем и покупным питанием для маршрутизатора стоимость самих товаров составит <strong>11 980 ₽</strong>. Для огнетушителя отдельно действует минимум магазина. Если координатор уже установлен, проверьте его поддержку и прошивку. Покупка второго координатора для этого набора не требуется.</p>
+<p>При получении сверить артикулы на коробках и комплектность. Все пять Zigbee-датчиков SONOFF в полном наборе используют <strong>CR2477, 3 В</strong>. У извещателей — элементы питания типа <strong>«Крона», 9 В</strong>. Сверить наличие элементов в конкретной поставке. Бюджет исходит из комплектных батарей. <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-05p-usermanual/">SNZB-05P</a> · <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-02p-usermanual/">SNZB-02P</a> · <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-04p-usermanual/">SNZB-04P</a> · <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/download/file/0989ddab-979c-11f0-95f2-d4f5ef944508/">ИП 212-142, руководство</a></p>
+<p>При необходимости запасная Camelion <strong>CR2477</strong> стоит <strong>170 ₽</strong> за штуку. Если все пять Zigbee-датчиков придут без батарей, эта позиция добавит <strong>850 ₽</strong> к полной смете. <a target="_blank" rel="noreferrer" href="https://wwwmir-electroniki.ru/product/batareyka-camelion-cr2477">«Мир Электроники»</a></p>
+<h2 id="Sensors1">Дым и огнетушитель</h2>
+<ul>
+<li><strong>Основное оповещение — три автономных оптико-электронных ИП 212-142 с собственным звуком.</strong> Места из <a href="../Safety/Placement.md">плана квартиры</a> — Голубая комната, Розовая комната и прихожая между ними. На месте выбрать точки потолка по руководству, вдали от пара, плиты, отопительных приборов и сильного потока воздуха. Согласовать расположение с фактической вентиляцией и учесть проектную систему дома. Извещатели остаются самостоятельными и сохраняют способность оповещать при отключении HA, Zigbee и домашнего питания, пока исправны и питаются от батарей. <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/download/file/0989ddab-979c-11f0-95f2-d4f5ef944508/">Руководство РУБЕЖ, разд. 1, 2 и 4</a> · <a target="_blank" rel="noreferrer" href="https://69.mchs.gov.ru/deyatelnost/press-centr/novosti/5784290">ГУ МЧС по Тверской области</a></li>
+<li><strong>Документы.</strong> На сайте РУБЕЖ опубликован скан сертификата <strong>ЕАЭС RU С-RU.ЧС13.В.00747/23</strong> по ТР ЕАЭС 043/2017. Указанный в нём срок — <strong>06.04.2023–05.04.2028</strong> включительно. ИП 212-142 прямо назван в решении органа «ПОЖТЕСТ» к этому сертификату, стр. 2. Перед оплатой сверить маркировку модели и изготовителя на поставляемом приборе и актуальный статус номера в реестре. Статус записи в реестре на дату отчёта отдельно не подтверждён. <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/download/file/794d5cee-d50e-11ed-adb0-48df3776c5b8/">Скан сертификата</a> · <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/download/file/4de752f0-fd6d-11ef-adb8-48df3776c5b8/#page=2">Решение органа сертификации, стр. 2</a> · <a target="_blank" rel="noreferrer" href="https://pub.fsa.gov.ru/rss/certificate/view/3230317/baseInfo">Карточка Росаккредитации</a></li>
+<li><strong>Приёмка каждого извещателя.</strong> Проверить дату выпуска, целостность, комплектность и батарею. Провести функциональный тест предусмотренным в п. 4.7 тестовым источником дыма, например подходящим тестовым аэрозолем по его инструкции. Открытый огонь для проверки не нужен. Проверить слышимость каждой сирены из обычных мест сна при закрытых дверях и записать результаты. По п. 5.2 повторять тест после замены батареи и не реже раза в три месяца. Реагировать на прерывистый сигнал разряда. Дымовые извещатели этой модели в смете дают местный звук. Удалённый сигнал о дыме здесь не реализован. <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/download/file/0989ddab-979c-11f0-95f2-d4f5ef944508/">Руководство РУБЕЖ, §§ 2.6, 4.4–4.7 и 5</a></li>
+<li><strong>Огнетушитель — опция.</strong> Доступное место у выхода по плану, с проверкой прохода и хода дверей. Сверить паспорт экземпляра, дату, пломбу и показание манометра. Применение допустимо при небольшом начальном очаге, когда сохраняется безопасный выход. При угрозе людям выйти безопасным путём и вызвать <strong>101 или 112</strong> из безопасного места. <a target="_blank" rel="noreferrer" href="https://72.mchs.gov.ru/deyatelnost/press-centr/novosti/3597153">ГУ МЧС по Тюменской области</a> · <a target="_blank" rel="noreferrer" href="https://mchs.gov.ru/deyatelnost/bezopasnost-grazhdan/pozhar-v-kvartire_4">Памятка МЧС России</a></li>
+<li><strong>Что показало исследование.</strong> В опытах NIST на время обнаружения кухонных пожаров и ложные тревоги от готовки влияли тип извещателя и расстояние до плиты. В этой квартире расстояния и слышимость нужно проверить на месте. Исследование не испытывало ИП 212-142 и ничего не говорит о его частоте отказов. <a target="_blank" rel="noreferrer" href="https://www.nist.gov/publications/smoke-alarm-performance-kitchen-fires-and-nuisance-alarm-scenarios">NIST TN 1784</a></li>
+</ul>
+<h2 id="Sensors2">Точки воды, микроклимат и дверь</h2>
+<table>
+<thead>
+<tr>
+<th>Точка</th>
+<th>Что проверить перед размещением</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Кухня, пилот</strong></td>
+<td>Под мойкой, на первой поверхности, куда стечёт вода от сифона или подводок. Если дно тумбы и пол под цоколем образуют отдельные пути, выбрать наиболее вероятный для первой точки. Второй путь проверяется отдельно.</td>
+</tr>
+<tr>
+<td><strong>Ванная, расширение</strong></td>
+<td>Со стороны слива ванны, там, куда фактически подходит вода. Экран или порог могут удержать её. Если понадобится протяжённая зона или заведомо неудачно размещать корпус, рассмотреть кабель <strong>WLDC200</strong> к SNZB-05P и проверить намокание на каждом участке.</td>
+</tr>
+<tr>
+<td><strong>Туалет, расширение</strong></td>
+<td>На полу у подводки бачка, вне обычных брызг уборки. Отдельно осмотреть путь воды из шкафа со стояками и под запорной арматурой.</td>
+</tr>
+<tr>
+<td><strong>Микроклимат</strong></td>
+<td>SNZB-02P в одной жилой комнате, вдали от батареи, прямого солнца и приточного потока. Сравнить показания с имеющимся термогигрометром после стабилизации.</td>
+</tr>
+<tr>
+<td><strong>Входная дверь</strong></td>
+<td>SNZB-04P и магнит временно закрепить и проверить закрытие, полное открытие и несколько повторов с конечной позиции. Проверять при закрытой металлической двери и с обычными зазорами.</td>
+</tr>
+</tbody>
+</table>
+<p>Источники размещения и монтажа — <a href="../Safety/Placement.md">план и исходное досье</a>, <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-05p-usermanual/">инструкция SNZB-05P</a>, <a target="_blank" rel="noreferrer" href="https://sonoff.tech/products/sonoff-water-leak-detection-cable">кабель WLDC200</a>, <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-02p-usermanual/">инструкция SNZB-02P</a> и <a target="_blank" rel="noreferrer" href="https://support.sonoff.tech/snzb-04p-usermanual/">инструкция SNZB-04P</a>. SNZB-05P подаёт событие в HA по Zigbee. В смете для воды нет местной сирены и кранов. Если нужен самостоятельный контур перекрытия, проектировать его по фактическим вводам с сантехником и принимать отдельно по <a href="../Safety/Smart.md">досье о перекрытии воды</a>.</p>
+<h2 id="Sensors3">ZHA и Zigbee2MQTT по точным моделям</h2>
+<p>Для пилота выбираю <strong>ZHA</strong> с одним USB-координатором. Он входит в HA и уменьшает число компонентов. При необходимости подробных MQTT-событий и наблюдения за сетью <strong>Zigbee2MQTT</strong> тоже подходит к этому набору. Ему нужны отдельный процесс Zigbee2MQTT, MQTT-брокер, MQTT-интеграция HA и настройка обнаружения. Только один процесс должен владеть USB-координатором. При смене стека заложить повторное сопряжение и приёмку. Фирменный шлюз и аккаунт eWeLink для прямого подключения не требуются. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/guide/usage/integrations/home_assistant.html">Zigbee2MQTT и Home Assistant</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/mqtt/">Интеграция MQTT в HA</a></p>
+<table>
+<thead>
+<tr>
+<th>Модель</th>
+<th>ZHA</th>
+<th>Zigbee2MQTT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SNZB-05P</strong></td>
+<td>Производитель заявляет поддержку. На закупленном экземпляре проверять сущность протечки и низкий заряд, где доступен.</td>
+<td>В карточке устройства <strong>water_leak</strong>, <strong>battery_low</strong>, <strong>battery</strong>. <a target="_blank" rel="noreferrer" href="https://sonoff.tech/en-uk/products/sonoff-zigbee-water-leak-sensor-snzb-05p">SONOFF</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SNZB-05P.html">Zigbee2MQTT</a></td>
+</tr>
+<tr>
+<td><strong>SNZB-02P</strong></td>
+<td>Производитель показывает температуру, влажность и батарею в HA. Для точного Zigbee ID есть обработчик в проекте ZHA.</td>
+<td>Температура, влажность, батарея и параметры калибровки. <a target="_blank" rel="noreferrer" href="https://sonoff.tech/blogs/news/home-assistant-temperature-humidity-sensor-setup-and-automation-guide">SONOFF</a> · <a target="_blank" rel="noreferrer" href="https://github.com/zigpy/zha-device-handlers/pull/4263">Обработчик ZHA</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SNZB-02P.html">Zigbee2MQTT</a></td>
+</tr>
+<tr>
+<td><strong>SNZB-04P</strong></td>
+<td>Производитель заявляет поддержку. Открыто и закрыто проверять по отдельности. Доступность и саботаж проверять в установленной версии.</td>
+<td><strong>contact</strong>, <strong>battery_low</strong>, <strong>tamper</strong>, <strong>battery</strong>, <strong>voltage</strong>. <a target="_blank" rel="noreferrer" href="https://sonoff.tech/blogs/news/best-zigbee-door-window-sensors-for-home-assistant-setup-and-automation-guide">SONOFF</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SNZB-04P.html">Zigbee2MQTT</a></td>
+</tr>
+<tr>
+<td><strong>ZBDongle-E</strong>, координатор</td>
+<td>Silicon Labs EmberZNet / EZSP, прошивка координатора.</td>
+<td>Тип <strong>ember</strong> и совместимая версия прошивки из текущей документации. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/guide/adapters/emberznet.html">Поддерживаемые EmberZNet-адаптеры</a></td>
+</tr>
+<tr>
+<td><strong>ZBDongle-E</strong>, маршрутизатор</td>
+<td>Второй экземпляр после прошивки Zigbee Router включается в ту же сеть как запитанный узел. Принимать по прохождению событий через него и восстановлению связи.</td>
+<td>Для этой модели опубликована отдельная инструкция маршрутизатора. После прошивки питать от 5 В и добавлять в существующую сеть. <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/ZBDongle-E.html">Zigbee2MQTT</a> · <a target="_blank" rel="noreferrer" href="https://github.com/itead/Sonoff_Zigbee_Dongle_Firmware">Прошивки SONOFF</a></td>
+</tr>
+<tr>
+<td><strong>ИП 212-142</strong></td>
+<td>Автономный, без Zigbee.</td>
+<td>Автономный, без Zigbee. <a target="_blank" rel="noreferrer" href="https://products.rubezh.ru/products/ip_212_142-1756/">РУБЕЖ</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Альтернатива маршрутизатору</strong> — Zigbee-розетка <strong>Aqara SP-EUC01</strong>, 3 990 ₽ в Aqara. Для ZHA есть сведения о сопряжении точной модели, а в документации Zigbee2MQTT указан известный случай самопроизвольного переключения реле при маршрутизации команд некоторых кнопок на прошивке v42. Если использовать розетку как ретранслятор, оставить выход свободным. Обратно заменять специальный маршрутизатор на <strong>SONOFF S26R2ZB</strong> без пробы связи тоже смысла нет. Zigbee2MQTT предупреждает о проблемах маршрутизации у части его версий. <a target="_blank" rel="noreferrer" href="https://aqara.ru/product/aqara-smart-plug/">Цена Aqara</a> · <a target="_blank" rel="noreferrer" href="https://github.com/home-assistant/core/issues/65292">SP-EUC01 в ZHA</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SP-EUC01.html">SP-EUC01 в Zigbee2MQTT</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/advanced/zigbee/02_improve_network_range_and_stability.html">Рекомендации Zigbee2MQTT по сети</a></p>
+<h2 id="Sensors4">Что известно об отказах</h2>
+<p>Ниже сообщения пользователей и журналы сопровождающих проектов. Они помогают выбрать проверки. Данных о доле отказов по партиям и об ожидаемой надёжности именно в этой квартире нет.</p>
+<table>
+<thead>
+<tr>
+<th>Источник и наблюдение</th>
+<th>Проверка для квартиры</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SNZB-05P, Zigbee2MQTT, 2024.</strong> Автор #23497 видел мигание датчика при имитации намокания, пока значение на стороне системы зависало. В обсуждении были и рабочие экземпляры, и случай восстановления после замены прошивки координатора UZG01. В #23425 тот же журнал с тем же IEEE виден в обсуждении, поэтому его нельзя считать независимым повторением. <a target="_blank" rel="noreferrer" href="https://github.com/Koenkk/zigbee2mqtt/issues/23497">Журнал #23497</a> · <a target="_blank" rel="noreferrer" href="https://github.com/Koenkk/zigbee2mqtt/discussions/23425">Обсуждение #23425</a></td>
+<td>Проверять мокро → сухо после суток покоя и после перезапуска. Смотреть отдельно состояние в HA и доставку на телефон. Хранить версии стека, прошивки координатора и датчика.</td>
+</tr>
+<tr>
+<td><strong>SNZB-04P, ZHA.</strong> Пользователи описали уход в недоступность. Сопровождающий ZHA объяснил, что в паузе спящее устройство трудно отличить от устройства с вынутой батареей. Нарушение периодических отчётов возможно при неполной настройке во время сопряжения. <a target="_blank" rel="noreferrer" href="https://github.com/zigpy/zha-device-handlers/issues/4222">Журнал ZHA #4222</a></td>
+<td>Проверить состояние после покоя, время последнего сообщения и отдельное оповещение о пропаже устройства. Зафиксировать реальную периодичность сообщений.</td>
+</tr>
+<tr>
+<td><strong>Aqara Water Leak Sensor T1 WL-S02D / SJCGQ12LM.</strong> В отчёте #32797 устройство отображалось как успешно опрошенное, но Z2M не получил тревогу. Автор связал это с незавершённой регистрацией IAS. Ветка закрыта как <em>not planned</em>. В ZHA также есть отдельная ветка с сообщениями о неизвестном заряде и статусе. Это причина не закупать три альтернативных экземпляра до проверки одного. <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SJCGQ12LM.html">Карточка модели</a> · <a target="_blank" rel="noreferrer" href="https://github.com/Koenkk/zigbee2mqtt/issues/32797">Журнал Z2M #32797</a> · <a target="_blank" rel="noreferrer" href="https://github.com/zigpy/zha-device-handlers/issues/2582">Журнал ZHA #2582</a></td>
+<td>При замене на Aqara проверять мокрый контакт до уведомления на конкретной ревизии, после сброса и повторного сопряжения.</td>
+</tr>
+<tr>
+<td><strong>SP-EUC01.</strong> Участник Home Assistant Community сообщил о переключениях реле от кнопки Sonoff после OTA, когда трафик проходил через розетку. Zigbee2MQTT отдельно задокументировал сходное поведение. <a target="_blank" rel="noreferrer" href="https://community.home-assistant.io/t/aqara-plug-sp-euc01-lumi-plug-maeu01-toggles-without-reason/451671">Сообщение владельца</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/devices/SP-EUC01.html">Карточка Zigbee2MQTT</a></td>
+<td>Маршрутизатор держать постоянно запитанным. Если используется розетка, обходиться без подключённой нагрузки.</td>
+</tr>
+<tr>
+<td><strong>Конструкция квартиры.</strong> На FORUMHOUSE пользователь описал задержку воды экраном ванны. Это отдельный сценарий, который сеть и дальность связи не решают. <a target="_blank" rel="noreferrer" href="https://www.forumhouse.ru/posts/15210922/">Сообщение FORUMHOUSE</a></td>
+<td>Сначала проследить физический путь воды, затем отдельно намочить контакты датчика.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="Sensors5">Приёмка пилота и расширения</h2>
+<ol>
+<li><strong>Разместить координатор.</strong> Подключить через USB-удлинитель вдали от USB 3.0, металла и точки Wi‑Fi. Выбрать доступное сухое место. Проверять датчики при закрытых дверях и в обычном режиме работы техники. Если используете маршрутизатор, включить его первым, затем добавить датчики на конечных местах. В Z2M можно разрешить присоединение через выбранный узел. Проверить фактическую передачу через него. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/#best-practice-tips-to-avoid-pairingconnection-difficulties">ZHA, устойчивость сети</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/getting_started/pairing_devices.html">Zigbee2MQTT, выбор узла</a></li>
+<li><strong>Проверить сигнал из самой точки.</strong> В кухне, затем в ванной и туалете по очереди безопасно намочить только контакты чистой водой на поддоне. Убедиться, что HA показывает верную комнату, тревога приходит на телефон с заблокированным экраном, после осушения появляется состояние «сухо». Проверить приложение HA на домашнем Wi‑Fi и отдельно на мобильном интернете. Ручное нажатие на датчик и появление в списке устройств проверяют другие части цепочки. Повторить по три цикла сразу, после суток покоя и после перезапуска HA. Для перехода к расширению предлагаю 7 дней наблюдения с нулём пропущенных тестовых событий и временем доставки до 30 секунд при штатном интернете. Это домашний критерий приёмки, без экстраполяции на реальные аварии.</li>
+<li><strong>Проверить отказы.</strong> На безопасном сухом стенде проверить отключение одного маршрутизатора, если он есть, пропажу внешнего интернета при работающей локальной сети, перезапуск HA и временное извлечение батареи у одной точки. Записать, какие каналы уведомления остаются, время появления признака недоступности и требуется ли ручное восстановление. После восстановления повторить мокрый тест каждого места. При отключении HA автоматизация HA недоступна. Настроить отдельные уведомления «протечка», «нет данных» и «разряд», где соответствующее значение выдаётся устройством. Порог недоступности подобрать по наблюдаемой периодичности. В Z2M при включённом контроле доступности значение по умолчанию для пассивных устройств — 25 часов. Этот интервал относится к обнаружению молчания. При работающих HA и локальной сети можно отдельно проверить Local Push в приложении Companion. Оповещение вне дома проверяется по фактическому каналу доставки. <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notification-local/">Local Push</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/guide/configuration/device-availability.html">Доступность Z2M</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/">ZHA, состояние сети</a></li>
+<li><strong>Записать обслуживание.</strong> Для каждой точки хранить модель, место, тип батареи, дату установки, последнюю успешную проверку и историю пропусков. Для частного плана начать с ежемесячного теста воды и повторять после замены батареи, перестановки, работ под мойкой и обновлений. Перед обновлением сохранить резервную копию сети Zigbee. После обновления повторить проверку, включая первую тревогу после покоя. Для дыма соблюдать руководство конкретной модели. При перекрытии воды в будущем принимать этот контур отдельно. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/zha/#zigbee-network-backup">ZHA, резервные копии</a> · <a target="_blank" rel="noreferrer" href="https://www.zigbee2mqtt.io/information/supported_adapters.html">Zigbee2MQTT, поддержка копий координатора</a> · <a href="../Safety/Water.md">Вода и отопление</a></li>
+</ol>
+<h2 id="Sensors6">Что удалось проверить</h2>
+<ul>
+<li>Две страницы МЧС, включая федеральную памятку о пожаре и разъяснение ГУ МЧС по Тверской области, не открылись в веб-инструменте. Прямой HTTPS-запрос по тем же URL вернул <strong>200</strong> и содержимое статей с нужным текстом. Так же прочитана памятка ГУ МЧС по Тюменской области. Причина сбоя веб-инструмента неизвестна.</li>
+<li>На странице «У Михалыча» видимая цена и данные карточки — <strong>569 ₽</strong>. В описании для поисковиков осталось 599 ₽. Смета берёт видимую цену за штуку. Цена при оформлении и остаток в конкретном магазине отдельно не подтверждены.</li>
+<li>Веб-инструмент не открыл карточку Росаккредитации № 3230317. Прямой HTTPS-запрос к ней вернул <strong>200</strong> с оболочкой сайта без данных, а запрос к данным — <strong>403</strong>. Причина отказа неизвестна. Статус записи нужно проверить по <a target="_blank" rel="noreferrer" href="https://pub.fsa.gov.ru/rss/certificate/view/3230317/baseInfo">карточке реестра</a> перед покупкой. Для ИП 212-142 проверены скан сертификата и решение органа сертификации, где модель названа прямо. Для огнетушителя смета опирается на карточку товара. При получении нужны паспорт и документы конкретного исполнения.</li>
+<li>Карточка огнетушителя «Кувалда.ру» не открылась в веб-инструменте. Прямые HTTPS-запросы дали <strong>403</strong> или страницу без содержимого товара. В смете использована доступная карточка ОФСИ. Наличие в Тюмени по ней не подтверждено. На этой проверке приборы не закупались и не испытывались.</li>
+</ul>
+</article><article id="WaterHA"><b class="tag">04 &nbsp; / &nbsp; ПЕРЕКРЫТИЕ ВОДЫ</b><h1>Sortit · Локальное перекрытие воды и наблюдение в Home Assistant</h1><div class="jump"><a href="#WaterHA0">Какой вариант заложить в смету</a><a href="#WaterHA1">Что входит и что проверить по каждой модели</a><a href="#WaterHA2">Как получить только наблюдение в Home Assistant</a><a href="#WaterHA3">Цены по позициям</a><a href="#WaterHA4">Что поручить монтажнику и как принять</a><a href="#WaterHA5">Опыт пользователей и границы проверки</a></div>
+<p>Проверено <strong>28 декабря 2026 года, МСК</strong>. Смета рассчитана на два предполагаемых квартирных ввода, ХВС и ГВС, с условной резьбой 1/2″. Число вводов, диаметры, трассы, распределение по помещениям и место установки ещё предстоит подтвердить на объекте. Все суммы относятся к оборудованию по открытым карточкам.</p>
+<h2 id="WaterHA0">Какой вариант заложить в смету</h2>
+<ul>
+<li><strong>Первый выбор — Gidrolock Premium Plus G-LOCK 1/2″, арт. 31221061.</strong> За <strong>28 500 ₽</strong> комплект даёт локальное перекрытие двух вводов, три проводных датчика и резервную батарею. Для HA добавить <strong>Wiren Board WB-MCM8 + Waveshare USB to RS485 (C)</strong>. Два дискретных сигнала покажут тревогу и состояние команды на закрытие. Включая отдельное питание модуля наблюдения, ориентир <strong>34 094 ₽</strong>. У производителя WB-MCM8 на момент проверки был нулевой остаток. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Комплект Gidrolock</a> · <a target="_blank" rel="noreferrer" href="https://wirenboard.com/ru/contents/product/WB-MCM8/">WB-MCM8</a> · <a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">USB–RS‑485</a> · <a target="_blank" rel="noreferrer" href="https://www.virage24.ru/product/blok-pitaniia-12v-15w-125a-na-din-reiku-mean-well-244125">Блок питания</a></li>
+<li><strong>Neptun Special Edition с Bugatti Click — вариант, если важна диагностика по приводам и линиям.</strong> Комплект арт. <strong>1419507</strong> с ИБП стоит <strong>61 490 ₽</strong>. С платой RS‑485 и изолированным USB-преобразователем для HA — <strong>69 575 ₽</strong>. Если важна аппаратная невозможность послать команду кранам из HA, можно принять от штатного реле один согласованный сигнал через WB-MCM8. Этот вариант с ИБП стоит <strong>67 084 ₽</strong> при подтверждённом штатном реле нужной ревизии. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Комплект Bugatti Click</a> · <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/ibp-neptun-smart">ИБП</a> · <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-rs485">Плата RS‑485</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта регистров</a> · <a target="_blank" rel="noreferrer" href="https://wirenboard.com/ru/contents/product/WB-MCM8/">WB-MCM8</a> · <a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">USB–RS‑485</a> · <a target="_blank" rel="noreferrer" href="https://www.virage24.ru/product/blok-pitaniia-12v-15w-125a-na-din-reiku-mean-well-244125">Блок питания</a></li>
+</ul>
+<p>Два крана физически отсекают два ввода. Контроллер и его резерв остаются общими для обоих. Для обычной пары ХВС и ГВС разумная начальная настройка — любая подтверждённая напольная протечка закрывает оба подвода. Если на осмотре найдутся две независимые группы стояков, например отдельные ХВС/ГВС кухни и санузла, пересчитать количество кранов и согласовать, какие группы закрывает каждый датчик. Для требования о двух полностью независимых системах отдельно обсудить два контроллера с отдельным резервом и охватом датчиков. Обслуживание общедомовых стояков и первых отключающих устройств согласовать с управляющей организацией. <a target="_blank" rel="noreferrer" href="https://www.consultant.ru/document/cons_doc_LAW_62293/">Правила содержания общего имущества, постановление № 491, п. 5</a> · <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf">Паспорт Gidrolock Premium Plus</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта групп Neptun</a></p>
+<h2 id="WaterHA1">Что входит и что проверить по каждой модели</h2>
+<table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Gidrolock Premium Plus</th>
+<th>Neptun Smart SE / Smart+ SE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Точный комплект</td>
+<td><strong>31221061</strong>. Блок <strong>21710151</strong> с Li-ion, два <strong>Ultimate 12V G-LOCK BS 1/2″</strong>, три <strong>WSP</strong>. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Карточка</a> · <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf">Паспорт блока</a></td>
+<td><strong>1419507</strong>. В карточке проводного комплекта указан <strong>Smart+ SE Tuya</strong>, два <strong>Bugatti SE CLICK 12–18 В 1/2″</strong> и три проводных <strong>SW007 SE 5 м</strong>. Подтвердить маркировку фактического блока, ревизию платы, прошивку и наличие паспорта при поставке. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Карточка</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/8gsugo6aw9440c0g0w8kkwgg44sokk">Паспорт блока SE / SE MAX из карточки</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/dut154msom0ck088gwogg8g4s044k0">Паспорт Bugatti Click</a></td>
+</tr>
+<tr>
+<td>Без интернета, роутера и HA</td>
+<td>Проводной датчик вызывает местную тревогу и закрытие через блок. Паспорт задаёт местный режим, ручное восстановление после устранения причины и автопроворот дважды в месяц. Положение «открыть при аварии» имеет приоритет. Покажите его на сдаче и оставьте блок в штатном режиме защиты. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=11">Паспорт, с. 11–14</a></td>
+<td>Штатные датчики вызывают местные закрытие и звуковую/световую тревогу через блок. Проверить с отключёнными интернетом, роутером и HA. Карточка 1419507 заявляет до 2 с на срабатывание и менее 10 с на полное перекрытие кранов. Уточнить, к какому этапу относятся секунды, и замерить фактический результат на двух вводах. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Карточка и характеристики</a> · <a target="_blank" rel="noreferrer" href="https://files.ruswater.com/iblock/d58/d5839b4581466e99aa4099ce4c799474/Polnaya-instruktsiya-Neptun-Smart_-Smart_-SE.pdf">Полная инструкция Smart / Smart+ SE</a></td>
+</tr>
+<tr>
+<td>При исчезновении 230 В</td>
+<td>Встроенный <strong>11,1 В / 2,6 А·ч</strong>, паспортный ориентир <strong>7–10 суток в дежурном режиме</strong>. Это паспортный показатель ожидания. Установить требуемое время, проверить полный ход обоих кранов на резерве и состояние при возврате питания. При неисправности или критическом падении напряжения АКБ паспорт допускает блокировку подачи питания на приводы. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=3">Паспорт, с. 3, 12–14</a></td>
+<td>Отдельный ИБП <strong>100000404600</strong>, карточка указывает вход 12–18 В и ёмкость 3000 мА·ч. На той же странице продавец называет около 10 ч в одном ответе и более 36 ч в своей офисной пробе в другом. Для сметы запросить допустимую нагрузку и совместимость блока, сетевого адаптера, двух приводов и платы RS‑485. На объекте проверить оба привода на резерве и поведение при возврате сети. Старые ИБП 12 В/2 А и новые комплекты оценивать по паспорту конкретной поставки. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/ibp-neptun-smart">Карточка с ответами продавца</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/7skzhr5zfxss008ggoso0k8g40ok8g">Паспорт ИБП</a></td>
+</tr>
+<tr>
+<td>Датчики и контроль линий</td>
+<td>8 зон и до 6 приводов по паспорту. Комплектные WSP обнаруживают воду. Для контроля обрыва нужны <strong>WSP+ / WSP2+</strong>, по одному такому датчику на зону. Попросить монтажника показать на стенде тревогу «вода» и отдельное поведение при обрыве контролируемой линии. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=3">Паспорт, с. 2–3, 12–13</a> · <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/52a/d1vw9wq0zh9241jes1zs5jx1ypmm9mlh/Pasport_Datchik_WSP_WSP2.pdf">Паспорт WSP / WSP2</a></td>
+<td>Карточка указывает до 8 кранов, до 80 проводных датчиков, контроль обрывов и обратную связь по кранам. Поставщик должен подтвердить типы датчиков, вариант контроля конкретных линий и ограничения при одновременной работе приводов на выбранном резерве. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Карточка комплекта</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта регистров</a></td>
+</tr>
+<tr>
+<td>Что известно о закрытии</td>
+<td>В Ultimate BS предусмотрено внутреннее оптическое определение положения. Доступный наружу сигнал <code>STA/STATE</code> описывает состояние сигнала управления. Штатная схема этого комплекта отдельного выхода для положения каждого крана не показывает. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ea0/ip2ocknc26x77qsxsma6yxo3zvh4im89/PASPORT_Gidrolock-Ultimate-BS.pdf">Паспорт привода, с. 2 и 5</a> · <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=11">Паспорт блока, с. 11</a></td>
+<td>Для подходящей ревизии карта описывает состояние группы после цикла, обрыв и закисание отдельного крана, а также настройку обратной связи. Попросить показать её калибровку и диагностику на двух приводах. Фактическое прекращение потока проверяется отдельно на обоих вводах. <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта регистров, с. 1–2 и 5–7</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/dut154msom0ck088gwogg8g4s044k0">Паспорт Bugatti Click</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="WaterHA2">Как получить только наблюдение в Home Assistant</h2>
+<h3>Gidrolock · WB-MCM8 и USB–RS‑485</h3>
+<p>Состав пути: <strong>Gidrolock Premium Plus → два дискретных входа WB-MCM8 → изолированный Waveshare USB to RS485 (C) → существующий сервер HA</strong>. У WB-MCM8 восемь входов, групповая гальваническая изоляция, стандартный Modbus RTU и питание <strong>9–28 В DC</strong>. Документация описывает поддержку «открытого коллектора», около <strong>12 В</strong> на входе и около <strong>2 мА</strong> при замыкании. Выходы Gidrolock <code>ALR/ALARM</code> и <code>STA/STATE</code> — открытый коллектор, предельный ток <strong>100 мА</strong>. Первый сигнал означает тревогу о воде, второй — состояние команды на краны. Это документально совместимые типы интерфейсов. Монтажник сверяет допустимое напряжение выходов, уровни и полярность на поставленной ревизии и проверяет совместную работу, в том числе на АКБ и при обесточивании каждого устройства по отдельности. Схему согласования и необходимость дополнительной развязки определяет он. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=11">Паспорт Gidrolock, с. 3 и 11</a> · <a target="_blank" rel="noreferrer" href="https://wiki.wirenboard.com/wiki/WB-MCM8_Modbus_Count_Inputs">Паспорт и регистры WB-MCM8</a> · <a target="_blank" rel="noreferrer" href="https://docs.waveshare.com/USB_TO_RS485_C">Waveshare, USB to RS485 (C)</a></p>
+<p>В HA добавить штатную интеграцию <strong>Modbus</strong>, транспорт <strong>serial / RTU</strong>, только входные сущности для тревоги и команды. USB-преобразователь питается от USB сервера. Для WB-MCM8 нужен свой источник, например <strong>Mean Well HDR‑15‑12, 12 В / 1,25 А</strong> в составе монтажа. Интерфейс наблюдения использует только сигнальные выходы Gidrolock. Командные входы и цепи приводов в эту интеграцию не входят, в том числе вход сброса аварии. Блок Wiren Board как сервер, Zigbee-координатор и радиодатчики для этой схемы не требуются. <a target="_blank" rel="noreferrer" href="https://wiki.wirenboard.com/wiki/WB-MCM8_Modbus_Count_Inputs">WB-MCM8, работа без контроллера Wiren Board</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/modbus/">Официальная документация HA Modbus</a> · <a target="_blank" rel="noreferrer" href="https://www.meanwellusa.com/Upload/PDF/HDR%20DIN%20rail%20power%20supply.pdf">Mean Well, руководство серии HDR</a></p>
+<p>У отсутствия тревоги есть несколько причин, включая потерю питания блока защиты при живом модуле наблюдения. В интерфейсе полезны отдельные состояния «тревога», «нет сигнала тревоги» и «мост недоступен». Для достоверного статуса работоспособности самого Gidrolock требуется отдельный проверенный сигнал. Состояние команды на оба крана подписать именно как команду. При восстановлении связи HA должен оценить текущее состояние и сообщить о сохраняющейся тревоге, сохраняя метку времени последнего успешного чтения. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=11">Паспорт Gidrolock, выходы и индикация</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/docs/automation/trigger/#unavailable-and-unknown-state-behavior-in-triggers">HA, поведение при unknown и unavailable</a></p>
+<h3>Neptun · два уровня наблюдения</h3>
+<p><strong>Расширенная диагностика.</strong> Штатный <strong>модуль расширения Neptun Smart. RS485</strong> для Smart SE / Smart+ SE и тот же изолированный <strong>Waveshare USB to RS485 (C)</strong> подключают уже имеющийся сервер HA через <strong>Modbus RTU</strong>, без внешнего хаба и без облака в тракте чтения. Плата продаётся отдельно. По карточке производителя комплекта, до 2026 года для RS‑485 надо снимать плату Tuya, с выпуска 2026 года это не требуется. Уточнить дату выпуска по маркировке конкретного блока, параметры порта и способ первичной настройки для данной ревизии. Тест провести после холодного запуска с отключённым интернетом. Плата RS‑485 находится в блоке Neptun, USB-преобразователь питается от HA. Проверить, что плата остаётся доступной на выбранном ИБП. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-rs485">Плата и оговорка о Tuya</a> · <a target="_blank" rel="noreferrer" href="https://docs.waveshare.com/USB_TO_RS485_C">Waveshare</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/modbus/">HA Modbus</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/faq/works-without-internet/">HA без интернета</a></p>
+<p>В HA вывести доступность, тревогу по группам, состояние групп после цикла, ошибки приводов и доступные ошибки линий. Для идентификации читать карту <strong>из карточки выбранного комплекта</strong>, сверить тип и версию блока, затем проверить каждое значение на пробах. В этой карте регистр 0 — тип устройства, 4 — версия, 7/8 — диагностика приводов групп, 11 — напряжение. Карта из карточки платы RS‑485 адрес 0000 трактует как конфигурацию и статус старого Smart. Начальные значения старых пользовательских настроек и новой карты различаются. Таблицы и профиль для другой ревизии применять только после сверки. <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта комплекта 1419507</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/fs5x1dja8eo84k0004wk40k08800sg">Карта с карточки платы</a></p>
+<p>Программный режим наблюдения означает только чтение входных сущностей. Modbus у Neptun допускает запись, а HA предоставляет сервисы записи. Оставить без командных сущностей, вызовов записи, сброса тревоги и автоматического открытия. Если требуется запрет команд физически, выбрать релейный путь ниже. <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта чтения и записи Neptun</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/integrations/modbus/#actions">Сервисы HA Modbus</a></p>
+<p><strong>Один аппаратный сигнал.</strong> Штатный сухой контакт поддерживаемой ревизии Neptun → один вход WB-MCM8 → Waveshare USB to RS485 (C) → HA. Настроить штатное реле на «тревога в любой зоне» и проверить его удержание, состояние без питания и восстановление. Карточка 1419507 заявляет сухой контакт, карта описывает его конфигурацию. Плата RS‑485 внутри Neptun для такого наблюдения не нужна. Привязка реле к тревоге даёт один общий сигнал, подробная диагностика остаётся на панели контроллера. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Карточка Neptun</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/eqlu8594zzksggscw8wkc8sk0kc88c">Карта, регистр конфигурации реле</a> · <a target="_blank" rel="noreferrer" href="https://wiki.wirenboard.com/wiki/WB-MCM8_Modbus_Count_Inputs">WB-MCM8</a></p>
+<p><strong>При разных отключениях.</strong> При отсутствии интернета сервер может читать локальный интерфейс. Если погаснет сам сервер, исчезнет и телеметрия по USB. Если отключится 230 В, локальное перекрытие проверяется на собственном резерве защиты. Для наблюдения в это же время нужен отдельный резерв питания сервера и WB-MCM8, если он используется. Для доставки до телефона проверить также питание и доступность сетевого оборудования. HA Local Push требует действующего соединения приложения с сервером. Приёмка удалённого уведомления проводится отдельно с мобильной сети и заблокированным экраном. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/faq/works-without-internet/">HA без интернета</a> · <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notification-local/">HA Companion, Local Push</a></p>
+<h2 id="WaterHA3">Цены по позициям</h2>
+<table>
+<thead>
+<tr>
+<th>Позиция</th>
+<th style="text-align:right">Проверенная цена</th>
+<th>Что сверить перед заказом</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gidrolock Premium Plus G-LOCK 1/2″, <strong>31221061</strong></td>
+<td style="text-align:right"><strong>28 500 ₽</strong></td>
+<td>Два крана, три WSP и АКБ в комплекте. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Карточка производителя</a></td>
+</tr>
+<tr>
+<td>Отдельный блок Gidrolock Premium Plus, <strong>21710151</strong></td>
+<td style="text-align:right"><strong>12 710 ₽</strong></td>
+<td>Ориентир для поштучной сметы, в цену комплекта уже входит. <a target="_blank" rel="noreferrer" href="https://gidrolock-shop.ru/index.php?path=84_86&amp;product_id=658&amp;route=product%2Fproduct">Карточка поставщика</a></td>
+</tr>
+<tr>
+<td>Neptun Smart+ SE Tuya, проводной Bugatti Click 1/2″, <strong>1419507</strong></td>
+<td style="text-align:right"><strong>56 500 ₽</strong></td>
+<td>Два крана, три проводных датчика. Резерв и плата отдельными строками. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-1">Карточка</a></td>
+</tr>
+<tr>
+<td>Neptun, проводной Bronze Click 1/2″, <strong>1419526</strong></td>
+<td style="text-align:right"><strong>59 500 ₽</strong></td>
+<td>Вариант из исходного досье. С тем же ИБП, платой и USB–RS‑485 ориентир <strong>72 575 ₽</strong> при подтверждённой ревизии и совместимости. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-se-bronze-1-2">Комплект Bronze</a> · <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/ibp-neptun-smart">ИБП</a> · <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-rs485">Плата</a> · <a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">Преобразователь</a></td>
+</tr>
+<tr>
+<td>ИБП Neptun <strong>100000404600</strong></td>
+<td style="text-align:right"><strong>4 990 ₽</strong></td>
+<td>Сверить рассчитанную нагрузку для двух кранов, заряд, гарантию и совместимость с поставленным блоком. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/ibp-neptun-smart">Карточка</a></td>
+</tr>
+<tr>
+<td>Модуль расширения Neptun Smart. RS485</td>
+<td style="text-align:right"><strong>6 735 ₽</strong></td>
+<td>Нужен для расширенной диагностики. <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-rs485">Карточка</a></td>
+</tr>
+<tr>
+<td>Wiren Board <strong>WB-MCM8</strong></td>
+<td style="text-align:right"><strong>3 040 ₽</strong></td>
+<td>На сайте производителя 0 шт. на складе при проверке. Есть такая же опубликованная цена у Sprut.AI. Наличие и дату поставки уточнить. <a target="_blank" rel="noreferrer" href="https://wirenboard.com/ru/contents/product/WB-MCM8/">Wiren Board</a> · <a target="_blank" rel="noreferrer" href="https://sprut.ai/catalog/item/wirenboard-modul-scetnyh-vhodov-s-rs-485-modbus-rtu-wb-mcm8">Sprut.AI</a></td>
+</tr>
+<tr>
+<td>Waveshare <strong>USB to RS485 (C)</strong>, арт. продавца <strong>43513757</strong></td>
+<td style="text-align:right"><strong>1 350 ₽</strong></td>
+<td>Карточка на момент проверки показывала остаток в Москве. В смете указана изолированная модель (C). <a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">Амперкот</a> · <a target="_blank" rel="noreferrer" href="https://docs.waveshare.com/USB_TO_RS485_C">Waveshare</a></td>
+</tr>
+<tr>
+<td><strong>Mean Well HDR‑15‑12</strong></td>
+<td style="text-align:right"><strong>1 204 ₽</strong></td>
+<td>Пример отдельного питания WB-MCM8. Нужный корпус и исполнение определяет монтажник. <a target="_blank" rel="noreferrer" href="https://www.virage24.ru/product/blok-pitaniia-12v-15w-125a-na-din-reiku-mean-well-244125">Вираж</a></td>
+</tr>
+</tbody>
+</table>
+<p>В суммы не входят обследование, монтаж, доставка, шкаф, согласование сигналов, кабельные трассы, дополнительные датчики, нестандартные типоразмеры и резерв сервера или сети. Попросить две сопоставимые сметы с одинаковым охватом точек и отдельными строками на монтаж защиты и наблюдение. Цены и остаток сверяются перед покупкой.</p>
+<h2 id="WaterHA4">Что поручить монтажнику и как принять</h2>
+<ul>
+<li>[ ] Подписать ХВС, ГВС и каждую независимую ветвь. Указать границу ответственности, ручные запорные устройства, что питается от каждого ввода, места, остающиеся под давлением, и доступ к люкам. Отдельно отметить отопление, полотенцесушитель, стояки, водоотведение и накопленную воду. Для этих источников и участков до электрокрана нужна своя оценка. <a target="_blank" rel="noreferrer" href="https://www.consultant.ru/document/cons_doc_LAW_62293/">Постановление № 491, п. 5–6</a> · <a target="_blank" rel="noreferrer" href="https://www.epa.gov/system/files/documents/2026-02/ws-products-leak-flow-guide.pdf#page=4">EPA WaterSense, границы обнаружения</a></li>
+<li>[ ] Подтвердить размер, давление, температуру, тип резьбы, длину кабельных трасс, место блока и обслуживание привода. Выбрать точки датчиков по пути воды, уклону и доступу для проверки. Приоритетные места для осмотра — шкаф ввода, мойка и фильтр, техника с подводом воды, бачок и ванна. Указать, какую воду каждый датчик перекрывает, и проверить влияние обычной уборки. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ea0/ip2ocknc26x77qsxsma6yxo3zvh4im89/PASPORT_Gidrolock-Ultimate-BS.pdf">Паспорт привода Gidrolock</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/dut154msom0ck088gwogg8g4s044k0">Паспорт Bugatti Click</a> · <a target="_blank" rel="noreferrer" href="https://www.epa.gov/system/files/documents/2026-02/ws-products-leak-flow-guide.pdf#page=4">EPA WaterSense, точечные датчики</a></li>
+<li>[ ] До установки записать артикулы, ревизии, прошивку, состав поставки и требования к резерву. На приёмке монтажник проверяет каждый датчик штатным тестом, фиксирует местную тревогу, завершение хода обоих приводов и прекращение устойчивого потока на каждом подводе после схода остатка. При наличии контроля обрыва отдельно демонстрирует индикацию обрыва по каждой согласованной линии безопасной паспортной пробой. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf">Паспорт Gidrolock</a> · <a target="_blank" rel="noreferrer" href="https://files.ruswater.com/iblock/d58/d5839b4581466e99aa4099ce4c799474/Polnaya-instruktsiya-Neptun-Smart_-Smart_-SE.pdf">Руководство Neptun</a></li>
+<li>[ ] Повторить перекрытие без интернета, без роутера и HA, затем на штатном резерве. При каждом отказе записать состояние тревоги и кранов, поведение при возврате питания и связи. Согласовать требуемое время резерва по фактическим отключениям дома, включая закрытие двух кранов ближе к концу принятого интервала. Испытания проводит монтажник штатным способом. Возобновлять подачу воды после устранения причины и проверки места течи. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=12">Паспорт Gidrolock, авария и АКБ</a> · <a target="_blank" rel="noreferrer" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/7skzhr5zfxss008ggoso0k8g40ok8g">Паспорт ИБП Neptun</a></li>
+<li>[ ] Показать ручное перекрытие, штатный сброс, признаки низкого заряда, режим уборки при его наличии и то, как вернуться в дежурный режим. Зафиксировать график проверки датчиков и приводов по паспортам конкретной поставки. На сдаче оставить контакты монтажника и аварийно-диспетчерской службы дома. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf#page=11">Паспорт Gidrolock, с. 11–15</a> · <a target="_blank" rel="noreferrer" href="https://files.ruswater.com/iblock/d58/d5839b4581466e99aa4099ce4c799474/Polnaya-instruktsiya-Neptun-Smart_-Smart_-SE.pdf">Руководство Neptun</a></li>
+<li>[ ] Принять HA отдельно. Сверить тревогу и статус на панели, открыть экран HA при уже активной тревоге, перезапустить сервер при активном сигнале, отдельно обесточить мост и проверить явную отметку о потере данных. Убедиться, что отключение интерфейса наблюдения не меняет местное поведение защиты. Показать на телефоне реальные результаты доставки. <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/docs/automation/trigger/#unavailable-and-unknown-state-behavior-in-triggers">HA, состояния и триггеры</a> · <a target="_blank" rel="noreferrer" href="https://companion.home-assistant.io/docs/notifications/notification-local/">HA Companion, Local Push</a></li>
+</ul>
+<p><strong>Отложить до осмотра</strong> выбор диаметра, число и исполнение приводов, количество датчиков и длину кабелей, шкаф, переходники, покупку ИБП и конкретного интерфейса HA. У Gidrolock сначала подтвердить необходимость WSP+ / WSP2+ и доступность WB-MCM8. У Neptun сначала получить фото маркировки и паспорт ревизии, затем выбрать между штатным реле и подробной телеметрией. Опцию Ethernet/Wi‑Fi и пользовательские интеграции отложить до подтверждения протокола и работы на конкретной прошивке. Отдельный хаб, Zigbee-датчики, облачные сценарии и удалённое открытие в закупку не заложены. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf">Паспорт Gidrolock</a> · <a target="_blank" rel="noreferrer" href="https://neptunsale.ru/products/neptun-smart-rs485">Совместимость модуля Neptun</a></p>
+<h2 id="WaterHA5">Опыт пользователей и границы проверки</h2>
+<ul>
+<li><strong>Пользовательский опыт, Neptun Smart.</strong> В 2023 году Максим Ермухамедов описал, как добавил свой Neptun Smart в Wiren Board через RS‑485 и Ethernet. Он читал состояния линий и контроллера и привёл параметры для своего экземпляра. Это свидетельство о раннем Smart. Для текущего SE монтажник пользуется картой поставляемой ревизии. <a target="_blank" rel="noreferrer" href="https://sprut.ai/article/neptun-v-umnyy-dom">Отчёт владельца и обсуждение на Sprut.AI</a></li>
+<li><strong>Пользовательский опыт, HA.</strong> Владелец maxheckler описал течь во время обновления NAS с HA. После загрузки он увидел состояние «мокро», а настроенный переход из «сухо» в «мокро» не отправил уведомление. Отсюда отдельная проба при перезапуске и уже активной тревоге. <a target="_blank" rel="noreferrer" href="https://www.reddit.com/r/homeassistant/comments/1w8pnfb/bad_luck_with_water_leak/">Сообщение владельца на r/homeassistant</a> · <a target="_blank" rel="noreferrer" href="https://www.home-assistant.io/docs/automation/trigger/#unavailable-and-unknown-state-behavior-in-triggers">Документация HA</a></li>
+<li><strong>Обсуждение монтажа, Gidrolock.</strong> На Mastergrad участники разбирают квартиру с раздельными группами стояков. Монтажник Technik-san пишет о собственных установках Gidrolock, а участники обсуждают последствия перекрытия всех ветвей одним блоком. Число вводов в квартире Sortit определит осмотр. <a target="_blank" rel="noreferrer" href="https://mastergrad.com/forums/t165039-akvastorozh-ili-gidrolok/?page=42">Mastergrad, «Аквасторож или Гидролок», с. 42</a></li>
+<li><strong>Руководство и исследование.</strong> EPA WaterSense объясняет, почему точечный датчик реагирует только при контакте с водой. Исследование GST4Water изучает обнаружение утечек по данным расхода. Оценок надёжности этих двух комплектов или вероятности ложных тревог в квартире по этим источникам нет. <a target="_blank" rel="noreferrer" href="https://www.epa.gov/system/files/documents/2026-02/ws-products-leak-flow-guide.pdf#page=4">Руководство EPA</a> · <a target="_blank" rel="noreferrer" href="https://www.mdpi.com/2073-4441/11/3/405">Исследование GST4Water</a></li>
+<li><strong>Проверка доступа.</strong> Веб-поиск вернул ошибки открытия карточек Gidrolock и Амперкота. Прямые запросы по тем же адресам дали HTTP 200 и подтвердили ценники и артикулы. Mastergrad открылся в веб-поиске с текстом нужных сообщений, прямой запрос завершился по тайм-ауту. Прямой запрос страницы 4PDA дал HTTP 403, причина не установлена. Этот материал в выводах не использован. Совместную работу оборудования и фактическое перекрытие в квартире ещё предстоит испытать. <a target="_blank" rel="noreferrer" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Карточка Gidrolock</a> · <a target="_blank" rel="noreferrer" href="https://amperkot.ru/msk/catalog/promyishlennyiy_izolirovannyiy_preobrazovatel_waveshare_usb_to_rs485__c-43513757.html">Карточка Амперкота</a> · <a target="_blank" rel="noreferrer" href="https://mastergrad.com/forums/t165039-akvastorozh-ili-gidrolok/?page=42">Mastergrad</a> · <a target="_blank" rel="noreferrer" href="https://4pda.to/2026/07/28/459384/obzor_neptun_dom_s_alisoj_proveryaem_sistemu_zaschity_ot_protechek/">Проверявшаяся страница 4PDA</a></li>
+</ul>
+</article></main><footer>Частное исследование Sortit · Цены не зафиксированы заказом · Подключения к устройствам нет</footer><script>
+const inputs=[...document.querySelectorAll('.buy input')],presets=[...document.querySelectorAll('[data-set]')]
+function sum(){
+ const a=inputs.map(i=>i.checked),n=inputs.reduce((s,e)=>s+(e.checked?+e.dataset.val:0),0)
+ document.querySelector('#total').textContent=n.toLocaleString('ru-RU')+' ₽'
+ const hints=[]
+ if(!a[3])hints.push('Для HA предполагается имеющийся сервер.')
+ if(!a[0]&&[2,6,7,13].some(i=>a[i]))hints.push('Нужен совместимый Zigbee-координатор.')
+ if(a[9])hints.push('Мастер должен подтвердить количество и размеры вводов.')
+ if(a.slice(10,13).some(Boolean)&&!a.slice(9,13).every(Boolean))hints.push('Уточните комплект наблюдения у монтажника.')
+ if(a[9]&&a[13])hints.push('Проверьте, нужны ли дублирующие беспроводные точки.')
+ if(a[8])hints.push('До оплаты проверьте статус сертификата извещателей.')
+ document.querySelector('#hints').textContent=hints.join(' ')
+ presets.forEach(b=>b.setAttribute('aria-pressed',inputs.every(i=>i.checked===(+i.dataset.stage<=+b.dataset.set))))
+}
+presets.forEach(b=>b.onclick=()=>{inputs.forEach(i=>i.checked=+i.dataset.stage<=+b.dataset.set);sum();document.querySelector('#cart').scrollIntoView()})
+inputs.forEach(i=>i.onchange=sum);sum()
+document.querySelector('#print').onclick=()=>window.print()
+document.querySelectorAll('table').forEach(t=>{const h=Array.from(t.querySelectorAll('th')).map(x=>x.innerText);t.querySelectorAll('td').forEach(c=>c.dataset.title=h[c.cellIndex])})
+</script></body></html>

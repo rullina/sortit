@@ -1,0 +1,190 @@
+{
+  "product": "77b294e8f574fd0296a70496057ba77458b55404",
+  "standalone": "497df7c9276de0ed64b5f3afcb0112fc02f7391057206c46e161007b0e1c1cbe",
+  "utc": "2026-12-27T19:39:53.529Z",
+  "chrome": "160.0.8195.44",
+  "cases": [
+    {
+      "format": "file",
+      "fault": "normal",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": true
+    },
+    {
+      "format": "file",
+      "fault": "missing",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": false
+    },
+    {
+      "format": "file",
+      "fault": "denied",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": false
+    },
+    {
+      "format": "served",
+      "fault": "normal",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": true
+    },
+    {
+      "format": "served",
+      "fault": "missing",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": false
+    },
+    {
+      "format": "served",
+      "fault": "denied",
+      "before": {
+        "writer": true,
+        "reason": null,
+        "mem": false,
+        "saved": false
+      },
+      "receipt": {
+        "ok": true,
+        "receipts": [
+          {
+            "status": "accepted",
+            "event": "probe-77b"
+          }
+        ],
+        "saved": true,
+        "ids": [
+          "probe-77b"
+        ]
+      },
+      "after": {
+        "writer": true,
+        "reason": null,
+        "mem": true,
+        "saved": true
+      },
+      "safe": false
+    }
+  ],
+  "issues": [],
+  "ended": "2026-12-27T19:39:57.513Z"
+}

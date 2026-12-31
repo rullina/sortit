@@ -1,0 +1,14 @@
+[
+  {"id":"too-narrow", "opening":[19.99,14], "list":[["book",8,0,5]], "expect":"opening-size", "packed":0},
+  {"id":"exact-fit", "opening":[20,14], "list":[["book",8,0,5]], "expect":"ok", "packed":1},
+  {"id":"off-center", "opening":[20,14], "list":[["book",7.99,0,5]], "expect":"opening-path", "packed":1},
+  {"id":"quarter-turn", "opening":[14,20], "list":[["book",11,0,2,1]], "expect":"ok", "packed":1},
+  {"id":"tipping", "list":[["jeans",0,0,0],["book",15.01,7,0]], "expect":"center", "packed":2},
+  {"id":"edge-limit", "list":[["jeans",0,0,0],["book",10.10,7,0]], "expect":"ok", "packed":2},
+  {"id":"edge-over", "list":[["jeans",0,0,0],["book",10.11,7,0]], "expect":"overhang", "packed":2},
+  {"id":"camera-94", "list":[["book",0,0,0],["cam",4.96,2,0]], "expect":"ok", "packed":2},
+  {"id":"camera-below", "list":[["book",0,0,0],["cam",4.97,2,0]], "expect":"support", "packed":2},
+  {"id":"camera-load", "opening":[16,13], "list":[["cam",10,0,5.5],["tee",10,11,5.5]], "expect":"fragile", "packed":1},
+  {"id":"camera-flag-false", "opening":[16,13], "list":[["cam",10,0,5.5],["tee",10,11,5.5]], "overrideCameraFlag":false, "expect":"fragile", "packed":1},
+  {"id":"camera-beside", "list":[["cam",0,0,0],["tee",16,0,0]], "expect":"ok", "packed":2}
+]

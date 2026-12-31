@@ -1,0 +1,652 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>06L deadline audit</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="../index.html">← Study overview</a><a href="strict.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav><h1>06L deadline audit</h1>
+<p>Seed 7 · five matched passes · 1920 rows · results SHA-256 af43ce33d21d50bc3c1407538f14b7119ad34786d59d69726ab2b089966753ca</p>
+<p>Full counts replay-clean candidates. Strict requires full, no diagnostic or raw identity failure, no timeout, and external solve time strictly below budget before rounding. Late counts full candidates at or above budget. Original results stay unchanged.</p>
+<h2>Outcomes and external timing</h2>
+<p>P95 uses nearest rank over all measured calls. Excess is max(0, elapsed − budget) in ms. Worst case gives the case and pass of the largest excess. Diagnostic counts include raw crashes and identity errors.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ms</th>
+<th>Runs</th>
+<th>Full</th>
+<th>Strict</th>
+<th>Late</th>
+<th>Timeout</th>
+<th>Diagnostic</th>
+<th>Failed checks</th>
+<th>P95 ms</th>
+<th>P95 excess</th>
+<th>Max excess</th>
+<th>Worst case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beam</td>
+<td>50</td>
+<td>160</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>35.691</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>50</td>
+<td>160</td>
+<td>85</td>
+<td>85</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3.239</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>50</td>
+<td>160</td>
+<td>80</td>
+<td>80</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1.920</td>
+<td>0</td>
+<td>0</td>
+<td>–</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>50</td>
+<td>160</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+<td>96</td>
+<td>0</td>
+<td>0</td>
+<td>59.988</td>
+<td>9.988</td>
+<td>33.818</td>
+<td>H07 #1</td>
+</tr>
+<tr>
+<td>beam</td>
+<td>1</td>
+<td>160</td>
+<td>61</td>
+<td>61</td>
+<td>0</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.924</td>
+<td>0</td>
+<td>2.887</td>
+<td>H28 #3</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>1</td>
+<td>160</td>
+<td>77</td>
+<td>77</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.837</td>
+<td>0</td>
+<td>18.998</td>
+<td>H24 #5</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>1</td>
+<td>160</td>
+<td>79</td>
+<td>79</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0.442</td>
+<td>0</td>
+<td>0.237</td>
+<td>H05 #1</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>1</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>6.439</td>
+<td>5.439</td>
+<td>19.774</td>
+<td>H25 #5</td>
+</tr>
+<tr>
+<td>beam</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0.023</td>
+<td>0.023</td>
+<td>0.352</td>
+<td>H01 #4</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0.020</td>
+<td>0.020</td>
+<td>0.473</td>
+<td>H01 #3</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0.022</td>
+<td>0.022</td>
+<td>0.183</td>
+<td>H01 #4</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>160</td>
+<td>0</td>
+<td>0</td>
+<td>0.220</td>
+<td>0.220</td>
+<td>5.736</td>
+<td>H01 #5</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Coverage at 50 ms</h2>
+<p>Counts are item occurrences over five passes. Placed includes nested descendants once. Coverage includes replay-clean partial and late plans, including timeout prefixes. Unchecked counts all inputs from failed rows. Model checks cannot establish transport safety.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Suite</th>
+<th>Calls</th>
+<th>Full / strict</th>
+<th>Late</th>
+<th>Placed</th>
+<th>Of which nested</th>
+<th>Left</th>
+<th>Unchecked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beam</td>
+<td>held</td>
+<td>160</td>
+<td>85 / 85</td>
+<td>0</td>
+<td>733</td>
+<td>45</td>
+<td>107</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>held</td>
+<td>160</td>
+<td>85 / 85</td>
+<td>0</td>
+<td>730</td>
+<td>35</td>
+<td>110</td>
+<td>0</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>held</td>
+<td>160</td>
+<td>80 / 80</td>
+<td>0</td>
+<td>730</td>
+<td>50</td>
+<td>110</td>
+<td>0</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>held</td>
+<td>160</td>
+<td>4 / 4</td>
+<td>0</td>
+<td>271</td>
+<td>10</td>
+<td>569</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Stability at 50 ms</h2>
+<p>Each pass column counts strict completions. The next columns count cases by number of strict passes. Identical counts 5/5 cases with the same ordered placements and nested links every time.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>P4</th>
+<th>P5</th>
+<th>5/5</th>
+<th>1–4/5</th>
+<th>0/5</th>
+<th>Identical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>beam</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+<td>15</td>
+<td>17</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+<td>15</td>
+<td>17</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>16</td>
+<td>0</td>
+<td>16</td>
+<td>16</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>31</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Cases at 50 ms</h2>
+<p>Each cell gives full / strict out of five.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Case</th>
+<th>beam</th>
+<th>tile</th>
+<th>minimal</th>
+<th>repair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>held</td>
+<td>H01</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H02</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H03</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H04</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H05</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H06</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H07</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H08</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H09</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H10</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H11</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H12</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>4 / 4</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H13</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H14</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H15</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H16</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H17</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H18</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H19</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H20</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H21</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H22</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>5 / 5</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H23</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H24</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H25</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H26</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H27</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H28</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H29</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H30</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H31</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>H32</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+<td>0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<nav><a href="../index.html">← Study overview</a><a href="strict.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav></main></html>

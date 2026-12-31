@@ -1,0 +1,3262 @@
+{
+  "run": "2026-12-27T16-59-09-461Z",
+  "original": "2026-12-27T16:23:20.148Z",
+  "chrome": "160.0.8195.44",
+  "opened": "2026-12-27T16:59:10.224Z",
+  "closed": "2026-12-27T17:00:06.188Z",
+  "missing": [],
+  "output": [
+    {
+      "id": "b02ad84-draft-save-control",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [
+        {
+          "id": "e-my62572r3oh2n",
+          "received": "2026-12-27T16:23:28.275Z",
+          "kind": "variant.save",
+          "variant": "v-my62572q2yaau",
+          "label": "Вариант 1",
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "looks": {}
+        }
+      ],
+      "rawReloadExact": true,
+      "saveMatches": true,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-save",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "214bcb75a03202f91a38f60009c2970df69758b8a40bbe97fd2ca60b781cb41f",
+          "room": 2,
+          "draws": 23292,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": true,
+          "showing": "\"v-my62572q2yaau\""
+        },
+        {
+          "label": "after-reload",
+          "png": "1631ea951ff1e6e7e5f9fb60fc0045d7f0636c2d884fabdf62840e7a759a94fa",
+          "room": 2,
+          "draws": 3257,
+          "plan": false,
+          "selected": null,
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": "\"v-my62572q2yaau\""
+        }
+      ],
+      "sourceDigest": "89140731158643fb40c18e5f1cac63de7a474632baa09276a6dbcfcaab935a90",
+      "session": "retained",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "gen": "g-my62516l1iyv3"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "gen": "g-my62516l1iyv3"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "gen": "g-my62516l1iyv3"
+        },
+        {
+          "label": "before-save",
+          "count": 164,
+          "sha256": "34d6e5eb54e773aa2ad23bd9c00ce1c416b1523de37acc06205b6a74dbce6438",
+          "gen": "g-my62516l1iyv3"
+        },
+        {
+          "label": "before-reload",
+          "count": 165,
+          "sha256": "703162b2a6977c8b4e5a9d8647b2c0b2f22218a91cc6ff4090d38e67b4218ffc",
+          "gen": "g-my62516l1iyv3"
+        },
+        {
+          "label": "after-reload",
+          "count": 165,
+          "sha256": "703162b2a6977c8b4e5a9d8647b2c0b2f22218a91cc6ff4090d38e67b4218ffc",
+          "gen": "g-my62516l1iyv3"
+        }
+      ],
+      "checkpointCount": 6
+    },
+    {
+      "id": "b02ad84-draft-save-loss",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": false,
+      "checks": {
+        "scenario": false,
+        "log": false,
+        "storageWrites": true,
+        "activeVariant": false,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "fallback": true,
+        "draftPreserved": false,
+        "selectionPreserved": false,
+        "actionClickable": true,
+        "actionLog": false,
+        "actionGeometry": false,
+        "actionUI": false,
+        "reloadLog": true,
+        "reloadGeometry": false,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [
+        {
+          "id": "e-my625c8y3z0qi",
+          "received": "2026-12-27T16:23:34.978Z",
+          "kind": "variant.save",
+          "variant": "v-my625c8y2wfpm",
+          "label": "Вариант 1",
+          "moves": {},
+          "looks": {}
+        }
+      ],
+      "rawReloadExact": true,
+      "saveMatches": false,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 19729,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3261,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 19729,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-save",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": true,
+          "row": true,
+          "showing": null,
+          "file": "b02ad84-draft-save-loss-before-save.png"
+        },
+        {
+          "label": "before-reload",
+          "png": "e04abf316cbd738f7e290e7121ae1dad5ab533feb3a4ceecc80cf3788d070bde",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": true,
+          "showing": "\"v-my625c8y2wfpm\""
+        },
+        {
+          "label": "after-reload",
+          "png": "5385b6e7b491312e7b277ac1fc72f96a552dbf470a0ffda8efa6e1fe3230ef74",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": "\"v-my625c8y2wfpm\""
+        }
+      ],
+      "sourceDigest": "fadfad362cbd463359fbdfd25643c4a6be4a75b45b70c0d9120e0249f526685d",
+      "session": "retained",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "before-save",
+          "count": 164,
+          "sha256": "c8223e4a500e8f3e8b4fffc4cf1c22b0275361320cc1a33f6b9ec35a994bca08",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "before-reload",
+          "count": 165,
+          "sha256": "23d59d0060daf9c85b3d0df5702839f78cc72d5e821f7401b03522116a9f8388",
+          "gen": "g-my6259ex1ihn1"
+        },
+        {
+          "label": "after-reload",
+          "count": 165,
+          "sha256": "23d59d0060daf9c85b3d0df5702839f78cc72d5e821f7401b03522116a9f8388",
+          "gen": "g-my6259ex1ihn1"
+        }
+      ],
+      "checkpointCount": 7
+    },
+    {
+      "id": "b02ad84-draft-cancel-control",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-cancel",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "4f46cb1dbd55fd427fd4b8a06961c9a5499e7a8a693d0437ada38cfa3ef3d870",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "48d60c22fbc44a911151244493ef4ae4138e2be112486be267a3528260af27d5",
+      "session": "retained",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        },
+        {
+          "label": "before-cancel",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "88362557cd9125a86f9c5e6ae75ce89dca4a46e056bb0b98a09038005981d19b",
+          "gen": "g-my625did1muze"
+        }
+      ],
+      "checkpointCount": 6
+    },
+    {
+      "id": "b02ad84-draft-cancel-loss",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": false,
+      "checks": {
+        "scenario": false,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "fallback": true,
+        "draftPreserved": false,
+        "selectionPreserved": false,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 19729,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3261,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 19729,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-cancel",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 3,
+          "draws": 6486,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "96f8d5fc8423f2dfb6a013e903b4737c7964578dc8d39e52e66443a627a176b0",
+      "session": "retained",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "before-cancel",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "c42255cca42e5acd007879c0baeee4ddb121a1c57d65a82ffb45737944a46068",
+          "gen": "g-my625g5z19fkb"
+        }
+      ],
+      "checkpointCount": 7
+    },
+    {
+      "id": "d4c3848-draft-save-control",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [
+        {
+          "id": "e-my63f8hw3zfe5",
+          "received": "2026-12-27T16:59:16.292Z",
+          "kind": "variant.save",
+          "variant": "v-my63f8hv25gfd",
+          "label": "Вариант 1",
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "looks": {}
+        }
+      ],
+      "rawReloadExact": true,
+      "saveMatches": true,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-save",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "214bcb75a03202f91a38f60009c2970df69758b8a40bbe97fd2ca60b781cb41f",
+          "room": 2,
+          "draws": 23292,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": true,
+          "showing": "\"v-my63f8hv25gfd\""
+        },
+        {
+          "label": "after-reload",
+          "png": "1631ea951ff1e6e7e5f9fb60fc0045d7f0636c2d884fabdf62840e7a759a94fa",
+          "room": 2,
+          "draws": 3257,
+          "plan": false,
+          "selected": null,
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": "\"v-my63f8hv25gfd\""
+        }
+      ],
+      "sourceDigest": "8947f3c22003f71c76f8eb782a8e3437f9ddd972925264e6b5d2d7afc2ec7cda",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "dcf3b311a1a26c3254a33d5e1ce640c4b531f5b51c78547480e499b0355e88f4",
+          "gen": "g-my63f44o1f4fm"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "dcf3b311a1a26c3254a33d5e1ce640c4b531f5b51c78547480e499b0355e88f4",
+          "gen": "g-my63f44o1f4fm"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "dcf3b311a1a26c3254a33d5e1ce640c4b531f5b51c78547480e499b0355e88f4",
+          "gen": "g-my63f44o1f4fm"
+        },
+        {
+          "label": "before-save",
+          "count": 164,
+          "sha256": "dcf3b311a1a26c3254a33d5e1ce640c4b531f5b51c78547480e499b0355e88f4",
+          "gen": "g-my63f44o1f4fm"
+        },
+        {
+          "label": "before-reload",
+          "count": 165,
+          "sha256": "198aaa3e400ea742a0dcec021ed842d3a59f0ab4591cd5c06086964453b7e245",
+          "gen": "g-my63f44o1f4fm"
+        },
+        {
+          "label": "after-reload",
+          "count": 165,
+          "sha256": "198aaa3e400ea742a0dcec021ed842d3a59f0ab4591cd5c06086964453b7e245",
+          "gen": "g-my63f44o1f4fm"
+        }
+      ],
+      "checkpointCount": 6
+    },
+    {
+      "id": "d4c3848-draft-save-loss",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "fallback": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [
+        {
+          "id": "e-my63fcj63g0d5",
+          "received": "2026-12-27T16:59:21.522Z",
+          "kind": "variant.save",
+          "variant": "v-my63fcj52wuwz",
+          "label": "Вариант 1",
+          "moves": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "looks": {}
+        }
+      ],
+      "rawReloadExact": true,
+      "saveMatches": true,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 19729,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3258,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null,
+          "file": "d4c3848-draft-save-loss-before-fault.png"
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 19729,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": null,
+          "file": "d4c3848-draft-save-loss-lost.png"
+        },
+        {
+          "label": "before-save",
+          "png": "f5edf0220319f02295d805000f05d182e999f44fd61152104b0649b6884dcad5",
+          "room": 3,
+          "draws": 3258,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null,
+          "file": "d4c3848-draft-save-loss-before-save.png"
+        },
+        {
+          "label": "before-reload",
+          "png": "579527d0c7b9f800d5041fe57daa4947a463bc34c646f2484934704f4e6686ff",
+          "room": 3,
+          "draws": 6480,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": true,
+          "showing": "\"v-my63fcj52wuwz\""
+        },
+        {
+          "label": "after-reload",
+          "png": "1631ea951ff1e6e7e5f9fb60fc0045d7f0636c2d884fabdf62840e7a759a94fa",
+          "room": 2,
+          "draws": 3257,
+          "plan": false,
+          "selected": null,
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": "\"v-my63fcj52wuwz\"",
+          "file": "d4c3848-draft-save-loss-after-reload.png"
+        }
+      ],
+      "sourceDigest": "4a4134af1b7c0bbb6a47edd4e054cfe3dad6244f5da1458a498fb132ff936cb1",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "82c74e347d9b32352d38a8ed023c83299b26d90ee911995455bb7a807b1dd1ff",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "82c74e347d9b32352d38a8ed023c83299b26d90ee911995455bb7a807b1dd1ff",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "82c74e347d9b32352d38a8ed023c83299b26d90ee911995455bb7a807b1dd1ff",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "82c74e347d9b32352d38a8ed023c83299b26d90ee911995455bb7a807b1dd1ff",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "before-save",
+          "count": 164,
+          "sha256": "82c74e347d9b32352d38a8ed023c83299b26d90ee911995455bb7a807b1dd1ff",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "before-reload",
+          "count": 165,
+          "sha256": "60db085edccf37f9b84870fd967acb872ad9ba3f235d097db1274b53ce2c9dc8",
+          "gen": "g-my63fa021gxw4"
+        },
+        {
+          "label": "after-reload",
+          "count": 165,
+          "sha256": "60db085edccf37f9b84870fd967acb872ad9ba3f235d097db1274b53ce2c9dc8",
+          "gen": "g-my63fa021gxw4"
+        }
+      ],
+      "checkpointCount": 7
+    },
+    {
+      "id": "d4c3848-draft-cancel-control",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-cancel",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 2,
+          "draws": 22954,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "0ffb7c14f1a562ecde7d9d0b0d3449518e62b5bd90bafa534e887a4a44101104",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        },
+        {
+          "label": "before-cancel",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "62d52c8f87939a798ba5bdd73edb6462588d14a18844d8aaa379b0a658aa2bc5",
+          "gen": "g-my63fe2t1gp6u"
+        }
+      ],
+      "checkpointCount": 6
+    },
+    {
+      "id": "d4c3848-draft-cancel-loss",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "clean": true,
+        "edit": true,
+        "fallback": true,
+        "draftPreserved": true,
+        "selectionPreserved": true,
+        "actionClickable": true,
+        "actionLog": true,
+        "actionGeometry": true,
+        "actionUI": true,
+        "reloadLog": true,
+        "reloadGeometry": true,
+        "reloadUI": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 20070,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3258,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 20070,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "before-cancel",
+          "png": "f5edf0220319f02295d805000f05d182e999f44fd61152104b0649b6884dcad5",
+          "room": 3,
+          "draws": 3258,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "row": true,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 3,
+          "draws": 6483,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "row": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "05ef53a0ac2b499e7fb12f04566311fea31e1680683bce98381571ed2aafa9b0",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "before-cancel",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "3b040eb83479775b6dbe072ffb623c633f5282d29694d7f1d1f63ea63a16a522",
+          "gen": "g-my63fh52149dx"
+        }
+      ],
+      "checkpointCount": 7
+    },
+    {
+      "id": "d4c3848-draft-escape-control",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "initial": true,
+        "edit": true,
+        "exit": true,
+        "freshEdit": true,
+        "freshReset": true,
+        "freshExit": true,
+        "reloaded": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "after-escape",
+          "png": "5dc12b2360a9a7ea85dbbbe553906c630b002ca665914d21ccd1c3296cf4475d",
+          "room": 2,
+          "draws": 26520,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "second-edit",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 42988,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "reset",
+          "png": "71b9027b75b4260e7626b208a92f91cd717f9667f49b27ac294d39ed360fdf97",
+          "room": 2,
+          "draws": 46214,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "done",
+          "png": "4f46cb1dbd55fd427fd4b8a06961c9a5499e7a8a693d0437ada38cfa3ef3d870",
+          "room": 2,
+          "draws": 52664,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "4f46cb1dbd55fd427fd4b8a06961c9a5499e7a8a693d0437ada38cfa3ef3d870",
+          "room": 2,
+          "draws": 52664,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "aac0c6030e3c8c9b35cc04482fdce7930a1ddaefd8026874544ad2554cc14566",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "after-escape",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "second-edit",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "reset",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "done",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "579288177399163fa15064b57e8e010f7ffca6b0a7b1d3c208e928f157dcbdf1",
+          "gen": "g-my63flmj1ucjm"
+        }
+      ],
+      "checkpointCount": 9
+    },
+    {
+      "id": "d4c3848-draft-escape-loss",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "initial": true,
+        "edit": true,
+        "flatBeforeKey": true,
+        "keyDuringLoss": true,
+        "restore": true,
+        "exit": true,
+        "freshEdit": true,
+        "freshReset": true,
+        "freshExit": true,
+        "reloaded": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 20070,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3261,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 20070,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "escape-in-plan",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 20070,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "after-escape",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null,
+          "file": "d4c3848-draft-escape-loss-after-escape.png"
+        },
+        {
+          "label": "second-edit",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 3,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null,
+          "file": "d4c3848-draft-escape-loss-second-edit.png"
+        },
+        {
+          "label": "reset",
+          "png": "71b9027b75b4260e7626b208a92f91cd717f9667f49b27ac294d39ed360fdf97",
+          "room": 3,
+          "draws": 22955,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null,
+          "file": "d4c3848-draft-escape-loss-reset.png"
+        },
+        {
+          "label": "done",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 3,
+          "draws": 29405,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 3,
+          "draws": 29405,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "117fb8861bf0620705bbbc97b94098d566a24cf6aefc7e3853febd8160521337",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "escape-in-plan",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "after-escape",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "second-edit",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "reset",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "done",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "c653b53d2ca2dfccea4e150dd02d158c55e0a79f0012b2f5c613bd5ed1251804",
+          "gen": "g-my63fqmw1pvr7"
+        }
+      ],
+      "checkpointCount": 11
+    },
+    {
+      "id": "d4c3848-draft-flat-control",
+      "commit": "d4c3848e26b17c5627be468063aaf58fd6504935",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "flatStartup": true,
+        "located": true,
+        "trips": true,
+        "reloaded": true,
+        "located-again": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "located",
+          "png": "d1a5840c501cac3b2b0b9c82a8bf096c36afe0313caddd734f14983778a45f0d",
+          "plan": true,
+          "highlights": 1,
+          "showing": null
+        },
+        {
+          "label": "trips",
+          "png": "e4d115092be2c32004e7e74a3c5c76c37894d3d816e09ce4fe5df57335b20ece",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "located-again",
+          "png": "d1a5840c501cac3b2b0b9c82a8bf096c36afe0313caddd734f14983778a45f0d",
+          "plan": true,
+          "highlights": 1,
+          "showing": null,
+          "file": "d4c3848-draft-flat-control-located-again.png"
+        },
+        {
+          "label": "after-reload",
+          "png": "d1a5840c501cac3b2b0b9c82a8bf096c36afe0313caddd734f14983778a45f0d",
+          "plan": true,
+          "highlights": 1,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "159193458ef2e115f78846e435a85469e3bd27d5b4329e40de82fcd319a6bb91",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "located",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "trips",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "located-again",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "d42857743e93a611f8e10cab1fa5d70a11e68e7e32759cb07b57dd5d1e066ec4",
+          "gen": "g-my63fveg12s4q"
+        }
+      ],
+      "checkpointCount": 7
+    },
+    {
+      "id": "b02ad84-draft-escape-control",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "initial": true,
+        "edit": true,
+        "exit": true,
+        "freshEdit": true,
+        "freshReset": true,
+        "freshExit": true,
+        "reloaded": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 19729,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "after-escape",
+          "png": "5dc12b2360a9a7ea85dbbbe553906c630b002ca665914d21ccd1c3296cf4475d",
+          "room": 2,
+          "draws": 26179,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "second-edit",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 42647,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "reset",
+          "png": "71b9027b75b4260e7626b208a92f91cd717f9667f49b27ac294d39ed360fdf97",
+          "room": 2,
+          "draws": 45873,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "done",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 2,
+          "draws": 52323,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "2d9a48622435d80e462fabd279713f526e61e36e5668a66436fee8ba2aaef31e",
+          "room": 2,
+          "draws": 52323,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "74ddd2331ad2bf0edbc554a707eaab0fcf3ac2b4f98cb49046ada94b9385f285",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "after-escape",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "second-edit",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "reset",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "done",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "a11d2f20b4d04cb836079d9701dc942de3032fbef48c76e0fae5be5a8df9e4c5",
+          "gen": "g-my63fww314171"
+        }
+      ],
+      "checkpointCount": 9
+    },
+    {
+      "id": "b02ad84-draft-escape-loss",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "pass": false,
+      "checks": {
+        "scenario": false,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": false
+      },
+      "scenario": {
+        "initial": true,
+        "edit": true,
+        "flatBeforeKey": true,
+        "keyDuringLoss": true,
+        "restore": true,
+        "exit": false,
+        "reloaded": true
+      },
+      "setupErrors": 0,
+      "appErrors": [
+        "TypeError: Cannot read properties of null (reading 'stopDraft')\n    at leaveDraft (web/app.js:43:380)\n    at Object.stopDraft (web/app.js:90:22)\n    at k (web/app.js:101:253)"
+      ],
+      "caseErrors": [],
+      "editMatches": true,
+      "editScreenshotMatches": true,
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [
+        {
+          "op": "lose",
+          "target": 2,
+          "matched": true,
+          "room": 2,
+          "draws": 20070,
+          "flat": true
+        },
+        {
+          "op": "restore",
+          "target": 2,
+          "matched": true,
+          "room": 3,
+          "draws": 3261,
+          "flat": false
+        }
+      ],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "before-fault",
+          "png": "2265777ba0b63d19e0c3178be754067de6203f1fc52335fb67a40f4bdf7b6c08",
+          "room": 2,
+          "draws": 20070,
+          "plan": false,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "lost",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 20070,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "escape-in-plan",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "room": 2,
+          "draws": 20070,
+          "plan": true,
+          "selected": "cabinet",
+          "changes": {
+            "cabinet": {
+              "at": [
+                4.3,
+                0.25
+              ],
+              "rot": 0
+            }
+          },
+          "shelf": [
+            4.3,
+            0.25
+          ],
+          "save": false,
+          "showing": null
+        },
+        {
+          "label": "after-escape",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": true,
+          "showing": null,
+          "file": "b02ad84-draft-escape-loss-after-escape.png"
+        },
+        {
+          "label": "before-reload",
+          "png": "4218bf7c13291f2dd0a02159c01fa2fd4f68a2d6b99f4e568037884f5a7c34c1",
+          "room": 3,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": true,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "3c4f5020abb6ec0b41bcaf9f81743e3fb3f4ffe1affbd1f12ff3180468c85cf9",
+          "room": 2,
+          "draws": 3261,
+          "plan": false,
+          "selected": null,
+          "changes": {},
+          "shelf": [
+            4.5,
+            0.24
+          ],
+          "save": false,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "a7309bcf74623470645f02ca7afab5612d856fc675f43cdbe36e11f47fc6f8c9",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "before-fault",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "lost",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "escape-in-plan",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "after-escape",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "6ae2a38fcff9e2c4adb1a2dc8ddcfdaceb1da4a25f46fa228eca9d1fd130512d",
+          "gen": "g-my63g0yh122sv"
+        }
+      ],
+      "checkpointCount": 8
+    },
+    {
+      "id": "b02ad84-draft-flat-control",
+      "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+      "pass": true,
+      "checks": {
+        "scenario": true,
+        "log": true,
+        "storageWrites": true,
+        "activeVariant": true,
+        "events": true,
+        "denial": true,
+        "bagRedrawn": true,
+        "capture": true,
+        "noExternal": true,
+        "requests": true,
+        "noPageErrors": true
+      },
+      "scenario": {
+        "flatStartup": true,
+        "located": true,
+        "trips": true,
+        "reloaded": true,
+        "located-again": true
+      },
+      "setupErrors": 0,
+      "appErrors": [],
+      "caseErrors": [],
+      "originalPrefix": true,
+      "generationSame": true,
+      "appended": [],
+      "rawReloadExact": true,
+      "saveMatches": null,
+      "events": [],
+      "snapshots": [
+        {
+          "label": "boot",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "showing": null
+        },
+        {
+          "label": "initial",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "located",
+          "png": "dfe98085e482f94fd9ef9937a0b5be3081f3d18dd4484a984e97a24f8896e54f",
+          "plan": true,
+          "highlights": 1,
+          "showing": null
+        },
+        {
+          "label": "trips",
+          "png": "0df7f01ee9854826ed6c5ddacad86e3a5758aae3379b6d1744c43efd99e77d20",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "before-reload",
+          "png": "8ecc22ea4ce4eaf16f0c4a66906b3980f74fcb2a28753a6e3cc184a49636ec1d",
+          "plan": true,
+          "highlights": 0,
+          "showing": null
+        },
+        {
+          "label": "located-again",
+          "png": "d1a5840c501cac3b2b0b9c82a8bf096c36afe0313caddd734f14983778a45f0d",
+          "plan": true,
+          "highlights": 1,
+          "showing": null
+        },
+        {
+          "label": "after-reload",
+          "png": "d1a5840c501cac3b2b0b9c82a8bf096c36afe0313caddd734f14983778a45f0d",
+          "plan": true,
+          "highlights": 1,
+          "showing": null
+        }
+      ],
+      "sourceDigest": "bf7760654e63d859f52cd40d2c28fb6a01607f3dd4a2d5f3ae158a415232f335",
+      "session": "retest",
+      "requests": {
+        "failed": 0,
+        "blocked": 0,
+        "badResponses": 0
+      },
+      "log": [
+        {
+          "label": "boot",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "initial",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "located",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "trips",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "before-reload",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "located-again",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        },
+        {
+          "label": "after-reload",
+          "count": 164,
+          "sha256": "9b70448f4fa77a1e5548f499445578e938001f00903059a542d1aa9b042ff202",
+          "gen": "g-my63g87m19q5d"
+        }
+      ],
+      "checkpointCount": 7
+    }
+  ],
+  "pins": {
+    "d4c3848": "d4c3848e26b17c5627be468063aaf58fd6504935",
+    "b02ad84": "b02ad84e156ed08c2378ecfe03654754c925d2fa"
+  },
+  "session": {
+    "chrome": "160.0.8195.44",
+    "start": "2026-12-27T16:59:10.224Z",
+    "finish": "2026-12-27T17:00:06.188Z",
+    "closed": true,
+    "freeBytes": 14242553856,
+    "recoveredBaseline": {
+      "start": "2026-12-27T16:23:20.148Z",
+      "finish": "2026-12-27T16:28:11.841Z",
+      "closed": true
+    },
+    "runner": {
+      "draft.mjs": "4081d07abd7eef4eb38c5f5099d76b83df87c0bd842b9d9168adeb4ba4671003",
+      "escape.mjs": "bc657d0a47e7c4e437a89160a82ce3368ee5b84aa4a7b6569d92b49c56056ca4",
+      "flat.mjs": "b1afbef0b57f2b186ecbef9b8a2cdd5d41867f73ddc80143f77f4440910a2a78",
+      "instrument.mjs": "4fa58c87a88dfb2954b60bfd69d38bb95e7784c83b4b1517d71935600251a25d",
+      "log.mjs": "fa89bcdd9db646d5a1d6cceaec5f4f63919b389185b491459942de5a598c3b1b",
+      "run.mjs": "7efc5fc23bd726d5764e83e90e49dd8575a022b6e9af0c558b25b474178c747d",
+      "source.mjs": "9fdf62898304877e204971956813191bd061ea763f4b3d76ff865908c07fd71b",
+      "verify.mjs": "2c2f8438e923d22706f6c9cf35445941dc518a849a39650c07a7dc0379dabf79"
+    }
+  }
+}

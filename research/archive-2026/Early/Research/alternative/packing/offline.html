@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Укладка сумки</title>
+<meta name="claude:search" content="Интерактивная 3D-укладка сумки на русском: прозрачный рюкзак, чемодан или спортивная сумка, которую можно вращать. Программа сама складывает футболки и технику по размерам, утрамбовывает мягкое, показывает порядок по шагам и схемы складывания. Можно убрать вещь, поправить размер, добавить свою. Тёмно-синий вечерний вид. Packing planner, 3D bin packing, bag Tetris.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>@font-face{font-family:Manrope;src:url('../../../../../../packing/transport/manrope.woff2');font-weight:200 800}</style></head>
+<body>
+<header>
+  <b class="logo">sortit<i></i></b>
+  <h1>Укладка сумки</h1>
+  <div class="seg" id="bags" role="group" aria-label="Сумка"></div>
+  <button class="go" id="again">Подобрать ещё раз</button>
+</header>
+<main>
+  <section class="panel" id="left" aria-label="Что берём">
+    <div class="head"><h2>Что берём</h2><span id="total"></span></div>
+    <div id="things"></div>
+    <button class="line" id="addOpen">Добавить свою вещь</button>
+    <form id="addForm" hidden>
+      <label>Название<input id="ownName" required maxlength="40" placeholder="Например, дрон"></label>
+      <div class="three"><label>Длина, см<input id="ownA" type="number" min="1" max="60" step="0.5" required></label><label>Ширина, см<input id="ownB" type="number" min="1" max="60" step="0.5" required></label><label>Высота, см<input id="ownC" type="number" min="0.5" max="60" step="0.1" required></label></div>
+      <label>Вес, кг<input id="ownKg" type="number" min="0" max="20" step="0.05" value="0.3" required></label>
+      <div class="seg" role="group" aria-label="Какая вещь"><button type="button" data-kind="hard" aria-pressed="true">Твёрдая</button><button type="button" data-kind="fragile" aria-pressed="false">Хрупкая</button><button type="button" data-kind="soft" aria-pressed="false">Мягкая</button></div>
+      <div class="two"><button class="go" id="ownSave">Добавить</button><button type="button" class="line" id="ownCancel">Отмена</button></div>
+    </form>
+    <p class="note">Размеры типовые, вещи для примера. Нажми на вещь, чтобы поправить размер под свою.</p>
+  </section>
+
+  <section id="stage" aria-label="Сумка в 3D">
+    <div id="verdict" aria-live="polite"><strong></strong><span></span></div>
+    <canvas id="view" tabindex="0" aria-label="Прозрачная сумка с вещами. Вращается мышью или стрелками"></canvas>
+    <div id="tag" hidden></div>
+    <div id="busy" hidden><div class="bar"><i></i></div><span></span></div>
+    <div class="float" id="cams" role="group" aria-label="Вид">
+      <button data-look="free">Объём</button><button data-look="front">Спереди</button><button data-look="side">Сбоку</button><button data-look="top">Сверху</button><button data-zoom="0.85" aria-label="Отдалить">−</button><button data-zoom="1.18" aria-label="Приблизить">+</button><button id="shut" aria-pressed="false">Застегнуть</button>
+    </div>
+    <div class="dock">
+      <div class="play"><button id="prev" aria-label="Предыдущий шаг">‹</button><button class="go" id="play">Как укладывать</button><button id="next" aria-label="Следующий шаг">›</button></div>
+      <label class="slide steps"><span>Шаг <b id="stepNo"></b></span><input id="step" type="range" min="0" step="1"></label>
+      <label class="slide"><span>Раздвинуть слои</span><input id="spread" type="range" min="0" max="100" value="0"></label>
+      <label class="slide"><span>Утрамбовать <b id="pressNo"></b></span><input id="press" type="range" min="0" max="100"></label>
+    </div>
+  </section>
+
+  <section class="panel" id="right" aria-label="Шаг укладки"></section>
+</main>
+<script src="../../../../../../packing/transport/three.min.js"></script>
+<script src="things.js"></script>
+<script src="solver.js"></script>
+<script src="presets.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

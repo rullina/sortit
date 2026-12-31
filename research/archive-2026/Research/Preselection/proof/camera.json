@@ -1,0 +1,3777 @@
+{
+ "proof": "045fd25b1b84d0bb62f8d747afbed0140af541bd",
+ "motion": [
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1280,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1366,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "corner",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "immediate",
+   "place": "s03",
+   "inFrame": false,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "destination",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": true
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "corner",
+   "inFrame": true,
+   "first": false
+  },
+  {
+   "width": 1440,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "1aaf600",
+   "strategy": "candidate",
+   "place": "s03",
+   "inFrame": true,
+   "first": false
+  }
+ ],
+ "ring": [
+  {
+   "name": "shelf",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-unrelated",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-disputed",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-dispute-unrelated",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-disputed",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-dispute-unrelated",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-unrelated",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-disputed",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-dispute-unrelated",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "host-reconfirmed",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-host-reconfirmed",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-then-seen",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "person",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "retired",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "blank",
+   "good": true,
+   "scenePin": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-unrelated",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-disputed",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-dispute-unrelated",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-disputed",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-dispute-unrelated",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-unrelated",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-disputed",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-dispute-unrelated",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "host-reconfirmed",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-host-reconfirmed",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-then-seen",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "person",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "retired",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "blank",
+   "good": true,
+   "scenePin": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-unrelated",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-disputed",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "shelf-dispute-unrelated",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-disputed",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "cabinet-dispute-unrelated",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-unrelated",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-disputed",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "attached-host-dispute-unrelated",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "host-reconfirmed",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-host-reconfirmed",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "head-disputed-then-seen",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "person",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "retired",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  },
+  {
+   "name": "blank",
+   "good": true,
+   "scenePin": "dddc1dd0053436b0d5e60d281d9281895ea519bc",
+   "domain": "6b75297"
+  }
+ ],
+ "paired": {
+  "checks": [
+   "overview storage",
+   "overview shadows and maps",
+   "overview state",
+   "overview UI",
+   "overview landmarks",
+   "three transparent ktable",
+   "babylon transparent ktable",
+   "three transparent brush",
+   "babylon transparent brush",
+   "overview screen samples",
+   "exact storage",
+   "exact state",
+   "exact UI",
+   "exact landmarks",
+   "exact head probes",
+   "pick-three storage",
+   "pick-three state",
+   "pick-three UI",
+   "pick-three landmarks",
+   "pick-three head probes",
+   "pick-babylon storage",
+   "pick-babylon state",
+   "pick-babylon UI",
+   "pick-babylon landmarks",
+   "pick-babylon head probes",
+   "coarse storage",
+   "coarse state",
+   "coarse UI",
+   "coarse landmarks",
+   "coarse head probes",
+   "overview-coarse storage",
+   "overview-coarse state",
+   "overview-coarse UI",
+   "overview-coarse landmarks",
+   "overview-coarse head probes",
+   "studio-coarse storage",
+   "studio-coarse state",
+   "studio-coarse UI",
+   "studio-coarse landmarks",
+   "studio-coarse head probes",
+   "exact-restored storage",
+   "exact-restored state",
+   "exact-restored UI",
+   "exact-restored landmarks",
+   "exact-restored head probes",
+   "pick-key storage",
+   "pick-key state",
+   "pick-key UI",
+   "pick-key landmarks",
+   "pick-key head probes",
+   "reset storage",
+   "reset state",
+   "reset UI",
+   "reset landmarks",
+   "zero storage",
+   "zero state",
+   "zero UI",
+   "zero landmarks",
+   "zero screen samples",
+   "one vs zero three",
+   "one vs zero babylon",
+   "one-again storage",
+   "one-again state",
+   "one-again UI",
+   "one-again landmarks",
+   "one-again screen samples",
+   "zero-again storage",
+   "zero-again state",
+   "zero-again UI",
+   "zero-again landmarks",
+   "zero-again screen samples",
+   "repeat zero → one → zero three",
+   "repeat zero → one → zero babylon",
+   "studio storage",
+   "studio state",
+   "studio UI",
+   "studio landmarks",
+   "studio-small storage",
+   "studio-small state",
+   "studio-small UI",
+   "studio-small landmarks",
+   "exact-small storage",
+   "exact-small state",
+   "exact-small UI",
+   "exact-small landmarks",
+   "exact-small head probes",
+   "coarse-small storage",
+   "coarse-small state",
+   "coarse-small UI",
+   "coarse-small landmarks",
+   "coarse-small head probes",
+   "reset-small storage",
+   "reset-small state",
+   "reset-small UI",
+   "reset-small landmarks",
+   "overview-1366 storage",
+   "overview-1366 state",
+   "overview-1366 UI",
+   "overview-1366 landmarks",
+   "exact-1366 storage",
+   "exact-1366 state",
+   "exact-1366 UI",
+   "exact-1366 landmarks",
+   "exact-1366 head probes",
+   "reload storage",
+   "reload shadows and maps",
+   "reload state",
+   "reload UI",
+   "reload landmarks",
+   "no-webgl storage",
+   "no-webgl",
+   "no-webgl-coarse storage",
+   "no-webgl-coarse"
+  ],
+  "passed": true,
+  "errors": 0
+ },
+ "mounted": {
+  "c4dfa97455-motion": {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "args": [
+    "motion"
+   ],
+   "rows": [
+    {
+     "label": "existing",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "fresh",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "coarse",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": false,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 165
+    },
+    {
+     "label": "direct",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 165
+    },
+    {
+     "label": "attached",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 165
+    },
+    {
+     "label": "host",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 167
+    },
+    {
+     "label": "detach",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 168
+    },
+    {
+     "label": "reconfirmed",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 168
+    },
+    {
+     "label": "escape",
+     "match": true,
+     "aim": null,
+     "calls": [],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {},
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "superseded",
+     "match": true,
+     "aim": {
+      "room": "studio"
+     },
+     "calls": [
+      {
+       "room": "studio"
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "room": "studio"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "quiet",
+     "match": true,
+     "aim": null,
+     "calls": [],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    }
+   ]
+  },
+  "c4dfa97455-reduce": {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "args": [
+    "reduce"
+   ],
+   "rows": [
+    {
+     "label": "existing",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "fresh",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "coarse",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": false,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 165
+    },
+    {
+     "label": "direct",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 165
+    },
+    {
+     "label": "attached",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 165
+    },
+    {
+     "label": "host",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 167
+    },
+    {
+     "label": "detach",
+     "match": true,
+     "aim": {
+      "all": true
+     },
+     "calls": [
+      {
+       "all": true
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": false,
+     "events": 168
+    },
+    {
+     "label": "reconfirmed",
+     "match": true,
+     "aim": {
+      "item": "head"
+     },
+     "calls": [
+      {
+       "item": "head"
+      }
+     ],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 168
+    },
+    {
+     "label": "escape",
+     "match": true,
+     "aim": null,
+     "calls": [],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {},
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "superseded",
+     "match": true,
+     "aim": {
+      "room": "studio"
+     },
+     "calls": [
+      {
+       "room": "studio"
+      }
+     ],
+     "cue": null,
+     "exact": false,
+     "flatMarked": 0,
+     "marked": 0,
+     "visible": [],
+     "sel": {
+      "room": "studio"
+     },
+     "modelExact": true,
+     "events": 164
+    },
+    {
+     "label": "quiet",
+     "match": true,
+     "aim": null,
+     "calls": [],
+     "cue": {
+      "item": "head"
+     },
+     "exact": true,
+     "flatMarked": 1,
+     "marked": 1,
+     "visible": [
+      "Головка Г01"
+     ],
+     "sel": {
+      "item": "head"
+     },
+     "modelExact": true,
+     "events": 164
+    }
+   ]
+  }
+ },
+ "held": [
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "exact",
+   "act": "release",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": [
+      4.3,
+      0.8549999999999999,
+      0.25
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "coarse",
+   "act": "release",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": false
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": false
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": false
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": false
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "disputed",
+   "act": "release",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": false
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": false
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": false
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": false
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "exact",
+   "act": "escape",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "escape",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "staleMove",
+     "shelf": [
+      -5.15,
+      0.8509999999999999,
+      1.85
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      -5.15,
+      0.8509999999999999,
+      1.85
+     ],
+     "head": [
+      -5.15,
+      0.8509999999999999,
+      1.85
+     ],
+     "ring": [
+      -5.15,
+      0.8549999999999999,
+      1.85
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "exact",
+   "act": "loss",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "lost"
+    },
+    {
+     "label": "restored",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "overview",
+   "act": "release",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "ring": [
+      4.3,
+      0.8549999999999999,
+      0.25
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "overview",
+   "act": "escape",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "escape",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "staleMove",
+     "shelf": [
+      1.45,
+      0.8509999999999999,
+      -2.1
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      1.45,
+      0.8509999999999999,
+      -2.1
+     ],
+     "head": [
+      1.45,
+      0.8509999999999999,
+      -2.1
+     ],
+     "ring": [
+      1.45,
+      0.8549999999999999,
+      -2.1
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+   "mode": "overview",
+   "act": "loss",
+   "held": true,
+   "poses": [
+    {
+     "label": "start",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "held",
+     "shelf": [
+      4.3,
+      0.8509999999999999,
+      0.25
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "lost"
+    },
+    {
+     "label": "restored",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "up",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    },
+    {
+     "label": "cancel",
+     "shelf": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "head": [
+      4.5,
+      0.8509999999999999,
+      0.24
+     ],
+     "ring": [
+      4.5,
+      0.8549999999999999,
+      0.24
+     ]
+    }
+   ]
+  }
+ ],
+ "motionFlight": {
+  "args": [
+   "motion"
+  ],
+  "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+  "rows": [
+   {
+    "label": "move-low",
+    "aim": {
+     "place": "corner"
+    },
+    "actual": [
+     {
+      "place": "corner"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       4.033194857911936,
+       1.7100026270124846,
+       2.6760572186610716
+      ],
+      "aim": [
+       5.647281064107399,
+       0,
+       -2.3074547914974297
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       4.5,
+       0.8549999999999999,
+       0.24
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       5.02886962890625,
+       1.0381325283683907,
+       0.33765625
+      ]
+     },
+     "at": {
+      "x": 856.9706233066875,
+      "y": 285.7666293064936,
+      "behind": false
+     },
+     "offset": 0.537810215172134,
+     "hits": [
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866325,
+       3.414513995018703,
+       5.4358007575636655
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.2384620051344952
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004000000000000043,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       4.286263797015736e-17,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373279,
+      "y": 388.75173200744365,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 165
+   },
+   {
+    "label": "move-back",
+    "aim": {
+     "place": "s03"
+    },
+    "actual": [
+     {
+      "place": "s03"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       6.16019410414904,
+       3.332674347741508,
+       5.421190924054269
+      ],
+      "aim": [
+       8.4515053517177,
+       -8.093184317139206e-18,
+       0.9949752534603393
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004000000000000043,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.303630371093751,
+       0.3948962002433909,
+       0.94234375
+      ]
+     },
+     "at": {
+      "x": 614.4637810488857,
+      "y": 318.92876852495897,
+      "behind": false
+     },
+     "offset": 0.537810215172134,
+     "hits": [
+      {
+       "item": "head"
+      },
+      null,
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       3.050406006070606,
+       2.2918377136701453,
+       5.235383061481763
+      ],
+      "aim": [
+       5.3200284393588975,
+       -1.1102230246251563e-16,
+       -2.1016892543315757
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       4.5,
+       0.8549999999999999,
+       0.24
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       4.5,
+       0.8509999999999999,
+       0.24
+      ]
+     },
+     "at": {
+      "x": 636.0178690277914,
+      "y": 389.55673169109826,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "events": 166
+   },
+   {
+    "label": "attach",
+    "aim": {
+     "place": "corner"
+    },
+    "actual": [
+     {
+      "place": "corner"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       3.294924648787891,
+       2.3736773609473403,
+       5.24999289499116
+      ],
+      "aim": [
+       5.5662524456774065,
+       -1.0292911814537643e-16,
+       -1.8582025026574198
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       4.5,
+       0.8549999999999999,
+       0.24
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       5.02886962890625,
+       1.0381325283683907,
+       0.33765625
+      ]
+     },
+     "at": {
+      "x": 733.9543402164845,
+      "y": 310.45265526886266,
+      "behind": false
+     },
+     "offset": 0.537810215172134,
+     "hits": [
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.2384620051344948
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004000000000000043,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       4.286263797015736e-17,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 167
+   },
+   {
+    "label": "unrelated",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.2384620051344948
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.2384620051344948
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 168
+   },
+   {
+    "label": "disputed",
+    "aim": {
+     "all": true
+    },
+    "actual": [
+     {
+      "all": true
+     }
+    ],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       5.42907256382158,
+       5.189996711361962,
+       6.947257674035101
+      ],
+      "aim": [
+       8.46053574191968,
+       -1.0116480396424007e-18,
+       1.3982015477031207
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 169
+   },
+   {
+    "label": "still-disputed",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 170
+   },
+   {
+    "label": "confirm",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 767.6208145717159,
+      "y": 311.3426483472652,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 767.6208145717159,
+      "y": 311.3426483472652,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 171
+   },
+   {
+    "label": "undo-confirm",
+    "aim": {
+     "all": true
+    },
+    "actual": [
+     {
+      "all": true
+     }
+    ],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 172
+   }
+  ]
+ },
+ "reduceFlight": {
+  "args": [
+   "reduce"
+  ],
+  "pin": "c4dfa9745514cf12281211a54f1c2713c15780f5",
+  "rows": [
+   {
+    "label": "move-low",
+    "aim": {
+     "place": "corner"
+    },
+    "actual": [
+     {
+      "place": "corner"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 165
+   },
+   {
+    "label": "move-back",
+    "aim": {
+     "place": "s03"
+    },
+    "actual": [
+     {
+      "place": "s03"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       3.050406006070606,
+       2.2918377136701453,
+       5.235383061481763
+      ],
+      "aim": [
+       5.3200284393588975,
+       -1.1102230246251563e-16,
+       -2.1016892543315757
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       4.5,
+       0.8549999999999999,
+       0.24
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       4.5,
+       0.8509999999999999,
+       0.24
+      ]
+     },
+     "at": {
+      "x": 636.0178690277914,
+      "y": 389.55673169109826,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       3.050406006070606,
+       2.2918377136701453,
+       5.235383061481763
+      ],
+      "aim": [
+       5.3200284393588975,
+       -1.1102230246251563e-16,
+       -2.1016892543315757
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       4.5,
+       0.8549999999999999,
+       0.24
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       4.5,
+       0.8509999999999999,
+       0.24
+      ]
+     },
+     "at": {
+      "x": 636.0178690277914,
+      "y": 389.55673169109826,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      },
+      {
+       "item": "head"
+      }
+     ]
+    },
+    "events": 166
+   },
+   {
+    "label": "attach",
+    "aim": {
+     "place": "corner"
+    },
+    "actual": [
+     {
+      "place": "corner"
+     }
+    ],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 167
+   },
+   {
+    "label": "unrelated",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       6.404712746866323,
+       3.4145139950187033,
+       5.435800757563668
+      ],
+      "aim": [
+       8.69772935803621,
+       0,
+       1.238462005134495
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 680.1145891373285,
+      "y": 388.75173200744416,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 168
+   },
+   {
+    "label": "disputed",
+    "aim": {
+     "all": true
+    },
+    "actual": [
+     {
+      "all": true
+     }
+    ],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 169
+   },
+   {
+    "label": "still-disputed",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 170
+   },
+   {
+    "label": "confirm",
+    "aim": null,
+    "actual": [],
+    "cue": [
+     {
+      "item": "head"
+     }
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 767.6208145717159,
+      "y": 311.3426483472652,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": [
+       8.832500000000001,
+       0.004,
+       1.04
+      ],
+      "beam": true,
+      "frame": null,
+      "head": [
+       8.832500000000001,
+       0,
+       1.04
+      ]
+     },
+     "at": {
+      "x": 767.6208145717159,
+      "y": 311.3426483472652,
+      "behind": false
+     },
+     "offset": 0,
+     "hits": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "events": 171
+   },
+   {
+    "label": "undo-confirm",
+    "aim": {
+     "all": true
+    },
+    "actual": [
+     {
+      "all": true
+     }
+    ],
+    "cue": [
+     null
+    ],
+    "early": {
+     "label": "early",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "end": {
+     "label": "settled",
+     "state": {
+      "camera": [
+       -6.979119284141471,
+       27.77058589781553,
+       26.169966737718788
+      ],
+      "aim": [
+       5.443907332149652,
+       -1.3877787807814457e-17,
+       3.4297690500909064
+      ],
+      "busy": false,
+      "enabled": true,
+      "ring": false,
+      "beam": false,
+      "frame": null
+     },
+     "at": null,
+     "offset": null,
+     "hits": []
+    },
+    "events": 172
+   }
+  ]
+ }
+}

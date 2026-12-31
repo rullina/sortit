@@ -1,0 +1,756 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><link rel="icon" href="data:,"><title>Sortit · Безопасность квартиры</title><style>.paper{display:none}@media print{.paper{display:block}.paper p{margin:9px 0}#sim p{margin:6px 0}#sim h3{margin:12px 0}#sim{font-size:9.4pt}#sim .prices a{padding:7px}}*{box-sizing:border-box}html{scroll-padding-top:86px;--bg:#0a1421;--ink:#e8f1f8;--mint:#70e3cc;--dim:#a7bfd3;--line:#2a4154;--box:#132538;--gold:#ffc181;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",Arial,sans-serif}body{margin:0}a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{color:var(--gold)}header,nav,.label,.bar,.yes,.no{display:flex;align-items:center;justify-content:space-between;gap:12px}header{position:sticky;top:0;background:#0a1421f5;border-bottom:1px solid var(--line);z-index:5;padding:10px max(3%,(100% - 1240px)/2);font-size:14px;white-space:nowrap}nav{overflow:auto;gap:18px;padding:9px 2px}nav a,.logo,.grid a,.prices a,.jump a{text-decoration:none;color:var(--ink)}.logo{font-weight:900;letter-spacing:.07em;font-size:20px}.logo span,h1 span,b,.tag{color:var(--mint)}
+main,footer{width:min(1120px,92%);margin:auto}footer,small{color:var(--dim);font-size:14px;display:block}footer{padding:30px 0}section,article{padding:54px 0;border-bottom:1px solid var(--line)}#intro{background:radial-gradient(ellipse at 76% 26%,#17415170,transparent 56%)}.tag,.label small{font-size:13px;font-weight:700;letter-spacing:.12em}h1,h2,h3{line-height:1.1;text-wrap:balance;letter-spacing:-.035em;margin:22px 0}h1{font-size:clamp(35px,5vw,58px)}section h1{font-size:clamp(36px,6vw,76px)}h2{font-size:clamp(28px,4vw,46px)}article h2{font-size:clamp(25px,3vw,34px);margin-top:46px}h3{font-size:23px;margin-top:32px}.lead{font-size:21px;color:var(--dim);margin:0 0 32px}.grid,.prices,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.prices{grid-template-columns:repeat(4,1fr);margin:15px 0}.grid a,.prices a,.call,blockquote,#result,.map{background:var(--box);border:1px solid var(--line);padding:23px;border-radius:18px}.grid a:hover,.prices a:hover{border-color:var(--mint)}.grid a{font-size:16px;color:var(--dim)}.grid b{font-size:14px}.grid strong,.prices b{display:block;font-size:22px;color:var(--ink);margin:8px 0}.prices b{font-size:26px;color:var(--mint)}.bar{color:var(--gold);padding:18px 0 0;flex-wrap:wrap}.split{grid-template-columns:1fr 1fr;gap:4%;align-items:center}.map{padding:12px;background:radial-gradient(#294356 1px,transparent 1px) 0 0/18px 18px,#101e2e}.map svg{display:block;width:100%}.room{cursor:pointer;fill:#263d54}.room.wet{fill:#196777}.room:hover,.room.on{fill:var(--mint)}text{font:bold 15px "Segoe UI",sans-serif;text-anchor:middle;fill:var(--ink)}.room:hover text,.room.on text{fill:#0a2331}.zones,.jump{display:flex;flex-wrap:wrap;gap:8px}.jump a,select,button{cursor:pointer;border:1px solid #3d566d;background:#112134;padding:11px 15px;color:var(--ink);border-radius:10px;font:600 15px "Segoe UI",sans-serif;max-width:100%}button:hover,.jump a:hover{border-color:var(--mint)}button[aria-pressed=true]{background:var(--mint);color:#071b27}#faults button[aria-pressed=true]{background:var(--gold)}.call,blockquote,#result{margin:18px 0;border-left:3px solid var(--mint)}.call p,#result p,blockquote p{margin:9px 0}.yes,.no,label{padding:13px 0;border-bottom:1px solid var(--line)}.yes span{color:var(--mint)}.no span{color:var(--gold)}label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}input{accent-color:var(--mint);width:20px;height:20px;flex-shrink:0}#tasks{margin-bottom:14px}article p,article li{max-width:90ch}article li{margin:9px 0}article{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:16px;margin:22px 0}td,th{padding:14px 13px;border:1px solid var(--line);vertical-align:top;text-align:left}th{background:#19354a;color:var(--mint)}tr:nth-child(even){background:#101f30}td:first-child{min-width:13%;font-weight:600}code{color:var(--gold);font-size:.92em}blockquote{margin:24px 0}::selection{background:#325d7e;color:white}
+@media screen and (max-width:880px){.grid,.split{grid-template-columns:1fr;gap:15px}.prices{grid-template-columns:1fr 1fr}.map{max-width:500px;width:100%;margin:auto}.label{align-items:start;flex-direction:column}section,article{padding:32px 0}.logo{font-size:14px}header{gap:8px}header button{padding:8px}.yes,.no{flex-wrap:wrap;gap:3px}table,tbody,tr,td{display:block}thead{display:none}tr{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}td{border:0;border-bottom:1px solid var(--line)}td:before{content:attr(data-title);display:block;color:var(--mint);font-size:14px;font-weight:700;margin-bottom:4px}.prices a{padding:12px}.prices b{font-size:21px}ul,ol{padding-left:24px}.call,blockquote,#result{padding:16px}.tag,.label small{letter-spacing:.04em}}
+@page{size:A4;margin:15mm 13mm 17mm}
+@media print{html{--bg:white;--line:#bed1d8;--ink:#162334;--mint:#006d63;--dim:#334b60;--box:#f5f9fb;--gold:#9b450a;color-scheme:light;font-size:10pt}header,.jump,#faults,.zones button{display:none}main,footer{width:100%}article,section{padding:0;border:0;break-before:page}main>*:first-child{break-before:auto}#intro{background:white}.grid,.prices{gap:6px}.grid a,.prices a,.call,blockquote,#result{padding:10px}.grid a,small,.tag,select,.label small,footer{font-size:9pt}.grid strong,.prices b{font-size:12pt}.lead{font-size:12pt}h1,section h1{font-size:25pt}h2,article h2{font-size:17pt;margin:18px 0 10px}h3{font-size:13pt}h1,h2,h3,.tag{break-after:avoid}table{font-size:8.7pt}td,th{padding:6px}th,tr:nth-child(even),select{background:#f1f6f8}tr,li,label,.map,.prices{break-inside:avoid}#plan{break-before:auto;padding-top:22px}.map{max-width:340px;print-color-adjust:exact}.room text{fill:#fff}.room.on text{fill:#fff}.yes,.no,label{padding:6px 0}a{text-decoration:none}article p,article li{max-width:none}#result{margin:10px 0}article p{orphans:3;widows:3}}@media print{#route .zones{display:flex}#route select{color:#142034}#faults{display:flex}#faults button[aria-pressed=true]{display:block;color:#562900}a{color:#00645e}#intro .grid a{color:#263b4a}.tag{display:block}header{display:none}#result,.prices{break-inside:avoid}#Valves table{table-layout:fixed}#Valves td{font-size:8.5pt;line-height:1.37}}
+</style><body id="top">
+ <header><a href="#top" class="logo">S<span> / </span>07</a><nav><a href="#intro">Обзор</a><a href="#plan">План</a><a href="#sim">Отказы</a><a href="#route">Собраться</a><a href="#Smart">Проект защиты</a><a href="#Alerts">Сирена и СМС</a><a href="#Valves">Краны</a><a href="#Water">Трубы</a><a href="#Fire">Пожар и газ</a><a href="#Ops">Отъезд</a></nav><button id="print">Печать</button></header>
+ <main><section id="intro">
+<div class="label"><span class="tag">SORTIT &nbsp; / &nbsp; ИССЛЕДОВАНИЯ &nbsp; 07</span><small>28 декабря 2026 · Архив исследования</small></div>
+<h1>Безопасность квартиры<span>.</span></h1>
+<p class="lead">Исследование от 28 декабря 2026 года</p>
+<div class="grid">
+<a href="#plan"><b>01 / Сегодня</b><strong>Освободить выход</strong>Пройти от кровати до лестницы через обе двери. Проверить слышимость сигнала дыма.</a>
+<a href="#Smart"><b>02 / До покупки</b><strong>Найти все вводы</strong>Проверить с сантехником, какие краны действительно останавливают воду на кухне и в санузле.</a>
+
+</div>
+<div class="bar"><span>Очной проверки ещё не было</span><a href="#Ops">Авария или отъезд ↗</a></div>
+</section>
+<section id="plan"><span class="tag">01 &nbsp; / &nbsp; МАРШРУТ ОСМОТРА</span><h2>Пройдите восемь зон</h2>
+<div class="split"><div class="map"><svg viewBox="-25 -28 590 590" role="img" aria-label="Зоны осмотра по плану Sortit"><g data-zone="blue" class="room "><title>Комната 1</title><rect x="0" y="133.5" width="164.3" height="285.29999999999995" /><text x="82.0" y="271.0">05</text><text x="82.0" y="293.0">Комната 1</text></g><g data-zone="rose" class="room "><title>Комната 2</title><rect x="171.5" y="133.5" width="207.30000000000004" height="220.8" /><text x="275.0" y="238.75">06</text><text x="275.0" y="260.75">Комната 2</text></g><g data-zone="kitchen" class="room wet"><title>Кухня</title><rect x="393.5" y="31.0" width="146.29999999999995" height="272.3" /><text x="466.5" y="162.0">01</text><text x="466.5" y="184.0">Кухня</text></g><g data-zone="balcony" class="room "><title>Лоджия</title><rect x="168.0" y="0" width="199.3" height="109.30000000000001" /><text x="267.5" y="49.50000000000001">07</text><text x="267.5" y="71.5">Лоджия</text></g><g data-zone="hall" class="room "><title>Две двери</title><rect x="171.5" y="361.5" width="207.30000000000004" height="59.79999999999997" /><rect x="258.5" y="440.00000000000006" width="120.30000000000001" height="85.29999999999997" /><rect x="393.5" y="310.5" width="62.799999999999955" height="105.80000000000001" /><rect x="378.5" y="370.5" width="15.299999999999992" height="45.800000000000004" /><rect x="258.5" y="421.0" width="76.80000000000001" height="19.30000000000004" /><text x="318" y="472">04</text><text x="318" y="494">Две двери</text></g><g data-zone="store" class="room "><title>Кладовая</title><rect x="463.5" y="310.5" width="76.29999999999997" height="53.299999999999976" /><text x="501.49999999999994" y="342.0">08</text></g><g data-zone="wc" class="room wet"><title>Туалет</title><rect x="463.5" y="371.0" width="76.29999999999997" height="45.30000000000001" /><text x="501.49999999999994" y="398.5">02</text></g><g data-zone="bath" class="room wet"><title>Ванная</title><rect x="393.5" y="423.50000000000006" width="146.29999999999995" height="73.79999999999994" /><text x="466.5" y="455.25">03</text><text x="466.5" y="477.25">Ванная</text></g><path d="M310 532h27M310 540h27" stroke="#ffbd73" stroke-width="4"/></svg></div><div><div class="zones"><button data-zone="kitchen">01 · Кухня</button><button data-zone="wc">02 · Туалет</button><button data-zone="bath">03 · Ванная</button><button data-zone="hall">04 · Две двери</button><button data-zone="blue">05 · Комната 1</button><button data-zone="rose">06 · Комната 2</button><button data-zone="balcony">07 · Лоджия</button><button data-zone="store">08 · Кладовая</button></div>
+<div class="call" id="inspect" aria-live="polite"></div><small>Геометрия из плана Sortit. Цвет выделяет мокрые зоны, две линии обозначают вход. Скрытые трубы, расположение датчиков и масштаб для монтажа по этой схеме не определяются.</small></div></div></section>
+<section id="sim"><span class="tag">02 &nbsp; / &nbsp; УМНЫЙ ДОМ</span><h2>Что останется в работе?</h2>
+<p>Выберите один или несколько отказов. Модель предполагает исправные датчики и приводы, попадание воды на контакты и отдельный сотовый модуль. Для бесперебойного питания учитывается только местная защита и модуль связи.</p>
+<div id="faults" class="zones">
+<button data-f="net">Нет интернета дома</button><button data-f="grid">Нет 230 В</button><button data-f="bat">Резерв разряжен</button><button data-f="gsm">Нет сети у СИМ</button><button data-f="phone">Мой телефон выключен</button><button data-f="hub">Сервер завис</button><button data-f="before">Течь до крана</button><button data-f="miss">Вода мимо датчика</button><button id="reset">Сбросить ↺</button></div>
+<div id="result" aria-live="polite"></div>
+<small>Сценарий для сравнения независимых функций, без связи с реальными приборами. Местный звук здесь даёт отдельный батарейный датчик. Пуш идёт через домашний сервер и роутер без резерва. Сотовый канал отправляет прямую СМС также на второй доступный телефон. Доставка сообщения и герметичность крана требуют проверки.</small>
+<h3>Сколько стоит одна функция</h3>
+<div class="prices">
+<a href="#Alerts"><b>680 ₽</b>Сирена BIOSE<small>Одна точка, без телефона</small></a>
+<a href="#Alerts"><b>2 020 ₽</b>Пуш TYW1<small>Одна точка, нужен Wi-Fi</small></a>
+<a href="#Alerts"><b>16 050 ₽</b>СМС и звонок<small>Кситал, датчик, АКБ, нужна сеть 2G</small></a>
+<a href="#Valves"><b>28 500 ₽</b>Перекрытие<small>Premium Plus, два крана, АКБ</small></a></div>
+<small>Независимые примеры по карточкам продавцов на дату исследования. Не складывать как готовую систему. Монтаж, дополнительные модули, тариф и доставка отдельно. Откройте карточку для перехода к источникам.</small>
+<h3>Какой вариант я бы выбрал</h3>
+<p><b>Сразу после переезда.</b> Три независимых сирены BIOSE за 2 040 ₽ или три датчика TYW1 за 6 060 ₽, если есть стабильный Wi-Fi. Расчёт для трёх пробных точек. Количество уточнить по пути воды. Если нужен именно прямой звонок при потере интернета, отдельно рассмотреть Кситал после проверки 2G на месте.</p>
+<p><b>После осмотра.</b> При двух подходящих вводах ½″ мой первый кандидат — Gidrolock Premium Plus за 28 500 ₽ с резервом и тремя проводными датчиками. Попросить цену на датчики с контролем обрыва. Если нет питания рядом, сравнить с Winner за 30 900 ₽. Бюджетный Aquacontrol за 16 500 ₽ зависит от сети в штатной комплектации.</p>
+<p><b>Если важна диагностика.</b> Neptun Smart SE с ИБП и платой RS-485 — 71 225 ₽ до монтажа и подключения сервера. Переплату оправдывает потребность видеть неисправности привода. Любой вариант требует очной проверки потока.</p></section>
+<!--trip-->
+<section id="route"><span class="tag">03 &nbsp; / &nbsp; КОНТРОЛЬНЫЙ ОБХОД</span>
+<h2>Перед отъездом</h2><p>Выберите срок отсутствия всех жильцов и тип оборудования. Каждый пункт подтверждайте на месте. Отметки сбрасываются при обновлении страницы или изменении сценария.</p>
+<div class="zones"><select aria-label="Срок отсутствия" id="days"><option>До 24 часов</option><option>Более 24, до 48 часов</option><option>Более 48 часов, до недели</option><option>Неделя и дольше</option></select><select aria-label="Наличие газа" id="fuel"><option>Газ не проверен</option><option>Газа нет</option><option>Есть газ</option></select></div><div class="bar"><b id="counter"></b><a href="#Ops">Полная инструкция ↗</a></div><div id="tasks"></div>
+<small>Это личная памятка. Результат счётчика не подтверждает безопасность квартиры. Непонятный пункт оставьте открытым до проверки со специалистом.</small>
+<div class="paper"><h3>Заполнить на месте</h3><p>АДС дома с кодом города _________________________________________</p>
+<p>Кто встретит аварийную службу ___________________________________</p><p>Резервный контакт ______________________________________________</p>
+<p>Вводы кухни и результат проверки __________________________________</p><p>Вводы санузла и результат проверки ________________________________</p><p>Остаются под напряжением _______________________________________</p><p>Газ и отопление __________________________________________________</p><p>Нерешённые вопросы _____________________________________________</p><p>Дата и подпись __________________________________________________</p><b>При угрозе людям 112 &nbsp; · &nbsp; Пожар 101 &nbsp; · &nbsp; Аварийная газовая служба 104</b></div></section><article id="Smart"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; ПРОЕКТ ЗАЩИТЫ</span><h1>Умный дом, который сам ограничивает потоп</h1><div class="jump"><a href="#Smart0">Пять ступеней защиты</a><a href="#Smart1">Как устроить систему</a><a href="#Smart2">Карта воды начинается у труб</a><a href="#Smart3">Что может пойти не так</a><a href="#Smart4">Приёмка с монтажником</a><a href="#Smart5">Что добавить после базовой защиты</a></div>
+<p><strong>Мой выбор для этой квартиры</strong> — начать с проверки ручного перекрытия и датчиков с собственным звуком. Если допустим монтаж, направить основной бюджет на местную защиту вводов с резервным питанием приводов. Телефон, СМС и интерфейс Sortit добавить поверх неё. Пока схема труб неизвестна, комплект с двумя кранами остаётся примером.</p>
+<h2 id="Smart0">Пять ступеней защиты</h2>
+<table>
+<thead>
+<tr>
+<th>Ступень</th>
+<th>Что происходит ночью</th>
+<th>Что происходит в отъезде</th>
+<th>Когда выбирать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 • Автономный звук</td>
+<td>Вода касается контактов, батарейная сирена будит жильцов, если её слышно</td>
+<td>Может остаться без реакции</td>
+<td>Сегодня, пока нет монтажа. Слушать через закрытую дверь</td>
+</tr>
+<tr>
+<td>02 • Звук и пуш</td>
+<td>Встроенный или отдельный местный сигнал плюс приложение</td>
+<td>Нужны работающий канал до сервиса и человек с доступом</td>
+<td>Если рядом есть доверенный человек. Уточнить, где именно звучит сигнал</td>
+</tr>
+<tr>
+<td>03 • Сотовый дозвон</td>
+<td>Передатчик принимает тревогу от совместимого датчика или реле</td>
+<td>Прямая СМС или вызов двум адресатам при наличии сотовой сети</td>
+<td>Когда домашний интернет ненадёжен. Проверить работу без роутера и с выключенным первым телефоном</td>
+</tr>
+<tr>
+<td>04 • Местное отсечение</td>
+<td>Автономный блок запускает приводы и тревогу</td>
+<td>Ограничивает приток из защищённых квартирных ветвей, даже если все спят</td>
+<td>Предпочтительное ядро для седьмого этажа, если сантехник подтвердит возможность</td>
+</tr>
+<tr>
+<td>05 • Контроль результата</td>
+<td>Блок следит за неисправностями, внешняя система фиксирует события</td>
+<td>Два пути оповещения, резерв энергии, контроль положения и расхода, назначенный реагирующий</td>
+<td>Для длительных поездок и дорогой отделки. Нужны периодические испытания</td>
+</tr>
+</tbody>
+</table>
+<p>Ступени описывают функции. Их можно комбинировать. Поддержка приложения сама по себе не означает наличия звука на датчике, прямой СМС, резервного питания или подтверждения закрытия. Конкретные комплекты и состав поставки разобраны в следующих разделах.</p>
+<h2 id="Smart1">Как устроить систему</h2>
+<ol>
+<li><strong>Обнаружение.</strong> В доступных местах предпочесть проводные точки с контролем обрыва, где он поддержан. В готовом ремонте добавить радио с контролем последнего сеанса и батарейки. Уточнить у производителя интервал обнаружения пропавшего узла. Радиосвязь испытать при закрытых дверцах шкафов.</li>
+<li><strong>Действие.</strong> Датчики подают сигнал непосредственно в автономный блок защиты. Он закрывает согласованные квартирные ветви, включает местную тревогу и удерживает состояние до проверки. Проверить, что это поведение сохраняется после пропадания и возврата питания. До подтверждения считать его неизвестным.</li>
+<li><strong>Обратная связь.</strong> Различать «блок получил сигнал», «выдал команду», «привод дошёл до упора» и «вода действительно перестала поступать». Если нет обратной связи, писать «положение неизвестно». Нулевой расход при закрытых смесителях сам по себе ничего не доказывает.</li>
+<li><strong>Питание.</strong> Проверять под нагрузкой весь путь от сенсора до всех приводов. Батарейка датчика не питает кран. Резерв на роутере не питает оптический терминал провайдера. Нужное время задавать по реальным перерывам и возможностям обслуживания, оставляя запас на привод в конце разряда. Не устраивать глубокий разряд в квартире.</li>
+<li><strong>Связь.</strong> Один путь через приложение, второй — прямой сотовый модуль с собственным резервом от документированного сигнального выхода. Электрическую совместимость выхода и входа подтверждает монтажник. СМС через облачный сервис с тем же интернетом имеет общую точку отказа с пушем. Одна СИМ и один телефон также остаются общими точками отказа.</li>
+<li><strong>Человек.</strong> Два согласованных получателя, один доступный на месте. Подтверждение получения тревоги не снимает блокировку. Повторное открытие только после очного осмотра, устранения причины и ручного разрешения. Не связывать открытие с геолокацией или высыханием датчика.</li>
+</ol>
+<p><a rel="noreferrer noopener" target="_blank" href="https://www.home-assistant.io/faq/works-without-internet/">Локальные интеграции Home Assistant</a> могут работать при потере интернета. Для <a rel="noreferrer noopener" target="_blank" href="https://companion.home-assistant.io/docs/notifications/notification-local/">Local Push</a> требуется соединение приложения с сервером. Доставку за пределами квартиры проверять отдельно. Предлагаю дать Sortit только чтение событий. При падении сервера автономный блок должен продолжить работу.</p>
+<h2 id="Smart2">Карта воды начинается у труб</h2>
+<ul>
+<li><strong>Кухня.</strong> Осмотреть дно тумбы под мойкой, подводки, сифон, выводы фильтра и посудомойки при наличии. Поддон тумбы способен удержать воду выше датчика на полу. Нужна проверка обеих поверхностей.</li>
+<li><strong>Туалет.</strong> Проверить бачок, соединения, доступ в шахту и к квартирным кранам. Утечка в чашу может идти без единой капли на полу. Здесь поможет контроль расхода.</li>
+<li><strong>Ванная.</strong> Проверить слив и перелив ванны, сифон умывальника, места подключения стиральной машины, если она здесь. Точка за экраном должна оставаться доступной. Обычные брызги от душа не должны регулярно выключать всю квартиру.</li>
+<li><strong>По всей квартире.</strong> Осмотреть примыкания стояков, радиаторы и следы намокания от соседей. Датчик может поднять тревогу. Квартирные краны не остановят течь до них, отопление, чужую воду, обратный подпор канализации или воду, уже накопленную в баке.</li>
+</ul>
+<p>На <a rel="noreferrer noopener" target="_blank" href="https://mastergrad.com/forums/t301507-gde-razmestit-datchiki-protechki-v-sanuzle/">Mastergrad обсуждают уклон и доступ за техникой</a> и <a rel="noreferrer noopener" target="_blank" href="https://mastergrad.com/forums/t165039-akvastorozh-ili-gidrolok/?page=42">раздельные группы стояков</a>. Это два вопроса для обхода, а не свидетельства о конкретной квартире. На плане кухни и санузла близко друг к другу, но трассы скрыты. В одном варианте одна пара ХВС и ГВС питает всё, в другом есть два независимых узла. Разница в количестве приводов сразу меняет смету.</p>
+<h2 id="Smart3">Что может пойти не так</h2>
+<table>
+<thead>
+<tr>
+<th>Отказ</th>
+<th>Как заметить</th>
+<th>Как снизить риск</th>
+<th>Что всё ещё возможно</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Вода обошла контакты</td>
+<td>Следы намокания при сухом датчике</td>
+<td>Проверить пороги, цоколь и уклон, добавить точку на пути воды</td>
+<td>Скрытое течение в перекрытие</td>
+</tr>
+<tr>
+<td>Провод оборван или батарейка села</td>
+<td>Контроль линии или просроченный сеанс</td>
+<td>Отдельная тревога «нет связи» и тест по паспорту</td>
+<td>Без контроля неисправность может остаться незамеченной</td>
+</tr>
+<tr>
+<td>Команда прошла, кран закис</td>
+<td>Ошибка привода, сохранение потока при проверке</td>
+<td>Обслуживание и проверка перекрытия каждой ветви</td>
+<td>Концевик может не выявить внутренний пропуск</td>
+</tr>
+<tr>
+<td>Выключили свет целиком</td>
+<td>Исчезло питание блока или сети</td>
+<td>Разделить отключаемые нагрузки с электриком, резерв испытать отдельно</td>
+<td>При длительной аварии резерв конечен</td>
+</tr>
+<tr>
+<td>Телефон в самолёте</td>
+<td>Нет подтверждения человека</td>
+<td>Сразу известить второго, хранить номер диспетчерской отдельно</td>
+<td>Без доступа никто не осмотрит источник</td>
+</tr>
+<tr>
+<td>Течёт до крана</td>
+<td>Приток сохраняется при подтверждённом закрытии</td>
+<td>Вызов аварийной службы дома, уведомление соседей при безопасности</td>
+<td>Потребуется доступ к общим сетям</td>
+</tr>
+<tr>
+<td>Случайные брызги</td>
+<td>Частые тревоги при пользовании ванной</td>
+<td>Исправить размещение, повторить проверку</td>
+<td>Опасно постоянно отключать защиту из-за ложных тревог</td>
+</tr>
+<tr>
+<td>Вода ушла, связь восстановилась</td>
+<td>Приложение снова показывает «сухо»</td>
+<td>Сохранять инцидент и запрет автооткрытия</td>
+<td>Скрытая течь вернётся при подаче давления</td>
+</tr>
+</tbody>
+</table>
+<h2 id="Smart4">Приёмка с монтажником</h2>
+<p>Это проект испытаний. Ни одно не выполнено в квартире. Пользоваться только предусмотренными в паспорте тестами. Без затопления пола, вскрытия щитов, коротких замыканий или вмешательства в общие сети.</p>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Проверка</th>
+<th>Критерий зачёта</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>В1</td>
+<td>Перечислить вводы и соответствующие точки разбора</td>
+<td>Для каждой ветви известно, что она питает и кто может её перекрыть</td>
+</tr>
+<tr>
+<td>В2</td>
+<td>Каждый датчик по очереди штатным способом</td>
+<td>Правильная зона, слышимая тревога, закрываются все назначенные ветви</td>
+</tr>
+<tr>
+<td>В3</td>
+<td>Сантехник проверяет фактическое прекращение подачи</td>
+<td>Отдельно подтверждены ХВС и ГВС каждой группы после остаточного слива</td>
+</tr>
+<tr>
+<td>В4</td>
+<td>Убрать доступ к интернету и остановить сервер автоматизации в тесте</td>
+<td>В2 и В3 по-прежнему проходят, местная тревога слышна</td>
+</tr>
+<tr>
+<td>В5</td>
+<td>Специалист имитирует исчезновение внешнего питания по инструкции</td>
+<td>Заданное проектом поведение всех приводов, сигнал о потере питания, отсутствие самопроизвольного открытия при возврате</td>
+</tr>
+<tr>
+<td>В6</td>
+<td>Моделировать недоступность первого получателя</td>
+<td>Второй видит адрес зоны и знает, кому звонить. Проверить отдельно прямую СМС при отсутствии домашнего интернета</td>
+</tr>
+<tr>
+<td>В7</td>
+<td>Сервисный тест потери датчика и ошибки привода, если доступен</td>
+<td>Отдельная неисправность в согласованное время. При отсутствии функции записать слепую зону</td>
+</tr>
+<tr>
+<td>В8</td>
+<td>Высушить датчик и штатно перезапустить систему по паспорту</td>
+<td>Подача не возобновляется до ручного решения. Повторный тест после восстановления пройден</td>
+</tr>
+</tbody>
+</table>
+<p>Записывать время обнаружения, конца хода каждого привода, подтверждения остановки, прихода каждого сообщения и ответа человека. <strong>Критерий времени</strong> брать из паспорта и согласованного задания. Для иллюстрации при условных 6 л/мин за 30 секунд вытечет 3 л, за 15 минут — 90 л. Это арифметика при постоянном потоке, без учёта остатка, а не замер в квартире.</p>
+<h2 id="Smart5">Что добавить после базовой защиты</h2>
+<p><strong>Незаметный расход.</strong> В исследовании <a rel="noreferrer noopener" target="_blank" href="https://www.mdpi.com/2073-4441/11/3/405">GST4Water</a> изучали периоды без расхода. Для квартиры начать с предупреждения о непривычном потреблении в режиме отъезда. Исключить законные циклы приборов, учесть дискретность показаний и задержку. Прибор с суточной выгрузкой не годится для быстрого отсечения. Не подключаться к опломбированному счётчику без согласования.</p>
+<p><strong>Контроль обслуживания.</strong> <a rel="noreferrer noopener" target="_blank" href="https://www.epa.gov/system/files/documents/2026-02/ws-products-leak-flow-guide.pdf#page=10">Руководство WaterSense</a> отмечает смещение и загрязнение датчиков. Полезная функция Sortit — показывать дату последней фактической проверки и требовать повторную после уборки с перемещением датчика, ремонта или перестановки техники.</p>
+<p><strong>Цена владения за три года.</strong> Считать блок, все приводы нужных типоразмеров, датчики, согласующие модули, резерв, доступ к люкам, монтаж, испытания, обслуживание, батареи и 36 платежей за СИМ и сервисы. Получить две сопоставимые сметы по одной карте вводов. При ограниченном бюджете приоритет у работоспособного ручного перекрытия и ограничения притока. Декоративная панель может подождать.</p>
+</article><article id="Alerts"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; СИРЕНА И СМС</span><h1>Оповещение о протечке в квартире</h1><div class="jump"><a href="#Alerts0">1. Автономный звуковой сигнал</a><a href="#Alerts1">2. Push на телефон</a><a href="#Alerts2">3. SMS и голосовой звонок без домашнего интернета</a><a href="#Alerts3">Проверка в квартире</a></div>
+<p>Россия, 28.12.2026. Цены в рублях сверены по публичным карточкам, без доставки, монтажа и тарифа SIM. Наличие указано по данным продавцов. Схемы проверены по документации. Натурных испытаний, проверки доставки по адресу и работы приложений в конкретной сети не было.</p>
+<h2 id="Alerts0">1. Автономный звуковой сигнал</h2>
+<ul>
+<li><strong>«BIOSE» — 680 ₽, в наличии у производителя.</strong> Вода замыкает два контакта, встроенный зуммер звучит до их осушения. Батарейка 12 В (23А) входит в комплект. Производитель указывает замену раз в 12 месяцев и проверку влажной салфеткой. Работает при отключении электричества, интернета и сотовой связи, пока батарейка исправна. Сигнал слышен только на месте. <a rel="noreferrer noopener" target="_blank" href="https://biose.ru/catalog/nasha_produktsiya/avtonomnyy_signalizator_protechki_vody_biose.html">Карточка и инструкция «BIOSE»</a>.</li>
+<li><strong>Neptun SSW001 — 1 437 ₽, в наличии у «Термо-Снаб».</strong> Альтернатива на двух AA (LR6) со встроенным зуммером. Паспорт указывает срабатывание за ≤2 с и IP30. Для проверки смачивают контакты, затем вытирают их насухо. <a rel="noreferrer noopener" target="_blank" href="https://www.c-o-k.ru/library/instructions/neptun/avtomatika-regulyatory-moduli-termostaty/11434/30700.pdf">Паспорт Neptun</a>, <a rel="noreferrer noopener" target="_blank" href="https://termo-snab.ru/catalog/datchiki_kontrolya_protechki_neptun/neptun_datchik_izveshchatel_kontrolya_protechki_vody_ssw001_zvukovoy/">цена и наличие</a>.</li>
+</ul>
+<h2 id="Alerts1">2. Push на телефон</h2>
+<ul>
+<li><strong>GIDROLOCK TYW1 Wi-Fi (40800210) — 2 020 ₽, есть на складе.</strong> Датчик на CR123A подключается напрямую к Wi‑Fi 2,4 ГГц. Нужны роутер, интернет, аккаунт Tuya Smart или Smart Life и разрешение на уведомления телефона. При намокании датчик включает свой звук и свет, а push уходит через интернет. Без роутера, интернета или облака удалённый push недоступен. Местный звук питается от батарейки. Его работу при отключённом роутере нужно подтвердить на экземпляре. Корпус IP20, проверять смачиванием контактов. Упомянутые в паспорте платные SMS относятся к сервису приложения и зависят от интернета датчика. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock-msk.ru/datchiki-protechki-vody-gidrolock/datchik-protechki-vody-GIDROLOCK-TYW1-Wi-Fi.html">Цена и наличие</a>, <a rel="noreferrer noopener" target="_blank" href="https://obogrev.ru/upload/iblock/380/11xs2xnwzsy9sfdqt9b2r2wpmi45lpzi.pdf">паспорт GIDROLOCK Wi‑Fi</a>.</li>
+<li><strong>Aqara Water Leak Sensor T1 (WL-S02D) + Aqara Hub M1S Gen 2 (HM1S-G02) — 11 480 ₽</strong> в магазине Aqara (2 490 ₽ + 8 990 ₽, обе карточки доступны для добавления в корзину). Датчик на CR2032 связывается с хабом по Zigbee 3.0. Хаб включается в розетку и подключается к Wi‑Fi 2,4 ГГц. Для удалённого push нужны Aqara Home, интернет и сервер Aqara. Сирена звучит на хабе. Настройте её отдельной автоматизацией и проверьте в приложении, что она локальная. Тогда при обрыве интернета сирена может работать, пока хаб запитан и датчик доступен по Zigbee. При отключении питания хаба без резерва пропадут оба канала. Для сохранения push от ИБП понадобятся также питание сетевого оборудования и работающий интернет. <a rel="noreferrer noopener" target="_blank" href="https://aqara.ru/product/%D0%B4%D0%B0%D1%82%D1%87%D0%B8%D0%BA-%D0%BF%D1%80%D0%BE%D1%82%D0%B5%D1%87%D0%BA%D0%B8-aqara-water-leak-sensor-t1/">Датчик и цена</a>, <a rel="noreferrer noopener" target="_blank" href="https://aqara.ru/wp-content/uploads/2023/10/Water-Leak-Sensor-T1_UM_aqara.ru_.pdf">руководство T1</a>, <a rel="noreferrer noopener" target="_blank" href="https://aqara.ru/product/%D1%86%D0%B5%D0%BD%D1%82%D1%80-%D1%83%D0%BC%D0%BD%D0%BE%D0%B3%D0%BE-%D0%B4%D0%BE%D0%BC%D0%B0-aqara-hub-m1s-gen-2/">хаб и цена</a>, <a rel="noreferrer noopener" target="_blank" href="https://aqara.ru/faq/">FAQ Aqara об автоматизациях</a>.</li>
+</ul>
+<h2 id="Alerts2">3. SMS и голосовой звонок без домашнего интернета</h2>
+<p><strong>Кситал GSM-4 + проводной NEPTUN SW007 + резервный АКБ 12 В, 7 А·ч — 16 050 ₽</strong> по карточкам оборудования (13 130 ₽ + 1 690 ₽ + 1 230 ₽). Контроллер и датчик обозначены как имеющиеся в наличии, у АКБ доступна корзина. Хабом служит сам Кситал. Нужна активная SIM с исходящими SMS и голосом, а в точке установки антенны — доступный GSM (2G). Дополнительная SIM другого оператора может подхватить связь при потере основной сети или сбое отправки SMS. При отключении 220 В блок и проводной датчик питаются от АКБ до его разряда. Если обе сотовые сети недоступны, удалённой тревоги в этот момент не будет. <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/produkcziya/gsm-signalizaczii/ksital-gsm-4">Кситал GSM-4 и цена</a>, <a rel="noreferrer noopener" target="_blank" href="https://teploluxe.ru/catalog/zashchita-ot-protechek-vody/datchiki-protechki-vody/product/datchik_kontrolya_protechki_vody_sw007/">NEPTUN SW007 и цена</a>, <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/support/vopros-otvet/montazh/podkluchenie-datchika-kontrolya-protechki-vodyi-neptun-sw007">схема подключения SW007</a>, <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/produkcziya/aksessuaryi/akkumulyator-12-v,-7-a/ch">АКБ 7 А·ч и цена</a>.</p>
+<p>Для квартиры с отдельным автономным зуммером обсудите с установщиком режим входа протечки <code>ACTIVE ZONE = 3</code>. Зона активна круглосуточно, вызов и SMS настраиваются на отдельные списки, в SMS можно указать место датчика. Голосовое сообщение общее — «Тревога!». Режим 3 не включает выход сирены Кситал. В режиме 2 выход сирены включается, но после четырёх срабатываний с рассылкой зона блокируется до новой постановки на контроль. <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/files/GSM4_C14_06_01.pdf#page=10">Руководство Кситал GSM-4, стр. 10</a>, <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/files/GSM4_C14_06_01.pdf#page=12">стр. 12</a>, <a rel="noreferrer noopener" target="_blank" href="https://ksytal.ru/files/GSM4_C14_06_01.pdf#page=32">стр. 32</a>.</p>
+<h2 id="Alerts3">Проверка в квартире</h2>
+<ol>
+<li>Положить датчики там, куда первой стечёт вода, например под мойкой, стиральной машиной и у водяных соединений. Проверить датчики только разрешённым в их паспортах способом. Если предусмотрено смачивание контактов, затем осушить их. Убедиться, что звук слышен за закрытой дверью и что датчик готов к повторному срабатыванию.</li>
+<li>Проверить push на заблокированном телефоне через мобильный интернет. Затем отключить только домашний интернет при запитанном оборудовании и повторить пробу. Отдельно обесточить из розетки роутер или хаб и проверить местный звук. После восстановления связи вызвать новую тревогу. Доставку накопленных событий считать подтверждённой только после отдельной проверки.</li>
+<li>На Кситал проверить получение SMS и голосового звонка каждым заданным получателем при снятом контроле и выключенном домашнем интернете. Повторить тест при отключённом адаптере Кситал, оставив заряженный АКБ подключённым. Если установлена вторая SIM, отдельно подтвердить доставку через неё. Для режима 3 проверить и пятое срабатывание после четырёх циклов намокания и осушения. Записать время до каждого оповещения и повторить проверку после замены батареек, SIM или сетевого оборудования.</li>
+</ol>
+<p>Карточка АКБ 1,2 А·ч у ТК Кситал при прямом запросе и повторе со слешем вернула HTTP 404. Причина неизвестна. В расчёт вошёл АКБ 7 А·ч с открывающейся карточкой производителя.</p>
+</article><article id="Valves"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; КРАНЫ</span><h1>Sortit · Защита от протечек и перекрытие воды</h1><div class="jump"></div>
+<p>Четыре примера для двух вводов 1/2″ с проводными датчиками. Цены взяты из российских карточек с кнопкой «В корзину». Метка снимка по часам рабочего компьютера — <strong>28.12.2026, МСК</strong>. Цены за оборудование, склад и сроки доставки отдельно не подтверждались.</p>
+<table>
+<thead>
+<tr>
+<th>Комплект и цена</th>
+<th>Перекрытие без интернета и без 230 В</th>
+<th>Обратная связь и Home Assistant (HA)</th>
+<th>Обслуживание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gidrolock Premium Plus G-LOCK 1/2″</strong>, арт. <strong>31221061</strong> · <strong>28 500 ₽</strong>. Блок Premium Plus 21710151, 2 × Ultimate 12V G-LOCK BS, 3 × WSP. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-premium/">Карточка производителя</a></td>
+<td>Проводной датчик запускает перекрытие локально. В комплекте Li-ion 11,1 В / 2,6 А·ч, заявлено до <strong>10 суток в дежурном режиме</strong>. При критическом разряде приводам не хватает питания. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/ef4/xfpe0xjy6s0gzljxlel92g6yd33hpof3/Pasport_PremiumPlus_new_1_.pdf">Паспорт блока, стр. 2 и 12–14</a></td>
+<td><code>ALARM</code> и <code>STATE</code> можно читать в HA через совместимые дискретные входы для открытого коллектора. <code>STATE</code> отражает состояние управления. В схеме Ultimate BS отдельного сигнала о положении шара нет. Контроль обрыва датчика требует <strong>WSP+ / WSP2+</strong>, в комплекте обычные WSP. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/ea0/ip2ocknc26x77qsxsma6yxo3zvh4im89/PASPORT_Gidrolock-Ultimate-BS.pdf">Паспорт привода, стр. 5</a></td>
+<td>Автопроворот каждые 14 дней при открытых кранах вне аварии. Проверка приводов и датчиков раз в месяц. Блок подаёт сигнал при низком заряде АКБ. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/52a/d1vw9wq0zh9241jes1zs5jx1ypmm9mlh/Pasport_Datchik_WSP_WSP2.pdf">Паспорт WSP</a></td>
+</tr>
+<tr>
+<td><strong>Gidrolock Winner G-LOCK 1/2″</strong>, арт. <strong>31203061</strong> · <strong>30 900 ₽</strong>. 2 привода Winner со встроенным управлением, 2 × WSP, соединительный шлейф. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/catalog/gotovye_komplekty/komplekt-gidrolock-winner/">Карточка производителя</a></td>
+<td>Работает локально без 230 В. По 4 литиевых AA на привод, заявлено до <strong>10 лет в дежурном режиме</strong>. При внешнем питании батарейки служат резервом. При штатном соединении датчики подключены к ведущему приводу, который подаёт сигнал ведомому.</td>
+<td>На приводе есть индикация движения и состояния. Независимый сигнал от шара не подтверждён. Штатной интеграции с HA нет. Через <code>FUN</code> можно подать команду внешним реле. Шлейф <code>STA</code> ведущего служит для управления ведомым. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/915/mlalrtjee421p0r21qa698nt40lrzbft/Pasport_Winner_A6-_17.11.2026_.pdf">Паспорт Winner, стр. 8–11</a></td>
+<td>Паспорт описывает ежемесячный автопроворот при <strong>внешнем питании</strong>. При сигнале разряда требуется заменить батарейки в течение 14 дней. Для WSP указана ежемесячная проверка. <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/915/mlalrtjee421p0r21qa698nt40lrzbft/Pasport_Winner_A6-_17.11.2026_.pdf">Паспорт Winner, стр. 6–10</a></td>
+</tr>
+<tr>
+<td><strong>Neptun Special Edition, умный проводной, 2 крана Bronze Click 1/2″</strong>, арт. <strong>1419526</strong> · <strong>59 500 ₽</strong>. Smart+ SE Tuya, 2 × Bronze Click 12–18 В, 3 × SW007 SE MAX. <a rel="noreferrer noopener" target="_blank" href="https://neptunsale.ru/products/neptun-smart-se-bronze-1-2">Карточка комплекта</a></td>
+<td>Проводное перекрытие локальное. При отключении 230 В нужен отдельный ИБП <strong>100000404600</strong> за <strong>4 990 ₽</strong>. В карточке указано 3 А·ч, оценки продавца расходятся (~10 ч и свыше 36 ч в его тесте). Время работы связки с двумя кранами не установлено. <a rel="noreferrer noopener" target="_blank" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/d7u58qilhlkc800ck0wsswkc8kgk88">Паспорт блока</a> · <a rel="noreferrer noopener" target="_blank" href="https://neptunsale.ru/products/ibp-neptun-smart">ИБП</a></td>
+<td>Modbus показывает обрыв и закисание по приводу, состояние группы после цикла и настройку калибровки обратной связи. Паспорт крана показывает указатель и три провода управления, отдельный выход положения не указан. Для локального HA нужна плата RS-485 за <strong>6 735 ₽</strong> и интерфейс RS-485 на стороне HA. Комплект с ИБП и платой — <strong>71 225 ₽</strong> без интерфейса HA. <a rel="noreferrer noopener" target="_blank" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/a2wl0tqv5rswoog4048sw4g4sos08k">Паспорт крана</a> · <a rel="noreferrer noopener" target="_blank" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/sd5ee1ajdfkwoc4cgw00owc8ckg408">Карта Modbus</a> · <a rel="noreferrer noopener" target="_blank" href="https://neptunsale.ru/products/neptun-smart-rs485">Плата</a></td>
+<td>Автопроворот дважды в месяц. В карте есть режим мойки пола, контроль линии и настройка закрытия при низком напряжении. Проверить калибровку и фактическое закрытие обоих кранов на ИБП.</td>
+</tr>
+<tr>
+<td><strong>Neptun Aquacontrol 1/2″</strong>, арт. <strong>2153588</strong> · <strong>16 500 ₽</strong>. Base, 2 × Standard 230 В, 2 × SW007. <a rel="noreferrer noopener" target="_blank" href="https://neptunsale.ru/products/neptun-aquacontrol">Карточка комплекта</a></td>
+<td>Автоматическое перекрытие локальное при наличии 230 В. Штатного резерва нет. При обесточивании комплект не сможет перекрыть воду по новой протечке.</td>
+<td>Для HA возможен локальный Modbus RTU у <strong>Base с RS-485</strong>. Карточка также содержит схему ранней версии без RS-485. Уточнить ревизию по маркировке и клеммам. В регистре 11 есть статус блока, физическая обратная связь от каждого крана не подтверждена. <a rel="noreferrer noopener" target="_blank" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/lxte9x8vy7kso4os4w800c48g4owo8">Паспорт Base v2</a> · <a rel="noreferrer noopener" target="_blank" href="https://s.siteapi.org/1b05f7bbad9a56b/docs/gz9z05s9ji0wo40kgskcwk884gcksc">Карта Modbus</a></td>
+<td>Автопроворот дважды в месяц. Паспорт рекомендует ежемесячно проверять все датчики и прекращение потока.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ложные срабатывания и приёмка.</strong> Проводной контактный датчик реагирует и на воду от уборки или брызг. Сопоставимых данных о частоте ложных тревог нет. Примерьте места датчиков к обычной уборке. При приёмке смочите каждый датчик и проверьте остановку потока на обоих вводах. Повторите без роутера и Home Assistant, а для моделей с резервом — ещё и без 230 В. Проверьте состояние после возврата питания. В HA сначала выведите раздельно тревогу, доступный статус привода и потерю связи. Для Smart SE охват функций через Tuya для этого артикула не подтверждён. <a rel="noreferrer noopener" target="_blank" href="https://www.home-assistant.io/integrations/modbus/">Документация HA Modbus</a> · <a rel="noreferrer noopener" target="_blank" href="https://www.home-assistant.io/integrations/tuya/">Документация HA Tuya</a></p>
+<p><strong>Для Sortit.</strong> Premium Plus даёт встроенный резерв и проводную тревогу для HA. Smart SE с ИБП и RS-485 стоит рассматривать, если нужна диагностика закисания и обрыва. Winner подходит для защиты без подключения к электросети. Aquacontrol подходит, если перекрытие при отключении 230 В не требуется.</p>
+<p><strong>Ограничения источников.</strong> «Аквасторож» сообщает о снятии «Классики» и «Эксперта» с производства, несовместимости новых кранов со старыми системами и блокировке заказов. Поиск вернул две старые ссылки Gidrolock на паспорта с HTTP 404. Главная и карточки производителя напрямую ответили HTTP 200, PDF открылись по ссылкам из карточек. <a rel="noreferrer noopener" target="_blank" href="https://akvastorog.ru/">Объявление «Аквасторож»</a></p>
+</article><article id="Water"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; ТРУБЫ</span><h1>Вода и отопление · Как ограничить ущерб от протечки</h1><div class="jump"><a href="#Water0">01 · Если течёт прямо сейчас</a><a href="#Water1">02 · Где проходит граница работ</a><a href="#Water2">03 · Осмотр и замена</a><a href="#Water3">04 · Как принять защиту от протечек</a><a href="#Water4">05 · Отъезд и возвращение</a><a href="#Water5">06 · Что собрать для паспорта квартиры</a></div>
+<p><strong>Первое действие после переезда</strong> — вместе с сантехником найти все вводы холодной и горячей воды, проверить, какие точки они действительно отключают, и сохранить телефон аварийно-диспетчерской службы дома (АДС) на телефоне и на бумаге. Если отводов несколько, составить схему по комнатам. При нескольких стояках кран в ванной может оставить кухню под давлением.</p>
+<p><strong>Статус</strong> · Исследование для квартиры в российском многоквартирном доме. Осмотра квартиры не было. Число вводов, состояние труб, схема отопления, тип полотенцесушителя, модели оборудования, работа кранов и датчиков пока неизвестны. Упомянутые марки иллюстрируют паспортные требования. Они не подтверждают комплектацию квартиры.</p>
+<h2 id="Water0">01 · Если течёт прямо сейчас</h2>
+<ol>
+<li><strong>Сначала люди.</strong> Струя горячей воды, пар, искрение, мокрый щит, приборы в воде, провисающий потолок или опасность обрушения — отойти, вывести людей по безопасному пути и позвонить <strong>112</strong> при угрозе жизни или здоровью. Не заходить в воду к выключателю и не трогать мокрое оборудование. Отключать электричество допустимо только из сухого безопасного места, если точно известно как. После намокания сети до включения нужен электрик. <a rel="noreferrer noopener" target="_blank" href="https://spas-extreme.mchs.gov.ru/themes/6">МЧС России, раздел о затоплении квартиры</a> · <a rel="noreferrer noopener" target="_blank" href="https://www.cdc.gov/floods/safety/reentering-your-flooded-home-safety.html">CDC, электричество при затоплении</a></li>
+<li><strong>Сразу сообщить в АДС.</strong> Назвать адрес, квартиру, этаж, где и как сильно течёт, есть ли горячая струя и угроза электричества, что уже перекрыто и продолжает ли идти вода. Записать время регистрации и номер заявки. При необходимости предупредить соседей снизу и сверху, не задерживая вызов. <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_114247/2d399e0515a74a228479dd1ed41ad26544ef1583/">Правила № 354, п. 34а</a></li>
+<li><strong>Если доступ безопасен</strong>, закрыть известные исправные краны подачи воды в квартиру. Не крутить неизвестные вентили, не тянуть закисший кран ключом, не разбирать соединения под давлением. Течь из стояка, отопления, от соседей и обратный подпор канализации могут продолжаться. При подпоре прекратить пользоваться всеми сливами и попросить диспетчера предупредить квартиры выше по стояку. Не открывать ревизию и не контактировать со стоками.</li>
+<li><strong>Когда стало безопасно</strong>, снять общий план, место выхода воды, следы на поверхностях и повреждённые вещи. Попросить акт с описанием обстоятельств и ущерба, сохранить номер обращения и документы на ремонт. Если есть полис, сверить порядок уведомления. До выяснения причин сохранить снятую деталь, если это безопасно. Не открывать подачу удалённо по одному уведомлению о высыхании.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Срок</th>
+<th>Что он означает в РФ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>До 30 минут с регистрации</td>
+<td>АДС должна локализовать аварийное повреждение внутридомовой системы водоснабжения, водоотведения, отопления или электроснабжения. Окончательный ремонт может занять больше времени.</td>
+</tr>
+<tr>
+<td>До 2 часов с регистрации</td>
+<td>Для устранения засора внутридомовой системы водоотведения. Бытовой засор отдельного сифона может относиться к квартирному оборудованию.</td>
+</tr>
+<tr>
+<td>До 12 часов с обращения в АДС</td>
+<td>Если ущерб причинил исполнитель коммунальной услуги, он должен составить и подписать акт. Это условие нельзя переносить на любой залив соседом. Попросить свой экземпляр.</td>
+</tr>
+</tbody>
+</table>
+<p>Основания — <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_490510/">Минстрой о п. 13 Правил № 416</a> и <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_114247/db8cad163809d551a7894176b7b97b80b127cf7e/">Правила № 354, п. 152</a>. Если опасность растёт, сообщить об изменении немедленно. Не ждать истечения сроков.</p>
+<h2 id="Water1">02 · Где проходит граница работ</h2>
+<table>
+<thead>
+<tr>
+<th>Узел</th>
+<th>Что выяснить перед работой</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Холодная и горячая вода</td>
+<td>В общее имущество входят стояки, ответвления до первых отключающих устройств, сами эти устройства и первые запорно-регулировочные краны на отводах. Проблему первого крана передать управляющей организации. Разводку дальше по квартире сверить со схемой, особенно при наличии нескольких вводов.</td>
+</tr>
+<tr>
+<td>Канализация</td>
+<td>Общими являются стояк, фасонные части и ответвления от стояка до первых стыковых соединений. При повторном подпоре нескольких сливов показать управляющей организации точки и время появления.</td>
+</tr>
+<tr>
+<td>Радиатор и стояк отопления</td>
+<td>Положение прибора в комнате и наличие вентиля сами по себе не разрешают демонтаж. Нужны схема, возможность независимого отключения, сведения, чьи помещения обслуживает узел, и документы о переустройстве. Уточнить границу по технической документации дома и письменно согласовать работы.</td>
+</tr>
+<tr>
+<td>Полотенцесушитель</td>
+<td>Выяснить, электрический он или водяной. Для водяного установить, связан ли он с отоплением или циркуляцией горячей воды, имеются ли байпас и отдельные отсекающие краны. До проверки ничего не перекрывать на этом контуре.</td>
+</tr>
+</tbody>
+</table>
+<p><a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_62293/3d31045ceb2bec48a6d4b16629e2c420d000b08e/">Правила № 491, пп. 5–6</a> · <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_546739/">Письмо Минстроя от 20.02.2026 № 9173-ДН/04</a> разъясняет спорные случаи отопления и не подменяет закон или проект дома. По <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_144804/c6fee04f622f437b8098a992f16e1efa045909eb/">перечню № 290, пп. 18–19</a> обслуживание общей арматуры, труб и испытания общих систем относятся к работам по содержанию дома. Принадлежность узла сама по себе не устанавливает виновника конкретной аварии.</p>
+<h2 id="Water2">03 · Осмотр и замена</h2>
+<p><strong>Предложенный домашний ритм</strong> — короткий визуальный обход раз в месяц, повтор после ремонта, возобновления горячей воды, запуска отопления и перед длительным отъездом. Это удобный исходный план. Точные сроки определяют паспорта конкретных изделий, условия эксплуатации и результат осмотра. Если появилась влага, календаря не ждём.</p>
+<table>
+<thead>
+<tr>
+<th>Узел</th>
+<th>Что осмотреть без разборки</th>
+<th>Решение и срок</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Вводы, коллекторы, видимые трубы и фитинги</td>
+<td>Капли, высолы, потёки на стенке шкафа, ржавчина на металле, деформация, движение крепежа, следы под соединениями</td>
+<td>Зафиксировать исходный вид, повторять обход. При активной течи действовать по разделу 01. При следах старой влаги выяснить причину у специалиста, включая конденсат. Скрытая часть остаётся непроверенной.</td>
+</tr>
+<tr>
+<td>Гибкие подводки смесителей и бачка</td>
+<td>Коррозия оплётки, обрывы проволоки, вздутия, заломы, натяг и влага у обжимов</td>
+<td>Повреждённую линию безопасно вывести из работы, вызвать специалиста для замены. Для <a rel="noreferrer noopener" target="_blank" href="https://valtec.ru/document/technical/passport-VTf-1123.pdf">VALTEC VTf, п. 5.6 и таблица характеристик</a> проверка затяжки и герметичности минимум раз в 6 месяцев. Средний полный срок службы 10 лет. Он не гарантирует, что конкретный шланг проживёт столько. Не подтягивать гайки наугад.</td>
+</tr>
+<tr>
+<td>Стиральная и посудомоечная машины</td>
+<td>Наливной шланг с обоих концов, сливной шланг и его фиксация, следы под корпусом, перетирание мебелью</td>
+<td>При установке и после перемещения наблюдать полный цикл с набором и сливом. Срок замены и проверка встроенной защиты зависят от модели машины. Срок VTf сюда не переносить.</td>
+</tr>
+<tr>
+<td>Шаровые краны</td>
+<td>Сухо ли у штока, есть ли место для полного хода рукоятки, прекратилась ли подача в обслуживаемой ветке</td>
+<td>Для <a rel="noreferrer noopener" target="_blank" href="https://valtec.ru/document/technical/VT.314-315-317-318-0323.pdf#page=4">VALTEC VT.314/315/317/318, п. 11.4</a> изготовитель советует полный цикл раз в 6 месяцев против заедания. Подозрительный или ранее не проверенный ввод сначала показать сантехнику.</td>
+</tr>
+<tr>
+<td>Фильтр, редуктор, узлы счётчиков</td>
+<td>Трещины, помутнение колбы, капли на стыках, повреждение крепления, необычные скачки напора</td>
+<td>У корпуса, картриджа и уплотнений разные сроки. У <a rel="noreferrer noopener" target="_blank" href="https://www.aquaphor.ru/userfiles/catalog_instructions/Korp_arm_2022_print.pdf#page=2">данного корпуса предфильтра «Аквафор» для холодной воды, раздел 7</a> замена через <strong>5 лет от даты производства</strong>, даже если установили позже. Для редуктора сверить паспорт и при нестабильном напоре заказать измерение давления. Пломбы не трогать.</td>
+</tr>
+<tr>
+<td>Отопление и водяной полотенцесушитель</td>
+<td>Швы, резьбы, краны, следы на полу и стене, пятна после испытаний и пуска</td>
+<td>Осмотр перед и сразу после сезонного запуска, затем при обходе. Не разбирать и не опрессовывать самому. Узнать у управляющей организации о предстоящих испытаниях и доступе к стоякам.</td>
+</tr>
+<tr>
+<td>Сифоны и канализация</td>
+<td>Подтёки при обычном сливе, замедление, бульканье, запах, одновременный подъём воды в нескольких точках</td>
+<td>Чистить доступную сетку по загрязнению. При подпоре остановить слив. Жиры и мусор убирать отдельно. После простоя восстановить водяные затворы в исправных сливах. <a rel="noreferrer noopener" target="_blank" href="https://www.mosvodokanal.ru/press/smi/13873/">Мосводоканал о засорах</a> · <a rel="noreferrer noopener" target="_blank" href="https://www.cds.spb.ru/content/documents_content/novye_gorizonty_korpus_4.pdf#page=29">пример эксплуатационной инструкции ЦДС, с. 29</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3>Через сколько менять сами трубы</h3>
+<p><a rel="noreferrer noopener" target="_blank" href="https://meganorm.ru/mega_doc/norm_update_04112024/pravila/0/sp_30_13330_2020_svod_pravil_vnutrenniy_vodoprovod_i.html">СП 30.13330.2020, п. 11.2 в редакции от 19.09.2024</a> задаёт проектный ориентир для систем водоснабжения при нормативном давлении — минимум 50 лет при 20 °C и минимум 25 лет при 75 °C. По этим двум числам нельзя назначить дату замены труб в конкретной квартире, тем более для отопления или канализации. В существующем доме важны год монтажа каждой линии, маркировка и класс трубы, материал и совместимость фитингов, температура, давление, история течей и состояние скрытых участков. Год сдачи дома может не совпадать с датой монтажа новой разводки.</p>
+<p>Если маркировка отсутствует, оставить «срок неизвестен». Сначала проверить самые уязвимые места под постоянным давлением и последствия их отказа. При повторных течах на разных участках одной линии запросить обследование всей ветви и оценку частичного и полного обновления.</p>
+<p><strong>Почему под мойкой стоит убрать открытые чистящие средства.</strong> В <a rel="noreferrer noopener" target="_blank" href="https://www.researchgate.net/publication/225930697_Failure_of_a_braided_stainless_steel_hose_connector">научном разборе разрушения гибкого соединителя, 2005, доступна аннотация</a> описана локальная коррозия оплётки при наружном увлажнении. <a rel="noreferrer noopener" target="_blank" href="https://www.hawkins.biz/insight/flexible-braided-hoses-down-to-the-wire/">Инженеры Hawkins</a> также рассматривают действие хлорсодержащих средств в тесном шкафу. Практический вывод — держать оплётку сухой, убрать агрессивную химию от соединений, обеспечить видимость. Это механизм конкретных отказов, частота таких аварий в доме неизвестна.</p>
+<h2 id="Water3">04 · Как принять защиту от протечек</h2>
+<p><strong>Три разных результата</strong> — обнаружить воду → перекрыть источник → сообщить человеку, который сможет проверить помещение. Локальная защита должна работать без телефона, интернета и облака. Это требование к выбору и испытанию будущей системы.</p>
+<table>
+<thead>
+<tr>
+<th>Где отказ</th>
+<th>Как его заметить заранее</th>
+<th>Что остаётся сделать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Вода проходит мимо контактов</td>
+<td>Сопоставить путь стока с уклонами, порожками, мебельным цоколем, поддоном и местом прохода труб</td>
+<td>Отдельные точки контроля у вводов, под мойкой и фильтром, за техникой, у бачка, ванны и других независимых низин. Предусмотреть доступ для теста и уборки. Не устраивать пробный потоп.</td>
+</tr>
+<tr>
+<td>Датчик отключён, разряжен или загрязнён</td>
+<td>Сверить число датчиков с картой, проверить контроль обрыва для конкретного типа и сообщение о потере связи, проверить каждый датчик отдельно</td>
+<td>Проводные варианты с контролем линии предпочтительны для доступной прокладки. Для радио проверить связь с закрытыми дверцами и под реальной мебелью, вести дату батареи.</td>
+</tr>
+<tr>
+<td>Привод двигается, часть квартиры остаётся под давлением</td>
+<td>Сантехник проверяет каждую ветку холодной и горячей воды отдельно по фактическому прекращению устойчивого потока после схода остатка</td>
+<td>Найти пропущенный ввод, негерметичный кран или переток. На каждый независимый ввод нужна подтверждённая возможность отсечения. Устранить до приёмки.</td>
+</tr>
+<tr>
+<td>Пропало сетевое питание или связь</td>
+<td>Проверить при приёмке работу на резерве и при недоступном интернете с установщиком штатным способом. Не вскрывать электрическую часть</td>
+<td>Проверить также, что при восстановлении питания вода самопроизвольно не откроется в аварийном состоянии. Зафиксировать результат и ограничения модели.</td>
+</tr>
+<tr>
+<td>Течь до крана, из отопления, от соседей или из канализации</td>
+<td>Отметить эти места на схеме отдельным цветом</td>
+<td>Установить сигнализацию там, где она обнаружит воду. Требуются АДС и доступ человека. Закрытие обычных квартирных вводов эти источники не устранит.</td>
+</tr>
+<tr>
+<td>Ложная тревога или неисправность</td>
+<td>Различать попадание воды, обрыв линии, потерю радиосвязи и ошибку привода</td>
+<td>Сначала проверить помещение. При повторении диагностировать зону и проводку, не оставлять защиту бессрочно отключённой.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Пример проверки по паспорту.</strong> <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/e53/1v927je3zhzsubm8jjhct5x4xjg7dizq/Pasport_PREMIUM_RS485.pdf">GIDROLOCK PREMIUM RS485, раздел 6</a> требует проверки не реже раза в полгода. В инструкции проверяется каждый датчик с увлажнением только его электродов, сигналом, индикацией зоны и перекрытием воды. У этой версии есть автоматический проворот раз в две недели, контроль аккумулятора, поддержка датчиков с контролем обрыва. Приёмочный тест нужен и после проворота. Штатный сброс в описанном тесте открывает воду, поэтому при настоящей аварии до устранения причины не сбрасывать сигнал. Другие модели могут вести себя иначе. Не имитировать короткое замыкание и не поливать приборы.</p>
+<p><strong>Сигнал с форума.</strong> <a rel="noreferrer noopener" target="_blank" href="https://mastergrad.com/forums/t307295-strannyy-glyuk-akvastorozha/">Владельцу на Mastergrad</a> система сообщала о неисправности одной зоны даже после перестановки датчиков, хотя пробное смачивание перекрывало воду. Причина не установлена. Из этого эпизода полезно взять две отдельные строки протокола — работает ли аварийное закрытие и исправна ли диагностика. По одному отзыву нельзя оценивать надёжность марки.</p>
+<p><strong>Запись при приёмке</strong> · Дата, зона, датчик и фото его положения, перечень ожидаемых перекрытий, фактически закрытые ветки, время до прекращения потока, звуковой сигнал, уведомление кому и когда, реакция без интернета и на резерве, результат возврата в дежурный режим, ответственный. Непроверенные пункты оставить открытыми. Отдельный тест после ремонта, перестановки техники или замены контроллера.</p>
+<h2 id="Water4">05 · Отъезд и возвращение</h2>
+<p>Это предлагаемые сценарии по длительности. Они не устанавливают нормативных порогов.</p>
+<ul>
+<li><strong>На несколько часов.</strong> Перед выходом проверить, что нет явной течи и не оставлена работающая техника, использующая воду. Убедиться, что защита не осталась в сервисном режиме после уборки.</li>
+<li><strong>На ночь или выходные.</strong> Если подача никому не требуется и схема допускает, закрыть известные исправные квартирные вводы холодной и горячей воды. Проверить результат по ранее согласованной схеме. Если есть бойлер, автономный котёл, подпитка или иные зависимые устройства, сначала сверить инструкции и порядок выключения с установщиком. <a rel="noreferrer noopener" target="_blank" href="https://www.ozero-nnov.ru/ads/qa/">Пример рекомендации российской управляющей организации</a>.</li>
+<li><strong>На недели и зимой.</strong> Заранее проверить датчики, резерв и доставку сообщений. Договориться с доверенным человеком о доступе при тревоге, передать контакты АДС и указать место кранов. Сохранить питание нужных систем. Не перекрывать общие стояки и не отключать самовольно проектные отопительные приборы. <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_114247/2d399e0515a74a228479dd1ed41ad26544ef1583/">Пункт 35в–д Правил № 354</a> запрещает действия, из-за которых будет поддерживаться температура ниже 12 °C. Это нижнее правовое ограничение. Для зимнего отъезда не использовать его как целевую настройку. Учесть холодные ниши и трубопроводы, предусмотреть оповещение при снижении температуры.</li>
+<li><strong>После возвращения.</strong> Сначала обойти квартиру и проверить, нет ли следов течи и сигналов, затем под наблюдением восстановить подачу по инструкции. Проверить соединения и сливы. После продолжительного застоя обновить воду в редко используемых точках, минимизируя брызги и аэрозоль, следовать инструкции фильтра и нагревателя. <a rel="noreferrer noopener" target="_blank" href="https://www.portsmouth.gov.uk/services/housing/portsmouth-homes/building-safety/water-hygiene">Муниципальные рекомендации по водной гигиене Портсмута</a> использованы как зарубежный ориентир. При стойком изменении цвета или запаха не использовать такую воду для питья до выяснения причин.</li>
+</ul>
+<h2 id="Water5">06 · Что собрать для паспорта квартиры</h2>
+<ol>
+<li>Фото каждого доступного ввода общим планом и маркировки крупно. Не снимать пломбы, крышки электрических щитов и панели с опасным доступом.</li>
+<li>Подтверждённая схема «какой кран → какая точка перестаёт получать воду». Отдельно отметить ветки, которые остаются под давлением.</li>
+<li>Модель, дата производства, дата установки и паспорт каждой подводки, колбы, фильтра и системы защиты. Различать сроки замены, период проверки, гарантию и средний срок службы.</li>
+<li>Из документов управляющей организации — схема систем, принадлежность спорных узлов, сведения о замене стояков, испытаниях и повторных авариях без персональных данных соседей. До получения этих документов дефекты конкретного дома не установлены.</li>
+<li>Один лист для аварии с телефоном АДС, схемой, исключениями и датой последней проверки. Хранить приватно и иметь копию, доступную без интернета.</li>
+</ol>
+<h3>Границы проверки источников</h3>
+<p>Тексты правовых норм проверены в справочной системе, СП — в указанной редакции. Перед проектированием и спором перепроверить действующую редакцию и документацию дома. Паспорта действуют только для указанных исполнений. Старая <a rel="noreferrer noopener" target="_blank" href="https://gidrolock.ru/upload/iblock/ac0/oq121qj5q8d4c0vc9tvgb1w4qz8qqtmp/Sistema-GIDROLOCK-UNIVERSAL.pdf">ссылка на GIDROLOCK UNIVERSAL</a> при прямом запросе вернула HTTP 404. Дополнительная <a rel="noreferrer noopener" target="_blank" href="https://12.mchs.gov.ru/deyatelnost/press-centr/novosti/5810222">публикация регионального МЧС о 112</a> после ошибки веб-просмотра дважды вернула HTTP 405, причина ограничения неизвестна. Выводы опираются на доступные первоисточники — паспорт PREMIUM RS485 и памятку МЧС о затоплении. Оба открыты напрямую и прочитаны. Действий от владельца для этих двух ссылок не требуется.</p>
+</article><article id="Fire"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; ПОЖАР И ГАЗ</span><h1>07 этаж · Пожар, электричество и газ</h1><div class="jump"><a href="#Fire0">При опасности</a><a href="#Fire1">01 · Выход и обнаружение</a><a href="#Fire2">02 · Огнетушитель</a><a href="#Fire3">03 · Электричество после переезда</a><a href="#Fire4">04 · Отъезд и газ</a><a href="#Fire5">05 · Как поддерживать готовность</a><a href="#Fire6">Качество источников</a></div>
+<p>Тюмень · 28 декабря 2026 года · Исследование для квартиры после переезда</p>
+<p><strong>Первым делом освободить проход от спального места до лестницы, проверить обе входные двери и выяснить, разбудит ли сигнал закрытую спальню.</strong> Огнетушитель поможет лишь в узком наборе ситуаций. Выход и раннее предупреждение нужны и тогда, когда тушить уже опасно.</p>
+<p>Подтверждены со слов владельца седьмой этаж и двойная дверь. Не определены тип плиты, наличие газа и котла, схема щита, пожарные системы дома, количество лестниц, состояние доводчиков и слышимость сигнализации. Выводов об исправности квартиры по адресу или фотографиям нет.</p>
+<h2 id="Fire0">При опасности</h2>
+<p><strong>101 — пожарные · 112 — экстренные службы · 104 — аварийная газовая служба.</strong> Сказать город, улицу, дом с корпусом, подъезд, этаж, номер квартиры, что произошло, где люди и свободен ли выход. Вызов не откладывать ради поиска причины, вещей или съёмки.</p>
+<table>
+<thead>
+<tr>
+<th>Что происходит</th>
+<th>Первое решение</th>
+<th>Чего избегать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пожар в квартире, путь наружу свободен</td>
+<td>Предупредить людей, немедленно вызвать пожарных из безопасного места. Выйти по лестнице, закрывая двери за собой. Проверить, все ли вышли</td>
+<td>Не пользоваться обычным лифтом и не возвращаться за вещами</td>
+</tr>
+<tr>
+<td>За дверью дым, жар или лестница отрезана</td>
+<td>Не выходить в дым. Если квартира пока безопасна, держать вход закрытым. Если огонь внутри отрезал выход, отделиться от него дверью в комнате с окном. Позвонить 112, указать точное место, по возможности уплотнить щели, подать сигнал через окно, следовать указаниям диспетчера</td>
+<td>Не прыгать, не спускаться по верёвке. Мокрая ткань у лица не делает дым безопасным</td>
+</tr>
+<tr>
+<td>Горит масло в сковороде</td>
+<td>Только при крошечном очаге и безопасном доступе сдвинуть подходящую металлическую крышку сбоку на сковороду, отключить нагрев, оставить закрытой до остывания. При сомнении сразу выходить и звонить</td>
+<td>Никогда не лить воду, не переносить посуду, не тянуться через огонь</td>
+</tr>
+<tr>
+<td>Аккумулятор шипит, дымит или горит</td>
+<td>Немедленно отойти, вывести людей, закрыть дверь, вызвать пожарных и сообщить про аккумулятор</td>
+<td>Не нести через квартиру, не пытаться разбирать или спасать устройство</td>
+</tr>
+<tr>
+<td>Запах газа или тревога о его утечке</td>
+<td>Прекратить использование. Если безопасно и без задержки, закрыть знакомые местные краны и открыть окно вручную. Увести людей, вызвать 104 или 112 снаружи</td>
+<td>Не включать <strong>и не выключать</strong> свет, вытяжку, автоматы, розетки. Без звонка в дверь, телефона внутри, огня и поиска утечки</td>
+</tr>
+<tr>
+<td>Тревога по угарному газу CO либо подозрение на отравление</td>
+<td>Всем на свежий воздух безопасным путём, звонок 112 снаружи. При симптомах сообщить о возможном отравлении и вызвать медиков. Ждать разрешения специалистов вернуться</td>
+<td>Не искать запах. CO бесцветен и не пахнет. Не возвращаться после затихания сирены</td>
+</tr>
+</tbody>
+</table>
+<p>Основания для памятки — <a rel="noreferrer noopener" target="_blank" href="https://72.mchs.gov.ru/deyatelnost/press-centr/intervyu/4984815">ГУ МЧС по Тюменской области</a>, <a rel="noreferrer noopener" target="_blank" href="https://www.mos-gaz.ru/individuals/info/accident">служба МОСГАЗ о порядке действий и федеральных номерах</a>, <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/blog/protecting-people-who-live-or-work-in-high-rises/">пожарная служба США о лестницах и защищённом ожидании</a>, <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/ax/materials_fief/downloads/fief-community-outreach-guide.pdf#page=20">о возгорании масла, стр. 20</a>, <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/blog/lithium-ion-batteries/">о литиевых батареях</a> и <a rel="noreferrer noopener" target="_blank" href="https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center/Carbon-Monoxide-Questions-and-Answers">комиссия CPSC о CO</a>. Зарубежные источники используются для бытовых мер предосторожности. Российские номера и классы пожаров приведены по российским источникам.</p>
+<h2 id="Fire1">01 · Выход и обнаружение</h2>
+<p><strong>Сегодня, до покупки оборудования.</strong> Убрать коробки, провода и вещи с пути к обеим дверям и из зоны их открывания. Днём пройти от кровати до улицы без лифта. Поочерёдно проверить обе двери изнутри, включая замки и засовы. Если нужен спрятанный ключ или створки мешают друг другу, устранить препятствие с мастером. Выяснить у управляющей организации, где предусмотренные проектом выходы, какие устройства общедомовые, кто обслуживает их и когда проверялись доводчики. Не подпирать противопожарные двери.</p>
+<p><strong>Требование РФ при определённых условиях.</strong> В <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_363263/0daadb61edbeddec3ce0fc0c81c429febbceeabe/">п. 85(1) Правил противопожарного режима № 1479</a> важны оба условия. Комнаты не подлежат защите пожарной сигнализацией и/или системой оповещения и управления эвакуацией. Там проживает многодетная семья либо семья в трудной жизненной ситуации или социально опасном положении. Тогда нужны исправные автономные дымовые извещатели. Отдельно проверяется проект дома. Отсутствие видимого датчика не доказывает, что защита по проекту не требуется. <a rel="noreferrer noopener" target="_blank" href="https://72.mchs.gov.ru/deyatelnost/press-centr/intervyu/4984815">Разъяснение регионального МЧС</a>.</p>
+<p><strong>Рекомендация для этой квартиры.</strong> Предусмотреть звуковой дымовой извещатель в каждой спальне и за пределами каждой спальной зоны. Предпочесть взаимосвязанные модели с местной сиреной и независимым питанием. Места установки, расстояния от плиты, вентиляции и пара выбрать по паспорту. Если дверь закрыта, сигнал из коридора может не разбудить. Проверить слышимость у подушки с помощником штатной кнопкой автономного прибора. Проектные системы тестирует обслуживающая организация. Не проверять огнём, дымом или газом из зажигалки.</p>
+<p><strong>Почему это приоритет.</strong> В <a rel="noreferrer noopener" target="_blank" href="https://www.nist.gov/publications/performance-home-smoke-alarms-analysis-response-several-available-technologies">натурных экспериментах NIST TN 1455-1</a> время на эвакуацию иногда оказывалось коротким. Оптические извещатели часто раньше реагировали на тление, ионизационные несколько быстрее реагировали на открытое пламя. Для жилой зоны разумная отправная точка — автономный оптический прибор с громкой сиреной. Гарантированного числа минут на выход нет. <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/">Размещение, связь и ежемесячный тест по рекомендациям USFA</a>.</p>
+<h2 id="Fire2">02 · Огнетушитель</h2>
+<p>Включить в комплект как дополнительную защиту. Домашний кандидат — переносной порошковый <strong>ABCE</strong> с читаемой русской маркировкой и паспортом. Проверить, что взрослый уверенно удерживает прибор, какой указан ранг тушения, допустимое напряжение и минимальная дистанция. Держать на пути к выходу в доступном месте, откуда не придётся идти через кухню к огню. Не ставить за створку двойной двери. Для обычной квартиры здесь не установлена обязанность покупать конкретную массу или количество.</p>
+<table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Решение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Что означают буквы в России</td>
+<td>A — твёрдые горючие материалы, B — горючие жидкости и плавящиеся твёрдые вещества, C — газы, E — электроустановки под напряжением. Буква F в РФ относится к ядерным и радиоактивным материалам. Для кулинарного масла нужна явная пригодность конкретного средства, одной надписи ABCE недостаточно</td>
+</tr>
+<tr>
+<td>Когда можно пробовать</td>
+<td>Только обученный взрослый, другие предупреждены, вызов сделан, очаг мал и ограничен одним предметом, дым не угрожает, за спиной свободный выход. При любом сомнении, росте дыма или отсутствии немедленного эффекта уходить</td>
+</tr>
+<tr>
+<td>Почему порошок требует осторожности</td>
+<td>Облако резко ухудшает видимость, порошок загрязняет технику и плохо охлаждает. На узком пути эвакуации это особенно опасно. Маркировка C не означает, что жильцу следует тушить струю горящего газа</td>
+</tr>
+<tr>
+<td>Подойдёт ли только углекислотный</td>
+<td>Для универсального домашнего комплекта выбор слабый. Возможны повторное горение тлеющих вещей и холодовая травма от раструба. Сверить класс A на конкретном приборе. Не рассчитывать на безопасную работу в тесном помещении</td>
+</tr>
+<tr>
+<td>Если под напряжением</td>
+<td>Не лить воду. Приоритет выхода сохраняется. Без подтверждённых параметров оборудования, класса E, безопасной дистанции и навыка тушение не предпринимать</td>
+</tr>
+</tbody>
+</table>
+<p><a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_78699/92ae38c718009996083a057e9d0fec1a6e669fd4/">Статья 8 Федерального закона № 123-ФЗ</a> · <a rel="noreferrer noopener" target="_blank" href="https://26.mchs.gov.ru/deyatelnost/press-centr/novosti/5454603">МЧС о недостатках порошка и охлаждении раструба</a> · <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/fire-extinguishers/">USFA о решении тушить и контроле прибора</a>.</p>
+<h2 id="Fire3">03 · Электричество после переезда</h2>
+<p><strong>Обязательные ограничения.</strong> <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_363263/b11c1bbb813db6f4226f2a435e143d8a55401128/">Пункт 35 Правил № 1479</a> запрещает использовать повреждённые розетки, провода с нарушенной изоляцией или следами нагрева, самодельные и неподходящие по характеристикам удлинители. Убрать горючие вещи, включая картон, из метровой зоны у электрощита. Подпункт «и» касается и режима ожидания. Оставлять бытовые электроприборы включёнными в сеть без присмотра можно при документированном разрешении или требовании изготовителя на круглосуточную работу.</p>
+<p><strong>Разовая проверка электриком.</strong> Подписать линии, проверить соответствие защиты кабелям и нагрузкам, защитный проводник, УЗО и дифавтоматы, отдельно кухню, санузел и стиральную машину. Получить схему и результаты измерений. Для каждого УЗО записать период проверки штатной кнопкой по инструкции модели и что при этом отключится. Не вскрывать щит, не увеличивать номиналы, не возвращать повторно отключающийся автомат в работу без диагностики. Треск, оплавление или запах гари требуют немедленно прекратить использование. Дым или признаки пожара переводят ситуацию в аварийный режим.</p>
+<p><strong>Зарядная зона.</strong> Негорючая устойчивая поверхность в стороне от прохода и текстиля. Только совместимые исправные зарядные устройства, без зарядки под подушкой, пока все спят или ушли. Вздутый или повреждённый аккумулятор больше не использовать и не прокалывать. Обратиться в сервис за безопасным обращением. <a rel="noreferrer noopener" target="_blank" href="https://www.usfa.fema.gov/blog/lithium-ion-batteries/">Памятка USFA</a> и <a rel="noreferrer noopener" target="_blank" href="https://support.apple.com/ru-ru/guide/airpods/dev4744b22af/27/web/27">пример инструкции производителя Apple для AirPods</a>.</p>
+<h2 id="Fire4">04 · Отъезд и газ</h2>
+<p>Сначала выяснить по проекту, договору и осмотру, есть ли в квартире газовые приборы. Электрическая плита сама по себе не исключает газовый водонагреватель. При отсутствии газа пропустить действия с газовыми кранами. Если есть источник горения или возможное поступление продуктов сгорания, предусмотреть отдельный сигнализатор CO у спальной зоны по паспорту. Датчик утечки метана, дымовой извещатель и сигнализатор CO отслеживают разные опасности. Для сжиженного газа проверять совместимость именно с ним. Размещение и запорную автоматику согласовать со специалистом.</p>
+<table>
+<thead>
+<tr>
+<th>Когда в квартире никого не будет</th>
+<th>Что проверить до ухода</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Любой срок</td>
+<td>Завершить готовку, стирку и зарядку. Отключить от сети бытовые приборы без разрешённой круглосуточной работы. После пользования газом закрыть краны на приборе, при баллоне внутри также его вентиль. Оставить рабочими предусмотренные системы защиты</td>
+</tr>
+<tr>
+<td>Более 24 часов, если газ есть</td>
+<td>Закрыть краны на ответвлениях к бытовым газовым приборам. Исключение для газового отопления, рассчитанного на непрерывную работу и оснащённого соответствующей автоматикой безопасности</td>
+</tr>
+<tr>
+<td>Более 48 часов, если газ есть</td>
+<td>Закрыть также краны на ответвлениях к газовому отопительному оборудованию, включая указанное исключение. В мороз заблаговременно согласовать со специализированной организацией безопасную остановку и защиту от замерзания</td>
+</tr>
+<tr>
+<td>Длительная поездка</td>
+<td>Проверить сроки обслуживания и батареи до возвращения, согласовать действия доверенного человека при тревоге. После возвращения при запахе газа не включать свет и не возобновлять подачу</td>
+</tr>
+</tbody>
+</table>
+<p>Пороги относятся к отсутствию <strong>всех людей</strong> в помещении многоквартирного дома. Это требования <a rel="noreferrer noopener" target="_blank" href="https://www.kontur-extern.ru/info/normativ/document/1/507205-prikaz-minstroya-rf-ot-05-12-2017-n-1614-pr">приказа Минстроя России № 1614/пр, пп. 4.6, 4.13–4.14, разделы V и VI</a>. Не трогать общедомовой газопровод, не перекрывать вентиляцию. Если назначение арматуры неизвестно, нужна демонстрация специалиста до поездки. Не применять эти пороги к центральному водяному отоплению.</p>
+<p><strong>Не проектировать одну команду отключения всей квартиры.</strong> Сначала проверить, как запитаны защита от протечек, сигнализация, связь для оповещений, холодильник и отопительная автоматика. Для каждого прибора подтвердить паспортный режим. Проверить, что при отказе сети местная сирена всё ещё работает. Пропавшая связь должна отображаться как потеря данных.</p>
+<h2 id="Fire5">05 · Как поддерживать готовность</h2>
+<table>
+<thead>
+<tr>
+<th>Период или событие</th>
+<th>Контроль</th>
+<th>Чем подтвердить</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сейчас и после перестановки</td>
+<td>Пройти выход, проверить обе двери, доступность огнетушителя и свободную зону щита</td>
+<td>Личный проход без перестановки вещей</td>
+</tr>
+<tr>
+<td>Ежемесячно как домашняя привычка, чаще по паспорту</td>
+<td>Штатный тест автономного дымового извещателя, осмотр огнетушителя, пломбы, манометра при наличии и корпуса</td>
+<td>Дата, слышимость в спальне, результат осмотра. Зелёная стрелка сама по себе не подтверждает готовность</td>
+</tr>
+<tr>
+<td>Строго по инструкции конкретной модели</td>
+<td>Батареи, замена извещателей по сроку службы, тест CO и УЗО, сервис и перезарядка огнетушителя</td>
+<td>Фото маркировки, паспорт, документ обслуживания. После любого применения огнетушителя сразу передать в сервис или заменить</td>
+</tr>
+<tr>
+<td>При наличии газа</td>
+<td>Специализированная организация проводит первое ТО в течение 12 месяцев от договора, следующее в течение 12 месяцев от предыдущего. Для согласованного переноса действуют специальные условия</td>
+<td>Договор и акт с датой. <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_146557/1cff088a5b429fe3253aed9cddbe74fca47d91bf/">Постановление № 410, пп. 43 «б», 46(1)–46(2)</a></td>
+</tr>
+<tr>
+<td>После ремонта или отказа</td>
+<td>Проверить затронутую линию, вентиляцию, прибор и зависимые системы. Устранить причину отказа до возврата в работу</td>
+<td>Запись специалиста и повторная функциональная проверка</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Идея для Sortit.</strong> Карточка каждой защиты хранит место, модель, питание, зависимость от связи, вид последнего испытания, результат и основание следующей даты. Отдельные состояния для неизвестной модели, просроченной проверки и отказа. Кнопка «Тест» подтверждает только то, что заявлено в паспорте. Карточка без доказательства проверки остаётся неподтверждённой.</p>
+<h2 id="Fire6">Качество источников</h2>
+<p>Основные нормативные тексты, региональное разъяснение МЧС по Тюменской области, памятка МОСГАЗа и приведённые исследования удалось прочитать. Вспомогательные страницы МЧС о <a rel="noreferrer noopener" target="_blank" href="https://67.mchs.gov.ru/deyatelnost/poleznaya-informaciya/rekomendacii-naseleniyu/poleznoe/pravila-bezopasnogo-povedeniya/chto-delat-esli-v-podezde-pahnet-dymom">дыме</a>, <a rel="noreferrer noopener" target="_blank" href="https://23.mchs.gov.ru/deyatelnost/press-centr/novosti/5652548">пожаре в квартире</a>, <a rel="noreferrer noopener" target="_blank" href="https://mchs.gov.ru/deyatelnost/bezopasnost-grazhdan/utechka-bytovogo-gaza_9">газе</a>, <a rel="noreferrer noopener" target="_blank" href="https://02.mchs.gov.ru/deyatelnost/poleznaya-informaciya/rekomendacii-naseleniyu/pozharnaya-bezopasnost/kak-mozhno-spravitsya-s-nebolshim-ochagom-goreniya">первичном тушении</a> и две <a rel="noreferrer noopener" target="_blank" href="https://47.mchs.gov.ru/deyatelnost/press-centr/novosti/4840099">региональные</a> <a rel="noreferrer noopener" target="_blank" href="https://60.mchs.gov.ru/deyatelnost/press-centr/novosti/5458731">публикации</a> при повторной проверке двумя клиентами вернули HTTP 405. Почему отклоняется чтение, неизвестно. У <a rel="noreferrer noopener" target="_blank" href="https://rzraion.ryazan.gov.ru/activities/zhilishchno_kommunalnoe_khozyaystvo/otdel_razvitiya_inzhenernoy_infrastruktury/normativy_na_kommunalnye_uslugi/?PAGEN_1=37">муниципальной подборки Рязанского района</a> система не доверяет корневому сертификату TLS. Эти материалы в выводах не использованы. Для текущего отчёта менять сетевые настройки или входить в аккаунт не требуется.</p>
+</article><article id="Ops"><span class="tag">ДОСЬЕ &nbsp; / &nbsp; ОТЪЕЗД</span><h1>Когда дома никого нет</h1><div class="jump"><a href="#Ops0">Красная карточка на случай тревоги</a><a href="#Ops1">Перед выходом</a><a href="#Ops2">Возвращение</a><a href="#Ops3">Как поддерживать готовность</a></div>
+<p><strong>До первого отъезда.</strong> Найти актуальную аварийно-диспетчерскую службу дома (АДС) по квитанции и стенду в подъезде, сверить с ТСЖ. Сохранить полный телефон с кодом города у себя и у доверенного лица. Проверить его назначение у правления в обычном порядке. Не совершать пробные вызовы экстренных служб. Номер квартиры и ключи держать отдельно от общедоступных заметок.</p>
+<h2 id="Ops0">Красная карточка на случай тревоги</h2>
+<table>
+<thead>
+<tr>
+<th>Сигнал</th>
+<th>Первое действие</th>
+<th>Кому передать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пожар или дым</td>
+<td>Предупредить людей, выйти по безопасному пути без дыма. Не пользоваться лифтом. При дыме на пути закрыть дверь, отойти от дыма и сообщить своё положение спасателям</td>
+<td>С безопасного места 101 или 112. Не тратить время на приложение</td>
+</tr>
+<tr>
+<td>Запах газа</td>
+<td>Не пользоваться выключателями, телефоном в помещении, огнём или звонком. Выйти, предупредить людей голосом. Полный порядок в разделе о газе</td>
+<td>Из безопасного места 104 или 112</td>
+</tr>
+<tr>
+<td>Вода у розеток, щита, техники, горячая струя, провисающий потолок</td>
+<td>Не входить в воду, не трогать оборудование, вывести людей из опасной зоны</td>
+<td>При угрозе людям 112, сообщить в АДС</td>
+</tr>
+<tr>
+<td>Течь без угрозы людям</td>
+<td>При безопасном доступе закрыть знакомые квартирные вводы. Не применять силу, не трогать общие сети</td>
+<td>Сразу АДС, сообщить соседям снизу, если безопасно. Записать время и номер заявки</td>
+</tr>
+<tr>
+<td>Тревога в поездке</td>
+<td>Передать точный адрес происшествия, подъезд, этаж, квартиру, источник сигнала, наличие людей и связи. Не ждать фото и не отправлять человека в опасную зону</td>
+<td>Местный помощник и АДС, при угрозе 112. Из другого города первым делом уточнить город происшествия</td>
+</tr>
+</tbody>
+</table>
+<p><a rel="noreferrer noopener" target="_blank" href="https://tyumen.t2.ru/help/article/emergency-number">Экстренные номера в Тюмени</a> · <a rel="noreferrer noopener" target="_blank" href="https://72.mchs.gov.ru/deyatelnost/napravleniya-deyatelnosti/sistema-112">Система 112 в регионе</a>. Помощник может встретить аварийную службу у подъезда. Вход в задымлённое или затопленное помещение ради техники исключить.</p>
+<h2 id="Ops1">Перед выходом</h2>
+<p><strong>Любой срок.</strong> Убедиться, что плита и переносные нагреватели выключены, утюг и лишние зарядки отключены. Дождаться завершения стирки и мойки. Проверить сухость видимых соединений. Не загромождать обе двери. Закрыть окна от осадков, сохранить штатный приток и вытяжку. Проверить, что ключи и телефон с собой.</p>
+<p><strong>С ночёвкой или дольше.</strong> Если все уехали и водопотребители допускают остановку, закрыть проверенные квартирные вводы ХВС и ГВС. Свериться с картой, исключить вторую незакрытую ветвь. Не крутить неподписанные вентили, отопление и стояки. Составить список оборудования, которому нужно питание. Холодильник с продуктами, охрана, связь, приводы и иные приборы оставлять под напряжением только при разрешённой изготовителем круглосуточной работе и исправном подключении. Общий рубильник не использовать как универсальную кнопку отъезда.</p>
+<p><strong>Если есть бытовой газ.</strong> Для многоквартирного дома при предстоящем отсутствии всех более 24 часов закрывают краны на опусках к газовым приборам. Исключение на этом пороге — отопительное оборудование непрерывной работы с соответствующей автоматикой безопасности. При отсутствии более 48 часов закрывают и краны к такому отоплению. Это дополнительные требования к обычным правилам после каждого использования. Если от котла зависит зимняя защита, до отъезда согласовать безопасное решение с профильной службой. <a rel="noreferrer noopener" target="_blank" href="https://www.kontur-extern.ru/info/normativ/document/1/507205-prikaz-minstroya-rf-ot-05-12-2017-n-1614-pr">Пункты 4.13–4.14 инструкции Минстроя</a>. Тип плиты в квартире ещё предстоит подтвердить.</p>
+<p><strong>Неделя и дольше, особенно зимой.</strong> Договориться о порядке и периодичности осмотров с доверенным человеком, проверить его доступ и резервную связь. Согласовать действия при отключении тепла или связи. Контроль температуры и пропадания питания полезен и при центральном отоплении. Сфотографировать показания и положение подписанных кранов для личной записи. Не публиковать даты отъезда. Проверить условия страхования, если есть полис.</p>
+<p>Сроки с ночёвкой и неделя — организационные ориентиры. Отдельные пороги газа взяты из инструкции. Основа для списка — <a rel="noreferrer noopener" target="_blank" href="https://60.mchs.gov.ru/deyatelnost/press-centr/novosti/5532184">памятка МЧС перед отпуском</a> и <a rel="noreferrer noopener" target="_blank" href="https://www.consultant.ru/document/cons_doc_LAW_363263/b11c1bbb813db6f4226f2a435e143d8a55401128/">п. 35 Правил противопожарного режима</a>.</p>
+<h2 id="Ops2">Возвращение</h2>
+<ol>
+<li>Оценить запах, дым, шум воды, следы течи и сообщения. При тревоге действовать по красной карточке. Не восстанавливать воду удалённо.</li>
+<li>Если всё штатно, проверить закрытие точек разбора и по инструкции вернуть подачу по одной ветви, наблюдая за соединениями. При сомнениях вызвать сантехника. Газовое и нагревательное оборудование запускать по его паспорту, не включать пустой водонагреватель.</li>
+<li>После долгого простоя, например неделю и более, <a rel="noreferrer noopener" target="_blank" href="https://www.cdc.gov/drinking-water/prevention/preventing-waterborne-germs-at-home.html">CDC советует</a> перед использованием пропустить воду через неиспользованные краны и душ. Холодную около двух минут, затем горячую до прогрева. Осторожно с ожогом и брызгами. При аварии сети соблюдать указания местнего водоканала. Промывка не гарантирует качество воды.</li>
+<li>Осмотреть повторно после первого использования, снять режим отъезда, сверить журнал сигналов и вернуть все временно отключённые уведомления.</li>
+</ol>
+<h2 id="Ops3">Как поддерживать готовность</h2>
+<table>
+<thead>
+<tr>
+<th>Когда</th>
+<th>Действие</th>
+<th>Что оставить в журнале</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>При заселении</td>
+<td>Найти паспорта, аварийные телефоны, трассы, отключаемые линии, дымовые датчики. Сфотографировать безопасно доступные узлы</td>
+<td>Объект, модель и дата, источник данных, ответственный</td>
+</tr>
+<tr>
+<td>Раз в месяц как личная привычка</td>
+<td>Без разборки осмотреть сухость, свободный выход, состояние извещателей, батарей и связь. Более частые требования паспорта имеют приоритет</td>
+<td>Наблюдение и дефекты. Пометка «осмотр» отдельно от «испытано»</td>
+</tr>
+<tr>
+<td>По срокам конкретной модели</td>
+<td>Тест по паспорту, расходники, обслуживание и замена. При неизвестном сроке выяснить модель и вызвать специалиста для оценки</td>
+<td>Фактический результат, пункт паспорта, следующая дата</td>
+</tr>
+<tr>
+<td>После ремонта, замены роутера, перестановки, отключения энергии или инцидента</td>
+<td>Повторить затронутые испытания, восстановить настройки, проверить оповещение на обоих телефонах</td>
+<td>Какие функции работали, что отказало, кто устранил, кто перепроверил</td>
+</tr>
+<tr>
+<td>Перед поездкой</td>
+<td>Короткий проход по квартире, отдельная отметка для каждого ввода и обязательной нагрузки</td>
+<td>Кто и когда видел результат, что осталось неясным</td>
+</tr>
+</tbody>
+</table>
+<p>Идея из <a rel="noreferrer noopener" target="_blank" href="https://humansystems.arc.nasa.gov/publications/Barshi_Procedure_Checklist_Design_NASA_TM_2016.pdf#page=43">руководства NASA по чек-листам</a> — проверить саму процедуру на практике. Один человек проходит маршрут, другой независимо повторяет его по записи. Если два человека по-разному поняли «перекрыть воду», заменить фразу конкретными метками кранов. При прерывании вернуться к последней проверенной точке. Это инженерная аналогия, не сертификация.</p>
+<p>В <a rel="noreferrer noopener" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/20837289/">рандомизированном исследовании дымовых извещателей</a> через 3,5 года работало 81,9% из 1 898 проверенных приборов. Переносить эту долю на вашу квартиру нельзя. Практический вывод — хранить подтверждение работоспособности отдельно от даты покупки.</p>
+</article></main><footer>Sortit &nbsp; / &nbsp; Архив исследования &nbsp; · &nbsp; 28.12.2026 &nbsp; · &nbsp; Дистанционное исследование, без очного обследования</footer>
+ <script>const zones={"kitchen": ["Кухня", "01", "Под мойкой проверить дно тумбы и пол за цоколем. Осмотреть фильтр и посудомойку, если установлены. Определить, откуда приходит вода."], "wc": ["Туалет", "02", "Найти люк, осмотреть видимую подводку бачка. С сантехником определить границы вводов. Проверить, не течёт ли вода незаметно в чашу."], "bath": ["Ванная", "03", "Проверить сифон, пространство за экраном и присоединения техники. Найти доступное место на пути течи вне обычных брызг."], "hall": ["Две двери", "04", "Освободить весь путь, проверить открытие обеих дверей изнутри. Узнать маршрут до лестницы в обычных условиях."], "blue": ["Комната 1", "05", "Проверить слышимость извещателя с места сна при закрытой двери. Убрать вещи с маршрута к выходу. Осмотреть радиатор."], "rose": ["Комната 2", "06", "Осмотреть радиатор и розетки без разборки. Проверить слышимость сигнала. Обеспечить свободный выход в прихожую."], "balcony": ["Лоджия", "07", "Проверить доступность предусмотренных проектом люков и переходов, если они есть. Оценить следы намокания и освободить проходы."], "store": ["Кладовая", "08", "Осмотреть доступ к коммуникациям, если они есть. Убрать предметы у источников нагрева и с прохода."]};const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+$('#print').onclick=()=>window.print()
+all('table').forEach(t=>{const h=Array.from(t.querySelectorAll('th')).map(x=>x.innerText);t.querySelectorAll('td').forEach(c=>c.dataset.title=h[c.cellIndex])})
+if($('#plan')){
+ function selectZone(name){
+ all('[data-zone]').forEach(n=>{const on=n.dataset.zone===name;n.classList.toggle('on',on);if(n.tagName==='BUTTON')n.setAttribute('aria-pressed',on)})
+ const [label,id,note]=zones[name];$('#inspect').innerHTML='<b>'+id+' / '+label+'</b><p>'+note+'</p>'
+ }
+ all('[data-zone]').forEach(n=>n.onclick=()=>selectZone(n.dataset.zone));selectZone('kitchen')
+ let f={}
+ function sim(){
+ all('[data-f]').forEach(n=>n.setAttribute('aria-pressed',!!f[n.dataset.f]))
+ const live=!f.grid||!f.bat,wet=!f.miss,cell=live&&!f.gsm&&wet
+ const how=(ok,a,b)=>ok?a:b
+ const parts=[['Местный звук',wet,'Может прозвучать','Контакты сухие'],['Пуш владельцу',wet&&!f.net&&!f.grid&&!f.phone&&!f.hub,'Канал доступен','Сигнал не дойдёт'],['Прямая СМС',cell,f.phone?'Только второму получателю':'Канал доступен','Канал или сигнал недоступен'],['Местный привод',wet&&live,'Получит команду',!wet?'Нет сигнала':'Нет питания'],['Ограничение течи',wet&&live&&!f.before,'Возможно после закрытия',f.before?'Источник до крана':'Приток сохранится']]
+ $('#result').innerHTML=parts.map(([k,ok,a,b])=>'<div class="'+(ok?'yes':'no')+'"><strong>'+k+'</strong><span>'+how(ok,'● '+a,'× '+b)+'</span></div>').join('')+'<p>'+(f.before?'Кран не отсечёт этот источник. Нужна аварийная служба дома.':f.miss?'Контактный датчик не заметил воду. Пересмотрите путь стока и способ обнаружения.':!live?'Энергии на закрытие нет. Проверяйте запас питания всех приводов под нагрузкой.':f.hub?'Местное закрытие независимо от домашнего сервера. Такую схему нужно проверить на объекте.':'После команды требуется проверить фактическое прекращение потока. Автооткрытие исключено.')+'</p>'
+ }
+ all('[data-f]').forEach(n=>n.onclick=()=>{f[n.dataset.f]=!f[n.dataset.f];sim()});$('#reset').onclick=()=>{f={};sim()};sim()
+}
+if($('#tasks')){
+ function route(){
+ let d=$('#days').selectedIndex,g=$('#fuel').selectedIndex
+ let t=['Плита и нагреватели выключены. Зарядки и ненужные приборы отключены.','Стирка и мойка завершены. Видимые соединения сухие.','Все водяные вводы проверены. На время отъезда закрыты, если допустимо для оборудования.','Питание оставлено только исправным приборам с разрешённым круглосуточным режимом. Пожарная защита работает.']
+ if(!g)t.push('Выяснить наличие газа и применимые правила до отъезда. После уточнения выберите тип оборудования выше.')
+ if(g===2)t.push(d>1?'Более 48 часов. Краны на опусках ко всем газовым приборам, включая газовое отопление, закрыты. Зимняя защита согласована заранее.':d?'Более 24 часов. Краны на опусках к газовым приборам закрыты. Исключение только для непрерывного газового отопления с соответствующей автоматикой безопасности.':'Правила завершения пользования газовыми приборами соблюдены. Проверены краны по инструкции.')
+ if(d)t.push('Проверены контакты АДС, получатели тревог и порядок доступа доверенного лица.')
+ if(d>=2)t.push('Проверена работа резервного питания или определён порядок действий при его отсутствии.')
+ if(d===3)t.push('Согласованы осмотры и действия при потере тепла. Запланирована промывка после простоя.')
+ t.push('Окна и вентиляция проверены. Путь через обе двери свободен. Ключи и телефон с собой.')
+ $('#tasks').innerHTML=t.map(x=>'<label><input type=checkbox>'+x+'</label>').join('')
+ const count=()=>$('#counter').textContent='Отмечено '+all('#tasks :checked').length+' из '+t.length+(g?'':' · газ не уточнён')
+ $('#tasks').onchange=count;count()
+ }
+ $('#days').onchange=$('#fuel').onchange=route;route()
+}</script></body></html>

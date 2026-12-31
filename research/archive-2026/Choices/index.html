@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sortit • Apartment and design choices</title>
+<link rel="stylesheet" href="./paper.css">
+<script defer src="./choices.js"></script>
+<script defer src="./pins.js"></script>
+<script defer src="./board.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">sortit<span></span></div>
+  <nav id="topics" aria-label="Open choices"></nav>
+  <div class="stamp">Apartment edition<br><time datetime="2026-12-27">27 Dec 2026</time></div>
+</header>
+<noscript>This local brief needs JavaScript to switch between captures.</noscript>
+<main>
+  <div class="head"><h1 id="question" aria-live="polite"></h1>
+    <div id="views" role="group" aria-label="Compare the same view"></div>
+  </div>
+  <div id="caption" role="status"><b id="kind" class="stamp"></b><span id="note"></span></div>
+  <div class="spread" id="spread">
+    <div>
+      <section id="pictures" aria-label="Finalists"></section>
+      <p class="hint" id="hint"></p>
+    </div>
+    <aside>
+      <div class="idea"><span class="stamp">Proposed next step</span>
+      <h2 id="proposal"></h2><p id="reason"></p></div>
+      <div class="objection"><h3 id="trade"></h3><p id="reverse"></p></div>
+      <div class="risk"><span class="stamp">Still open</span><p id="caveat"></p></div>
+    </aside>
+  </div>
+  <details id="evidence">
+    <summary>Evidence, limits &amp; exact versions</summary>
+    <div id="notes"></div>
+    <div id="versions"></div>
+  </details>
+</main>
+<footer><span>Private preview &nbsp; / &nbsp; Synthetic data only</span><span>Viewing a choice records no approval.</span></footer>
+<dialog id="lightbox" aria-labelledby="imageTitle">
+  <div class="toolbar">
+    <strong id="imageTitle" aria-live="polite"></strong>
+    <button id="prev" aria-label="Previous finalist">←</button>
+    <button id="next" aria-label="Next finalist">→</button>
+    <a id="original" target="_blank" rel="noopener">Original PNG ↗</a>
+    <button id="close" autofocus>Close &nbsp; Esc</button>
+  </div>
+  <div id="focusPane"><img id="zoom" alt=""></div>
+</dialog>
+</body></html>

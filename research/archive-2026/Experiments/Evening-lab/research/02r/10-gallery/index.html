@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./gallery.css">
+  <title>Sortit · Household experiments</title>
+  <script type="module" src="./gallery.mjs"></script>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true">
+      <path d="M4 16 20 5l16 11v18H4z" stroke="#ffbe72" stroke-width="2" fill="none" stroke-linejoin="round"/>
+      <path d="M20 6v11M14 29h12" stroke="#ffbe72" stroke-width="2"/>
+      <path d="M12 23l5-7h6l5 7z" fill="#ffbe72"/>
+      <path d="M12 24h16l7 9H5z" fill="#ffbe72" opacity=".24"/>
+    </svg>
+    <strong>Sortit</strong>
+    <span class="series">Household experiments</span>
+    <span class="mode">Synthetic examples · Local only</span>
+  </header>
+  <p id="loading" role="alert">Loading the collection… If this message stays, serve the complete gallery over local HTTP and reload.</p>
+  <main hidden>
+    <div class="intro">
+      <div>
+        <h1 tabindex="-1" id="title"></h1>
+        <p id="question"></p>
+      </div>
+      <div class="pager">
+        <span class="hint">Arrow keys</span>
+        <button id="previous" aria-label="Previous exhibit" aria-keyshortcuts="ArrowLeft">←</button>
+        <span id="counter"></span>
+        <button id="next" aria-label="Next exhibit" aria-keyshortcuts="ArrowRight">→</button>
+      </div>
+    </div>
+    <article aria-labelledby="title">
+      <div class="drawing">
+        <svg data-art viewBox="0 0 520 290" role="img" aria-describedby="detail"></svg>
+      </div>
+      <div class="sheet">
+        <div class="tools">
+          <span class="eyebrow" id="section"></span>
+          <button id="undo">Undo</button>
+          <button data-reset>Reset</button>
+        </div>
+        <div role="status" aria-atomic="true">
+          <h2 data-result></h2>
+          <p id="detail"></p>
+        </div>
+        <div id="actions" role="group" aria-label="Change this example"></div>
+        <p class="limit"><strong>Limit</strong> <span id="limit"></span></p>
+      </div>
+    </article>
+    <nav aria-label="All experiments" id="catalog"></nav>
+  </main>
+</body>
+</html>

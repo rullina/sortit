@@ -1,0 +1,325 @@
+{
+ "inventory": "6b75297",
+ "pins": {
+  "base": "b02ad84",
+  "folio": "449aa37134",
+  "orbit": "6bf867ed2f",
+  "hush": "c1e050d6e4",
+  "loom": "9b74102dec",
+  "transit": "d4c9ee40d4"
+ },
+ "rows": [
+  {
+   "name": "shelf",
+   "expected": "studio",
+   "actual": {
+    "folio": "studio",
+    "orbit": "studio",
+    "hush": "studio",
+    "loom": "studio",
+    "transit": "studio"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "coarse",
+   "expected": "studio",
+   "actual": {
+    "folio": "studio",
+    "orbit": "studio",
+    "hush": "studio",
+    "loom": "studio",
+    "transit": "studio"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "disputed-container",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "unrelated-only",
+   "expected": "studio",
+   "actual": {
+    "folio": "studio",
+    "orbit": "studio",
+    "hush": "studio",
+    "loom": "studio",
+    "transit": "studio"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "dispute-then-unrelated",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "reconfirmed",
+   "expected": "studio",
+   "actual": {
+    "folio": "studio",
+    "orbit": "studio",
+    "hush": "studio",
+    "loom": "studio",
+    "transit": "studio"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "attached",
+   "expected": "store",
+   "actual": {
+    "folio": "store",
+    "orbit": "store",
+    "hush": "store",
+    "loom": "store",
+    "transit": "store"
+   },
+   "mismatch": []
+  },
+  {
+   "name": "host-absent",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "host-unseen",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "ancestor-absent",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "retired",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "unseen",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "loan",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "loan-under-room",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "bag-unchecked",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "out-disputed-pack",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "return-pending",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "return-home-sighting",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "return-disputed-pack",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "return-skipped-raw",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  },
+  {
+   "name": "return-skipped-ui-events",
+   "expected": null,
+   "actual": {
+    "folio": null,
+    "orbit": null,
+    "hush": null,
+    "loom": null,
+    "transit": null
+   },
+   "mismatch": []
+  }
+ ],
+ "history": [
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "valid",
+   "accepted": 3,
+   "place": "rack",
+   "doubt": null,
+   "exact": true,
+   "event": "case-107"
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "host-disputed",
+   "accepted": 4,
+   "place": "rack",
+   "doubt": "rack",
+   "exact": true,
+   "event": "case-107"
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "detach-after-host-dispute",
+   "accepted": 5,
+   "doubt": null
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "direct-absence-before-attachment",
+   "accepted": 5,
+   "doubt": null
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "detached-then-observed",
+   "accepted": 6,
+   "place": "rack",
+   "doubt": null,
+   "exact": true,
+   "event": "case-110"
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "acyclic",
+   "final": {
+    "status": "accepted",
+    "event": "case-204"
+   },
+   "replayed": true
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "name": "circular",
+   "final": {
+    "status": "rejected",
+    "event": "case-204",
+    "reason": "cycle"
+   },
+   "replayed": true
+  }
+ ]
+}

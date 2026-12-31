@@ -1,0 +1,286 @@
+{
+  "node": "v24.24.0",
+  "zlib": "1.4-02826db",
+  "scope": "CPU rays, stored instance color values, dispose and rebuild only. No GPU.",
+  "distribution": {
+    "three": {
+      "raw": 671789,
+      "gzip": 167719
+    },
+    "babylon": {
+      "raw": 9127358,
+      "gzip": 1985327
+    }
+  },
+  "parts": [
+    {
+      "file": "babylon/babylon.js",
+      "bytes": 9118086,
+      "gzip": 1981971,
+      "sha256": "0lLdHRblaNEZQnMXnCJzQcYC5b41NuuE4RixYNcog6A="
+    },
+    {
+      "file": "babylon/license.md",
+      "bytes": 9226,
+      "gzip": 3297,
+      "sha256": "k2LqnqF8siGiDLvWP0BHEINMwnPSqae2AxT9aKtwLNY="
+    },
+    {
+      "file": "babylon/NOTICE.md",
+      "bytes": 46,
+      "gzip": 59,
+      "sha256": "IlRj79gVWPEgpuDN1/TBAH7UhgBtEijEhJ/uDElxWCM="
+    },
+    {
+      "file": "three/three.module.min.js",
+      "bytes": 670687,
+      "gzip": 167038,
+      "sha256": "is0H+AOLQZxodE0alNJLJuOiA0ebWWQLCOVXhkzpKNY="
+    },
+    {
+      "file": "three/THREE-LICENSE.txt",
+      "bytes": 1102,
+      "gzip": 681,
+      "sha256": "pw1twtKmRk7p7lA7GIHVqohKvexjtMcGTwxa2Cen0rQ="
+    }
+  ],
+  "probe": {
+    "bytes": 6690,
+    "gzip": 2815,
+    "sha256": "dkNouBOs4BFJhkWSdxqKuHqFwoDAALlmq4LIUbpWwUM="
+  },
+  "checks": [
+    {
+      "name": "three",
+      "tag": "shelf",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        513.3245,
+        361.0238
+      ],
+      "hits": [
+        "head"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "front",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0059,
+        373.7286
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "twin",
+      "expected": "twin",
+      "actual": "twin",
+      "pixel": [
+        608.197,
+        376.5033
+      ],
+      "hits": [
+        "window",
+        "twin",
+        "body"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "clear window",
+      "expected": "front",
+      "actual": "front",
+      "pixel": [
+        470.5165,
+        214.4552
+      ],
+      "hits": [
+        "window",
+        "body"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "rear",
+      "expected": "body",
+      "actual": "body",
+      "pixel": [
+        480,
+        361.1421
+      ],
+      "hits": [
+        "body",
+        "head",
+        "window"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "other scene alive",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0059,
+        373.7286
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "coarse, no head",
+      "expected": "front",
+      "actual": "front",
+      "pixel": [
+        482.0059,
+        373.7286
+      ],
+      "hits": [
+        "window",
+        "body"
+      ]
+    },
+    {
+      "name": "three",
+      "tag": "rebuilt",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0059,
+        373.7286
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "shelf",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        513.3245,
+        361.0238
+      ],
+      "hits": [
+        "head"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "front",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0058,
+        373.7284
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "twin",
+      "expected": "twin",
+      "actual": "twin",
+      "pixel": [
+        608.1969,
+        376.5031
+      ],
+      "hits": [
+        "window",
+        "twin",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "clear window",
+      "expected": "front",
+      "actual": "front",
+      "pixel": [
+        470.5164,
+        214.455
+      ],
+      "hits": [
+        "window",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "rear",
+      "expected": "body",
+      "actual": "body",
+      "pixel": [
+        480,
+        361.142
+      ],
+      "hits": [
+        "body",
+        "head",
+        "window"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "other scene alive",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0058,
+        373.7284
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "coarse, no head",
+      "expected": "front",
+      "actual": "front",
+      "pixel": [
+        482.0058,
+        373.7284
+      ],
+      "hits": [
+        "window",
+        "body"
+      ]
+    },
+    {
+      "name": "babylon",
+      "tag": "rebuilt",
+      "expected": "head",
+      "actual": "head",
+      "pixel": [
+        482.0058,
+        373.7284
+      ],
+      "hits": [
+        "window",
+        "head",
+        "body"
+      ]
+    }
+  ]
+}

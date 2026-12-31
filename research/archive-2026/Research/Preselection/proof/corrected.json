@@ -1,0 +1,1130 @@
+{
+ "utc": "2026-12-27T17:31:25.147Z",
+ "rows": [
+  {
+   "id": "phone-case",
+   "access": "editor values",
+   "enteredCm": [
+    "25.9",
+    "11.9",
+    "6.7"
+   ],
+   "item": {
+    "id": "phone-case",
+    "label": "phone-case",
+    "soft": false,
+    "pack": "phones",
+    "sizeMm": [
+     259,
+     119,
+     67
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    25.9,
+    11.9,
+    6.7
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "phone-case"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "same-box",
+   "access": "editor values",
+   "enteredCm": [
+    "25.9",
+    "11.9",
+    "6.7"
+   ],
+   "item": {
+    "id": "same-box",
+    "label": "same-box",
+    "soft": false,
+    "sizeMm": [
+     259,
+     119,
+     67
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    25.9,
+    11.9,
+    6.7
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "same-box"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "phone-boundary",
+   "access": "editor values",
+   "enteredCm": [
+    "25.1",
+    "11.5",
+    "6.2"
+   ],
+   "item": {
+    "id": "phone-boundary",
+    "label": "phone-boundary",
+    "soft": false,
+    "pack": "phones",
+    "sizeMm": [
+     251,
+     115,
+     62
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    25.1,
+    11.5,
+    6.2
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "phone-boundary"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "same-boundary",
+   "access": "editor values",
+   "enteredCm": [
+    "25.1",
+    "11.5",
+    "6.2"
+   ],
+   "item": {
+    "id": "same-boundary",
+    "label": "same-boundary",
+    "soft": false,
+    "sizeMm": [
+     251,
+     115,
+     62
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    25.1,
+    11.5,
+    6.2
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "same-boundary"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "unfoldable-tee",
+   "access": "editor values",
+   "enteredCm": [
+    "26.1",
+    "10.3",
+    "1.9"
+   ],
+   "item": {
+    "id": "unfoldable-tee",
+    "label": "unfoldable-tee",
+    "soft": false,
+    "pack": "tee1",
+    "sizeMm": [
+     261,
+     103,
+     19
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    26.1,
+    10.3,
+    1.9
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "unfoldable-tee"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "same-board",
+   "access": "editor values",
+   "enteredCm": [
+    "26.1",
+    "10.3",
+    "1.9"
+   ],
+   "item": {
+    "id": "same-board",
+    "label": "same-board",
+    "soft": false,
+    "sizeMm": [
+     261,
+     103,
+     19
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    26.1,
+    10.3,
+    1.9
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "same-board"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "known-default",
+   "access": "editor values",
+   "enteredCm": null,
+   "item": {
+    "id": "known-default",
+    "label": "known-default",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": null,
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": null,
+   "nonFitYetPlaced": false,
+   "expect": "estimate",
+   "solverCm": [
+    15,
+    10,
+    5.8
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [
+    "known-default"
+   ],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "known-default"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    0,
+    1,
+    2
+   ],
+   "modelBoundsCm": [
+    15,
+    10,
+    5.8
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "turned-mic",
+   "access": "editor values",
+   "enteredCm": [
+    "21.3",
+    "6.3",
+    "4.7"
+   ],
+   "item": {
+    "id": "turned-mic",
+    "label": "turned-mic",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": [
+     213,
+     63,
+     47
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    21.3,
+    6.3,
+    4.7
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "turned-mic"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    1,
+    2,
+    0
+   ],
+   "modelBoundsCm": [
+    7,
+    5,
+    21.3
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "turned-box",
+   "access": "editor values",
+   "enteredCm": [
+    "21.3",
+    "6.3",
+    "4.7"
+   ],
+   "item": {
+    "id": "turned-box",
+    "label": "turned-box",
+    "soft": false,
+    "sizeMm": [
+     213,
+     63,
+     47
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    21.3,
+    6.3,
+    4.7
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "turned-box"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    1,
+    2,
+    0
+   ],
+   "modelBoundsCm": [
+    7,
+    5,
+    21.3
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "pin",
+   "access": "editor values",
+   "enteredCm": [
+    "1.3",
+    "0.3",
+    "0.1"
+   ],
+   "item": {
+    "id": "pin",
+    "label": "pin",
+    "soft": false,
+    "sizeMm": [
+     13,
+     3,
+     1
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    1.3,
+    0.3,
+    0.1
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "pin"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    1,
+    0,
+    2
+   ],
+   "modelBoundsCm": [
+    1,
+    2,
+    0.1
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "pin-mic",
+   "access": "editor values",
+   "enteredCm": [
+    "1.3",
+    "0.3",
+    "0.1"
+   ],
+   "item": {
+    "id": "pin-mic",
+    "label": "pin-mic",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": [
+     13,
+     3,
+     1
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    1.3,
+    0.3,
+    0.1
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "pin-mic"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    1,
+    0,
+    2
+   ],
+   "modelBoundsCm": [
+    1,
+    2,
+    0.1
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "thin-strip",
+   "access": "editor values",
+   "enteredCm": [
+    "200",
+    "0.7",
+    "0.1"
+   ],
+   "item": {
+    "id": "thin-strip",
+    "label": "thin-strip",
+    "soft": false,
+    "sizeMm": [
+     2000,
+     7,
+     1
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": false,
+   "nonFitYetPlaced": false,
+   "expect": "no placement",
+   "solverCm": [
+    200,
+    0.7,
+    0.1
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "thin-strip"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "over-cap",
+   "access": "editor values",
+   "enteredCm": [
+    "200.1",
+    "0.7",
+    "0.1"
+   ],
+   "item": {
+    "id": "over-cap",
+    "label": "over-cap",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": [
+     2001,
+     7,
+     1
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": null,
+   "nonFitYetPlaced": false,
+   "expect": "unknown",
+   "solverSoft": false,
+   "unknown": [
+    "over-cap"
+   ],
+   "estimates": [],
+   "fit": "unknown",
+   "status": "unknown",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "fold": false
+  },
+  {
+   "id": "no-axis",
+   "access": "API only",
+   "enteredCm": [
+    "13.7",
+    "6.3"
+   ],
+   "item": {
+    "id": "no-axis",
+    "label": "no-axis",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": [
+     137,
+     63
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": null,
+   "nonFitYetPlaced": false,
+   "expect": "unknown",
+   "solverSoft": false,
+   "unknown": [
+    "no-axis"
+   ],
+   "estimates": [],
+   "fit": "unknown",
+   "status": "unknown",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "fold": false
+  },
+  {
+   "id": "missing-bag-axis",
+   "access": "API only",
+   "enteredCm": [
+    "13.7",
+    "6.3",
+    "4.1"
+   ],
+   "item": {
+    "id": "missing-bag-axis",
+    "label": "missing-bag-axis",
+    "soft": false,
+    "pack": "mic",
+    "sizeMm": [
+     137,
+     63,
+     41
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125
+   ],
+   "specCm": [
+    34,
+    22,
+    53
+   ],
+   "axisFeasible": null,
+   "nonFitYetPlaced": false,
+   "expect": "unknown",
+   "solverCm": [
+    13.7,
+    6.3,
+    4.1
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "unknown",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "missing-bag-axis"
+   ],
+   "issues": [
+    {
+     "id": "missing-bag-axis",
+     "reason": "unknown"
+    }
+   ],
+   "fold": false,
+   "tries": 0
+  },
+  {
+   "id": "round-down",
+   "access": "editor values",
+   "enteredCm": [
+    "12.3",
+    "12.3",
+    "21.3"
+   ],
+   "item": {
+    "id": "round-down",
+    "label": "round-down",
+    "soft": false,
+    "sizeMm": [
+     123,
+     123,
+     213
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    12.3,
+    12.3,
+    21.3
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "partial",
+   "status": "partial",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "left": [
+    "round-down"
+   ],
+   "issues": [],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "round-up-control",
+   "access": "editor values",
+   "enteredCm": [
+    "12.3",
+    "12.3",
+    "21.3"
+   ],
+   "item": {
+    "id": "round-up-control",
+    "label": "round-up-control",
+    "soft": false,
+    "sizeMm": [
+     123,
+     123,
+     213
+    ],
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    130,
+    250
+   ],
+   "specCm": [
+    20,
+    13,
+    25
+   ],
+   "axisFeasible": true,
+   "nonFitYetPlaced": false,
+   "expect": "no measured claim",
+   "solverCm": [
+    12.3,
+    12.3,
+    21.3
+   ],
+   "solverSoft": false,
+   "unknown": [],
+   "estimates": [],
+   "fit": "estimate",
+   "status": "ready",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [
+    "round-up-control"
+   ],
+   "left": [],
+   "issues": [],
+   "turn": [
+    0,
+    1,
+    2
+   ],
+   "modelBoundsCm": [
+    13,
+    13,
+    21.3
+   ],
+   "fold": false,
+   "tries": 35
+  },
+  {
+   "id": "unknown",
+   "access": "editor values",
+   "enteredCm": null,
+   "item": {
+    "id": "unknown",
+    "label": "unknown",
+    "soft": false,
+    "sizeMm": null,
+    "massG": 70,
+    "fragile": false
+   },
+   "bagMm": [
+    200,
+    125,
+    250
+   ],
+   "specCm": [
+    20,
+    12,
+    25
+   ],
+   "axisFeasible": null,
+   "nonFitYetPlaced": false,
+   "expect": "unknown",
+   "solverSoft": false,
+   "unknown": [
+    "unknown"
+   ],
+   "estimates": [],
+   "fit": "unknown",
+   "status": "unknown",
+   "load": {
+    "state": "within",
+    "total": 470,
+    "limit": 5000,
+    "missing": false,
+    "shell": 400
+   },
+   "placed": [],
+   "fold": false
+  }
+ ],
+ "staticLabel": "5a57061af4d3bddb0bfcf25259a3c287f92367bf",
+ "matchedRevision": "40aa87bb7cde431e43c05681bd0d9cb1f376edb3",
+ "sha256": {
+  "web/bag-input.js": "ef775b58af16b6c65d618bf81188ea510cd19630bc317211547e5c78f745d322"
+ },
+ "protection": {
+  "rows": 28,
+  "mismatches": [
+   "front/case-short-1",
+   "front/bare-over-opening",
+   "front/bare-over-height",
+   "front/bare-xy-over-opening",
+   "front/bare-lacks-axis",
+   "front/bare-null-axis",
+   "front/bare-swapped-axes",
+   "main/case-short-1",
+   "main/bare-over-opening",
+   "main/bare-over-height",
+   "main/bare-xy-over-opening",
+   "main/bare-lacks-axis",
+   "main/bare-null-axis",
+   "main/bare-swapped-axes"
+  ],
+  "temporaryUnexpected": 0,
+  "loads": 4,
+  "catalogCaseFields": [],
+  "errors": 0
+ },
+ "testGitBlob": "7f5bc81f88163ec03831b3fde1e36aab614355f1",
+ "protectionAfter": {
+  "pin": "ecd0edf051f3fb57905aee28c73b72c71d965de0",
+  "summary": {
+   "rows": 28,
+   "mismatches": [],
+   "temporaryUnexpected": 0,
+   "loads": 4,
+   "catalogCaseFields": [],
+   "errors": 0
+  }
+ },
+ "retrieval": {
+  "pin": "a7433628754643b22e2b3d88cf395408f00af8fc",
+  "tap": [
+   "# tests 41",
+   "# pass 41",
+   "# fail 0"
+  ]
+ }
+}

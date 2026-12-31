@@ -1,0 +1,21 @@
+{
+  "product": "0c905411343607f929913cab16021dd15300027e",
+  "files": 228,
+  "builder": "03ccee6de3182264a83c3814802bbd8a69e14775",
+  "external": {
+    "build.mjs": "f7e0c02724ba03da69b940145f40f0a213e7bcd7f87d37a3153d62776ad0663b",
+    "build.test.mjs": "24dafe24dabb7fc74ac6512ab0290db9bcd96988441de7a8912669ffb1717f08",
+    "check.mjs": "874c0e0b9a4176527bee250729c6bcdd656828e79719177637babc336833251c"
+  },
+  "timing": {
+    "pack": 0.109,
+    "standalone": 0.328,
+    "external": 1.937,
+    "identity": 1.547
+  },
+  "standalone": "2022942bbad306bc0c95932d0fe2868b554fbdb5b45fbea2ad21b74d8b3bcc9f",
+  "entry": "2260bf6ec647fb1eb5099faeb4e987bb85deb88efc7639afcf961408e529956b",
+  "modules": 70,
+  "served": 83,
+  "seconds": 8.079
+}

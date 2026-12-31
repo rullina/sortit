@@ -1,0 +1,47 @@
+{
+  "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "node": "v24.24.0",
+  "scope": "Retained panel and fresh viewer. Stubbed geometry, collision and effect scheduling. No browser, storage, or event write.",
+  "before": {
+    "cab": {
+      "at": [
+        1.2,
+        2
+      ],
+      "rot": 0
+    }
+  },
+  "displayed": {
+    "cab": {
+      "at": [
+        1.2,
+        2
+      ],
+      "rot": 0
+    }
+  },
+  "remounted": {},
+  "existingVariant": {
+    "cab": {
+      "at": [
+        1.2,
+        2
+      ],
+      "rot": 0
+    }
+  },
+  "replayed": {
+    "cab": {
+      "at": [
+        1.2,
+        2
+      ],
+      "rot": 0
+    }
+  },
+  "cancelled": {},
+  "home": [
+    1,
+    2
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "time": "2026-12-27T16:03:23.860Z",
+  "files": {
+    "bench-fresh.cjs": "5a7cbdcdf759026c3f7a28c7d3c8c8b2e7d567c90be2bd3cc03121122b780080",
+    "holdout/cases.json": "820684925008802f7935fcd1aff493fe63b9d2113d8316542a33feee5e1e4630",
+    "holdout/proof.json": "30669e4a85428a5105509bc9a457212c9a621efb69d7ab62d15c3cc7d0657b19",
+    "replay.cjs": "306fae285bf5f148bf283fc3bb33235c88ff4e1c7fc27c5358071d436ad67fdd",
+    "HOLDOUT-PLAN.md": "0d6e6f3565edd7c3dc5d4bf7bc6449501698bd37d67820ce54a81a29ea673a67"
+  },
+  "valid": 22,
+  "pins": {
+    "beam": "c9e5a760d9cd252ec3d6b5c329a23ac0f7318792",
+    "tile": "e3c7c6c4ba3e13d9e2ee4f900707c198ec022641",
+    "minimal": "732d7cc0d67f88e0d626c8fc630d6e6aa273e626",
+    "repair": "8c1ba1417c25b2ffcee308632e3ed79c91c3c38b"
+  },
+  "wrapper": "1020cd168b55e961463691ab8c643a185d8cb54b"
+}

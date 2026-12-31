@@ -1,0 +1,4 @@
+release [ '16.0', '37.0', '76.5' ]
+personal [ '11.8', '37.0', '61.7' ]
+handoff [ '11.6', '37.3', '63.9' ]
+Matched live and replay frames 1485 peak overlap 0.00006966840297129018

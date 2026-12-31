@@ -1,0 +1,21 @@
+{
+  "nodeOptions": "",
+  "sha256": {
+    "full.log.time": "DAAAA94DB65FCB608A1AAEA5796E52AE0C35DB16F6A45D086385741FF54EEA8C",
+    "full.log": "6E35EB53973A5F924E09849FBE873C3CB5425407C9BC669CA374720B7B9FD0E6",
+    "full.err": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  "cleanAfter": true,
+  "before": "ea4e2b693fd55097ca0f64530875d131df4559e0",
+  "args": [
+    "node",
+    "web/check.cjs",
+    "--channel",
+    "chrome",
+    "--gpu",
+    "--serial",
+    "--progress"
+  ],
+  "cleanBefore": true,
+  "after": "ea4e2b693fd55097ca0f64530875d131df4559e0"
+}

@@ -1,0 +1,38 @@
+</main><script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],q=all('section'),n=(x,d=2)=>x.toFixed(d).replace('.',','),jump=$('#jump')
+q.forEach((el,i)=>jump.add(new Option((i+1)+' · '+el.dataset.title,i)))
+function go(i){q[Math.max(0,Math.min(i,q.length-1))].scrollIntoView()}
+jump.onchange=()=>go(+jump.value);$('#prev').onclick=()=>go(+jump.value-1);$('#next').onclick=()=>go(+jump.value+1)
+onscroll=()=>{jump.value=Math.max(0,q.filter(el=>el.getBoundingClientRect().top<innerHeight*.45).length-1)}
+function tabs(id,t,f,i){let el=$(id);el.innerHTML='';t.forEach((u,j)=>{let b=document.createElement('button');b.textContent=u;b.onclick=()=>{[...el.children].forEach((c,k)=>c.classList.toggle('on',k===j));f(j)};el.append(b)});el.children[i].click()}
+tabs('#cams',['Начало','Сдвиг','Поворот','Свет','Отмена'],i=>all('.flip').forEach(c=>[...c.children].forEach((e,j)=>e.hidden=i!==j)),3)
+const pic=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'">'+s+'</svg>',path=(d,c,w=1)=>'<path fill="none" stroke="'+c+'" stroke-width="'+w+'" d="'+d+'"/>',txt=(x,y,t,c='#e7effb',z=15,a='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" text-anchor="'+a+'" font-family="Segoe UI,Arial" font-weight="600">'+t+'</text>',rect=(x,y,w,h,c,r=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const data=[{"run":"edges","engine":"jolt","hz":120,"n":45,"ms":1.452099999999973,"moved":[0.201,0.522,1.113,1.397,1.378,0.765,0.259,0.27,3.243],"maxRestoreError":0,"uniqueOutcomes":9},{"run":"edges","engine":"jolt","hz":240,"n":45,"ms":2.352300000000014,"moved":[0.104,0.397,0.809,0.949,1.065,0.698,0.132,0.092,0],"maxRestoreError":0,"uniqueOutcomes":9},{"run":"edges","engine":"rapier","hz":120,"n":45,"ms":3.4318999999999846,"moved":[0.937,0.922,1.026,1.056,1.649,3.765,9.035,6.422,0.178],"maxRestoreError":0,"uniqueOutcomes":9},{"run":"edges","engine":"rapier","hz":240,"n":45,"ms":6.501999999999953,"moved":[0.555,0.583,0.713,1.108,2.321,4.214,9.978,7.338,0.087],"maxRestoreError":0,"uniqueOutcomes":9}]
+tabs('#rates',['120 Гц','240 Гц'],i=>{
+ let rows=[data[i],data[i+2]],s=txt(42,22,'Jolt','#80efce',16)+txt(143,22,'Rapier','#ffbb79',16)+txt(550,22,rows[0].hz+' шаг/с','#bbc9e0',14,'end')
+ for(let k=0;k<=10;k+=2)s+=path('M35 '+(269-22*k)+'h520','#627492')+txt(17,274-22*k,k)
+ ;[0,60,90,100,110,120,150,180,210].forEach((m,k)=>{let x=62+k*58;s+=txt(x,292,m);rows.forEach((r,j)=>{let h=r.moved[k]*22;s+=rect(x-18+19*j,269-h,16,h,j?'#ffbb79':'#80efce')})})
+ $('#bars').innerHTML=pic(570,300,s);$('#timing').innerHTML='<h3>Медиана · '+rows[0].hz+' шаг/с</h3><b>Jolt　'+n(rows[0].ms)+' мс</b><br>Rapier　'+n(rows[1].ms)+' мс<div class="minor">Jolt выполнил цикл в '+n(rows[1].ms/rows[0].ms,1)+' раза быстрее. При 150 мм сдвиг '+n(rows[0].moved[6],3)+' и '+n(rows[1].moved[6],3)+' мм.</div>'
+},1)
+let g=''
+for(let i=0;i<2;i++){let x=i*467;g+=rect(x,0,448,198,'#182a41',13)+txt(x+22,29,i?'ПОСЛЕ   /   ЧТО ИЗМЕНИЛОСЬ?':'ДО   /   ДВА ЭКЗЕМПЛЯРА','#80efce',15,'start')+rect(x+17,156,410,10,'#e4bc88')
+for(let j=0;j<2;j++){let a=x+42+76*j;g+=rect(a,90,55,66,'#c2dbea',9)+path('M'+(a+16)+' 90v-18m23 18v-18','#eee',6)+txt(a+28,132,i?'?':['А','Б'][j],'#234057',24)}
+g+=rect(x+215,85,68,71,'#5c7192',9)+rect(x+210,91,78,11,'#719bc2')+rect(x+212,135,74,7,'#445270')
+if(i)g+=rect(x+195,62,120,94,'#ed905d')+rect(x+191,63,128,14,'#ffc293')+rect(x+355,50,38,106,'#a587ed')+txt(x+375,184,'Книга')
+else g+=txt(x+248,184,'Объектив')}
+$('#shelf').innerHTML=pic(920,199,g)
+function depth(){let a=+$('#angle').value,t=a*Math.PI/180,h=+$('#resolution').value,d=1/h/Math.sin(t);$('#at').textContent=a+'°';$('#depth').textContent=n(d)+' мм';$('#interp').textContent='Ошибка при сдвиге края на 1 пиксель. '+(d>5?'Уже в идеальной модели больше 5 мм.':'Даже при таком результате нужно проверить масштаб и угол.')
+let W=260*Math.cos(t),D=146*Math.sin(t),x=(560-W-D)/2
+$('#cab').innerHTML=pic(560,300,'<polygon points="'+x+',61 '+(x+W)+',61 '+(x+W+D)+',33 '+(x+D)+',33" fill="#ffdfa9"/>'+rect(x,61,W,170,'#e6bd8a',0)+path('M'+(x+W/2)+' 61v170','#885735',2)+'<polygon points="'+(x+W)+',61 '+(x+W+D)+',33 '+(x+W+D)+',203 '+(x+W)+',231" fill="#75dfc1"/>'+path('M'+x+' 241v14m0-7h'+W+'m0-7v14','#ffdaae',2)+path('M'+(x+W)+' 248h'+D+'m0-7v14','#73efcc',2)+txt(280,282,'Вклад глубины в силуэт · '+a+'°','#83f1d0',17)+txt(280,19,'Схема проекции по ширине','#c4d5ee',15))}
+$('#angle').oninput=$('#resolution').onchange=depth;depth()
+let scores=[[4,4,4,5],[5,4,4,2],[4,5,4,2],[3,3,5,2]],names=['Three + веб','Babylon + веб','Three + сканер','Python + CAD']
+function rank(){let weights=all('#knobs input').map(e=>+e.value),tot=weights.reduce((a,b)=>a+b);all('#knobs b').forEach((e,i)=>e.textContent=n(100*weights[i]/(tot||1),0)+'%')
+let rows=scores.map((r,i)=>[names[i],r.reduce((sum,v,j)=>sum+v*weights[j],0)/(tot||1)]).sort((a,b)=>b[1]-a[1]);$('#ranking').innerHTML=rows.map(([k,v])=>'<div class="rank"><div class="line">'+k+'<b>'+n(v)+'</b></div><div class="meter"><div style="width:'+v*20+'%"></div></div></div>').join('')
+$('#verdict').innerHTML=tot?'<b>'+rows[0][0]+'</b> · разрыв '+n(rows[0][1]-rows[1][1])+' из 5. '+(rows[0][1]-rows[1][1]<.25?'Близко. Нужен эксперимент.':'Лидер при этих допущениях.'):'Выберите хотя бы один критерий.'}
+function weights(i){let set=[[25,30,25,20],[65,10,15,10],[10,65,15,10],[10,15,65,10]][i];$('#knobs').innerHTML=['Редактор','Телефон','Ремонт','Сохранение кода'].map((s,i)=>'<label>'+s+'<input type="range" min="0" max="100" value="'+set[i]+'"><b></b></label>').join('');all('#knobs input').forEach(t=>t.oninput=()=>{all('#presets button').forEach(b=>b.className='');rank()});rank()}
+tabs('#presets',['Баланс','Частые правки','Фото с телефона','Ремонт'],weights,0)
+let inputs=['Обработка 1 фото','Создание 1 копии','Одна правка','Хранение и сервер','Минуты исправлений','Стоимость часа']
+$('#costs').innerHTML=inputs.map((l,i)=>'<label>'+l+'<input type=number min=0 max=1000000 step=any value="'+[1,10,0,0,20,300][i]+'"></label>').join('')
+function cost(){let [a,b,c,d,e,f]=all('#costs input').map(x=>Math.max(0,+x.value)),p=100*a+10*b+100*c+d,h=e*f/60;$('#sum').textContent=n(p+h,1)+' у. е.';$('#parts').textContent='Вычисления и хранение '+n(p,1)+'. Исправления '+n(h,1)+'. Время на съёмку и разметку добавьте в минуты.'}
+all('#costs input').forEach(x=>x.oninput=cost);cost()
+</script></html>

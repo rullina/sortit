@@ -1,0 +1,1419 @@
+{
+ "utc": "2026-12-27T17:30:01.428Z",
+ "node": "v24.24.0",
+ "refs": {
+  "trips": "de4fa00e3f58e8c26f82bc34767b94d46fc408ed",
+  "inventory": "de4fa00e3f58e8c26f82bc34767b94d46fc408ed"
+ },
+ "imported": [
+  "inventory/index.js",
+  "trips/index.js",
+  "inventory/fixture.js"
+ ],
+ "total": 28,
+ "passed": 26,
+ "exceptions": 0,
+ "rejected": 0,
+ "results": [
+  {
+   "name": "mixed",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "milliseconds",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "east",
+   "leg": "out",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "west",
+   "leg": "out",
+   "attach": "2026-01-01T06:14:00.000-04:00",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "offset miss",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T06:14:00.300-04:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "delayed attachment",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie same timestamp",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie same timestamp reversed",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "out"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie mixed precision",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie mixed precision reversed",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "out"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie offsets",
+   "leg": "out",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T06:14:00.000-04:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "out"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie offsets reversed",
+   "leg": "out",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T06:14:00.000-04:00",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "out"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "later attachment",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.300Z",
+   "miss": "2026-01-01T13:14:00+03:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "out"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "submillisecond late receipt",
+   "leg": "out",
+   "attach": "2026-01-01T10:14:00.0001Z",
+   "miss": "2026-01-01T10:14:00.0002Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "out"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "out"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": false
+  },
+  {
+   "name": "mixed",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "milliseconds",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "east",
+   "leg": "back",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "west",
+   "leg": "back",
+   "attach": "2026-01-01T06:14:00.000-04:00",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "offset miss",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T06:14:00.300-04:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "delayed attachment",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.300Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie same timestamp",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie same timestamp reversed",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.000Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "back"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie mixed precision",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie mixed precision reversed",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00Z",
+   "miss": "2026-01-01T10:14:00.000Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "back"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie offsets",
+   "leg": "back",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T06:14:00.000-04:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": false,
+     "packed": [
+      "stand"
+     ],
+     "missing": [
+      "head"
+     ],
+     "leg": "back"
+    },
+    "took": [
+     "stand"
+    ],
+    "without": [
+     "head"
+    ],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "tie offsets reversed",
+   "leg": "back",
+   "attach": "2026-01-01T13:14:00+03:00",
+   "miss": "2026-01-01T06:14:00.000-04:00",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "back"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "later attachment",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.300Z",
+   "miss": "2026-01-01T13:14:00+03:00",
+   "receiptOrder": [
+    "clip",
+    "miss"
+   ],
+   "expected": {
+    "order": [
+     "miss",
+     "clip"
+    ],
+    "doubt": null,
+    "ready": true,
+    "packed": [
+     "head",
+     "stand"
+    ],
+    "missing": [],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "miss",
+      "clip"
+     ],
+     "doubt": null,
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "back"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": true
+  },
+  {
+   "name": "submillisecond late receipt",
+   "leg": "back",
+   "attach": "2026-01-01T10:14:00.0001Z",
+   "miss": "2026-01-01T10:14:00.0002Z",
+   "receiptOrder": [
+    "miss",
+    "clip"
+   ],
+   "expected": {
+    "order": [
+     "clip",
+     "miss"
+    ],
+    "doubt": "miss",
+    "ready": false,
+    "packed": [
+     "stand"
+    ],
+    "missing": [
+     "head"
+    ],
+    "leg": "back"
+   },
+   "actual": {
+    "observed": {
+     "order": [
+      "clip",
+      "miss"
+     ],
+     "doubt": "miss",
+     "ready": true,
+     "packed": [
+      "head",
+      "stand"
+     ],
+     "missing": [],
+     "leg": "back"
+    },
+    "took": [
+     "head",
+     "stand"
+    ],
+    "without": [],
+    "rawPreserved": true
+   },
+   "consistent": true,
+   "pass": false
+  }
+ ]
+}

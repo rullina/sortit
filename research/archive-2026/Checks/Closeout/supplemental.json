@@ -1,0 +1,1021 @@
+{
+  "product": "0c905411343607f929913cab16021dd15300027e",
+  "tree": "19c88d0709f192ebc1fa3fa212d763d8c7ffdf4c",
+  "builder": "03ccee6de3182264a83c3814802bbd8a69e14775",
+  "builderBlob": "90a25be0b0d25501fe31188a696ae71cf95a91f3",
+  "packerBlob": "3f36042045e602db1fee4215cafea05fc38da9cf",
+  "identitySha256": "d80d45ed963280c8dbb32561fecf1e759597780911e103a63f9ce57a7d52f1fe",
+  "htmlSha256": "2022942bbad306bc0c95932d0fe2868b554fbdb5b45fbea2ad21b74d8b3bcc9f",
+  "servedSha256": "bb25271c661fc8bc8f23dca12741954dee59ec5cb67d6f04986fd053cc1a2254",
+  "noticeSha256": "1f64a2e1351e522ec55319824425219219ad42412392c8acdfe28c4e91a1796a",
+  "modules": 70,
+  "servedFiles": 83,
+  "utc": "2026-12-27T21:19:23.321Z",
+  "cases": [
+    {
+      "format": "file",
+      "requests": [
+        "standalone"
+      ],
+      "modalControls": [
+        {
+          "name": "keyboard-immediate-Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "keyboard-immediate-Shift+Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "pointer-with-other-prior-Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Квартира"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "pointer-with-other-prior-Shift+Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Квартира"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "edge-wraps-and-backdrop",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "reverse": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Third-party licenses"
+          },
+          "reverseIsLast": true,
+          "forward": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "forwardReturnsClose": true,
+          "afterBackdrop": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": false,
+            "command": false,
+            "tag": "BODY",
+            "text": "СтудияКухняКладовкаСпальняПрихожаяВаннаяsortitКвар"
+          },
+          "restoredMenu": false,
+          "unchanged": true
+        },
+        {
+          "name": "slash-with-menu-open",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "afterSlash": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": false,
+            "hit": false,
+            "keyVisible": true,
+            "command": true,
+            "tag": "INPUT",
+            "text": "Спросить, где вещь, или записать, куда положили"
+          },
+          "reentry": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": false,
+            "hit": false,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Где головка от стойки?"
+          },
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "real-replacement-and-removed-opener",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "replacement": {
+            "stack": [
+              "Бирки"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Шкафы, полки, коробки"
+          },
+          "oldOpenerConnected": false,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        }
+      ],
+      "complete": true
+    },
+    {
+      "format": "served",
+      "requests": [
+        "/index.html",
+        "/web/style.css",
+        "/web/app.js",
+        "/web/ui.js",
+        "/web/store.js",
+        "/web/seed.js",
+        "/web/home.js",
+        "/web/cloud.js",
+        "/web/views/arrange.js",
+        "/web/views/shoot.js",
+        "/web/photos.js",
+        "/web/views/journal.js",
+        "/web/journal.js",
+        "/web/views/dress.js",
+        "/web/views/round.js",
+        "/web/views/notes.js",
+        "/scene/arrange.js",
+        "/scene/shoot.js",
+        "/scene/finish.js",
+        "/scene/variants.js",
+        "/web/files.js",
+        "/web/format.js",
+        "/web/stage.js",
+        "/web/command.js",
+        "/web/views/dialogs.js",
+        "/web/views/home.js",
+        "/web/views/things.js",
+        "/web/views/trips.js",
+        "/web/views/wires.js",
+        "/web/views/order.js",
+        "/inventory/index.js",
+        "/trips/index.js",
+        "/care/index.js",
+        "/scene/plan.js",
+        "/web/vendor/preact.js",
+        "/web/vendor/preact-hooks.js",
+        "/web/vendor/htm.js",
+        "/equipment/index.js",
+        "/care/clothes.js",
+        "/care/supplies.js",
+        "/care/outfits.js",
+        "/web/demo.js",
+        "/web/views/cards.js",
+        "/scene/furniture.js",
+        "/trips/after.js",
+        "/web/guess.js",
+        "/capture/index.js",
+        "/web/colors.js",
+        "/capture/notes.js",
+        "/web/views/loans.js",
+        "/scene/viewer.js",
+        "/capture/plan.js",
+        "/capture/loan.js",
+        "/web/views/supplies.js",
+        "/web/views/prepare.js",
+        "/web/views/after.js",
+        "/web/bags.js",
+        "/web/views/labels.js",
+        "/scene/things.js",
+        "/web/views/setups.js",
+        "/web/bag.js",
+        "/care/howto.js",
+        "/trips/prepare.js",
+        "/web/labels.js",
+        "/scene/vendor/three.module.min.js",
+        "/scene/vendor/MapControls.js",
+        "/scene/kit.js",
+        "/scene/vendor/BufferGeometryUtils.js",
+        "/scene/textures.js",
+        "/scene/rigs.js",
+        "/scene/vendor/OrbitControls.js",
+        "/scene/vendor/RoundedBoxGeometry.js",
+        "/scene/layouts/demo.json",
+        "/web/fonts/manrope-cyrillic-wght-normal.woff2",
+        "/web/fonts/manrope-latin-wght-normal.woff2",
+        "/index.html",
+        "/web/style.css",
+        "/web/app.js",
+        "/web/ui.js",
+        "/web/store.js",
+        "/web/seed.js",
+        "/web/home.js",
+        "/web/cloud.js",
+        "/web/views/arrange.js",
+        "/web/views/shoot.js",
+        "/web/photos.js",
+        "/web/views/journal.js",
+        "/web/journal.js",
+        "/web/views/dress.js",
+        "/web/views/round.js",
+        "/web/views/notes.js",
+        "/scene/arrange.js",
+        "/scene/shoot.js",
+        "/scene/finish.js",
+        "/scene/variants.js",
+        "/web/files.js",
+        "/web/format.js",
+        "/web/stage.js",
+        "/web/command.js",
+        "/web/views/dialogs.js",
+        "/web/views/home.js",
+        "/web/views/things.js",
+        "/web/views/trips.js",
+        "/web/views/wires.js",
+        "/web/views/order.js",
+        "/inventory/index.js",
+        "/trips/index.js",
+        "/care/index.js",
+        "/scene/plan.js",
+        "/web/vendor/preact.js",
+        "/web/vendor/preact-hooks.js",
+        "/web/vendor/htm.js",
+        "/equipment/index.js",
+        "/care/clothes.js",
+        "/care/supplies.js",
+        "/care/outfits.js",
+        "/web/demo.js",
+        "/web/views/cards.js",
+        "/scene/furniture.js",
+        "/trips/after.js",
+        "/web/colors.js",
+        "/web/guess.js",
+        "/capture/index.js",
+        "/capture/notes.js",
+        "/web/views/loans.js",
+        "/scene/viewer.js",
+        "/capture/plan.js",
+        "/capture/loan.js",
+        "/web/views/supplies.js",
+        "/web/views/prepare.js",
+        "/web/views/after.js",
+        "/web/bags.js",
+        "/web/views/labels.js",
+        "/scene/things.js",
+        "/web/bag.js",
+        "/web/views/setups.js",
+        "/care/howto.js",
+        "/trips/prepare.js",
+        "/scene/vendor/three.module.min.js",
+        "/scene/vendor/MapControls.js",
+        "/scene/kit.js",
+        "/scene/vendor/BufferGeometryUtils.js",
+        "/scene/textures.js",
+        "/scene/rigs.js",
+        "/web/labels.js",
+        "/scene/vendor/OrbitControls.js",
+        "/scene/vendor/RoundedBoxGeometry.js",
+        "/scene/layouts/demo.json",
+        "/web/fonts/manrope-cyrillic-wght-normal.woff2",
+        "/web/fonts/manrope-latin-wght-normal.woff2"
+      ],
+      "modalControls": [
+        {
+          "name": "keyboard-immediate-Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "keyboard-immediate-Shift+Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "pointer-with-other-prior-Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Квартира"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Вставить надиктованноеДлинный текст из заметок или"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "pointer-with-other-prior-Shift+Tab",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Квартира"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "undoDisabled": true,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "edge-wraps-and-backdrop",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "reverse": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Third-party licenses"
+          },
+          "reverseIsLast": true,
+          "forward": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Закрыть"
+          },
+          "forwardReturnsClose": true,
+          "afterBackdrop": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": false,
+            "command": false,
+            "tag": "BODY",
+            "text": "СтудияКухняКладовкаСпальняПрихожаяВаннаяsortitКвар"
+          },
+          "restoredMenu": false,
+          "unchanged": true
+        },
+        {
+          "name": "slash-with-menu-open",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "afterSlash": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": false,
+            "hit": false,
+            "keyVisible": true,
+            "command": true,
+            "tag": "INPUT",
+            "text": "Спросить, где вещь, или записать, куда положили"
+          },
+          "reentry": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": false,
+            "hit": false,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Где головка от стойки?"
+          },
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        },
+        {
+          "name": "real-replacement-and-removed-opener",
+          "before": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "early": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "settled": {
+            "stack": [
+              "Меню"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "ЖурналВсе записи по дням и квартира, какой она был"
+          },
+          "undoDisabled": true,
+          "replacement": {
+            "stack": [
+              "Бирки"
+            ],
+            "inside": true,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Шкафы, полки, коробки"
+          },
+          "oldOpenerConnected": false,
+          "afterEscape": {
+            "stack": [],
+            "inside": false,
+            "hit": true,
+            "keyVisible": true,
+            "command": false,
+            "tag": "BUTTON",
+            "text": "Меню"
+          },
+          "restoredMenu": true,
+          "unchanged": true
+        }
+      ],
+      "nested": {
+        "rows": [
+          {
+            "name": "nested-before",
+            "focus": {
+              "stack": [
+                "QA parent",
+                "QA child"
+              ],
+              "inside": true,
+              "hit": true,
+              "keyVisible": true,
+              "command": false,
+              "tag": "BUTTON",
+              "text": "Replace child control"
+            }
+          },
+          {
+            "name": "nested-replacement",
+            "focus": {
+              "stack": [
+                "QA parent",
+                "QA child"
+              ],
+              "inside": false,
+              "hit": true,
+              "keyVisible": false,
+              "command": false,
+              "tag": "BODY",
+              "text": "СтудияКухняКладовкаСпальняПрихожаяВаннаяsortitКвар"
+            },
+            "oldControlConnected": false
+          },
+          {
+            "name": "child-escape",
+            "focus": {
+              "stack": [
+                "QA parent"
+              ],
+              "inside": true,
+              "hit": true,
+              "keyVisible": true,
+              "command": false,
+              "tag": "BUTTON",
+              "text": "Open child fixture"
+            },
+            "restoredInner": true
+          },
+          {
+            "name": "parent-escape",
+            "focus": {
+              "stack": [],
+              "inside": false,
+              "hit": true,
+              "keyVisible": true,
+              "command": false,
+              "tag": "BUTTON",
+              "text": "Open parent fixture"
+            },
+            "restoredOuter": true
+          }
+        ],
+        "unchanged": true
+      },
+      "complete": true
+    }
+  ],
+  "issues": [],
+  "externalAllowed": 0,
+  "playwright": "1.67.0-alpha-2026-12-17",
+  "chrome": "160.0.8195.44",
+  "liveStart": {
+    "requestedUTC": "2026-12-27T21:19:23.584Z",
+    "connectedUTC": "2026-12-27T21:19:23.832Z",
+    "chrome": "160.0.8195.44"
+  },
+  "closed": true,
+  "postIdentity": true,
+  "ended": "2026-12-27T21:19:30.611Z",
+  "behaviorVerdict": "review-modal-observations",
+  "ok": true
+}

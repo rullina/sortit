@@ -1,0 +1,22 @@
+[
+  {
+    "file": "babylon/babylon.js",
+    "sha256": "0lLdHRblaNEZQnMXnCJzQcYC5b41NuuE4RixYNcog6A="
+  },
+  {
+    "file": "babylon/license.md",
+    "sha256": "k2LqnqF8siGiDLvWP0BHEINMwnPSqae2AxT9aKtwLNY="
+  },
+  {
+    "file": "babylon/NOTICE.md",
+    "sha256": "IlRj79gVWPEgpuDN1/TBAH7UhgBtEijEhJ/uDElxWCM="
+  },
+  {
+    "file": "three/three.module.min.js",
+    "sha256": "is0H+AOLQZxodE0alNJLJuOiA0ebWWQLCOVXhkzpKNY="
+  },
+  {
+    "file": "three/THREE-LICENSE.txt",
+    "sha256": "pw1twtKmRk7p7lA7GIHVqohKvexjtMcGTwxa2Cen0rQ="
+  }
+]

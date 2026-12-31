@@ -1,0 +1,62 @@
+{
+  "source": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+  "export": "7d5080418fda590e44b7f9c788347bc04c59d7f3",
+  "runtime": "89ee37c58514ecd7bee24fe954a5da3a60467728",
+  "code": {
+    "astra/11r/view-pair": {
+      "commit": "71c22deb98eb6b219959c35b909ca373ee34cd32",
+      "dir": "research/11r/view",
+      "files": [
+        "index.html",
+        "view.css",
+        "state.js",
+        "view.js"
+      ]
+    },
+    "astra/11r/engine-three": {
+      "commit": "3d69e809cae0a40b6ef39129c6b64b1c566886f9",
+      "dir": "research/11r/three",
+      "files": [
+        "three.js"
+      ]
+    },
+    "astra/11r/engine-babylon": {
+      "commit": "eecc77d42949f2b983d59ae06d1daa1eaf31d27d",
+      "dir": "research/11r/babylon",
+      "files": [
+        "babylon.js"
+      ]
+    },
+    "astra/11r/pack-portable": {
+      "commit": "1fe7ed085211bb673ff92c0e1d262e7631db65d2",
+      "dir": "research/11r/package",
+      "files": [
+        "README.md",
+        "verify.mjs"
+      ]
+    }
+  },
+  "references": {
+    "reference.png": {
+      "commit": "fe28fcb55b826139b05007719a4065a7d3c679b0",
+      "path": "run1/lantern-one-room-light-test.png",
+      "sha256": "39511b9655b0a0dc71d634a0c2db325d2446c9660c133d6465db1b5e6533aa9d",
+      "width": 1440,
+      "height": 900
+    },
+    "reference-exact.png": {
+      "commit": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+      "path": "run2/lantern-exact.png",
+      "sha256": "4a117ada7b716c5d6449e520e878766273599174cf8160369de5a8684473f250",
+      "width": 1440,
+      "height": 900
+    },
+    "reference-coarse.png": {
+      "commit": "2155444f6d7597b64202627a297b8b1f1c65eeb1",
+      "path": "run2/lantern-coarse.png",
+      "sha256": "733d36bf21a4cb55c7e593c3c8cece9545d2af84d6e7de5ffaa34de8716fadfe",
+      "width": 1440,
+      "height": 900
+    }
+  }
+}

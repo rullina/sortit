@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>Fresh holdout | 32 previously unseen loads</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="../index.html">← Study overview</a><a href="README.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav><h1>Fresh holdout | 32 previously unseen loads</h1>
+<p><strong>Beam and Tile tied at 85/110 known-feasible attempts at 50 ms.</strong> Tile completed more exact tilings. Beam handled every slack, layered and nested case. Minimal finished 80/110 and the repaired control 4/110. No final output marked any of the ten proven impossible cases complete. Search failure alone does not prove impossibility.</p>
+<p>A separate designer froze the full set and proofs at 16:02:06 UTC on 27 December 2026. Their design used the trial contract only. Python checked all 22 witnesses. The independent replay checked them again and the evaluator sealed inputs, proofs, code and version identifiers at 16:03:23 UTC. The first evaluation followed that seal. No method changed after the holdout. See design.md, SHA256SUMS.txt, seal.json, cases.json and proof.json here. The 105/105 in the preceding follow-up was in-sample.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Opportunities</th>
+<th style="text-align:right">Beam</th>
+<th style="text-align:right">Tile</th>
+<th style="text-align:right">Minimal</th>
+<th style="text-align:right">Repair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact tilings and grids, H01–10</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Slack and rotation, H11–14</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Layers, H15–18</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Nested, H19–22</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><strong>Feasible total</strong></td>
+<td style="text-align:right"><strong>110</strong></td>
+<td style="text-align:right"><strong>85</strong></td>
+<td style="text-align:right"><strong>85</strong></td>
+<td style="text-align:right"><strong>80</strong></td>
+<td style="text-align:right"><strong>4</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Five repeats per case used seed 7 and identical ordered inputs. Each of the four methods saw 160 calls per budget. A complete proposal must retain every ID, pass independent replay, avoid a timeout or error and return strictly before the deadline. For H23–32, all 600 attempts across budgets stayed incomplete. The 1,920 recorded calls had 10,080 item occurrences, including nested IDs and leftovers. No replay or mutation failure. The repaired control used the same conservative adapter as the first run. At 50 ms it had 96 timeouts and 51 calls with discarded invalid steps. Categories can overlap.</p>
+<p>Tile missed H05, H14, H15, H18 and H21 in every 50 ms pass. Beam missed H03, H05, H07, H09 and H10. H05 is a witnessed eleven-piece arrangement that defeated every method. At 1 ms strict counts were 61, 77, 79 and 0 for Beam, Tile, Minimal and Repair. Every zero-budget call timed out. These deadlines are cooperative. Compare strict.md to summary.md to distinguish an internal timeout from elapsed time. The loaded host cannot support a speed ranking.</p>
+<p>Inputs use mm and g. Measured exteriors, aligned sibling containment, full support and unobstructed top access are geometric assumptions. No conclusion about physical restraint, cushioning or damage. Test the recorded witnesses with Python 3 from this directory using <code>python -B check.py</code>. See the root decision page to replay every submitted output.</p>
+<nav><a href="../index.html">← Study overview</a><a href="README.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav></main></html>

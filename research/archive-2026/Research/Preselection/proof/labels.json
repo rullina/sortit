@@ -1,0 +1,121 @@
+[
+ {
+  "row": 32,
+  "test": "unrelated",
+  "phase": "before",
+  "blocked": {
+   "checked": [],
+   "disabled": true,
+   "alert": true
+  },
+  "files": 0
+ },
+ {
+  "row": 33,
+  "test": "unrelated reopened",
+  "phase": "before",
+  "files": 1,
+  "tagCount": 1
+ },
+ {
+  "row": 34,
+  "test": "unrelated",
+  "phase": "generating",
+  "blocked": {
+   "checked": [],
+   "disabled": true,
+   "alert": true
+  },
+  "files": 0,
+  "tagCount": 1
+ },
+ {
+  "row": 35,
+  "test": "unrelated reopened",
+  "phase": "generating",
+  "files": 1,
+  "tagCount": 1
+ },
+ {
+  "row": 36,
+  "test": "read restored after denial",
+  "files": 0
+ },
+ {
+  "row": 37,
+  "test": "reopen after denied read",
+  "status": {
+   "checked": [],
+   "disabled": true,
+   "alert": true
+  },
+  "files": 0
+ },
+ {
+  "row": 38,
+  "test": "fresh store after read recovery",
+  "status": {
+   "checked": [
+    "cab",
+    "k07",
+    "r01",
+    "r02",
+    "r03",
+    "r04",
+    "rack",
+    "rail",
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "w01",
+    "w02",
+    "w03",
+    "w04",
+    "wardrobe"
+   ],
+   "disabled": false,
+   "alert": false
+  },
+  "files": 0
+ },
+ {
+  "row": 39,
+  "test": "obsolete selected IDs and mode callbacks blocked",
+  "files": 1,
+  "tagCount": 2
+ },
+ {
+  "row": 40,
+  "test": "cable retry starts empty, explicit choice exports two flags",
+  "files": 1,
+  "tagCount": 2
+ },
+ {
+  "row": 41,
+  "test": "second peer edit just before retry",
+  "files": 1,
+  "tagCount": 1
+ },
+ {
+  "row": 42,
+  "test": "second peer edit just before retry",
+  "files": 1,
+  "tagCount": 1
+ },
+ {
+  "row": 43,
+  "test": "fresh place subset including save",
+  "files": 1,
+  "actions": 3,
+  "tagCount": 1
+ },
+ {
+  "row": 44,
+  "test": "fresh full sheet",
+  "files": 1,
+  "actions": 1,
+  "tagCount": 2
+ }
+]

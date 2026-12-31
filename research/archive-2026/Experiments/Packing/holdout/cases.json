@@ -1,0 +1,2245 @@
+[
+  {
+    "id": "H01",
+    "innerMm": [
+      277,
+      213,
+      46
+    ],
+    "openingMm": [
+      263,
+      187
+    ],
+    "limitG": 1362,
+    "items": [
+      {
+        "id": "H01-578",
+        "sizeMm": [
+          59,
+          135,
+          46
+        ],
+        "massG": 90,
+        "turn": true
+      },
+      {
+        "id": "H01-868",
+        "sizeMm": [
+          145,
+          83,
+          46
+        ],
+        "massG": 68,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H01-853",
+        "sizeMm": [
+          52,
+          204,
+          46
+        ],
+        "massG": 92,
+        "turn": true
+      },
+      {
+        "id": "H01-741",
+        "sizeMm": [
+          135,
+          59,
+          46
+        ],
+        "massG": 556,
+        "turn": true
+      },
+      {
+        "id": "H01-789",
+        "sizeMm": [
+          52,
+          204,
+          46
+        ],
+        "massG": 556,
+        "turn": true,
+        "first": true
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "innerMm": [
+      257,
+      257,
+      38
+    ],
+    "openingMm": [
+      257,
+      257
+    ],
+    "limitG": 1353,
+    "items": [
+      {
+        "id": "H02-522",
+        "sizeMm": [
+          166,
+          91,
+          38
+        ],
+        "massG": 478,
+        "turn": true
+      },
+      {
+        "id": "H02-989",
+        "sizeMm": [
+          91,
+          166,
+          38
+        ],
+        "massG": 282,
+        "turn": true
+      },
+      {
+        "id": "H02-777",
+        "sizeMm": [
+          75,
+          75,
+          38
+        ],
+        "massG": 70,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H02-601",
+        "sizeMm": [
+          166,
+          91,
+          38
+        ],
+        "massG": 449,
+        "turn": true
+      },
+      {
+        "id": "H02-925",
+        "sizeMm": [
+          91,
+          166,
+          38
+        ],
+        "massG": 74,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "innerMm": [
+      374,
+      203,
+      60
+    ],
+    "openingMm": [
+      328,
+      191
+    ],
+    "limitG": 1754,
+    "items": [
+      {
+        "id": "H03-119",
+        "sizeMm": [
+          72,
+          150,
+          60
+        ],
+        "massG": 406,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H03-737",
+        "sizeMm": [
+          256,
+          41,
+          60
+        ],
+        "massG": 181,
+        "turn": false
+      },
+      {
+        "id": "H03-382",
+        "sizeMm": [
+          107,
+          109,
+          60
+        ],
+        "massG": 343,
+        "turn": true
+      },
+      {
+        "id": "H03-766",
+        "sizeMm": [
+          150,
+          72,
+          60
+        ],
+        "massG": 352,
+        "turn": true
+      },
+      {
+        "id": "H03-163",
+        "sizeMm": [
+          109,
+          77,
+          60
+        ],
+        "massG": 418,
+        "turn": true
+      },
+      {
+        "id": "H03-417",
+        "sizeMm": [
+          256,
+          41,
+          60
+        ],
+        "massG": 54,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "innerMm": [
+      331,
+      243,
+      77
+    ],
+    "openingMm": [
+      301,
+      243
+    ],
+    "limitG": 2223,
+    "items": [
+      {
+        "id": "H04-755",
+        "sizeMm": [
+          116,
+          76,
+          77
+        ],
+        "massG": 159,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H04-699",
+        "sizeMm": [
+          76,
+          89,
+          77
+        ],
+        "massG": 280,
+        "turn": true
+      },
+      {
+        "id": "H04-357",
+        "sizeMm": [
+          96,
+          76,
+          77
+        ],
+        "massG": 440,
+        "turn": true
+      },
+      {
+        "id": "H04-115",
+        "sizeMm": [
+          58,
+          140,
+          77
+        ],
+        "massG": 199,
+        "turn": true
+      },
+      {
+        "id": "H04-548",
+        "sizeMm": [
+          124,
+          109,
+          77
+        ],
+        "massG": 508,
+        "turn": true
+      },
+      {
+        "id": "H04-433",
+        "sizeMm": [
+          177,
+          109,
+          77
+        ],
+        "massG": 45,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H04-147",
+        "sizeMm": [
+          78,
+          58,
+          77
+        ],
+        "massG": 516,
+        "turn": false
+      },
+      {
+        "id": "H04-144",
+        "sizeMm": [
+          58,
+          83,
+          77
+        ],
+        "massG": 76,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "innerMm": [
+      340,
+      228,
+      39
+    ],
+    "openingMm": [
+      330,
+      210
+    ],
+    "limitG": 4414,
+    "items": [
+      {
+        "id": "H05-482",
+        "sizeMm": [
+          165,
+          55,
+          39
+        ],
+        "massG": 561,
+        "turn": true
+      },
+      {
+        "id": "H05-171",
+        "sizeMm": [
+          90,
+          120,
+          39
+        ],
+        "massG": 443,
+        "turn": true
+      },
+      {
+        "id": "H05-193",
+        "sizeMm": [
+          55,
+          115,
+          39
+        ],
+        "massG": 208,
+        "turn": true
+      },
+      {
+        "id": "H05-203",
+        "sizeMm": [
+          65,
+          95,
+          39
+        ],
+        "massG": 541,
+        "turn": true
+      },
+      {
+        "id": "H05-577",
+        "sizeMm": [
+          105,
+          65,
+          39
+        ],
+        "massG": 422,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H05-116",
+        "sizeMm": [
+          95,
+          90,
+          39
+        ],
+        "massG": 250,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H05-165",
+        "sizeMm": [
+          70,
+          90,
+          39
+        ],
+        "massG": 189,
+        "turn": true
+      },
+      {
+        "id": "H05-842",
+        "sizeMm": [
+          65,
+          90,
+          39
+        ],
+        "massG": 462,
+        "turn": true
+      },
+      {
+        "id": "H05-895",
+        "sizeMm": [
+          55,
+          50,
+          39
+        ],
+        "massG": 408,
+        "turn": true
+      },
+      {
+        "id": "H05-763",
+        "sizeMm": [
+          45,
+          90,
+          39
+        ],
+        "massG": 445,
+        "turn": true
+      },
+      {
+        "id": "H05-356",
+        "sizeMm": [
+          40,
+          65,
+          39
+        ],
+        "massG": 485,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "innerMm": [
+      310,
+      424,
+      54
+    ],
+    "openingMm": [
+      248,
+      374
+    ],
+    "limitG": 2608,
+    "items": [
+      {
+        "id": "H06-667",
+        "sizeMm": [
+          122,
+          59,
+          54
+        ],
+        "massG": 170,
+        "turn": true
+      },
+      {
+        "id": "H06-252",
+        "sizeMm": [
+          59,
+          90,
+          54
+        ],
+        "massG": 363,
+        "turn": false
+      },
+      {
+        "id": "H06-513",
+        "sizeMm": [
+          85,
+          215,
+          54
+        ],
+        "massG": 339,
+        "turn": true
+      },
+      {
+        "id": "H06-782",
+        "sizeMm": [
+          59,
+          88,
+          54
+        ],
+        "massG": 550,
+        "turn": true
+      },
+      {
+        "id": "H06-213",
+        "sizeMm": [
+          59,
+          74,
+          54
+        ],
+        "massG": 567,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H06-318",
+        "sizeMm": [
+          65,
+          104,
+          54
+        ],
+        "massG": 93,
+        "turn": true
+      },
+      {
+        "id": "H06-789",
+        "sizeMm": [
+          159,
+          85,
+          54
+        ],
+        "massG": 72,
+        "turn": true
+      },
+      {
+        "id": "H06-497",
+        "sizeMm": [
+          103,
+          104,
+          54
+        ],
+        "massG": 366,
+        "turn": true
+      },
+      {
+        "id": "H06-902",
+        "sizeMm": [
+          104,
+          206,
+          54
+        ],
+        "massG": 88,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "innerMm": [
+      358,
+      282,
+      68
+    ],
+    "openingMm": [
+      342,
+      256
+    ],
+    "limitG": 3509,
+    "items": [
+      {
+        "id": "H07-543",
+        "sizeMm": [
+          72,
+          72,
+          68
+        ],
+        "massG": 425,
+        "turn": true
+      },
+      {
+        "id": "H07-490",
+        "sizeMm": [
+          55,
+          172,
+          68
+        ],
+        "massG": 276,
+        "turn": false
+      },
+      {
+        "id": "H07-535",
+        "sizeMm": [
+          137,
+          84,
+          68
+        ],
+        "massG": 173,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H07-973",
+        "sizeMm": [
+          39,
+          164,
+          68
+        ],
+        "massG": 332,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H07-834",
+        "sizeMm": [
+          111,
+          92,
+          68
+        ],
+        "massG": 438,
+        "turn": true
+      },
+      {
+        "id": "H07-940",
+        "sizeMm": [
+          82,
+          88,
+          68
+        ],
+        "massG": 343,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H07-781",
+        "sizeMm": [
+          55,
+          172,
+          68
+        ],
+        "massG": 269,
+        "turn": true
+      },
+      {
+        "id": "H07-389",
+        "sizeMm": [
+          84,
+          137,
+          68
+        ],
+        "massG": 499,
+        "turn": true
+      },
+      {
+        "id": "H07-796",
+        "sizeMm": [
+          92,
+          111,
+          68
+        ],
+        "massG": 474,
+        "turn": true
+      },
+      {
+        "id": "H07-401",
+        "sizeMm": [
+          164,
+          39,
+          68
+        ],
+        "massG": 280,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "innerMm": [
+      261,
+      250,
+      45
+    ],
+    "openingMm": [
+      261,
+      226
+    ],
+    "limitG": 2297,
+    "items": [
+      {
+        "id": "H08-379",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 540,
+        "turn": true
+      },
+      {
+        "id": "H08-467",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 285,
+        "turn": true
+      },
+      {
+        "id": "H08-734",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 276,
+        "turn": true
+      },
+      {
+        "id": "H08-830",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 564,
+        "turn": true
+      },
+      {
+        "id": "H08-906",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 263,
+        "turn": true
+      },
+      {
+        "id": "H08-357",
+        "sizeMm": [
+          87,
+          113,
+          45
+        ],
+        "massG": 369,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "innerMm": [
+      373,
+      234,
+      45
+    ],
+    "openingMm": [
+      345,
+      228
+    ],
+    "limitG": 5263,
+    "items": [
+      {
+        "id": "H09-421",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 400,
+        "turn": true
+      },
+      {
+        "id": "H09-746",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 158,
+        "turn": true
+      },
+      {
+        "id": "H09-854",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 426,
+        "turn": true
+      },
+      {
+        "id": "H09-930",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 551,
+        "turn": true
+      },
+      {
+        "id": "H09-192",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 238,
+        "turn": true
+      },
+      {
+        "id": "H09-184",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 346,
+        "turn": true
+      },
+      {
+        "id": "H09-956",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 46,
+        "turn": true
+      },
+      {
+        "id": "H09-244",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 470,
+        "turn": true
+      },
+      {
+        "id": "H09-963",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 395,
+        "turn": true
+      },
+      {
+        "id": "H09-806",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 153,
+        "turn": true
+      },
+      {
+        "id": "H09-520",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 463,
+        "turn": true
+      },
+      {
+        "id": "H09-851",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 492,
+        "turn": true
+      },
+      {
+        "id": "H09-510",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 334,
+        "turn": true
+      },
+      {
+        "id": "H09-451",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 381,
+        "turn": true
+      },
+      {
+        "id": "H09-924",
+        "sizeMm": [
+          69,
+          76,
+          45
+        ],
+        "massG": 410,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "innerMm": [
+      228,
+      237,
+      45
+    ],
+    "openingMm": [
+      208,
+      215
+    ],
+    "limitG": 6400,
+    "items": [
+      {
+        "id": "H10-776",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 229,
+        "turn": true
+      },
+      {
+        "id": "H10-294",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 195,
+        "turn": true
+      },
+      {
+        "id": "H10-323",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 473,
+        "turn": true
+      },
+      {
+        "id": "H10-735",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 152,
+        "turn": true
+      },
+      {
+        "id": "H10-845",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 357,
+        "turn": true
+      },
+      {
+        "id": "H10-104",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 350,
+        "turn": true
+      },
+      {
+        "id": "H10-129",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 131,
+        "turn": true
+      },
+      {
+        "id": "H10-148",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 294,
+        "turn": true
+      },
+      {
+        "id": "H10-800",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 494,
+        "turn": true
+      },
+      {
+        "id": "H10-543",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 239,
+        "turn": true
+      },
+      {
+        "id": "H10-821",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 480,
+        "turn": true
+      },
+      {
+        "id": "H10-327",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 80,
+        "turn": true
+      },
+      {
+        "id": "H10-635",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 433,
+        "turn": true
+      },
+      {
+        "id": "H10-385",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 285,
+        "turn": true
+      },
+      {
+        "id": "H10-141",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 553,
+        "turn": true
+      },
+      {
+        "id": "H10-714",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 257,
+        "turn": true
+      },
+      {
+        "id": "H10-886",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 433,
+        "turn": true
+      },
+      {
+        "id": "H10-641",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 509,
+        "turn": true
+      },
+      {
+        "id": "H10-594",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 281,
+        "turn": true
+      },
+      {
+        "id": "H10-654",
+        "sizeMm": [
+          52,
+          43,
+          45
+        ],
+        "massG": 175,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H11",
+    "innerMm": [
+      325,
+      229,
+      90
+    ],
+    "openingMm": [
+      275,
+      191
+    ],
+    "limitG": 1963,
+    "items": [
+      {
+        "id": "H11-790",
+        "sizeMm": [
+          99,
+          125,
+          53
+        ],
+        "massG": 392,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H11-723",
+        "sizeMm": [
+          105,
+          71,
+          70
+        ],
+        "massG": 459,
+        "turn": false,
+        "soft": true
+      },
+      {
+        "id": "H11-353",
+        "sizeMm": [
+          103,
+          98,
+          79
+        ],
+        "massG": 517,
+        "turn": true,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H11-975",
+        "sizeMm": [
+          55,
+          153,
+          81
+        ],
+        "massG": 375,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H12",
+    "innerMm": [
+      282,
+      286,
+      68
+    ],
+    "openingMm": [
+      282,
+      242
+    ],
+    "limitG": 1147,
+    "items": [
+      {
+        "id": "H12-699",
+        "sizeMm": [
+          77,
+          180,
+          65
+        ],
+        "massG": 211,
+        "turn": true
+      },
+      {
+        "id": "H12-670",
+        "sizeMm": [
+          180,
+          154,
+          63
+        ],
+        "massG": 386,
+        "turn": false,
+        "soft": true
+      },
+      {
+        "id": "H12-860",
+        "sizeMm": [
+          233,
+          96,
+          68
+        ],
+        "massG": 380,
+        "turn": true,
+        "fragile": true,
+        "protected": true
+      }
+    ]
+  },
+  {
+    "id": "H13",
+    "innerMm": [
+      237,
+      137,
+      52
+    ],
+    "openingMm": [
+      211,
+      129
+    ],
+    "limitG": 416,
+    "items": [
+      {
+        "id": "H13-716",
+        "sizeMm": [
+          127,
+          211,
+          52
+        ],
+        "massG": 325,
+        "turn": true,
+        "fragile": true,
+        "protected": true,
+        "first": true
+      }
+    ]
+  },
+  {
+    "id": "H14",
+    "innerMm": [
+      355,
+      296,
+      59
+    ],
+    "openingMm": [
+      327,
+      278
+    ],
+    "limitG": 1484,
+    "items": [
+      {
+        "id": "H14-235",
+        "sizeMm": [
+          96,
+          159,
+          55
+        ],
+        "massG": 534,
+        "turn": true
+      },
+      {
+        "id": "H14-895",
+        "sizeMm": [
+          78,
+          237,
+          55
+        ],
+        "massG": 116,
+        "turn": true
+      },
+      {
+        "id": "H14-466",
+        "sizeMm": [
+          75,
+          178,
+          55
+        ],
+        "massG": 262,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H14-515",
+        "sizeMm": [
+          78,
+          237,
+          55
+        ],
+        "massG": 375,
+        "turn": true
+      },
+      {
+        "id": "H14-155",
+        "sizeMm": [
+          178,
+          75,
+          55
+        ],
+        "massG": 80,
+        "turn": true,
+        "first": true
+      }
+    ]
+  },
+  {
+    "id": "H15",
+    "innerMm": [
+      254,
+      197,
+      97
+    ],
+    "openingMm": [
+      232,
+      163
+    ],
+    "limitG": 479,
+    "items": [
+      {
+        "id": "H15-717",
+        "sizeMm": [
+          163,
+          142,
+          46
+        ],
+        "massG": 81,
+        "turn": true,
+        "first": true
+      },
+      {
+        "id": "H15-383",
+        "sizeMm": [
+          232,
+          163,
+          51
+        ],
+        "massG": 209,
+        "turn": false
+      },
+      {
+        "id": "H15-427",
+        "sizeMm": [
+          90,
+          163,
+          46
+        ],
+        "massG": 189,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      }
+    ]
+  },
+  {
+    "id": "H16",
+    "innerMm": [
+      296,
+      231,
+      91
+    ],
+    "openingMm": [
+      276,
+      209
+    ],
+    "limitG": 923,
+    "items": [
+      {
+        "id": "H16-766",
+        "sizeMm": [
+          91,
+          276,
+          46
+        ],
+        "massG": 273,
+        "turn": true,
+        "first": true
+      },
+      {
+        "id": "H16-392",
+        "sizeMm": [
+          209,
+          97,
+          45
+        ],
+        "massG": 135,
+        "turn": true
+      },
+      {
+        "id": "H16-739",
+        "sizeMm": [
+          276,
+          118,
+          46
+        ],
+        "massG": 399,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H16-621",
+        "sizeMm": [
+          179,
+          209,
+          45
+        ],
+        "massG": 116,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H17",
+    "innerMm": [
+      195,
+      117,
+      174
+    ],
+    "openingMm": [
+      195,
+      117
+    ],
+    "limitG": 1033,
+    "items": [
+      {
+        "id": "H17-558",
+        "sizeMm": [
+          117,
+          195,
+          60
+        ],
+        "massG": 212,
+        "turn": true
+      },
+      {
+        "id": "H17-736",
+        "sizeMm": [
+          195,
+          117,
+          73
+        ],
+        "massG": 378,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "first": true
+      },
+      {
+        "id": "H17-385",
+        "sizeMm": [
+          195,
+          117,
+          41
+        ],
+        "massG": 443,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H18",
+    "innerMm": [
+      345,
+      238,
+      129
+    ],
+    "openingMm": [
+      309,
+      230
+    ],
+    "limitG": 1123,
+    "items": [
+      {
+        "id": "H18-368",
+        "sizeMm": [
+          230,
+          130,
+          68
+        ],
+        "massG": 176,
+        "turn": true
+      },
+      {
+        "id": "H18-109",
+        "sizeMm": [
+          179,
+          230,
+          49
+        ],
+        "massG": 555,
+        "turn": false
+      },
+      {
+        "id": "H18-645",
+        "sizeMm": [
+          179,
+          116,
+          80
+        ],
+        "massG": 206,
+        "turn": true,
+        "fragile": true,
+        "protected": true
+      },
+      {
+        "id": "H18-691",
+        "sizeMm": [
+          230,
+          130,
+          61
+        ],
+        "massG": 113,
+        "turn": true,
+        "first": true
+      },
+      {
+        "id": "H18-943",
+        "sizeMm": [
+          114,
+          179,
+          74
+        ],
+        "massG": 73,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H19",
+    "innerMm": [
+      276,
+      207,
+      120
+    ],
+    "openingMm": [
+      262,
+      193
+    ],
+    "limitG": 1426,
+    "items": [
+      {
+        "id": "H19-896",
+        "sizeMm": [
+          193,
+          113,
+          120
+        ],
+        "massG": 50,
+        "turn": true
+      },
+      {
+        "id": "H19-233",
+        "sizeMm": [
+          149,
+          193,
+          65
+        ],
+        "massG": 373,
+        "turn": false,
+        "protected": true
+      },
+      {
+        "id": "H19-684",
+        "sizeMm": [
+          68,
+          80,
+          30
+        ],
+        "massG": 548,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "inside": "H19-233"
+      },
+      {
+        "id": "H19-474",
+        "sizeMm": [
+          67,
+          97,
+          52
+        ],
+        "massG": 455,
+        "turn": false,
+        "first": true,
+        "inside": "H19-233"
+      }
+    ]
+  },
+  {
+    "id": "H20",
+    "innerMm": [
+      344,
+      230,
+      96
+    ],
+    "openingMm": [
+      338,
+      202
+    ],
+    "limitG": 771,
+    "items": [
+      {
+        "id": "H20-321",
+        "sizeMm": [
+          133,
+          119,
+          42
+        ],
+        "massG": 49,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "first": true,
+        "inside": "H20-251"
+      },
+      {
+        "id": "H20-579",
+        "sizeMm": [
+          218,
+          202,
+          96
+        ],
+        "massG": 224,
+        "turn": true,
+        "protected": true
+      },
+      {
+        "id": "H20-668",
+        "sizeMm": [
+          202,
+          120,
+          96
+        ],
+        "massG": 197,
+        "turn": true,
+        "first": true
+      },
+      {
+        "id": "H20-251",
+        "sizeMm": [
+          176,
+          182,
+          81
+        ],
+        "massG": 301,
+        "turn": true,
+        "protected": true,
+        "inside": "H20-579"
+      }
+    ]
+  },
+  {
+    "id": "H21",
+    "innerMm": [
+      284,
+      187,
+      143
+    ],
+    "openingMm": [
+      258,
+      167
+    ],
+    "limitG": 2623,
+    "items": [
+      {
+        "id": "H21-504",
+        "sizeMm": [
+          94,
+          61,
+          66
+        ],
+        "massG": 389,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "first": true,
+        "inside": "H21-457"
+      },
+      {
+        "id": "H21-457",
+        "sizeMm": [
+          119,
+          167,
+          94
+        ],
+        "massG": 540,
+        "turn": false,
+        "protected": true
+      },
+      {
+        "id": "H21-850",
+        "sizeMm": [
+          102,
+          95,
+          57
+        ],
+        "massG": 449,
+        "turn": false,
+        "inside": "H21-457"
+      },
+      {
+        "id": "H21-575",
+        "sizeMm": [
+          167,
+          139,
+          88
+        ],
+        "massG": 550,
+        "turn": true,
+        "soft": true
+      },
+      {
+        "id": "H21-676",
+        "sizeMm": [
+          258,
+          167,
+          49
+        ],
+        "massG": 482,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H22",
+    "innerMm": [
+      359,
+      220,
+      91
+    ],
+    "openingMm": [
+      349,
+      204
+    ],
+    "limitG": 1695,
+    "items": [
+      {
+        "id": "H22-782",
+        "sizeMm": [
+          166,
+          105,
+          44
+        ],
+        "massG": 479,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "inside": "H22-513"
+      },
+      {
+        "id": "H22-545",
+        "sizeMm": [
+          132,
+          186,
+          50
+        ],
+        "massG": 388,
+        "turn": true,
+        "first": true,
+        "inside": "H22-784"
+      },
+      {
+        "id": "H22-922",
+        "sizeMm": [
+          119,
+          168,
+          32
+        ],
+        "massG": 108,
+        "turn": true,
+        "inside": "H22-784"
+      },
+      {
+        "id": "H22-784",
+        "sizeMm": [
+          176,
+          204,
+          91
+        ],
+        "massG": 478,
+        "turn": true,
+        "protected": true
+      },
+      {
+        "id": "H22-513",
+        "sizeMm": [
+          173,
+          204,
+          91
+        ],
+        "massG": 242,
+        "turn": false,
+        "protected": true
+      }
+    ]
+  },
+  {
+    "id": "H23",
+    "innerMm": [
+      283,
+      221,
+      87
+    ],
+    "openingMm": [
+      249,
+      203
+    ],
+    "limitG": 492,
+    "items": [
+      {
+        "id": "H23-392",
+        "sizeMm": [
+          113,
+          94,
+          77
+        ],
+        "massG": 288,
+        "turn": true
+      },
+      {
+        "id": "H23-391",
+        "sizeMm": [
+          250,
+          76,
+          85
+        ],
+        "massG": 204,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H24",
+    "innerMm": [
+      277,
+      201,
+      71
+    ],
+    "openingMm": [
+      237,
+      161
+    ],
+    "limitG": 531,
+    "items": [
+      {
+        "id": "H24-296",
+        "sizeMm": [
+          240,
+          146,
+          50
+        ],
+        "massG": 531,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H25",
+    "innerMm": [
+      298,
+      248,
+      80
+    ],
+    "openingMm": [
+      260,
+      196
+    ],
+    "limitG": 1051,
+    "items": [
+      {
+        "id": "H25-489",
+        "sizeMm": [
+          139,
+          102,
+          42
+        ],
+        "massG": 568,
+        "turn": false
+      },
+      {
+        "id": "H25-850",
+        "sizeMm": [
+          139,
+          102,
+          42
+        ],
+        "massG": 483,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H26",
+    "innerMm": [
+      208,
+      212,
+      47
+    ],
+    "openingMm": [
+      194,
+      194
+    ],
+    "limitG": 231,
+    "items": [
+      {
+        "id": "H26-816",
+        "sizeMm": [
+          132,
+          107,
+          47
+        ],
+        "massG": 170,
+        "turn": true
+      },
+      {
+        "id": "H26-216",
+        "sizeMm": [
+          132,
+          107,
+          47
+        ],
+        "massG": 61,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H27",
+    "innerMm": [
+      283,
+      189,
+      160
+    ],
+    "openingMm": [
+      265,
+      181
+    ],
+    "limitG": 523,
+    "items": [
+      {
+        "id": "H27-910",
+        "sizeMm": [
+          265,
+          181,
+          65
+        ],
+        "massG": 135,
+        "turn": false,
+        "first": true
+      },
+      {
+        "id": "H27-893",
+        "sizeMm": [
+          265,
+          181,
+          78
+        ],
+        "massG": 388,
+        "turn": false,
+        "fragile": true,
+        "protected": true
+      }
+    ]
+  },
+  {
+    "id": "H28",
+    "innerMm": [
+      328,
+      225,
+      72
+    ],
+    "openingMm": [
+      312,
+      215
+    ],
+    "limitG": 2059,
+    "items": [
+      {
+        "id": "H28-452",
+        "sizeMm": [
+          38,
+          38,
+          38
+        ],
+        "massG": 357,
+        "turn": false
+      },
+      {
+        "id": "H28-941",
+        "sizeMm": [
+          156,
+          215,
+          36
+        ],
+        "massG": 435,
+        "turn": true
+      },
+      {
+        "id": "H28-609",
+        "sizeMm": [
+          156,
+          215,
+          36
+        ],
+        "massG": 541,
+        "turn": true
+      },
+      {
+        "id": "H28-754",
+        "sizeMm": [
+          156,
+          215,
+          36
+        ],
+        "massG": 249,
+        "turn": true
+      },
+      {
+        "id": "H28-558",
+        "sizeMm": [
+          156,
+          215,
+          36
+        ],
+        "massG": 477,
+        "turn": true
+      }
+    ]
+  },
+  {
+    "id": "H29",
+    "innerMm": [
+      245,
+      195,
+      134
+    ],
+    "openingMm": [
+      221,
+      163
+    ],
+    "limitG": 813,
+    "items": [
+      {
+        "id": "H29-794",
+        "sizeMm": [
+          17,
+          163,
+          116
+        ],
+        "massG": 340,
+        "turn": false
+      },
+      {
+        "id": "H29-339",
+        "sizeMm": [
+          204,
+          148,
+          114
+        ],
+        "massG": 67,
+        "turn": false,
+        "protected": true
+      },
+      {
+        "id": "H29-535",
+        "sizeMm": [
+          113,
+          113,
+          90
+        ],
+        "massG": 407,
+        "turn": false,
+        "fragile": true,
+        "protected": true,
+        "inside": "H29-339"
+      }
+    ]
+  },
+  {
+    "id": "H30",
+    "innerMm": [
+      255,
+      228,
+      126
+    ],
+    "openingMm": [
+      223,
+      172
+    ],
+    "limitG": 1062,
+    "items": [
+      {
+        "id": "H30-682",
+        "sizeMm": [
+          101,
+          162,
+          53
+        ],
+        "massG": 485,
+        "turn": false,
+        "first": true,
+        "inside": "H30-656"
+      },
+      {
+        "id": "H30-362",
+        "sizeMm": [
+          161,
+          202,
+          117
+        ],
+        "massG": 349,
+        "turn": true,
+        "protected": true
+      },
+      {
+        "id": "H30-656",
+        "sizeMm": [
+          143,
+          184,
+          86
+        ],
+        "massG": 228,
+        "turn": true,
+        "inside": "H30-362"
+      }
+    ]
+  },
+  {
+    "id": "H31",
+    "innerMm": [
+      303,
+      215,
+      54
+    ],
+    "openingMm": [
+      297,
+      187
+    ],
+    "limitG": 876,
+    "items": [
+      {
+        "id": "H31-205",
+        "sizeMm": [
+          99,
+          187,
+          54
+        ],
+        "massG": 406,
+        "turn": false
+      },
+      {
+        "id": "H31-168",
+        "sizeMm": [
+          101,
+          187,
+          54
+        ],
+        "massG": 234,
+        "turn": false
+      },
+      {
+        "id": "H31-747",
+        "sizeMm": [
+          98,
+          187,
+          54
+        ],
+        "massG": 236,
+        "turn": false
+      }
+    ]
+  },
+  {
+    "id": "H32",
+    "innerMm": [
+      275,
+      291,
+      70
+    ],
+    "openingMm": [
+      265,
+      265
+    ],
+    "limitG": 1023,
+    "items": [
+      {
+        "id": "H32-602",
+        "sizeMm": [
+          139,
+          89,
+          70
+        ],
+        "massG": 328,
+        "turn": false
+      },
+      {
+        "id": "H32-342",
+        "sizeMm": [
+          139,
+          89,
+          70
+        ],
+        "massG": 211,
+        "turn": false
+      },
+      {
+        "id": "H32-645",
+        "sizeMm": [
+          139,
+          89,
+          70
+        ],
+        "massG": 219,
+        "turn": false
+      },
+      {
+        "id": "H32-920",
+        "sizeMm": [
+          139,
+          89,
+          70
+        ],
+        "massG": 265,
+        "turn": false
+      }
+    ]
+  }
+]

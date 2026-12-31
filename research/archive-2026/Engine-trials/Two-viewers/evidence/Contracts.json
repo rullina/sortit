@@ -1,0 +1,118 @@
+{
+  "commit": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "roomKeys": [
+    "canvas",
+    "soft",
+    "layout",
+    "setThings",
+    "setLights",
+    "setRoute",
+    "setCables",
+    "zoom",
+    "roomOf",
+    "hasSlot",
+    "highlight",
+    "focus",
+    "setInset",
+    "setMode",
+    "mode",
+    "spin",
+    "setFurniture",
+    "startDraft",
+    "stopDraft",
+    "setShoot",
+    "setThrough",
+    "rigs",
+    "through",
+    "setPreview",
+    "rotatePick",
+    "pick",
+    "applyVariant",
+    "draftState",
+    "at",
+    "screen",
+    "setFinish",
+    "picture",
+    "finish",
+    "setQuality",
+    "stats",
+    "redraw",
+    "dispose"
+  ],
+  "bagKeys": [
+    "init",
+    "drawBag",
+    "setLayout",
+    "update",
+    "setHidden",
+    "setSpread",
+    "setFocus",
+    "setGlow",
+    "dropIn",
+    "settleNow",
+    "look",
+    "close",
+    "zoom",
+    "screen",
+    "redraw",
+    "orbit",
+    "invalidate",
+    "closed"
+  ],
+  "used": [
+    "init",
+    "drawBag",
+    "setLayout",
+    "update",
+    "setHidden",
+    "setFocus",
+    "dropIn",
+    "zoom"
+  ],
+  "calls": [
+    {
+      "name": "init",
+      "line": 13
+    },
+    {
+      "name": "drawBag",
+      "line": 48
+    },
+    {
+      "name": "setLayout",
+      "line": 48
+    },
+    {
+      "name": "setLayout",
+      "line": 51
+    },
+    {
+      "name": "update",
+      "line": 51
+    },
+    {
+      "name": "setHidden",
+      "line": 62
+    },
+    {
+      "name": "setFocus",
+      "line": 62
+    },
+    {
+      "name": "dropIn",
+      "line": 63
+    },
+    {
+      "name": "dropIn",
+      "line": 63
+    },
+    {
+      "name": "zoom",
+      "line": 68
+    },
+    {
+      "name": "zoom",
+      "line": 68
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sortit · Гардероб</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f2f5ff;--muted:#abb9d2;--line:#35405a;--a:#ffbc65;--mint:#80e5cf}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 82% 4%,#203848 0,transparent 47%),#0d1223;font:16px/1.55 'Segoe UI',Arial,sans-serif}
+main{max-width:1176px;padding:26px 34px 56px;margin:auto}
+header,.head,.pills,nav,.metrics,figure,.wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;justify-content:space-between}
+.logo{font-size:25px;letter-spacing:-1.5px;font-weight:900}
+.logo b,em{color:var(--a);font-style:normal}
+header small,figcaption,p,small,li{color:var(--muted)}
+a{color:var(--mint);text-underline-offset:4px}
+.btn{border-radius:13px;background:var(--a);color:#281b10;text-decoration:none;padding:12px 21px;font-weight:700}
+.head{justify-content:space-between;align-items:end;margin:38px 0 25px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.13;letter-spacing:-.05em;font-weight:760}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.04em}
+h3{font-size:19px;line-height:1.35;letter-spacing:-.02em}
+.head p{font-size:17px;margin-top:14px;max-width:65ch}
+.label{color:var(--mint);font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.6px;display:block;margin-bottom:12px}
+.metrics{display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-radius:18px;overflow:hidden;background:var(--line);border:1px solid var(--line)}
+.metrics div{background:#182139;padding:17px 21px;display:flex;gap:14px;align-items:center}
+.metrics strong{font-size:30px;line-height:1.2;letter-spacing:-1.5px;color:var(--mint)}
+.metrics span{font-size:15px;line-height:1.35}
+nav{justify-content:space-between;align-items:center;margin:36px 0 14px}
+.pills{background:#0e1428;border:1px solid var(--line);border-radius:15px;gap:4px;padding:4px}
+button{font:inherit;font-weight:600;font-size:14px;background:none;border:0;padding:9px 14px;border-radius:10px;color:#b4c2da;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#344566}
+button:hover{color:var(--mint)}
+figure{border-radius:20px;overflow:hidden;justify-content:center;align-items:flex-start;background:#131d33;border:1px solid var(--line);gap:0}
+figure a{display:block;width:100%;line-height:0}
+img{width:100%;display:block;height:auto}
+figure.narrow a{max-width:310px;margin:20px}
+figure.narrow img{border-radius:20px}
+figcaption{width:100%;font-size:14px;padding:14px 18px;border-top:1px solid var(--line);background:#1b243c}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 28px}
+article{padding:22px;border-radius:17px;background:#182139;border:1px solid var(--line)}
+article p{margin-top:10px;font-size:15px}
+.path{border-top:1px solid var(--line);padding-top:36px;margin-top:36px}
+.line{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+aside{background:#193335;border-radius:18px;padding:24px}
+aside p{color:#c3dfdf;margin-top:10px}
+aside strong{color:var(--mint)}
+details{margin-top:15px;border:1px solid var(--line);border-radius:15px;padding:16px 20px}
+summary{cursor:pointer;font-weight:650}
+li+li{margin-top:10px}
+ul{margin-bottom:5px;padding-left:20px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid,.line{grid-template-columns:1fr}.metrics div{flex-direction:column;align-items:start;gap:3px;padding:12px}.metrics span{font-size:13px}.metrics strong{font-size:24px}.head{margin-top:26px}main{padding:16px}.pills{gap:0}button{font-size:13px;padding:9px 10px}.grid article{padding:18px}.grid{gap:9px}header small{font-size:12px}}
+@media(max-width:540px){figure.narrow a{margin:8px;width:43%}.head p{font-size:16px}nav{margin-top:26px}.metrics div{padding:10px}.metrics strong{font-size:21px}.metrics span{font-size:12px}header small{display:none}}
+</style>
+<main>
+<header><div class="wrap"><span class="logo">sortit<b>•</b></span><small>Разработка и исследования · 29 декабря 2026</small></div></header>
+<section class="head"><div><span class="label">Установлено на этом компьютере</span><h1>Какая одежда тебе <em>подошла</em></h1><p>Запиши вещь по названию. Отметь звёздочкой ту, по которой стоит выбирать следующую. Добавь пару слов о том, как она сидит.</p></div></section>
+<div class="metrics"><div><strong>1</strong><span>карточка для учёта<br>и гардероба</span></div><div><strong>0</strong><span>обязательных<br>замеров</span></div><div><strong>42/42</strong><span>тесты<br>пройдены</span></div></div>
+<nav><h2>Мои вещи → Гардероб</h2><div class="pills" aria-label="Вариант экрана" role="group"><button aria-pressed="true" aria-controls="filled">Пример</button><button aria-pressed="false" aria-controls="empty">Первый вход</button><button aria-pressed="false" aria-controls="small">Узкий экран</button></div></nav>
+<figure id="filled"><a href="2026-12-29-0529/Wardrobe-Desktop.png"><img src="2026-12-29-0529/Wardrobe-Desktop.png" alt="Тестовая карточка худи со звездой, замерами и двумя заметками рядом с 3D-шкафом"></a><figcaption>Тестовая база · Четыре вещи, два эталона. На полке видна условная 3D-модель. Нажми на снимок, чтобы рассмотреть детали.</figcaption></figure>
+<figure id="empty" hidden><a href="2026-12-29-0529/Wardrobe-Installed.png"><img src="2026-12-29-0529/Wardrobe-Installed.png" alt="Пустой гардероб в личном Sortit после установки"></a><figcaption>Твоя установленная версия · Вещей пока нет. Для первой записи достаточно названия. Вещи из категории «Одежда» попадают сюда автоматически.</figcaption></figure>
+<figure id="small" class="narrow" hidden><a href="2026-12-29-0529/Wardrobe-Narrow.png"><img src="2026-12-29-0529/Wardrobe-Narrow.png" alt="Список одежды на узком экране"></a><a href="2026-12-29-0529/Wardrobe-Card.png"><img src="2026-12-29-0529/Wardrobe-Card.png" alt="Карточка с замерами на узком экране"></a><figcaption>Тестовая база · Ширина окна Chrome 390 пикселей. Список и карточка открываются по очереди. Доступ с реального телефона пока не проверен. Сервер доступен только на этом компьютере.</figcaption></figure>
+<section class="grid">
+<article><span class="label">01 · Вещь</span><h3>«Сиреневое худи»</h3><p>Уже учтённой вещи достаточно присвоить категорию «Одежда». Фото, цена и место останутся в одной карточке. Покупка войдёт в сумму один раз.</p></article>
+<article><span class="label">02 · Эталон</span><h3><em>★</em> «Рукав как надо»</h3><p>Если важна длина, сохрани только её. У одного и того же рукава будут разные цифры от плеча и от центра спинки. В карточке для них отдельные поля.</p></article>
+<article><span class="label">03 · Опыт носки</span><h3>«После стирки не село»</h3><p>У каждого наблюдения своя дата. На виду последняя заметка, предыдущие раскрываются по нажатию. Поиск проверяет и их текст.</p></article>
+</section>
+<section class="line">
+<aside><strong>Что попробовать дальше</strong><h3>Два похожих худи. Одно удобнее. Почему?</h3><p>Сначала вспомни разницу. Допустим, у одного тянет в плечах. Сравни ширину плеч и длину рукава одним способом. Полезный результат — понять, на что смотреть при следующей покупке.</p></aside>
+<article><span class="label">План · пока не реализован</span><h3>Сравнение с эталоном</h3><p>Если такие вопросы повторятся, стоит выводить разницу по совпадающим меркам в сантиметрах. При разных способах замера оставлять пробел. Поиск новых вещей в магазинах — следующий отдельный этап.</p></article>
+</section>
+<details><summary>Что показали исследования</summary><ul>
+<li>Пользователи отмечают, что снимать весь гардероб долго, а записанный размер конкретной модели пригодится при следующей покупке. <a href="https://www.reddit.com/r/femalefashionadvice/comments/1pt21gi">Reddit</a> · <a href="https://intellectdiscover.com/content/journals/10.1386/sft_00074_7">Обзор Whering</a>.</li>
+<li>Посадка джинсов зависит от модели. Размер с бирки помогает найти старую покупку. При выборе замены полезнее сверить фактический пояс и шаговый шов. <a href="https://shophelp.ru/forum/threads/sravnitelnye-tablicy-razmerov-i-informacija-po-odezhde.97/page-9">Опыт на ShopHelp</a> · <a href="https://forum.ironheart.co.uk/topic/1410/bottoms-how-to-measure/">Методика Iron Heart</a>.</li>
+<li>Один производитель может указывать рукав двумя разными способами. Цифры сопоставимы только при одинаковой точке отсчёта. <a href="https://faq-id.uniqlo.com/pkb_Home_UQ_ID?fs=RelatedArticle&amp;id=kA0Ie000000TP0n&amp;l=en_US&amp;q=return+slip">Схема UNIQLO</a>.</li>
+<li>Опыт участников форумов даёт идеи для проверки. Предсказание посадки на твоих вещах пока не проверялось.</li></ul></details>
+<details><summary>Как проверяли данные и сохранение</summary><ul>
+<li>10 автоматических тестов гардероба и 32 смежные проверки. В первом прогоне нашли и исправили ошибку архива при несовпадении времени записи и порядка поступления событий.</li>
+<li>В Chrome значение 56,5 см сохранилось после перезагрузки. Отрицательное значение отклонено. Ctrl+Z вернул прежнюю длину рукава.</li>
+<li>При одновременной правке из двух окон 46 см из старой формы не перезаписали 43 см из новой. Случайный дубль худи потребовал отдельного подтверждения.</li>
+<li>Тестовые данные записывались в отдельную SQLite. Содержимое рабочей базы после установки и запуска совпало с резервной копией. Изменения внесены только в локальное приложение.</li>
+</ul></details>
+<footer><a href="2026-12-29-0529.md">Исследование, источники и ограничения</a><a href="2026-12-29-0200.html">Предыдущее исследование посадки ↗</a></footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('nav button')
+for(const b of buttons)b.addEventListener('click',()=>{
+ for(const a of buttons){
+  const show=a===b
+  a.setAttribute('aria-pressed',String(show))
+  document.getElementById(a.getAttribute('aria-controls')).hidden=!show
+ }
+})
+</script>
+</html>

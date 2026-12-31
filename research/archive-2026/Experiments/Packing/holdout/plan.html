@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>Independent holdout procedure | 2026-12-27 16:01 UTC</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="../index.html">← Study overview</a><a href="plan.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav><h1>Independent holdout procedure | 2026-12-27 16:01 UTC</h1>
+<p>Fresh non-author created all cases without seeing the methods, earlier fixtures or output. Freeze complete input and proof bytes and record SHA-256 and UTC time before solver calls. Independently validate witnesses using replay.cjs. Keep invalid proofs in the denominator as indeterminate, record any uncertainty or contradiction, never reclassify a solver failure as impossible. No tuning, discarded attempts, changed IDs, fixes to solver code, order sorting before dispatch or budget changes.</p>
+<p>Run 5 passes, seed 7. Each method sees the exact same input bytes and order. Use 50, 0 and 1 ms per case, 50 primary. Rotate method order across passes. Methods in first pass order below. Exact module and wrapper pins follow.</p>
+<ul>
+<li>Beam c9e5a760d9cd252ec3d6b5c329a23ac0f7318792</li>
+<li>Tile e3c7c6c4ba3e13d9e2ee4f900707c198ec022641</li>
+<li>Minimal 732d7cc0d67f88e0d626c8fc630d6e6aa273e626</li>
+<li>Repair 8c1ba1417c25b2ffcee308632e3ed79c91c3c38b via adapter 1020cd168b55e961463691ab8c643a185d8cb54b</li>
+</ul>
+<p>Use exact independent replay over IDs, units, turn and containment, centered aperture, support, non-overlap, descent, protection, top access and total mass. Require no mutation or invalid output, no completion of proven impossible cases, no positive zero-budget result. Score only full valid proposals on witnessed feasible inputs that return strictly below the externally measured deadline. Keep raw control failures and timeouts separate. Report by type including slack and layered cases. Keep all observed outcomes, no tuning if a method disappoints. No inference of product or physical safety. Do not compare performance between earlier samples and this run.</p>
+<nav><a href="../index.html">← Study overview</a><a href="plan.md">Plain text</a><a href="README.html">Results</a><a href="design.html">Design</a><a href="plan.html">Frozen plan</a><a href="strict.html">Deadlines</a><a href="summary.html">Memory</a></nav></main></html>

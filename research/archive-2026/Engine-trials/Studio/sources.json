@@ -1,0 +1,115 @@
+{
+  "base": "b02ad84e156ed08c2378ecfe03654754c925d2fa",
+  "branches": {
+    "astra/11g/00-studio": "b342886d1be585209f72a68f27045e0c094ff07f",
+    "astra/11g/01-three": "15f3251c995a921d1ea7c5f68af15384f291c987",
+    "astra/11g/02-babylon": "0c712a8ca32ad88ec11d53ad8f3199fffee68070",
+    "astra/11g/03-playcanvas": "2fe2e3678ed6df6d781b246d5358b2ed3176b87e",
+    "astra/11g/04-current": "f4d2c449e5c7b60d3d79c9b74b9ed77042775bf2"
+  },
+  "babylon": {
+    "modification": "Two leading lines disable the unqualified localStorage probe inside the imported module.",
+    "original": {
+      "bytes": 9118086,
+      "sha256": "d252dd1d16e568d1194273179c227341c602e5be3536eb84e118b160d72883a0"
+    },
+    "delivered": {
+      "bytes": 9118177,
+      "sha256": "0d0b7e4177388b0100bafb9d08ed0a8f5382c1ee64f1e403689f52f3a4637470"
+    }
+  },
+  "served": {
+    "index.html": {
+      "bytes": 3524,
+      "sha256": "f803d8d90ff56d676ae8e88f3e3f7968b4a20799a117f6834cd5010d1363d462"
+    },
+    "studio.mjs": {
+      "bytes": 7932,
+      "sha256": "ea57468cc93e6b03addba24015f3a595e73c36dfefef054f5ccea033657d434d"
+    },
+    "model.mjs": {
+      "bytes": 2736,
+      "sha256": "01967f91c036edf4cff978ad8c090659c1ad76a7a291c50adf03a2c97895191d"
+    },
+    "fixture.mjs": {
+      "bytes": 5894,
+      "sha256": "51cda8c9f2e7c5f472bfd6b0c739aaed81b05f4a5453bbc6f775055a2c3ab748"
+    },
+    "studio.css": {
+      "bytes": 5135,
+      "sha256": "e61255575500aad93c747602fa568463e484d4bb560c41c57c42715bf427980c"
+    },
+    "manifest.json": {
+      "bytes": 2275,
+      "sha256": "9dec8a3a643176ebde3676a0c7d6e4687420b0c3e17734707fa3693d68b6955f"
+    },
+    "trip.json": {
+      "bytes": 2304,
+      "sha256": "5a5ccbb83eeb3f6c5f635430fe2aed337194c1438a518e77dfe7cb011f28c593"
+    },
+    "manrope.woff2": {
+      "bytes": 23588,
+      "sha256": "8f0d4877beac82c6ff9ebc3ea7192e5e711aec7dd6dce36fb82f1461544c4a46"
+    },
+    "OFL.txt": {
+      "bytes": 4480,
+      "sha256": "4b8929f05a122b7abb9059501dc7dc4df86f8c97d5a1769d60d82cf2d2795dde"
+    },
+    "three/adapter.mjs": {
+      "bytes": 4075,
+      "sha256": "6bdc79fae9d83057278b322f1b0e53797e7ea67de7932ddf97ce06baa5acdfd4"
+    },
+    "babylon/adapter.mjs": {
+      "bytes": 5047,
+      "sha256": "e995c446fdef6b186e619a488fa4d7eb9333eaa4f3507ff9602ece1087947cdd"
+    },
+    "playcanvas/adapter.mjs": {
+      "bytes": 7966,
+      "sha256": "aa89eb96f7873adae5c5e30b46fb0b3f13ac25988843fb3e70176472fef1f8a5"
+    },
+    "current/adapter.mjs": {
+      "bytes": 189,
+      "sha256": "70608118bc78a1a4a4a8a5d7c40ae01baefb9e8da600458a6900daeeac9fa1a1"
+    },
+    "vendor/playcanvas/playcanvas.min.mjs": {
+      "bytes": 2982314,
+      "sha256": "46b4dc7251e8b816486df1836b3ca3fa4938dab581cfb9d7aca5a56778aeba8c"
+    },
+    "vendor/babylon/babylon.js": {
+      "bytes": 9118177,
+      "sha256": "0d0b7e4177388b0100bafb9d08ed0a8f5382c1ee64f1e403689f52f3a4637470"
+    },
+    "vendor/babylon/license.md": {
+      "bytes": 9226,
+      "sha256": "9362ea9ea17cb221a20cbbd63f404710834cc273d2a9a7b60314fd68ab702cd6"
+    },
+    "vendor/babylon/NOTICE.md": {
+      "bytes": 46,
+      "sha256": "225463efd81558f120a6e0cdd7f4c1007ed486006d1228c4849fee0c49715823"
+    },
+    "vendor/playcanvas/LICENSE": {
+      "bytes": 1064,
+      "sha256": "42fa51ddd556be151a29f381fb97ee975825dcc454e805ea3ea9c079cca04d34"
+    },
+    "vendor/current/three.module.js": {
+      "bytes": 675006,
+      "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d"
+    },
+    "vendor/current/three.core.js": {
+      "bytes": 1500994,
+      "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7"
+    },
+    "vendor/current/LICENSE": {
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    "vendor/three/three.module.min.js": {
+      "bytes": 670687,
+      "sha256": "8acd07f8038b419c68744d1a94d24b26e3a203479b59640b08e557864ce928d6"
+    },
+    "vendor/three/THREE-LICENSE.txt": {
+      "bytes": 1102,
+      "sha256": "a70d6dc2d2a6464ee9ee503b1881d5aa884abdec63b4c7064f0c5ad827a7d2b4"
+    }
+  }
+}

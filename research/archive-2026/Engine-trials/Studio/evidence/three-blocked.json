@@ -1,0 +1,250 @@
+{
+  "id": "three",
+  "blocked": true,
+  "events": [
+    {
+      "key": "initial",
+      "engine": "three",
+      "mode": "flat",
+      "view": "room",
+      "frame": {
+        "eye": [
+          1.58,
+          2.15,
+          3.72
+        ],
+        "target": [
+          0,
+          0.9,
+          0.04
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 4,
+        "place": "front",
+        "leg": "out",
+        "missing": [],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "obs2",
+      "engine": "three",
+      "mode": "flat",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 2,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "stand",
+          "head"
+        ],
+        "packed": false,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "keyboard stand",
+      "engine": "three",
+      "mode": "flat",
+      "view": "cab",
+      "frame": {
+        "eye": [
+          -0.25,
+          1.31,
+          3.26
+        ],
+        "target": [
+          -0.78,
+          0.895,
+          -0.12
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 3,
+        "place": "cab",
+        "leg": "out",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "obs5",
+      "engine": "three",
+      "mode": "flat",
+      "view": "front",
+      "frame": {
+        "eye": [
+          0.491,
+          0.972,
+          0.722
+        ],
+        "target": [
+          0.44,
+          0.905,
+          0.235
+        ],
+        "fov": 34,
+        "near": 0.01,
+        "far": 30,
+        "width": 960,
+        "height": 600,
+        "n": 5,
+        "place": "front",
+        "leg": "back",
+        "missing": [
+          "head"
+        ],
+        "packed": true,
+        "offset": 0,
+        "lamp": true
+      },
+      "picked": null,
+      "keys": [],
+      "flying": false,
+      "epoch": 1
+    },
+    {
+      "key": "return-1366",
+      "viewport": [
+        1366,
+        768
+      ],
+      "buffer": null,
+      "clipped": []
+    }
+  ],
+  "faults": [],
+  "warnings": [],
+  "external": [],
+  "routes": [
+    [
+      "?engine=three",
+      200
+    ],
+    [
+      "studio.css",
+      200
+    ],
+    [
+      "studio.mjs",
+      200
+    ],
+    [
+      "fixture.mjs",
+      200
+    ],
+    [
+      "model.mjs",
+      200
+    ],
+    [
+      "manrope.woff2",
+      200
+    ],
+    [
+      "trip.json",
+      200
+    ]
+  ],
+  "requests": [
+    "?engine=three",
+    "studio.css",
+    "studio.mjs",
+    "fixture.mjs",
+    "model.mjs",
+    "manrope.woff2",
+    "trip.json"
+  ],
+  "checks": [
+    [
+      "correct startup",
+      true
+    ],
+    [
+      "cabinet without shelf",
+      true
+    ],
+    [
+      "keyboard stand",
+      true
+    ],
+    [
+      "pending return",
+      true
+    ],
+    [
+      "blocked retry",
+      true
+    ],
+    [
+      "compact viewport and controls",
+      true
+    ],
+    [
+      "no engine downloads",
+      true
+    ],
+    [
+      "no writes",
+      true
+    ],
+    [
+      "local clean load",
+      true
+    ]
+  ],
+  "images": {
+    "cabinet": "4e614954dd354ab7b9f497ae8487a5564fa869ea7185e0df09f9ef051482d9cb",
+    "return": "8e031cba97e8f9fa73582f39878fabf5d60b9a461c55b5527b07e24e0b3a42c2",
+    "return-1366": "5a1a4227712a67cdf2c12af9529768d6066636e34af21b7618a7b4dc71ea52b0"
+  },
+  "storage": {
+    "writes": [],
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "cookies": ""
+  }
+}

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sortit · Window flight</title>
+<style>
+*{box-sizing:border-box}body{background:#18212c;color:#f7f7f5;font:14px "Segoe UI",sans-serif;margin:0;overflow:hidden;user-select:none;--gold:#ffd991;--muted:#bdc7ce}
+canvas{width:100vw;height:100vh;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer,.hud{display:flex;align-items:center;gap:8px}header,footer{position:absolute;left:22px;right:22px;pointer-events:none}header{top:20px;justify-content:space-between}footer{bottom:22px;justify-content:center}
+.hud,aside{background:rgba(18,26,35,.88);box-shadow:0 6px 22px #0c141f35,inset 0 0 0 1px #ffffff24;backdrop-filter:blur(16px);padding:7px;border-radius:17px;pointer-events:auto}
+button{background:transparent;border:none;border-radius:11px;color:inherit;cursor:pointer;font:600 14px inherit;font-family:inherit;font-size:14px;font-weight:600;height:40px;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.on{background:#ffffff1e}.on{color:var(--gold)}#fly{background:var(--gold);color:#2f2618}#fly:hover{background:#ffe8be}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#place{gap:12px;padding:10px 17px 11px 13px}#place svg{color:var(--gold);width:28px;height:28px}
+small{display:block;font-size:12px;color:var(--muted);margin-top:2px}b{font-weight:600}#bearing{display:flex;align-items:center;gap:8px;font-weight:600;padding:0 10px;min-width:95px}#bearing svg{color:var(--gold)}
+#panel{gap:0;padding:14px 6px}section{padding:0 19px;min-width:164px;border-left:1px solid #ffffff26}section:first-child{border:0;display:flex;align-items:center;gap:15px}
+label{display:flex;align-items:center;font-size:13px;font-weight:500;gap:8px;color:#d9e1e6}output{margin-left:auto;color:white;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;display:block;width:100%;height:16px;margin:9px 0 0;background:transparent;cursor:pointer}
+input::-webkit-slider-runnable-track{height:4px;border-radius:8px;background:linear-gradient(to right,var(--gold) var(--p),#ffffff30 var(--p))}
+input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0006;margin-top:-4.5px}
+input{accent-color:var(--gold)}input[type=date]{display:block;cursor:pointer;background:none;font:600 14px "Segoe UI";color-scheme:dark;color:#fff;border:none;padding:0;margin-top:5px;width:137px}
+#hourVal{font-size:21px;line-height:22px;color:var(--gold)}#play{background:#ffffff16;color:var(--gold);border-radius:50%;width:41px}
+#play:hover{background:#ffffff30}#clock{width:206px}
+aside{position:absolute;top:88px;right:22px;width:317px;font-size:14px;line-height:1.6;padding:18px 22px}
+aside div{display:flex;justify-content:space-between;margin-top:8px;color:#dce5ec}aside strong{font-weight:600;color:var(--gold)}aside p{margin:14px 0 0;color:#bdc7ce;font-size:13px}
+#status{position:absolute;left:50%;bottom:121px;transform:translateX(-50%);border-radius:24px;padding:8px 15px;font-size:13px;background:#101720b8;pointer-events:none}#status:empty{display:none}
+@media(max-width:950px){section{padding:0 10px;min-width:126px}header,footer{left:8px;right:8px}#clock{width:150px}button{padding:0 8px}.hud{gap:3px}#place small{font-size:11px}}
+@media(max-width:740px){#place,#bearing{display:none}header{justify-content:center}#panel{display:grid;grid-template-columns:auto auto;gap:10px}section{border:0}#status{display:none}footer{bottom:6px}}
+</style>
+<canvas id="scene" aria-label="3D flight over a fictional neighborhood"></canvas>
+<header>
+<div class="hud" id="place"><i data-i="window"></i><div><b id="locationText">Tyumen · Floor 7</b><small>Schematic 3D · Estimated heights · Unverified viewpoint</small></div></div>
+<nav class="hud"><div id="bearing"><i data-i="compass"></i><span id="heading">E 90°</span></div>
+<button id="fly"><i data-i="plane"></i>Fly out</button><button id="orbit"><i data-i="orbit"></i>Orbit</button><button id="home" title="Return to the window (R)"><i data-i="home"></i>Window</button>
+<button id="help" aria-label="Flight controls" title="Controls (?)"><i data-i="help"></i></button><button id="full" aria-label="Full screen" title="Full screen"><i data-i="expand"></i></button></nav>
+</header><a style="position:absolute;bottom:2px;right:6px;color:white;background:#111a;padding:1px 5px;font-size:11px" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a>
+<aside id="guide" hidden><b>Flight controls</b>
+<div>Look around<strong>Drag</strong></div><div>Fly forward / back<strong>Wheel</strong></div><div>Move<strong>W A S D</strong></div><div>Down / up<strong>Q / E</strong></div><div>Faster<strong>Shift</strong></div><div>Return to window<strong>R</strong></div><div>Hide / show controls<strong>H</strong></div>
+<p>Orbit circles the courtyard. Drag to steer or use the wheel to resume free flight. You can pass through buildings.</p>
+<p>Approximate sun at 57.15° N, 65.55° E. Approximate home, fictional scenery and illustrative weather. Nearby footprints and roads use OpenStreetMap.</p></aside>
+<div id="status" role="status"></div>
+<footer><div class="hud" id="panel">
+<section><button id="play" title="Animate time" aria-label="Animate time"><i data-i="play"></i></button><div id="clock"><label for="hour">Time · UTC+5<output id="hourVal"></output></label><input id="hour" type="range" min="0" max="24" step="0.016666666666666666" value="8.4166666667"></div></section>
+<section><label for="date"><i data-i="date"></i><span id="season">Autumn</span></label><input type="date" id="date" value="2026-09-15" aria-label="Season and date"></section>
+<section><label for="cloud"><i data-i="cloud"></i>Clouds<output id="cloudVal"></output></label><input type="range" id="cloud" min="0" max="100" value="33"></section>
+<section><label for="height"><i data-i="height"></i>Height<output id="heightVal"></output></label><input type="range" id="height" min="2" max="145" step="0.1" value="20"></section>
+</div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),icons={
+window:'M3 20V4h18v16zM9 4v16M3 11h6M1 21h22',
+compass:'M12 2l7 19-7-4-7 4z',
+plane:'M21 3L3 10l8 3 3 8zM11 13L21 3',
+orbit:'M16 4a9 9 0 1 0 5 8M20 3v5h-5M20 8l-4-4 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+home:'M3 10l9-8 9 8v11h-7v-7h-4v7H3z',
+help:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17h.1',
+expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
+play:'M6 3l14 9-14 9z',pause:'M8 4v16M16 4v16',
+date:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+cloud:'M7 19a5 5 0 1 1 0-10 6 6 0 0 1 12 2 4 4 0 0 1-1 8z',
+height:'M12 19V3M7 8l5-5 5 5M7 14l5 5 5-5M3 22h18'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.i));
+const canvas=$('scene'),gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
+if(!gl){$('status').textContent='WebGL 2 is unavailable. Enable hardware acceleration in Chrome.';throw Error('WebGL 2 unavailable')}
+// Approximate geometric sun position in Tyumen. Clouds affect light intensity only.
+function solar(date, hour, cloud) {
+  const r = Math.PI / 180, lat = 57.15 * r;
+  const days = (Date.parse(date + 'T00:00:00Z') - Date.UTC(2000, 0, 1, 12)) / 86400000 + (hour - 5) / 24;
+  const anomaly = (357.529 + 0.98560028 * days) * r;
+  const lon = (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly)) * r;
+  const tilt = (23.439 - 0.00000036 * days) * r;
+  const ra = Math.atan2(Math.cos(tilt) * Math.sin(lon), Math.cos(lon));
+  const dec = Math.asin(Math.sin(tilt) * Math.sin(lon));
+  const ha = (280.46061837 + 360.98564736629 * days + 65.55) * r - ra;
+  const meridian = Math.cos(ha) * Math.cos(dec);
+  const x = -Math.sin(ha) * Math.cos(dec);
+  const y = Math.cos(lat) * meridian + Math.sin(lat) * Math.sin(dec);
+  const z = Math.sin(lat) * meridian - Math.cos(lat) * Math.sin(dec);
+  return {x, y, z, alt: Math.asin(y) / r, az: (Math.atan2(x, -z) / r + 360) % 360};
+}
+
+const pi=Math.PI,rad=pi/180,{sin,cos,floor,min,max,abs,hypot}=Math,clamp=(v,a,b)=>min(b,max(a,v));
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],unit=a=>a.map(v=>v/(hypot(...a)||1));
+let seed=5081;function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const pick=a=>a[floor(rand()*a.length)],rgb=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255];
+const data=[],ix=[];
+function face(a,b,c,d,col,type=0,u=1,v=1,n=null){
+ let start=data.length/12,N=n||unit(cross(sub(b,a),sub(c,a))),C=rgb(col);
+ function vertex(p,s,t){data.push(...p,...N,...C,type,s,t)}
+ vertex(a,0,0);vertex(b,u,0);vertex(c,u,v);ix.push(start,start+1,start+2);
+ if(d){vertex(d,0,v);ix.push(start,start+2,start+3)}
+}
+function box(x,y,z,w,h,d,col,type=0){
+ let X=x+w/2,Z=z+d/2,Y=y+h;x-=w/2;z-=d/2;
+ face([x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z],col,type,w,h);
+ face([X,y,z],[x,y,z],[x,Y,z],[X,Y,z],col,type,w,h);
+ face([X,y,Z],[X,y,z],[X,Y,z],[X,Y,Z],col,type,d,h);
+ face([x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z],col,type,d,h);
+ face([x,Y,Z],[X,Y,Z],[X,Y,z],[x,Y,z],col,type,w,d);
+ face([x,y,z],[X,y,z],[X,y,Z],[x,y,Z],col,type,w,d);
+}
+function taper(a,b,r,s,col,n=7,type=0){
+ let L=unit(sub(b,a)),R=unit(cross(L,abs(L[2])>.95?[0,1,0]:[0,0,1])),T=cross(L,R);
+ function pt(p,k,i){let t=2*pi*i/n;return p.map((v,j)=>v+k*(R[j]*cos(t)+T[j]*sin(t)))}
+ for(let i=0;i<n;i++){face(pt(a,r,i),pt(a,r,i+1),pt(b,s,i+1),s?pt(b,s,i):null,col,type);if(s)face(b,pt(b,s,i),pt(b,s,i+1),null,col,type)}
+}
+function crown(x,y,z,w,h,col,type=3,n=6){
+ let low=[],high=[];
+ for(let i=0;i<n;i++){let t=2*pi*i/n,r=w*(.72+rand()*.39);low.push([x+cos(t)*r,y-h*(.12+rand()*.4),z+sin(t)*r]);high.push([x+cos(t+.3)*r*.86,y+h*(.1+rand()*.5),z+sin(t+.3)*r*.86])}
+ for(let i=0;i<n;i++){let j=(i+1)%n;face(low[i],high[i],high[j],low[j],col,type);face(high[i],[x,y+h,z],high[j],null,col,type);face(low[j],[x,y-h,z],low[i],null,col,type)}
+}
+
+// Embedded relative footprints in metres [right, outward], based on OpenStreetMap.
+const site={"face":136,"origin":"assumed window plane, x right, y out toward southeast, meters","buildings":[{"p":[[58.8,-25.9],[67.1,-25.6],[67.1,-17.9],[68.6,-17.9],[68.6,-8.7],[67.1,-8.7],[67.1,-3.3],[61.4,-3.3],[61.4,-0.1],[52.6,-0.1],[52.6,2.6],[41.6,2.6],[41.6,-0.1],[34.6,-0.1],[34.6,2.5],[26.9,2.5],[19.3,2.5],[19.3,-0.1],[4.5,-0.1],[4.5,2.7],[-11.3,2.7],[-11.3,-0.1],[-19.1,-0.1],[-19.1,11.2],[-23.4,11.2],[-23.4,13.5],[-44.3,13.5],[-44.3,11.2],[-49.6,11.2],[-49.6,6.5],[-52.6,3.4],[-49.6,0.7],[-49.6,-5.6],[-44.8,-5.6],[-44.8,-7.4],[-37.8,-7.4],[-37.8,-5.6],[-30.9,-5.6],[-30.9,-7.1],[-23.5,-7.1],[-23.5,-5.6],[-19.1,-5.6],[-19.1,-16.0],[-14.1,-16.0],[-14.1,-18.2],[-7.2,-18.2],[-7.2,-16.1],[0.4,-16.0],[0.4,-18.1],[7.1,-18.1],[7.1,-16.1],[16.2,-16.1],[16.2,-18.0],[23.3,-18.0],[23.3,-16.0],[30.7,-16.0],[30.7,-18.2],[37.4,-18.2],[37.4,-16.1],[50.5,-16.1],[50.4,-26.1],[53.2,-26.0],[56.0,-28.6]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":true,"dist":0.0},{"p":[[106.0,40.4],[74.1,61.1],[67.2,61.3],[24.5,38.2],[24.0,33.8],[12.5,34.4],[12.3,38.1],[-23.6,60.8],[-17.5,69.8],[14.7,48.6],[22.2,49.1],[64.6,72.6],[64.8,76.7],[75.9,77.0],[76.2,72.6],[112.5,50.6]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":36.6},{"p":[[-37.8,-7.4],[-37.7,-10.1],[-58.4,-9.8],[-58.5,6.2],[-55.0,11.0],[-54.7,16.9],[-38.0,17.4],[-38.1,13.5],[-44.3,13.5],[-44.3,11.2],[-49.6,11.2],[-49.6,6.5],[-52.6,3.4],[-49.6,0.7],[-49.6,-5.6],[-44.8,-5.6],[-44.8,-7.4]],"height":4,"levels":1,"measuredTag":false,"kind":"commercial","own":false,"dist":38.6},{"p":[[47.7,2.6],[47.8,8.1],[67.1,8.4],[69.6,10.5],[75.7,4.8],[73.4,2.4],[73.1,-5.0],[67.1,-4.9],[67.1,-3.3],[61.4,-3.3],[61.4,-0.1],[52.6,-0.1],[52.6,2.6]],"height":4,"levels":1,"measuredTag":false,"kind":"commercial","own":false,"dist":47.8},{"p":[[-27.7,-63.2],[-27.8,-74.6],[33.2,-75.0],[33.3,-57.8],[-27.0,-57.4],[-26.9,-45.7],[-86.0,-45.4],[-86.1,-62.9]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":53.0},{"p":[[27.3,-57.8],[27.4,-53.2],[43.2,-53.3],[43.1,-69.4],[36.9,-79.6],[26.5,-79.5],[26.6,-74.9],[33.2,-75.0],[33.3,-57.8]],"height":4,"levels":1,"measuredTag":false,"kind":"commercial","own":false,"dist":59.9},{"p":[[-69.3,-27.8],[-63.4,-18.4],[-68.9,-14.9],[-74.8,-24.3]],"height":4,"levels":1,"measuredTag":false,"kind":"service","own":false,"dist":66.0},{"p":[[-99.9,-25.6],[-78.6,8.6],[-97.6,20.5],[-118.9,-13.8]],"height":10,"levels":3,"measuredTag":false,"kind":"yes","own":false,"dist":79.1},{"p":[[-72.4,60.0],[-91.3,28.7],[-79.6,21.6],[-60.7,52.9]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":79.4},{"p":[[-47.5,72.3],[-15.7,126.1],[-11.5,123.6],[4.2,150.1],[-6.1,156.2],[-21.7,129.9],[-25.7,132.3],[-57.7,78.4]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":86.5},{"p":[[135.6,-63.4],[193.8,32.0],[137.9,66.1],[131.3,55.4],[175.2,28.6],[130.6,-44.4],[98.8,-25.0],[91.7,-36.7]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":98.8},{"p":[[14.5,-197.7],[95.0,-65.6],[81.9,-57.6],[1.4,-189.7]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":100.2},{"p":[[-4.7,-136.0],[2.2,-135.8],[2.1,-118.9],[6.6,-112.8],[-5.8,-105.1],[-9.5,-110.7],[-26.7,-110.6],[-26.4,-116.3],[-4.6,-116.4]],"height":4,"levels":1,"measuredTag":false,"kind":"commercial","own":false,"dist":105.2},{"p":[[-60.1,-121.8],[-60.2,-133.6],[-19.5,-133.9],[-19.5,-142.3],[-4.8,-142.4],[-4.6,-116.4],[-59.4,-116.1],[-59.3,-104.3],[-118.4,-103.9],[-118.5,-121.4]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":116.5},{"p":[[129.2,2.0],[132.8,7.7],[124.7,12.8],[121.1,7.0]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":121.3},{"p":[[-115.0,46.3],[-111.6,52.3],[-117.8,55.8],[-121.1,49.8]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":123.2},{"p":[[-137.4,-1.9],[-144.6,2.1],[-127.2,33.4],[-120.0,29.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":123.5},{"p":[[-174.3,-123.4],[-127.1,-44.5],[-111.2,-53.9],[-158.4,-132.9]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":123.6},{"p":[[111.1,-102.9],[124.3,-81.4],[103.7,-68.9],[90.6,-90.4]],"height":7,"levels":2,"measuredTag":false,"kind":"retail","own":false,"dist":124.5},{"p":[[92.9,-133.0],[72.1,-120.3],[86.3,-97.1],[107.1,-109.8]],"height":7,"levels":2,"measuredTag":false,"kind":"retail","own":false,"dist":129.9},{"p":[[-122.4,73.2],[-103.9,104.4],[-93.3,98.1],[-111.8,66.9]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":130.3},{"p":[[-177.0,20.2],[-169.7,33.5],[-160.0,28.1],[-157.2,33.2],[-166.9,38.6],[-159.8,51.4],[-127.2,33.4],[-144.6,2.1]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":131.6},{"p":[[-59.4,138.8],[-102.2,164.2],[-112.5,146.9],[-69.6,121.5]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":140.1},{"p":[[-146.4,-16.7],[-140.8,-6.9],[-258.7,60.0],[-264.9,48.3]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":140.9},{"p":[[-50.9,141.7],[-56.1,144.8],[-53.0,150.0],[-47.8,146.9]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":150.5},{"p":[[-68.9,-159.0],[-69.0,-169.1],[-26.6,-169.7],[-26.3,-150.3],[-68.9,-149.8],[-68.8,-138.6],[-136.9,-137.7],[-137.1,-158.1]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":152.6},{"p":[[-141.1,78.3],[-143.5,74.4],[-137.8,71.0],[-125.0,92.5],[-131.5,96.3],[-134.7,90.8],[-154.4,102.5],[-161.6,90.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":154.7},{"p":[[-274.5,31.6],[-268.9,42.8],[-156.1,-18.1],[-162.5,-30.1]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":157.1},{"p":[[25.2,-205.0],[60.6,-145.9],[81.3,-158.2],[46.0,-217.2],[41.6,-214.6],[40.4,-216.6],[30.7,-210.8],[31.8,-208.9]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":157.9},{"p":[[78.4,166.6],[65.8,145.7],[78.8,137.9],[91.4,158.8]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":158.8},{"p":[[134.4,153.0],[113.8,118.9],[123.9,112.9],[144.4,147.0]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":164.6},{"p":[[-189.3,88.1],[-152.3,66.2],[-158.4,56.0],[-195.4,77.9]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":166.1},{"p":[[-171.3,-45.9],[-164.6,-34.2],[-277.6,26.4],[-284.2,15.0]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":168.1},{"p":[[123.0,146.3],[99.1,160.7],[91.2,147.5],[115.1,133.2]],"height":7,"levels":2,"measuredTag":false,"kind":"yes","own":false,"dist":173.5},{"p":[[9.8,183.7],[26.1,174.3],[36.7,192.7],[33.7,194.5],[41.2,207.5],[63.6,194.7],[56.5,182.4],[69.0,175.2],[83.2,199.8],[35.1,227.6]],"height":49,"levels":16,"measuredTag":false,"kind":"apartments","own":false,"dist":176.3},{"p":[[-180.6,-63.5],[-174.4,-52.4],[-287.3,9.2],[-294.1,-1.9]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":182.1},{"p":[[-212.8,42.5],[-205.8,54.3],[-180.4,39.2],[-187.4,27.5]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":184.6},{"p":[[-127.9,-185.1],[-127.9,-189.8],[-90.5,-190.1],[-90.6,-196.8],[-70.2,-196.9],[-70.2,-194.6],[-63.9,-194.6],[-64.0,-204.4],[-49.3,-204.5],[-49.2,-194.1],[-51.5,-194.1],[-51.4,-184.0],[-90.4,-183.7],[-90.4,-176.9],[-127.9,-176.7],[-127.9,-171.1],[-164.6,-170.8],[-164.7,-184.9]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":191.0},{"p":[[-137.9,135.9],[-143.5,126.2],[-168.9,140.9],[-163.3,150.6]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":191.1},{"p":[[-143.0,146.9],[-103.3,213.8],[-119.8,223.5],[-162.4,151.7],[-137.0,136.6],[-134.1,141.6]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":193.5},{"p":[[-293.9,-25.7],[-202.2,-74.0],[-195.0,-73.8],[-188.9,-76.8],[-183.7,-68.8],[-349.6,20.1],[-334.9,46.8],[-330.9,42.9],[-341.3,23.5],[-329.7,17.6],[-321.0,33.9],[-316.0,29.7],[-324.6,14.9],[-310.2,7.2],[-300.4,25.4],[-332.4,52.6],[-343.8,59.4],[-380.3,-9.8],[-373.9,-13.0],[-358.1,17.3],[-290.3,-19.2]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":196.2},{"p":[[162.1,113.9],[220.3,78.0],[269.5,157.6],[227.6,183.5],[221.2,173.1],[252.3,153.9],[216.1,95.3],[168.7,124.6]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":198.1},{"p":[[101.3,203.6],[88.6,182.7],[101.5,174.9],[114.2,195.8]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":202.2},{"p":[[-194.3,-96.7],[-209.6,-87.9],[-203.0,-76.5],[-188.1,-85.6]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":206.6},{"p":[[-40.3,228.6],[-31.2,222.8],[-22.5,223.8],[-10.7,240.7],[-1.2,234.6],[-15.3,212.7],[-26.0,209.6],[-44.8,221.2]],"height":4,"levels":1,"measuredTag":false,"kind":"retail","own":false,"dist":211.2},{"p":[[113.0,193.8],[155.7,167.9],[148.9,156.8],[106.2,182.7]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":211.3},{"p":[[4.7,-236.3],[10.2,-227.2],[-15.9,-211.3],[-21.4,-220.4]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":211.9},{"p":[[-145.9,-155.8],[-155.6,-149.6],[-159.9,-156.3],[-150.3,-162.6]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":213.5},{"p":[[-237.7,-213.4],[-212.6,-173.6],[-209.2,-175.7],[-181.2,-131.3],[-171.6,-137.4],[-199.2,-181.2],[-202.4,-179.2],[-227.9,-219.6]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":219.8},{"p":[[-194.6,-102.9],[-198.5,-109.7],[-221.8,-96.0],[-218.2,-89.6],[-224.0,-86.4],[-219.8,-78.6],[-291.6,-38.3],[-288.9,-32.7],[-210.2,-75.4],[-217.9,-89.3]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":220.2},{"p":[[-22.5,223.8],[-0.4,256.2],[-12.7,263.9],[-30.5,237.5],[-57.0,254.7],[-63.5,243.8],[-31.2,222.8]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":224.9},{"p":[[6.3,-263.0],[-4.2,-256.6],[7.3,-237.9],[4.7,-236.3],[10.2,-227.2],[23.3,-235.2]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":227.5},{"p":[[-78.7,-270.4],[-66.4,-277.9],[-37.5,-230.5],[-49.7,-223.0]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":228.5},{"p":[[-172.0,156.0],[-167.2,164.4],[-265.9,214.0],[-237.6,264.0],[-231.5,260.4],[-234.9,254.9],[-200.5,235.4],[-193.7,247.1],[-240.1,274.1],[-277.3,210.9]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":232.2},{"p":[[-157.9,180.7],[-209.6,209.3],[-216.2,197.9],[-164.3,169.3]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":236.0},{"p":[[-147.3,198.2],[-199.1,226.9],[-205.5,214.9],[-153.8,186.2]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":241.5},{"p":[[48.5,244.8],[53.8,241.7],[52.8,240.0],[56.4,237.9],[57.9,240.6],[62.8,237.7],[73.7,256.4],[71.8,257.5],[78.4,268.7],[100.2,255.9],[93.5,244.4],[104.5,238.0],[118.8,262.4],[72.8,289.3],[50.4,251.0],[51.6,250.2]],"height":49,"levels":16,"measuredTag":false,"kind":"apartments","own":false,"dist":244.5},{"p":[[-256.4,-158.8],[-269.9,-150.6],[-237.5,-97.4],[-224.1,-105.6]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":247.7},{"p":[[-136.8,215.9],[-189.2,244.5],[-195.7,232.4],[-143.3,203.8]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":249.1},{"p":[[-63.5,243.8],[-105.6,270.6],[-98.9,281.3],[-57.0,254.7]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":251.9},{"p":[[231.2,-129.1],[235.8,-121.3],[225.6,-115.2],[220.9,-122.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":252.8},{"p":[[219.0,-146.4],[223.3,-138.8],[214.7,-133.8],[210.4,-141.4]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":253.0},{"p":[[-262.4,-96.6],[-271.3,-112.1],[-280.1,-107.1],[-286.6,-118.5],[-278.1,-123.4],[-288.1,-140.9],[-274.2,-148.9],[-248.8,-104.5],[-243.6,-107.4],[-235.2,-93.3],[-312.6,-49.0],[-300.2,-27.2],[-318.8,-16.6],[-333.4,-42.0],[-325.3,-46.6],[-332.0,-58.3],[-310.9,-70.3],[-318.6,-83.7],[-306.2,-90.7],[-298.0,-76.2]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":253.1},{"p":[[215.7,-164.5],[221.4,-155.0],[207.1,-146.5],[201.5,-156.0]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":253.7},{"p":[[-34.0,-262.8],[-30.6,-256.8],[-40.7,-251.1],[-44.1,-257.0]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":254.3},{"p":[[199.9,-173.2],[204.4,-165.5],[197.3,-161.2],[192.7,-168.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":254.8},{"p":[[-15.8,-299.3],[6.3,-263.0],[-4.2,-256.6],[-26.3,-292.9]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":256.7},{"p":[[188.9,-189.6],[181.4,-186.0],[185.2,-178.9],[192.4,-182.5]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":257.5},{"p":[[249.4,-90.6],[253.4,-83.6],[246.7,-79.8],[242.7,-86.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":257.8},{"p":[[-130.3,227.9],[-180.8,256.5],[-183.9,250.7],[-133.4,222.1]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":259.0},{"p":[[249.1,-106.7],[254.2,-98.3],[244.7,-92.6],[239.6,-100.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":260.0},{"p":[[243.8,-119.4],[248.2,-111.5],[239.3,-106.6],[235.0,-114.4]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":261.4},{"p":[[260.6,-77.4],[266.0,-68.9],[257.3,-63.4],[251.9,-71.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":261.9},{"p":[[-39.3,-269.4],[-47.8,-264.2],[-44.6,-258.9],[-36.1,-264.0]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":262.7},{"p":[[-104.4,-259.4],[-98.1,-250.1],[-120.1,-235.4],[-126.3,-244.7]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":264.2},{"p":[[273.3,-62.4],[276.5,-57.2],[265.0,-50.1],[260.3,-57.7],[266.9,-61.7],[268.3,-59.4]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":266.6},{"p":[[-238.1,121.4],[-224.0,148.5],[-251.5,162.8],[-265.6,135.7]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":267.3},{"p":[[171.8,-222.5],[177.7,-213.1],[169.7,-208.1],[163.8,-217.6]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":268.5},{"p":[[-110.9,-269.2],[-98.1,-250.1],[-88.0,-256.9],[-100.8,-276.0]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":268.7},{"p":[[-304.6,5.1],[-298.7,1.9],[-263.9,62.7],[-270.0,66.3]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":271.2},{"p":[[205.4,178.6],[212.0,188.8],[218.8,184.6],[212.2,174.5]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":272.2},{"p":[[-133.3,-255.1],[-126.3,-244.7],[-144.2,-232.7],[-151.1,-243.1]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":273.7},{"p":[[270.5,-45.9],[275.6,-37.7],[284.8,-43.4],[279.7,-51.6]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":274.4},{"p":[[264.0,-108.6],[267.4,-102.8],[257.7,-97.2],[254.4,-103.1]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":274.5},{"p":[[159.0,-241.1],[165.4,-229.9],[158.0,-225.6],[151.6,-236.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":275.4},{"p":[[209.2,-202.1],[201.1,-197.7],[206.2,-188.3],[214.3,-192.7]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":279.2},{"p":[[-172.6,-235.6],[-165.6,-225.2],[-183.5,-213.2],[-190.5,-223.6]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":279.6},{"p":[[295.6,-23.3],[288.2,-35.3],[279.8,-30.1],[287.2,-18.1]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":281.4},{"p":[[-294.6,33.4],[-306.0,40.2],[-286.5,75.7],[-274.9,69.1]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":283.5},{"p":[[269.4,-127.9],[272.5,-122.6],[261.0,-115.9],[257.9,-121.2]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":285.0},{"p":[[148.8,-260.8],[154.2,-251.1],[145.5,-246.1],[140.0,-255.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":285.9},{"p":[[-158.2,-253.6],[-151.1,-243.1],[-169.4,-230.8],[-176.4,-241.3]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":286.1},{"p":[[-51.7,282.0],[-23.6,326.8],[23.1,297.6],[30.2,308.9],[-26.9,344.9],[-62.3,288.6]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":286.7},{"p":[[248.2,-163.8],[255.1,-152.3],[246.9,-147.4],[240.0,-158.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":287.6},{"p":[[169.2,236.6],[144.7,251.4],[151.2,262.2],[160.4,256.7],[166.2,266.2],[156.7,272.0],[163.9,284.0],[185.1,271.2],[190.2,279.6],[179.9,285.8],[187.1,297.6],[211.7,282.7],[204.5,270.9],[195.2,276.5],[190.2,268.3],[199.2,262.9],[192.3,251.6],[170.7,264.7],[164.6,254.7],[176.0,247.8]],"height":7,"levels":null,"measuredTag":false,"kind":"kindergarten","own":false,"dist":290.0},{"p":[[251.7,-186.2],[257.1,-177.0],[238.7,-166.3],[233.3,-175.5]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":290.9},{"p":[[142.7,-272.0],[147.5,-263.6],[138.7,-258.6],[134.0,-267.0]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":293.5},{"p":[[-244.6,-178.0],[-256.6,-170.7],[-251.6,-162.4],[-239.6,-169.7]],"height":7,"levels":2,"measuredTag":false,"kind":"yes","own":false,"dist":293.6},{"p":[[-214.7,211.4],[-250.9,229.6],[-257.0,217.9],[-221.0,199.6]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":297.7},{"p":[[306.4,1.8],[311.6,9.8],[303.1,15.4],[297.9,7.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":297.9},{"p":[[-98.9,281.3],[-86.1,301.5],[-98.0,308.9],[-110.6,288.6]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":298.2},{"p":[[209.6,215.4],[246.0,275.6],[253.1,271.2],[216.7,211.1]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":300.5},{"p":[[200.6,-235.5],[205.2,-227.8],[199.8,-224.7],[195.2,-232.3]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":300.6},{"p":[[269.1,-159.8],[273.8,-151.6],[263.4,-145.7],[258.7,-153.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":300.9},{"p":[[278.6,-144.2],[283.3,-136.1],[272.6,-129.9],[267.9,-138.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":301.4},{"p":[[-310.9,43.7],[-291.5,79.2],[-302.8,86.1],[-321.7,52.4],[-316.7,47.0]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":302.0},{"p":[[-203.9,229.2],[-239.2,249.0],[-246.0,236.7],[-210.7,216.9]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":302.4},{"p":[[221.0,208.8],[257.9,268.2],[263.5,264.7],[226.6,205.3]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":304.0},{"p":[[244.0,-201.2],[247.6,-195.4],[238.0,-189.4],[234.4,-195.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":304.2},{"p":[[314.6,-33.5],[306.6,-28.8],[303.5,-34.1],[311.4,-38.8]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":305.4},{"p":[[261.3,-174.1],[265.5,-166.8],[259.0,-163.1],[254.9,-170.4]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":306.1},{"p":[[295.3,-112.0],[298.8,-105.8],[291.8,-101.9],[288.4,-108.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":307.9},{"p":[[234.0,-219.2],[241.0,-208.8],[233.0,-203.5],[226.1,-213.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":309.4},{"p":[[303.4,-102.1],[307.9,-94.3],[299.6,-89.4],[295.0,-97.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":310.5},{"p":[[323.0,19.1],[310.1,27.8],[317.1,38.0],[329.9,29.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":311.4},{"p":[[-129.9,285.1],[-188.8,321.7],[-181.5,333.4],[-122.6,296.8]],"height":31,"levels":10,"measuredTag":false,"kind":"apartments","own":false,"dist":313.3},{"p":[[310.8,-89.6],[314.4,-83.8],[306.9,-79.2],[303.3,-84.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":315.0},{"p":[[-249.6,-192.4],[-265.5,-183.1],[-272.4,-194.8],[-256.5,-204.2]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":315.2},{"p":[[83.5,307.8],[98.4,299.6],[106.7,314.6],[104.4,315.9],[113.3,331.8],[136.3,319.0],[129.9,307.4],[141.7,300.8],[155.8,326.2],[108.4,352.5]],"height":49,"levels":16,"measuredTag":false,"kind":"apartments","own":false,"dist":315.3},{"p":[[264.2,183.1],[310.5,258.7],[299.4,265.5],[253.1,189.9]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":316.5},{"p":[[-226.4,276.3],[-227.0,275.0],[-190.4,253.9],[-186.7,260.4],[-233.4,287.7],[-236.5,282.4]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":317.3},{"p":[[34.1,318.1],[37.5,323.4],[42.6,320.3],[39.2,314.9]],"height":7,"levels":null,"measuredTag":false,"kind":"service","own":false,"dist":317.4},{"p":[[-325.5,-154.2],[-338.2,-146.8],[-311.7,-101.5],[-299.0,-108.9]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":318.2},{"p":[[210.6,-242.3],[215.1,-234.6],[220.8,-238.0],[216.3,-245.7]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":318.3},{"p":[[320.8,-72.8],[324.7,-66.3],[315.8,-60.9],[311.9,-67.3]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":319.1},{"p":[[-328.2,-18.3],[-321.0,-5.3],[-355.3,13.7],[-376.2,-24.1],[-356.1,-35.3],[-349.6,-23.6],[-353.4,-21.5],[-346.2,-8.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":321.0},{"p":[[-340.3,64.0],[-328.1,57.5],[-309.9,89.0],[-321.6,96.8]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":322.4},{"p":[[204.8,-265.4],[209.4,-257.8],[202.8,-253.8],[198.2,-261.5]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":324.9},{"p":[[-278.1,-192.4],[-293.6,-183.5],[-286.3,-170.8],[-270.8,-179.7]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":325.0},{"p":[[286.4,-188.7],[290.9,-180.9],[281.7,-175.5],[277.2,-183.4]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":331.9},{"p":[[281.4,-198.2],[285.6,-190.6],[276.2,-185.4],[272.0,-193.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":332.6},{"p":[[292.7,-174.4],[295.9,-168.7],[290.2,-165.3],[287.0,-170.9]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":334.0},{"p":[[269.0,-214.8],[274.3,-206.2],[267.0,-201.7],[261.7,-210.3]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":334.6},{"p":[[259.8,-232.7],[266.7,-222.1],[257.7,-216.3],[250.9,-226.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":336.5},{"p":[[317.8,-133.1],[322.7,-125.0],[316.0,-121.0],[311.1,-129.1]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":336.8},{"p":[[-307.5,-171.7],[-321.3,-164.0],[-311.7,-146.5],[-304.7,-150.4],[-299.3,-156.8]],"height":7,"levels":2,"measuredTag":false,"kind":"yes","own":false,"dist":337.9},{"p":[[321.7,-150.3],[327.0,-141.2],[312.7,-132.9],[307.4,-142.0]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":338.6},{"p":[[-196.7,-276.0],[-223.7,-261.2],[-229.0,-270.9],[-202.0,-285.6]],"height":4,"levels":1,"measuredTag":false,"kind":"commercial","own":false,"dist":338.9},{"p":[[308.8,-170.7],[313.3,-163.3],[303.7,-157.4],[299.2,-164.8]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":341.6},{"p":[[-306.5,171.7],[-358.9,75.4],[-344.9,67.9],[-327.2,100.7],[-335.7,105.3],[-301.2,168.8]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":342.4},{"p":[[234.6,-254.3],[238.2,-248.1],[247.8,-253.7],[244.2,-259.9]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":343.9},{"p":[[235.4,-271.3],[240.2,-264.6],[232.9,-259.4],[228.2,-266.1]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":348.6},{"p":[[-239.9,-255.4],[-251.6,-248.9],[-255.8,-256.5],[-244.0,-262.9]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":350.4},{"p":[[-270.1,-228.2],[-281.2,-221.9],[-286.0,-230.5],[-274.9,-236.8]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":353.6},{"p":[[-349.2,104.1],[-361.5,111.3],[-336.3,156.6],[-341.6,159.8],[-366.3,114.1],[-372.1,117.4],[-347.7,162.8],[-391.6,186.9],[-400.7,169.6],[-409.1,174.8],[-406.4,180.9],[-403.4,179.3],[-398.4,190.5],[-411.1,198.0],[-407.6,204.1],[-320.0,156.9]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":356.4},{"p":[[254.4,-266.5],[258.4,-260.9],[249.9,-254.7],[245.8,-260.2]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":356.8},{"p":[[-317.5,163.1],[-322.7,165.8],[-316.5,177.5],[-311.4,174.7]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":356.9},{"p":[[-254.3,-261.4],[-247.5,-264.5],[-249.5,-268.8],[-256.3,-265.7]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":362.3},{"p":[[281.0,-245.6],[274.1,-240.9],[279.2,-233.5],[286.0,-238.2]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":364.0},{"p":[[-324.3,166.8],[-320.1,175.0],[-365.4,199.8],[-321.1,280.9],[-327.6,284.5],[-376.5,194.9]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":364.7},{"p":[[-287.8,-234.3],[-278.9,-238.9],[-281.4,-243.8],[-290.4,-239.2]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":367.2},{"p":[[-181.5,333.4],[-196.5,342.7],[-207.0,325.8],[-192.0,316.5]],"height":10,"levels":3,"measuredTag":false,"kind":"retail","own":false,"dist":370.2},{"p":[[274.8,-272.8],[268.6,-282.7],[257.3,-275.7],[263.5,-265.8]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":374.3},{"p":[[-325.6,187.6],[-276.1,270.2],[-288.8,277.7],[-338.4,195.6]],"height":16,"levels":5,"measuredTag":false,"kind":"apartments","own":false,"dist":375.8},{"p":[[-269.4,-266.6],[-260.1,-271.3],[-263.1,-277.2],[-272.4,-272.5]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":375.9},{"p":[[-303.8,-226.1],[-312.0,-221.3],[-317.9,-231.6],[-309.6,-236.3]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":378.7},{"p":[[269.2,269.8],[274.5,277.5],[268.7,281.4],[263.5,273.7]],"height":7,"levels":null,"measuredTag":false,"kind":"service","own":false,"dist":379.9},{"p":[[-317.0,-214.0],[-331.1,-205.7],[-339.3,-219.8],[-325.3,-228.0]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":382.5},{"p":[[322.7,404.2],[254.7,290.5],[260.6,287.0],[328.6,400.7]],"height":4,"levels":null,"measuredTag":false,"kind":"garages","own":false,"dist":386.4},{"p":[[-302.5,-253.4],[-294.5,-257.7],[-298.0,-264.4],[-306.1,-260.1]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":391.3},{"p":[[276.8,281.9],[283.4,290.5],[277.9,294.8],[271.2,286.2]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":394.3},{"p":[[310.2,-262.1],[301.1,-257.2],[304.2,-251.4],[313.3,-256.3]],"height":4,"levels":1,"measuredTag":false,"kind":"detached","own":false,"dist":394.7},{"p":[[323.4,-247.2],[327.3,-240.5],[317.6,-234.8],[313.6,-241.6]],"height":7,"levels":null,"measuredTag":false,"kind":"house","own":false,"dist":395.0},{"p":[[-272.9,292.0],[-349.5,337.7],[-342.4,349.5],[-265.9,303.8]],"height":16,"levels":5,"measuredTag":false,"kind":"apartments","own":false,"dist":399.7},{"p":[[310.5,258.7],[327.4,286.2],[316.3,293.0],[299.4,265.5]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":400.2},{"p":[[-320.1,-249.2],[-330.1,-243.3],[-337.3,-255.5],[-327.3,-261.4]],"height":7,"levels":null,"measuredTag":false,"kind":"yes","own":false,"dist":405.6},{"p":[[312.1,261.2],[326.0,284.0],[341.9,274.3],[328.0,251.5]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":407.0},{"p":[[-309.8,266.6],[-303.9,276.2],[-309.4,279.8],[-315.4,270.2]],"height":4,"levels":1,"measuredTag":false,"kind":"yes","own":false,"dist":408.8},{"p":[[327.4,286.2],[376.0,365.7],[364.9,372.4],[316.3,293.0]],"height":28,"levels":9,"measuredTag":false,"kind":"apartments","own":false,"dist":431.2}],"roads":[{"p":[[167.8,-194.2],[238.7,-232.8],[294.8,-267.3]],"kind":"residential"},{"p":[[-16.2,177.8],[-15.7,167.6],[-59.6,94.3],[-72.4,77.4],[-80.0,69.7],[-104.4,33.1],[-235.9,-192.6]],"kind":"residential"},{"p":[[33.3,-267.3],[212.0,26.6],[316.5,196.1]],"kind":"tertiary"},{"p":[[126.5,91.9],[217.5,237.9],[240.8,277.2],[269.2,322.7]],"kind":"residential"},{"p":[[-57.0,254.7],[-63.5,243.8]],"kind":"service"},{"p":[[-144.1,255.3],[-102.3,317.4],[-78.8,302.6],[-87.3,287.5],[-31.8,251.5],[-0.9,301.3]],"kind":"service"},{"p":[[-102.3,317.4],[-108.0,320.8],[-106.9,322.7]],"kind":"service"},{"p":[[45.8,322.7],[57.1,315.6]],"kind":"service"},{"p":[[-2.3,-23.4],[0.9,-23.4],[3.9,-24.8],[10.0,-30.6],[14.6,-33.5],[66.8,-34.4],[64.6,-40.0],[35.1,-87.7],[-28.5,-89.6],[-41.5,-79.8],[-85.5,-77.0],[-102.0,-61.9],[-93.5,-48.3],[-137.0,-23.5]],"kind":"service"},{"p":[[145.9,-82.2],[66.8,-34.4],[85.8,-7.2],[119.8,50.9],[126.1,65.6],[136.3,86.0]],"kind":"service"},{"p":[[10.8,-214.1],[58.7,-137.7],[106.9,-58.6]],"kind":"service"},{"p":[[80.1,-42.3],[41.1,-107.5]],"kind":"service"},{"p":[[58.8,-49.6],[-14.2,-45.8],[-19.1,-43.3],[-28.7,-35.9],[-32.1,-35.0],[-35.4,-35.2]],"kind":"service"},{"p":[[-42.6,59.2],[-72.4,77.4]],"kind":"service"},{"p":[[34.8,108.9],[43.3,122.4],[45.2,128.7],[51.5,138.3]],"kind":"service"},{"p":[[-93.5,-48.3],[-85.9,-37.1],[-35.4,-35.2]],"kind":"service"},{"p":[[18.9,157.3],[-42.6,59.2]],"kind":"service"},{"p":[[95.8,9.5],[84.4,14.0],[7.7,13.1]],"kind":"service"},{"p":[[-42.6,59.2],[14.9,23.2],[66.4,49.9],[106.3,27.6]],"kind":"service"},{"p":[[-155.7,-137.6],[-192.5,-189.0],[-225.2,-241.4]],"kind":"service"},{"p":[[85.8,-7.2],[124.3,-30.0],[159.8,26.7],[119.8,50.9]],"kind":"service"},{"p":[[-68.8,9.9],[-60.3,22.3],[-51.5,27.5],[-26.8,27.6],[-7.8,13.4],[7.7,13.1]],"kind":"service"},{"p":[[126.1,65.6],[80.0,91.8],[19.4,61.0],[-24.5,87.8]],"kind":"service"},{"p":[[-21.4,-267.3],[-3.9,-239.4],[-34.5,-221.4],[-16.6,-190.7],[-4.5,-181.4],[41.1,-107.5]],"kind":"service"},{"p":[[-173.9,86.6],[-138.7,66.5],[-123.9,46.2],[-68.8,9.9],[-64.3,5.2],[-64.8,-9.1],[-57.5,-14.7],[-26.5,-14.3],[-14.0,-23.1],[-2.3,-23.4]],"kind":"service"},{"p":[[-29.6,-181.6],[-24.9,-176.2],[-13.2,-159.4],[-25.2,-145.9],[-56.6,-144.8],[-70.0,-133.7],[-135.7,-132.6],[-155.7,-137.6],[-191.8,-117.5]],"kind":"service"},{"p":[[-16.6,-190.7],[-29.6,-181.6],[-80.9,-267.3]],"kind":"service"},{"p":[[-53.3,-220.7],[-87.1,-215.5],[-94.2,-206.2],[-136.8,-205.3],[-161.8,-194.2],[-185.2,-178.8]],"kind":"service"},{"p":[[316.5,309.4],[308.6,297.4],[295.4,272.9]],"kind":"service"},{"p":[[-323.5,162.2],[-319.0,159.7]],"kind":"service"},{"p":[[-289.8,291.5],[-323.5,235.9]],"kind":"service"},{"p":[[-323.5,184.6],[-267.4,278.5]],"kind":"service"},{"p":[[-136.6,322.7],[-125.1,315.3]],"kind":"service"},{"p":[[-323.5,146.7],[-309.7,171.7]],"kind":"service"},{"p":[[-67.0,238.0],[-106.9,263.7]],"kind":"service"},{"p":[[245.8,285.1],[182.0,322.7]],"kind":"service"},{"p":[[-102.0,-61.9],[-122.8,-92.3],[-129.3,-97.5],[-155.7,-137.6]],"kind":"service"},{"p":[[-13.2,-159.4],[5.6,-133.6],[20.1,-108.8],[25.4,-101.2],[-43.4,-102.3],[-48.2,-94.9],[-105.3,-94.3]],"kind":"service"},{"p":[[-323.5,58.8],[-307.1,87.4]],"kind":"service"},{"p":[[-310.3,39.5],[-290.4,75.3]],"kind":"service"},{"p":[[-323.5,50.4],[-295.4,27.2],[-273.5,65.0]],"kind":"service"},{"p":[[311.6,260.4],[316.5,257.4]],"kind":"service"},{"p":[[218.9,37.8],[136.3,86.0],[58.2,134.4],[-32.0,187.1],[-256.0,322.7]],"kind":"residential"},{"p":[[-275.5,-92.8],[-299.5,-96.2],[-323.5,-88.3]],"kind":"service"},{"p":[[-254.6,-225.2],[-278.8,-267.3]],"kind":"residential"},{"p":[[-312.8,-192.0],[-323.5,-186.2]],"kind":"tertiary"},{"p":[[-188.0,-208.9],[-202.2,-232.5],[-138.1,-267.3]],"kind":"service"},{"p":[[-178.6,-266.4],[-169.3,-250.6]],"kind":"service"},{"p":[[98.0,-161.0],[58.7,-137.7]],"kind":"service"},{"p":[[167.9,322.7],[133.3,265.0],[94.5,203.5],[68.4,221.2],[20.1,248.1]],"kind":"service"},{"p":[[61.0,322.7],[20.1,248.1],[-12.9,191.5],[-16.2,177.8]],"kind":"residential"},{"p":[[133.3,265.0],[63.5,305.1],[57.1,315.6]],"kind":"service"},{"p":[[116.2,314.2],[100.5,283.7]],"kind":"service"},{"p":[[83.3,250.3],[68.4,221.2]],"kind":"service"},{"p":[[43.3,122.4],[14.5,141.2]],"kind":"service"},{"p":[[261.6,11.9],[207.1,-82.6]],"kind":"service"},{"p":[[308.1,113.2],[262.4,37.6],[250.9,32.3],[244.4,22.6],[189.5,-72.7]],"kind":"service"},{"p":[[287.8,322.7],[265.8,286.4]],"kind":"service"},{"p":[[-178.6,-266.4],[-254.6,-225.2]],"kind":"tertiary"},{"p":[[35.1,-87.7],[25.4,-101.2]],"kind":"service"},{"p":[[-52.6,-267.3],[-28.6,-225.1]],"kind":"service"},{"p":[[-235.9,-192.6],[-270.4,-171.8],[-263.0,-159.2]],"kind":"service"},{"p":[[-312.8,-192.0],[-290.0,-152.4],[-303.4,-145.1],[-289.1,-120.0],[-289.7,-103.6],[-268.4,-99.9]],"kind":"service"},{"p":[[-323.5,-116.7],[-316.0,-103.0],[-323.5,-100.0]],"kind":"service"},{"p":[[94.5,203.5],[95.6,198.5],[58.2,134.4]],"kind":"service"},{"p":[[-221.3,322.7],[-230.6,307.5]],"kind":"service"},{"p":[[-63.5,243.8],[-79.9,215.9]],"kind":"service"},{"p":[[36.5,278.0],[-0.9,301.3],[-15.9,309.2],[-57.0,254.7]],"kind":"service"},{"p":[[-40.0,191.9],[-64.5,151.6],[-107.5,176.3]],"kind":"service"},{"p":[[-175.6,274.2],[-220.6,195.4]],"kind":"service"},{"p":[[-166.8,167.0],[-261.4,216.3],[-239.7,253.0],[-145.9,202.0]],"kind":"service"},{"p":[[-156.4,183.4],[-250.9,234.2]],"kind":"service"},{"p":[[-134.6,218.6],[-239.1,278.1]],"kind":"service"},{"p":[[-118.5,239.4],[-214.4,62.6],[-316.3,115.7]],"kind":"service"},{"p":[[295.4,272.9],[291.8,268.7],[245.6,194.2]],"kind":"service"},{"p":[[316.5,298.2],[311.5,301.2]],"kind":"service"},{"p":[[295.4,272.9],[301.6,269.1]],"kind":"service"},{"p":[[301.6,269.1],[311.6,260.4]],"kind":"service"},{"p":[[182.1,181.1],[213.8,163.9],[239.3,148.2],[213.0,104.7],[155.8,138.8]],"kind":"service"},{"p":[[165.0,133.3],[191.9,175.8],[194.6,178.8],[209.7,202.3]],"kind":"service"},{"p":[[245.8,285.1],[256.7,273.0],[219.7,211.2]],"kind":"service"},{"p":[[200.4,210.4],[139.6,246.6],[164.1,287.7],[186.8,274.1]],"kind":"service"},{"p":[[191.9,271.1],[205.6,263.0],[181.2,222.1]],"kind":"service"},{"p":[[186.8,274.1],[191.9,271.1]],"kind":"service"},{"p":[[29.5,243.1],[73.0,322.7]],"kind":"service"},{"p":[[89.2,-155.7],[50.4,-221.3]],"kind":"service"},{"p":[[-235.9,-192.6],[-254.6,-225.2]],"kind":"residential"},{"p":[[-254.6,-225.2],[-312.8,-192.0]],"kind":"tertiary"},{"p":[[-177.8,130.3],[-282.6,186.7]],"kind":"service"},{"p":[[-137.0,-23.5],[-153.0,-17.4],[-269.4,47.4],[-258.7,65.7]],"kind":"service"},{"p":[[-153.0,-17.4],[-188.6,-80.1],[-206.1,-74.1],[-285.9,-31.2]],"kind":"service"},{"p":[[-206.1,-74.1],[-214.0,-88.5],[-195.8,-99.2]],"kind":"service"},{"p":[[-180.8,-66.4],[-323.5,9.8]],"kind":"service"},{"p":[[-323.5,22.3],[-319.5,29.8]],"kind":"service"},{"p":[[-309.3,2.2],[-300.6,18.3]],"kind":"service"},{"p":[[-297.7,-4.0],[-269.4,47.4]],"kind":"service"},{"p":[[-161.9,-33.0],[-278.8,30.4]],"kind":"service"},{"p":[[-171.7,-50.2],[-288.6,12.6]],"kind":"service"},{"p":[[-214.4,62.6],[-171.7,40.3],[-182.0,21.6]],"kind":"service"},{"p":[[-77.0,2.5],[-100.2,-34.3],[-102.1,-36.3],[-104.5,-35.9],[-133.2,-17.0]],"kind":"service"},{"p":[[34.8,108.9],[12.8,122.6]],"kind":"service"},{"p":[[-40.4,57.8],[-48.5,45.3],[-51.2,42.5],[-58.4,39.3],[-61.3,37.0],[-62.9,34.2],[-62.6,30.3],[-60.3,22.3]],"kind":"service"},{"p":[[59.8,99.9],[37.9,113.8]],"kind":"service"},{"p":[[295.4,272.9],[285.8,277.0],[312.9,322.7]],"kind":"service"},{"p":[[277.2,245.2],[269.0,249.9],[281.7,272.4]],"kind":"service"},{"p":[[6.7,225.1],[-1.5,230.3],[0.5,241.2],[10.9,259.8]],"kind":"service"},{"p":[[10.9,259.8],[18.5,273.5],[1.2,283.6],[-7.1,270.2],[10.9,259.8]],"kind":"service"},{"p":[[-239.3,313.0],[-233.9,322.7]],"kind":"service"},{"p":[[-131.9,273.0],[-194.8,311.6]],"kind":"service"},{"p":[[-245.0,316.5],[-267.4,278.5],[-289.8,291.5],[-323.5,313.2]],"kind":"service"},{"p":[[64.4,-216.2],[86.9,-229.2]],"kind":"service"},{"p":[[51.4,-237.5],[-20.2,-196.8]],"kind":"service"}],"credit":"\u00a9 OpenStreetMap contributors \u00b7 ODbL 1.0 \u00b7 https://www.openstreetmap.org/copyright"};
+const white=0xe3ddd1,steel=0x42474d,palette=[0xc3b29f,0xded0ba,0xad8070,0xa2a8af,0xe1dcd2];
+function turn(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+function roof(loop,h){
+ let p=loop.slice(),pt=a=>[a[1],h,a[0]];
+ while(p.length>=3){
+ let ear=p.findIndex((b,i)=>{
+ let a=p[(i+p.length-1)%p.length],c=p[(i+1)%p.length];
+ if(turn(a,b,c)<=0)return false;
+ if(p.some(k=>a!==k&&b!==k&&c!==k&&turn(a,b,k)>=0&&turn(b,c,k)>=0&&turn(c,a,k)>=0))return false;
+ face(pt(a),pt(b),pt(c),null,0x867f77);return true});
+ if(ear<0)break;p.splice(ear,1)
+ }
+}
+function align(a,b,cb){
+ let dx=b[1]-a[1],dz=b[0]-a[0],L=hypot(dx,dz);if(L<.02)return;
+ let start=data.length;cb(L);
+ let c=dx/L,s=dz/L;
+ for(let i=start;i<data.length;i+=12){
+ let x=data[i],z=data[i+2],nx=data[i+3],nz=data[i+5];
+ data[i]=a[1]+x*c-z*s;data[i+2]=a[0]+x*s+z*c;
+ data[i+3]=nx*c-nz*s;data[i+5]=nx*s+nz*c
+ }
+}
+for(let {p,height:h,dist,own,levels} of site.buildings){
+ if(own)continue;
+ if(p.reduce((t,a,i)=>t+turn([0,0],a,p[(i+1)%p.length]),0)<0)p.reverse();
+ let col=dist<37?0xe4d2b4:pick(palette),accent=dist<37?0xb85d3e:pick([0x8c5240,0x6e7881,0x896043]);
+ roof(p,h);
+ p.forEach((a,i)=>align(a,p[(i+1)%p.length],L=>{
+ face([0,0,0],[L,0,0],[L,h,0],[0,h,0],L<5?accent:col,h>5?1:0,L,h);
+ if(dist>160||L<1)return;
+ box(L/2,h-.22,0,L+.07,.45,.32,white);
+ box(L/2,0,0,L,1,.13,0x6d665e);
+ if(L<6||h<8)return;
+ let count=max(1,Math.round(L/11));
+ for(let j=0;j<count;j++){
+ let u=L*(j+.5)/count;
+ box(u,h,-2.3,2.4,1.28,2.6,0xa79d8f);box(u,h+1.28,-2.3,2.63,.17,2.82,steel);
+ if(dist>85)continue;
+ box(u,1,.05,3.76,h-1.23,.15,accent,1);
+ box(u,0,.22,1.8,2.6,.45,0x373b3f);box(u,2.6,.7,3,.2,2,steel);
+ let f=levels||Math.round(h/3);
+ for(let k=1;k<f;k++){
+ let y=k*3+.54;
+ box(u,y,.55,3.64,.16,1.28,white);
+ box(u,y+.16,1.07,3.58,.93,.13,rand()<.32?accent:white);
+ box(u,y+1.09,1.07,3.6,.06,.15,steel);
+ if(rand()<.69){box(u,y+1.15,1.05,3.54,1.85,.08,0x647985,2);
+ for(let v=-1;v<=1;v++)box(u+v*1.75,y+1.15,1.13,.06,1.85,.06,white)}
+ for(let v of [-1,1])box(u+v*1.74,y+.16,.56,.11,.93,1.12,white);
+ if(rand()<.32)box(u+2.37,y+.2,.23,.89,.57,.45,white)
+ }
+ }
+ }))
+}
+// Approximate home with a recessed window and projecting balcony.
+box(-8,0,0,16,18.9,54,0xd5c6ae,1);box(-8,20.96,0,16,10.04,54,0xd5c6ae,1);
+for(let j of [-1,1])box(-8,18.9,j*14.24,16,2.06,25.52,0xd5c6ae,1);
+box(-8,31,0,16.4,.4,54.4,white);
+for(let z of [-8,22])for(let k=0;k<10;k++){
+ box(1.31,k*3+.2,z,2.7,.22,9,white);box(2.59,k*3+.42,z,.16,.92,9,0xac6647)
+}
+box(1.32,18.43,0,2.7,.18,4.2,0xb59677,7);
+box(2.62,18.54,0,.11,.24,4.2,0x916657);
+for(let z=-2;z<=2;z+=.22)box(2.62,18.76,z,.023,.71,.023,steel);
+box(2.62,19.46,0,.08,.048,4.2,steel);
+for(let i=-9;i<=9;i++)for(let j=-8;j<=8;j++){
+ let x=78*i+rand()*18,z=84*j+rand()*22;if(hypot(x,z)<420)continue;
+ let h=16+floor(rand()*13)*3;
+ box(x,0,z,45,h,16,pick(palette),1);box(x,h,z,45.3,.4,16.3,white)
+}
+box(0,-1,0,3800,1,3800,0x7d9054,4);
+for(let {kind,p} of site.roads)p.slice(1).forEach((b,i)=>align(p[i],b,L=>{
+ let w=kind==='service'?4.6:kind==='residential'?7:12;
+ box(L/2,.01,0,L+1,.028,w+2.4,0xb5afa8,5);box(L/2,.05,0,L+.96,.028,w,0x656467,5);
+ if(w>5)for(let j=2;j<L;j+=7)box(j,.082,0,2.9,.01,.12,white);
+ if(hypot(...b)>170||L<12)return;
+ for(let j=4;j<L-3;j+=6){
+ let z=w/2+1.42;
+ if(rand()<.35)continue;
+ let color=pick([0xe8e6da,0xac4434,0x2d475d,0x88949a,0xb7b8b5,0x373538,0x353b3f]);
+ box(j,.28,z,4.4,.7,1.88,color);box(j-.16,.97,z,2.67,.57,1.72,0x253342,2);box(j-.16,1.54,z,2.7,.09,1.75,color);
+ for(let s of [-1,1]){
+ box(j,.42,z+s*.875,.13,1.17,.06,color);
+ for(let a of [-1,1])box(j+a*1.38,.1,z+s*.854,.68,.63,.27,0x242526);
+ box(j+2.2,.64,z+.62*s,.04,.2,.48,0xffecc2,6);box(j-2.2,.64,z+.62*s,.04,.2,.48,0xb4231e)}
+ }
+ for(let x=4;x<L;x+=19){
+ let z=-w/2-1;
+ box(x,0,z,.13,8,.13,steel);box(x,8,z+1,.13,.13,2.2,steel);box(x,7.88,z+2,.41,.14,1,0xffd49d,6)
+ }
+}));
+
+function tree(x,z,h,lod){
+ let c=pick([0x536a35,0x637532,0x829341,0x56743e,0x899444,0x485e32]),b=pick([0x655242,0x65584b,0xb5ada0]),w=h*(.18+rand()*.13);
+ box(x,.11,z,.24,h*.68,.24,b);
+ if(!lod){crown(x,h*.72,z,w,h*.39,c,3,5);return}
+ taper([x,0,z],[x,h*.7,z],h*.024,.068,b,6);
+ for(let i=0;i<7;i++){
+ let a=i*2.4,X=x+cos(a)*w*.62,Z=z+sin(a)*w*.62,Y=h*(.51+i*.058+rand()*.07);
+ taper([x,h*.29,z],[X,Y,Z],.076,.024,b,4);
+ crown(X,Y,Z,w*(.48+rand()*.4),h*(.15+rand()*.08),c,3,6)
+ }
+}
+
+for(let i=0;i<64;i++){
+ let x=5+rand()*36,z=-37+rand()*77;
+ if(x<11&&Math.abs(z)<6||Math.abs(x-13)<3||Math.abs(x-23-Math.abs(z-15)*.57)<4)continue;
+ tree(x,z,8+rand()*11,true)
+}
+for(let i=0;i<580;i++){let x=rand()*510-215,z=rand()*480-240;if(hypot(x,z)>52)tree(x,z,6+rand()*12,false)}
+// Room trim, pane seals and latch
+const frame=0xf6ebce,seam=0x363638;
+box(-.36,18.92,0,.92,.1,3.6,0xc48c54,7);
+box(-.02,19,0,.27,.092,3,frame);box(-.04,20.82,0,.29,.14,3,frame);
+for(let z of [-1.42,-.86,1.42]){
+ box(-.065,19,z,.22,1.86,.106,frame);box(-.07,19,z,.124,1.86,.144,seam);
+ box(-.143,19,z,.102,1.86,.076,0xfff4dd);
+}
+for(let y of [19.09,20.8]){
+ box(-.07,y,0,.116,.037,2.92,seam);box(-.154,y+(y>20?.05:-.05),0,.073,.089,2.92,frame)
+}
+for(let z of [-1.83,1.83])box(-.38,18.9,z,.72,2.1,.74,0xdfcdb4);
+box(-.39,20.94,0,.74,.24,3.7,0xdfcdb4);
+box(-.219,19.83,-.86,.06,.132,.04,steel);box(-.26,19.9,-.86,.105,.03,.03,white);box(-.311,19.78,-.86,.029,.15,.03,frame);
+// Sill planter
+taper([-.37,19.02,.89],[-.37,19.22,.89],.09,.139,0xb56b41,24);
+taper([-.37,19.2,.89],[-.37,19.25,.89],.147,.147,0xbf754d,24);
+taper([-.37,19.25,.89],[-.37,19.254,.89],.132,.132,0x493529,22);
+for(let i=0;i<24;i++){
+ let a=i*2.4,l=.12+.21*rand(),p=[-.37,19.25,.89],q=[p[0]+cos(a)*l,19.45+rand()*.4,p[2]+sin(a)*l],m=q.map((v,j)=>v*.6+p[j]*.4);
+ taper(p,m,.004,.003,0x597533,4);
+ let left=[m[0]+.059*sin(a),m[1]+.08,m[2]-.059*cos(a)],right=[m[0]-.059*sin(a),m[1]+.08,m[2]+.059*cos(a)];
+ face(m,left,q,null,0x4d7939);face(m,q,right,null,0x709343)
+}
+
+const vertex=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in float k;layout(location=4)in vec2 uv;
+uniform vec3 eye,R,U,F,sun,S,T;uniform vec2 scale;uniform int mode;
+out vec3 P,N,C,light;out vec2 tex;flat out int mat;
+void main(){
+ P=p;N=n;C=c;mat=int(k);tex=uv;
+ vec3 l=p-vec3(15,10,0);light=vec3(dot(l,S),dot(l,T),-dot(l,sun)) / vec3(135,135,350);
+ if(mode==1){gl_Position=vec4(light,1);return;}
+ vec3 d=p-eye;float z=dot(d,F);
+ gl_Position=vec4(vec2(dot(d,R),dot(d,U))/scale,z*1.00007-.079,z);
+}`;
+const shared=`
+precision highp float;
+uniform vec3 eye,R,U,F,sun,S,T;
+uniform vec2 scale;uniform float cover,autumn,snow,strength;
+float sat(float a){return clamp(a,0.,1.);}
+float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float a=.52,t=0.;for(int i=0;i<6;i++){t+=a*noise(p);p=mat2(1.6,1.23,-1.23,1.6)*p+7.;a*=.5;}return t;}
+float day(){return smoothstep(-.16,.11,sun.y);}
+vec3 warmth(){return mix(vec3(1.,.47,.19),vec3(1.,.96,.87),smoothstep(.0,.49,sun.y));}
+vec3 horizon(vec3 d){
+ float f=pow(sat(dot(d,sun)),5.);
+ vec3 base=mix(vec3(.91,.69,.54),vec3(.83,.91,.99),smoothstep(-.06,.33,sun.y));
+ return mix(vec3(.092,.138,.24),mix(base+f*vec3(.28,.1,0.),vec3(.76,.8,.84),cover*.88),day());
+}
+vec3 finish(vec3 c){return c+vec3((hash(gl_FragCoord.xy)-.5)*.013);}
+out vec4 pixel;
+`;
+const skyV=`#version 300 es
+out vec2 uv;
+void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,1.,1.);}`;
+const skyF='#version 300 es\n'+shared+`
+in vec2 uv;
+void main(){
+ vec3 d=normalize(F+U*uv.y*scale.y+R*uv.x*scale.x);float h=max(0.,d.y),v=length(d-sun);
+ vec3 top=mix(vec3(.015,.024,.079),mix(vec3(.165,.42,.69),vec3(.4,.49,.59),cover),day());
+ vec3 c=mix(horizon(d),top,1.-exp(-h*3.7));
+ float glow=exp(-v*4.5)*(1.-cover)*day();
+ c+=glow*vec3(.68,.34,.118);
+ if(d.y>.006){
+ vec2 p=d.xz/(h+.04)*2.2;float a=fbm(p*vec2(.78,1.3));
+ float clouds=smoothstep(.72-cover*.62,.91-cover*.62,a)*smoothstep(0.,.04,h)*min(1.,cover*7.);
+ vec3 cloud=mix(vec3(.1,.13,.2),mix(vec3(1.05,1.,.94),vec3(.52,.59,.67),smoothstep(.38,.87,a+cover*.13)),day());
+ c=mix(c,cloud+glow*vec3(.48,.21,.04),clouds);
+ c+=vec3(.86,.76,.49)*(1.-smoothstep(.73,1.,cover))*(exp(-v*18.)+1.-smoothstep(.017,.020,v));
+ c+=(1.-day())*step(.9987,hash(floor(d.xz/(h+.1)*480.)))*.52*(1.-cover);
+ }
+ pixel=vec4(finish(c),1.);
+}`;
+const frag='#version 300 es\n'+shared+`
+in vec3 P,N,C,light;in vec2 tex;flat in int mat;
+uniform highp sampler2DShadow depthMap;
+float shadow(float nl){
+ vec3 q=light*.5+.5;q.z-=.00012+.00025*(1.-nl);
+ float edge=max(abs(light.x),abs(light.y));if(edge>1.||q.z<0.||q.z>1.)return 1.;
+ float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(depthMap,q+vec3(float(i),float(j),0.)*.00043);
+ return mix(s/9.,1.,smoothstep(.82,1.,edge));
+}
+void main(){
+ vec3 d=P-eye,V=normalize(d),n=normalize(N),b=C;
+ float dist=length(d),nl=max(0.,dot(n,sun)),lit=nl>0.?shadow(nl):0.;
+ float warm=0.,glass=0.,seed=0.,grain=noise(P.xz*6.+P.y*2.);
+ if((mat==1&&abs(n.y)<.1)||mat==2){
+ vec2 grid=mat==1?vec2(tex.x/3.12,(P.y-.54)/3.):tex/vec2(1.17,1.87);
+ vec2 f=fract(grid);seed=hash(floor(grid)+floor(P.xz*.001));
+ b*=.95+seed*.09;
+ if(min(f.x,f.y)<.009)b*=.78;
+ if(mat==1){
+ vec2 brick=vec2(tex.x*3.8+mod(floor(P.y*11.),2.)*.5,P.y*11.);
+ b*=1.-.031*step(.9,max(fract(brick.x),fract(brick.y)))*(1.-smoothstep(25.,100.,dist));
+ }
+ vec2 m=mat==1?abs(f-vec2(.5,.54))/vec2(.302,.301):abs(f-.5)*2.;
+ float edge=max(m.x,m.y);
+ if(edge<1.){
+ b=vec3(.87,.86,.81);
+ if(edge>.91)b*=.45;
+ else if(edge<.83&&abs(f.x-.47)>.016&&abs(f.y-.68)>.016){
+ glass=1.;warm=step(.59,seed)*(1.-smoothstep(-.05,.12,sun.y));
+ if(seed>.75&&f.x>.5)glass=.51;
+ }}
+ }
+ if(mat==3){
+ float tint=hash(floor(C.rg*255.));
+ b=mix(b,mix(vec3(.68,.23,.055),vec3(.98,.65,.12),tint),autumn);
+ b*=.74+.37*grain+.23*n.y;
+ b=mix(b,vec3(.25,.32,.29),snow*.82);
+ }
+ if(mat==4)b*=.68+.47*noise(P.xz*.48)+.19*grain;
+ if(mat==5)b*=.88+grain*.19;
+ if(mat==7)b*=.85+.19*noise(vec2(P.x*131.,P.z*2.));
+ b=mix(b,vec3(.91,.94,.98),snow*smoothstep(.25,.81,n.y)*(mat==5?.35:1.));
+ float ao=.66+.34*smoothstep(0.,5.,P.y);if(n.y>.8)ao=1.;
+ vec3 ambient=mix(vec3(.12,.18,.32),vec3(.59,.67,.78)+cover*.16,day())*(.92+.22*n.y)*ao;
+ vec3 result=b*(ambient+warmth()*strength*nl*lit*.94);
+ if(glass>0.){
+ vec3 r=reflect(V,n);
+ vec3 pane=mix(vec3(.12,.19,.24),horizon(r)*.85,smoothstep(-.37,.65,r.y))*(.53+seed*.56)*(.34+.66*day());
+ pane+=warmth()*pow(max(0.,dot(r,sun)),170.)*strength;
+ pane=mix(pane,vec3(1.,.69,.29)*(.73+seed*.36),warm);
+ result=mix(result,pane,glass);
+ }
+ if(mat==6)result+=C*(1.-day())*1.12;
+ float fog=1.-exp(-pow(dist*(.0033+cover*.0017),1.37));
+ result=mix(result,horizon(V),fog);
+ result+=strength*vec3(.31,.158,.056)*exp(-length(V-sun)*6.)*smoothstep(2.,50.,dist);
+ pixel=vec4(finish(result),1.);
+}`;
+function program(v,f){
+ let p=gl.createProgram();
+ for(let [t,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+ let s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+}
+let scene=program(vertex,frag),sky=program(skyV,skyF),depth=program(vertex,'#version 300 es\nprecision highp float;void main(){}');
+let vao=gl.createVertexArray();gl.bindVertexArray(vao);
+function buffer(t,a){gl.bindBuffer(t,gl.createBuffer());gl.bufferData(t,a,gl.STATIC_DRAW)}
+buffer(gl.ARRAY_BUFFER,new Float32Array(data));buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix));
+const count=ix.length;data.length=ix.length=0;
+[3,3,3,1,2].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,48,[0,12,24,36,40][i])});
+const size=2048,tex=gl.createTexture(),target=gl.TEXTURE_2D,fb=gl.createFramebuffer();
+gl.bindTexture(target,tex);gl.texStorage2D(target,1,gl.DEPTH_COMPONENT24,size,size);
+for(let [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(target,p,v);
+gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,target,tex,0);
+gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+
+let eye=[-1.45,20,0],yaw=0,pitch=-.035,bearing=136,dni=null,dirty=true,sunDirty=true,playing=false,orbit=false,tween=null,keys={},last=0,drag=null;
+function read(id){return +$(id).value}
+function ui(){
+ const minutes=Math.round(read('hour')*60),pad=v=>String(v).padStart(2,'0');
+ $('hourVal').textContent=pad(floor(minutes/60))+':'+pad(minutes%60);
+ $('cloudVal').textContent=read('cloud')+'%';$('heightVal').textContent=Math.round(eye[1])+' m';$('height').value=eye[1];
+ for(let id of ['hour','height','cloud']){let el=$(id);el.style.setProperty('--p',100*(read(id)-el.min)/(el.max-el.min)+'%')}
+ let a=((Math.round(yaw/rad+bearing)%360)+360)%360;
+ $('heading').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8]+' '+a+'°';
+ $('bearing').firstElementChild.style.transform='rotate('+a+'deg)';
+ $('locationText').textContent='Tyumen · '+(orbit?'Orbit':eye[0]<0&&eye[0]>-2&&abs(eye[2])<1.4?'Floor 7':'Free flight');
+ $('orbit').classList.toggle('on',orbit);$('orbit').setAttribute('aria-pressed',orbit);
+}
+function draw(){
+ ui();
+ let date=$('date').value||'2026-09-15',m=+date.slice(5,7),cloud=read('cloud')/100;
+ $('season').textContent=['Winter','Spring','Summer','Autumn'][floor(m%12/3)];
+ let pos=solar(date,read('hour'),cloud*100),a=pos.az*rad-bearing*rad,b=pos.alt*rad;
+ let sun=[cos(a)*cos(b),sin(b),sin(a)*cos(b)],S=unit(cross(sun,[0,1,0])),T=cross(S,sun);
+ let aspect=canvas.width/canvas.height,v=max(.59,1.06/aspect),uni={sun,S,T,eye,F:[cos(pitch)*cos(yaw),sin(pitch),cos(pitch)*sin(yaw)],R:[-sin(yaw),0,cos(yaw)],U:[-cos(yaw)*sin(pitch),cos(pitch),-sin(yaw)*sin(pitch)],scale:[v*aspect,v],cover:cloud,autumn:m==9?.72:m==10?1:m==11?.6:0,snow:m==12||m<=2?1:m===3?.76:m===11?.57:0,strength:clamp(sun[1]*18,0,1)*(dni===null?1-cloud*cloud:clamp(dni/820,0,1.2))};
+ function use(p){
+ gl.useProgram(p);
+ for(let [k,v] of Object.entries(uni)){
+ let loc=gl.getUniformLocation(p,k);if(loc===null)continue;
+ if(typeof v==='number')gl.uniform1f(loc,v);else gl['uniform'+v.length+'fv'](loc,v)
+ }
+ gl.uniform1i(gl.getUniformLocation(p,'mode'),+(p===depth))
+ }
+ gl.bindVertexArray(vao);
+ if(sunDirty){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size);gl.clear(gl.DEPTH_BUFFER_BIT);use(depth);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);sunDirty=false
+ }
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
+ gl.clear(gl.DEPTH_BUFFER_BIT);use(scene);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+ gl.bindVertexArray(null);use(sky);gl.drawArrays(gl.TRIANGLES,0,3);dirty=false
+}
+function resize(){let ratio=min(1.5,devicePixelRatio,1800/innerWidth);canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;dirty=true}
+window.addEventListener('resize',resize);resize();
+function animateTime(v){playing=v;$('play').innerHTML=icon(v?'pause':'play');$('play').setAttribute('aria-pressed',v)}
+function weather(){sunDirty=dirty=true}
+window.setSortitWeather=function(w={}){
+ if(w.date&&/^\d{4}-\d\d-\d\d$/.test(w.date)&&Number.isFinite(Date.parse(w.date)))$('date').value=w.date;
+ for(let k of ['hour','cloud'])if(Number.isFinite(w[k]))$(k).value=w[k];
+ if(Number.isFinite(w.facing))bearing=w.facing;
+ dni=Number.isFinite(w.dni)?clamp(w.dni,0,1000):null;animateTime(false);weather()
+};
+for(let id of ['hour','cloud','date'])$(id).oninput=()=>{dni=null;animateTime(false);weather()};
+$('play').onclick=()=>{dni=null;animateTime(!playing)};
+function stop(){orbit=false;tween=null;dirty=true}
+function glide(to,y,p,around=false){
+ stop();orbit=around;
+ tween={from:eye.slice(),to,y:yaw,dy:Math.atan2(sin(y-yaw),cos(y-yaw)),p:pitch,dp:p-pitch,start:performance.now()}
+}
+$('fly').onclick=()=>glide([16,44,-1],.24,-.39);
+$('home').onclick=()=>glide([-1.45,20,0],0,-.035);
+$('orbit').onclick=()=>orbit?stop():glide([4,42,6],0,-.64,true);
+$('height').oninput=()=>{stop();if(eye[0]<3&&abs(eye[2])<3){eye[0]=4.2;pitch=-.24}eye[1]=read('height')};
+$('help').onclick=()=>{$('guide').hidden=!$('guide').hidden;$('help').classList.toggle('on',!$('guide').hidden)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('status').textContent='Press F11 for full screen';setTimeout(()=>$('status').textContent='',2500)}};
+canvas.onpointerdown=e=>{stop();document.activeElement.blur();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.004;pitch=clamp(drag[3]+(e.clientY-drag[1])*.004,-1.53,1.53);dirty=true}};
+canvas.onlostpointercapture=canvas.onpointerup=()=>drag=null;
+function move(f,s,u){
+ eye[0]=clamp(eye[0]+f*cos(yaw)*cos(pitch)-s*sin(yaw),-310,310);
+ eye[2]=clamp(eye[2]+f*sin(yaw)*cos(pitch)+s*cos(yaw),-310,310);
+ eye[1]=clamp(eye[1]+f*sin(pitch)+u,2,145);dirty=true
+}
+canvas.addEventListener('wheel',e=>{e.preventDefault();stop();move(clamp(-e.deltaY*(e.deltaMode?.6:.026),-9,9),0,0)},{passive:false});
+window.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ let k=e.key.toLowerCase();
+ if(k==='escape'&&!$('guide').hidden)$('help').click();
+ 
+ if(!e.repeat&&k==='r')$('home').click();
+ if(!e.repeat&&k==='?')$('help').click();
+ if(!e.repeat&&k==='h')for(let el of document.querySelectorAll('header,footer,aside'))el.style.visibility=el.style.visibility?'':'hidden';
+ if(['w','a','s','d','q','e'].includes(k))stop();keys[k]=1
+};
+window.onkeyup=e=>keys[e.key.toLowerCase()]=0;window.onblur=()=>keys={};
+function frameLoop(t){
+ let dt=min(.1,(t-last)/1000);last=t;
+ if(playing){$('hour').value=(read('hour')+dt*.6)%24;weather()}
+ if(tween){
+ let g=tween,f=clamp((t-g.start)/1800,0,1),v=f*f*(3-2*f);
+ let start=g.from,end=g.to,u=v;
+ if(start[0]===-1.45||end[0]===-1.45){
+   let returning=end[0]===-1.45;
+   if(returning){start=g.to;end=g.from;u=1-u}
+   const corner=[3.4,20,0];
+   if(u<.26){end=corner;u/=.26}else{start=corner;u=(u-.26)/.74}
+ }
+ eye=start.map((x,i)=>x+(end[i]-x)*u);yaw=g.y+g.dy*v;pitch=g.p+g.dp*v;if(f===1)tween=null;dirty=true
+ }else if(orbit){
+ yaw+=dt*.19;eye=[28-24*cos(yaw),42,6-24*sin(yaw)];dirty=true
+ }else{
+ let speed=dt*(keys.shift?40:12),axis=(a,b)=>((keys[a]||0)-(keys[b]||0))*speed,f=axis('w','s'),s=axis('d','a'),u=axis('e','q');
+ if(f||s||u)move(f,s,u)
+ }
+ if(dirty)draw();
+ requestAnimationFrame(frameLoop)
+}
+requestAnimationFrame(frameLoop);
+</script></html>

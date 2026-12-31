@@ -1,0 +1,713 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
+<title>06L supplementary comparison</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#cac6cf;--gold:#ffd392;--rule:#454452;--paper:#242731}
+body{margin:0;background:radial-gradient(ellipse 90% 650px at 8% 0,#433039,transparent),#191b24;
+ color:#fff8ec;font:16px/1.56 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1320px;margin:auto;padding:32px clamp(14px,3vw,48px)}
+header,.links,nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+header{justify-content:space-between}nav{gap:10px}
+h1,h2,h3{font:normal 30px/1.13 Georgia,serif;margin:0}
+h1{font-size:clamp(40px,6vw,74px);letter-spacing:-.04em;margin:12px 0}
+h2{font-size:clamp(27px,3.3vw,40px);margin:16px 0}
+p{max-width:90ch;color:var(--muted);margin:15px 0}
+strong,b{color:#fff7e7}a{color:var(--gold);text-underline-offset:4px}
+a:hover{color:white}a:focus-visible,.scroll:focus-visible{outline:3px solid #89d7ce;outline-offset:4px}
+nav a{background:#32313c;border:1px solid #57505a;border-radius:8px;padding:8px 14px;text-decoration:none}
+nav a:hover{background:#493f45}nav a.cta{background:var(--gold);color:#29242b;font-weight:650}
+section{margin:36px 0;border-top:1px solid var(--rule);padding-top:8px}
+.eyebrow,small{font-weight:650;font-size:12px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold)}
+.pair,.strip{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip{grid-template-columns:repeat(auto-fit,minmax(min(238px,100%),1fr));font-size:14px}
+.strip figure{border-top:1px solid var(--rule);padding-top:14px}
+article{border:1px solid var(--rule);border-radius:16px;background:var(--paper);
+ padding:clamp(14px,2vw,26px);margin:24px 0;scroll-margin-top:10px}
+article:target{border-color:var(--gold)}article header{margin-bottom:8px}
+code{overflow-wrap:anywhere;color:var(--muted);font-size:14px}
+figure{margin:18px 0 0;overflow-wrap:anywhere}
+figure a{display:block;font-weight:600}img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}
+figcaption{margin-top:6px;color:var(--muted)}figcaption span{display:block}
+.good{color:#9de2c3}.warn{color:#ffb79d}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:9px 13px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}thead th{color:var(--muted);font-size:14px}
+td:nth-child(3){background:#36343e}tbody tr:hover{background:#302f3d}
+@media(max-width:780px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(26px,3vw,36px);margin-top:36px}
+p,li{max-width:86ch}li{margin:10px 0}td,th{text-align:left;vertical-align:top}
+tr>*:last-child{white-space:normal;min-width:12em}td{white-space:normal;min-width:5em}
+th{white-space:normal}pre{overflow:auto}.scroll{margin:20px 0 26px}
+</style><main><nav><a href="../index.html">← Study overview</a><a href="summary.md">Plain text</a></nav><h1>06L supplementary comparison</h1>
+<p>2026-12-27T15:38:30.239Z to 2026-12-27T15:38:32.264Z · seed 7 · 5 passes · 2400 rows · 0 failed checks · verified pins</p>
+<p>Candidate counts require clean replay. Timeouts do not establish impossibility. Timing includes solve and internal validation. Shared host, no speed verdict.</p>
+<h2>All outcomes</h2>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ms</th>
+<th>Calls</th>
+<th>Candidate</th>
+<th>Partial</th>
+<th>Unresolved</th>
+<th>Timeout</th>
+<th>Invalid</th>
+<th>Error rows</th>
+<th>Wall median ms</th>
+<th>Over budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut</td>
+<td>50</td>
+<td>200</td>
+<td>85</td>
+<td>75</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.059</td>
+<td>0</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>50</td>
+<td>200</td>
+<td>85</td>
+<td>75</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.044</td>
+<td>0</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>50</td>
+<td>200</td>
+<td>105</td>
+<td>55</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.050</td>
+<td>0</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>50</td>
+<td>200</td>
+<td>80</td>
+<td>80</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.049</td>
+<td>0</td>
+</tr>
+<tr>
+<td>cut</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.002</td>
+<td>200</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.002</td>
+<td>200</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.002</td>
+<td>200</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>200</td>
+<td>0</td>
+<td>0</td>
+<td>0.002</td>
+<td>200</td>
+</tr>
+<tr>
+<td>cut</td>
+<td>1</td>
+<td>200</td>
+<td>85</td>
+<td>74</td>
+<td>40</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.031</td>
+<td>1</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>1</td>
+<td>200</td>
+<td>85</td>
+<td>74</td>
+<td>40</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.028</td>
+<td>1</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>1</td>
+<td>200</td>
+<td>100</td>
+<td>60</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0.028</td>
+<td>0</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>1</td>
+<td>200</td>
+<td>80</td>
+<td>79</td>
+<td>40</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0.030</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Complete suggestions at 50 ms</h2>
+<p>Each cell gives clean completions out of 5 attempts.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Case</th>
+<th>cut</th>
+<th>corner</th>
+<th>tile</th>
+<th>minimal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>core</td>
+<td>v1-clear</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-narrow</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-exact</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-minus-one</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>v1-unknown</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>photo</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>clothing</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>identical</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>adversarial</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>novel</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>nested</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>core</td>
+<td>unknown</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>overload</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>fixed-turn</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>no-compression</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>core</td>
+<td>deadline</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-83</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-521</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-1741</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-tiles-2579</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-half-gap</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-half-gap-plus-one</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-opaque-ids</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-nested-gear</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-nested-plus-one</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-fractured</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-unmeasured</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-overfilled-host</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-soft-height</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-missing-strip</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-cross-seam</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-rotated-column</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-unknown-rating</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-first-child</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-row-50</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-row-51</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-child-turn</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-child-fixed</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-grandchild-turn</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>held</td>
+<td>held-grandchild-fixed</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Process samples at 50 ms</h2>
+<p>Medians except peak. Cold means first solve (v1-clear). Later cases differ, so the difference cannot isolate warm-up. Memory in MiB. Peak is the largest process high-water sample. Host busy spans all budgets.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>First ms</th>
+<th>Later ms</th>
+<th>CPU ms</th>
+<th>RSS in/out</th>
+<th>Heap used in/out</th>
+<th>Peak RSS</th>
+<th>Host busy %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut</td>
+<td>1.433</td>
+<td>0.056</td>
+<td>0.000</td>
+<td>49.010 / 49.102</td>
+<td>6.497 / 6.553</td>
+<td>50.66</td>
+<td>47.147</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>1.501</td>
+<td>0.043</td>
+<td>0.000</td>
+<td>47.871 / 47.979</td>
+<td>6.804 / 6.835</td>
+<td>49.03</td>
+<td>41.226</td>
+</tr>
+<tr>
+<td>tile</td>
+<td>0.786</td>
+<td>0.049</td>
+<td>0.000</td>
+<td>49.238 / 49.918</td>
+<td>7.207 / 7.235</td>
+<td>52.56</td>
+<td>53.128</td>
+</tr>
+<tr>
+<td>minimal</td>
+<td>1.328</td>
+<td>0.048</td>
+<td>0.000</td>
+<td>46.416 / 46.443</td>
+<td>6.650 / 6.788</td>
+<td>48.72</td>
+<td>50.188</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Raw baseline diagnostics</h2>
+<p>Counts are calls, not items. Categories can overlap. Raw issues are separate from final replay errors.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>ms</th>
+<th>Crash</th>
+<th>Cutoff</th>
+<th>Timeout</th>
+<th>Missing / duplicate</th>
+<th>Rejected</th>
+<th>Raster delta</th>
+<th>Filtered diagnostic</th>
+</tr>
+</thead>
+</table></div>
+<h2>Photo and clothing at 50 ms</h2>
+<p>Median estimated coordinates from the lower corner for complete suggestions only. Nested grams use the host center. Horizontal offsets use the internal floor center. These estimates do not establish stability or transport safety.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Method</th>
+<th>Complete</th>
+<th>Mass g</th>
+<th>Center XYZ mm</th>
+<th>Horizontal offset mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>photo</td>
+<td>cut</td>
+<td>5</td>
+<td>2780.000</td>
+<td>158.777, 132.266, 58.435</td>
+<td>54.206</td>
+</tr>
+<tr>
+<td>photo</td>
+<td>corner</td>
+<td>5</td>
+<td>2780.000</td>
+<td>209.281, 113.489, 50.594</td>
+<td>36.518</td>
+</tr>
+<tr>
+<td>photo</td>
+<td>tile</td>
+<td>5</td>
+<td>2780.000</td>
+<td>209.281, 113.489, 50.594</td>
+<td>36.518</td>
+</tr>
+<tr>
+<td>photo</td>
+<td>minimal</td>
+<td>5</td>
+<td>2780.000</td>
+<td>208.004, 98.363, 59.335</td>
+<td>51.675</td>
+</tr>
+<tr>
+<td>clothing</td>
+<td>cut</td>
+<td>5</td>
+<td>2205.000</td>
+<td>193.073, 143.537, 71.293</td>
+<td>53.874</td>
+</tr>
+<tr>
+<td>clothing</td>
+<td>corner</td>
+<td>5</td>
+<td>2205.000</td>
+<td>219.649, 142.880, 65.578</td>
+<td>33.907</td>
+</tr>
+<tr>
+<td>clothing</td>
+<td>tile</td>
+<td>5</td>
+<td>2205.000</td>
+<td>219.649, 142.880, 65.578</td>
+<td>33.907</td>
+</tr>
+<tr>
+<td>clothing</td>
+<td>minimal</td>
+<td>5</td>
+<td>2205.000</td>
+<td>193.073, 154.422, 67.664</td>
+<td>49.446</td>
+</tr>
+</tbody>
+</table></div>
+<nav><a href="../index.html">← Study overview</a><a href="summary.md">Plain text</a></nav></main></html>

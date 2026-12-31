@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Recovery sources</title><style>body{max-width:96ch;margin:3rem auto;background:#fffdf9;color:#222;font:16px/1.45 system-ui}code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:.28em .5em;background:#f3f5f7;font:14px/1.48 monospace}code:target{background:#ffe493}a{color:#074a78}h2{margin-top:2em}</style><h1>Recovery sources</h1><p><a href="Method.md">Replay instructions</a> · Verbatim source excerpts. Select a line number to link to it.</p>
+<h2>web/stage.js · b02ad84</h2><p>Commit b02ad84e156ed08c2378ecfe03654754c925d2fa<br>Blob 3f23f5f23c6858613d31079ae96dad9094268e83</p>
+<hr>
+<code id="b02ad84-web-stage-js-17"><a href="#b02ad84-web-stage-js-17"> 17</a>   const glue = () =&gt; { const v = viewer.current, put = []; if (!v) return; for (const t of live.current.tags) { const el = els.current.get(t.key); if (!el) continue; const p = t.at(v); if (!p) { el.style.display = 'none'; continue } const s = v.screen(p); el.style.display = s.behind ? 'none' : ''; const box = el.firstElementChild, w = (box?.offsetWidth || 40) / 2 + 3, h = (box?.offsetHeight || 26) + 3; if (!s.behind) { for (let n = 0; n &lt; 6; n++) { const o = put.find(q =&gt; Math.abs(q.x - s.x) &lt; q.w + w &amp;&amp; Math.abs(q.y - s.y) &lt; Math.max(q.h, h)); if (!o) break; s.y = o.y + (s.y &lt; o.y ? -1 : 1) * (Math.max(o.h, h) + 0.5) } put.push({ x: s.x, y: s.y, w, h }) } // labels make room for each other</code>
+<code id="b02ad84-web-stage-js-18"><a href="#b02ad84-web-stage-js-18"> 18</a>     el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)` } }</code>
+<code id="b02ad84-web-stage-js-19"><a href="#b02ad84-web-stage-js-19"> 19</a>   useEffect(() =&gt; {</code>
+<code id="b02ad84-web-stage-js-20"><a href="#b02ad84-web-stage-js-20"> 20</a>     if (flat) { onReady(null); return }</code>
+<code id="b02ad84-web-stage-js-21"><a href="#b02ad84-web-stage-js-21"> 21</a>     try { const q = new URLSearchParams(location.search); viewer.current = createViewer(host.current, { layout, samples: q.has('n') ? +q.get('n') : undefined, pixelRatio: +q.get('pr') || undefined, quality: graphics(), onSlow: () =&gt; graphics('lite'), onFrame: glue, onPick: h =&gt; live.current.onPick(h), onDraft: d =&gt; live.current.onDraft(d), onShoot: (id, at) =&gt; live.current.onShoot(id, at) }); window.v = viewer.current; onReady(viewer.current)</code>
+<code id="b02ad84-web-stage-js-22"><a href="#b02ad84-web-stage-js-22"> 22</a>       // the graphics driver may restart: build the home again</code>
+<code id="b02ad84-web-stage-js-23"><a href="#b02ad84-web-stage-js-23"> 23</a>       const c = viewer.current.canvas; c.addEventListener('webglcontextlost', e =&gt; { if (viewer.current?.canvas !== c) return; e.preventDefault(); setLost(true); onReady(null) }); c.addEventListener('webglcontextrestored', () =&gt; { setLost(false); setLife(n =&gt; n + 1) }) } catch (e) { console.warn('3D недоступно', e); setFlat(true) }</code>
+<code id="b02ad84-web-stage-js-24"><a href="#b02ad84-web-stage-js-24"> 24</a>     return () =&gt; { viewer.current &amp;&amp; viewer.current.dispose(); viewer.current = null }</code>
+<code id="b02ad84-web-stage-js-25"><a href="#b02ad84-web-stage-js-25"> 25</a>   }, [flat, life])</code>
+<code id="b02ad84-web-stage-js-26"><a href="#b02ad84-web-stage-js-26"> 26</a>   useEffect(() =&gt; { viewer.current &amp;&amp; viewer.current.setFurniture(layout.furniture) }, [layout, life])</code>
+<code id="b02ad84-web-stage-js-27"><a href="#b02ad84-web-stage-js-27"> 27</a>   useEffect(() =&gt; { viewer.current &amp;&amp; viewer.current.setFinish(finish) }, [finish, life])</code>
+<code id="b02ad84-web-stage-js-28"><a href="#b02ad84-web-stage-js-28"> 28</a>   useEffect(() =&gt; { viewer.current &amp;&amp; viewer.current.setThings(sceneState(inv)) }, [inv, life])</code>
+<code id="b02ad84-web-stage-js-29"><a href="#b02ad84-web-stage-js-29"> 29</a>   useEffect(() =&gt; { viewer.current &amp;&amp; variant !== undefined &amp;&amp; viewer.current.applyVariant(variant) }, [variant, layout, life])</code>
+<h2>web/app.js · b02ad84</h2><p>Commit b02ad84e156ed08c2378ecfe03654754c925d2fa<br>Blob 2d648e5c2e2b1dc7c81e6380a5a3c72c686dec73</p>
+<hr>
+<code id="b02ad84-web-app-js-81"><a href="#b02ad84-web-app-js-81"> 81</a>     // the draft starts from what is shown now; only the buttons of the panel turn it into a variant or a fact</code>
+<code id="b02ad84-web-app-js-82"><a href="#b02ad84-web-app-js-82"> 82</a>     startDraft: () =&gt; { setTryLook({ ...look }); setDraft({ changes: {}, clashes: {} }); viewer.setMode('iso'); viewer.startDraft(variant) },</code>
+<code id="b02ad84-web-app-js-83"><a href="#b02ad84-web-app-js-83"> 83</a>     pickVariant: id =&gt; { const v = options.get(id); showVariant(id); setTryLook({ ...v?.looks }); viewer.startDraft(v?.moves || null) },</code>
+<code id="b02ad84-web-app-js-84"><a href="#b02ad84-web-app-js-84"> 84</a>     draftNow: () =&gt; ({ moves: viewer.draftState().changes, looks: Object.fromEntries(Object.entries(tryLook || {}).filter(([r, v]) =&gt; ['wall', 'floor'].some(k =&gt; v[k] &amp;&amp; v[k] !== paint[r]?.[k]))) }),</code>
+<code id="b02ad84-web-app-js-85"><a href="#b02ad84-web-app-js-85"> 85</a>     saveVariant: fresh =&gt; {</code>
+<code id="b02ad84-web-app-js-86"><a href="#b02ad84-web-app-js-86"> 86</a>       const now = app.draftNow(), id = !fresh &amp;&amp; shown ? shown.id : newId('v'), label = !fresh &amp;&amp; shown ? shown.label : freeName(options)</code>
+<code id="b02ad84-web-app-js-87"><a href="#b02ad84-web-app-js-87"> 87</a>       if (send({ kind: 'variant.save', variant: id, label, ...now }, `${label}: сохранён. Настоящая квартира осталась в записях.`)) { showVariant(id); return id }</code>
+<code id="b02ad84-web-app-js-88"><a href="#b02ad84-web-app-js-88"> 88</a>     },</code>
+<code id="b02ad84-web-app-js-89"><a href="#b02ad84-web-app-js-89"> 89</a>     makeReal: () =&gt; { const now = app.draftNow(); if (!send([...draftEvents(app, now.moves), ...Object.entries(now.looks).map(([room, v]) =&gt; ({ kind: 'finish.set', room, ...v })), ...(shown ? [{ kind: 'variant.drop', variant: shown.id }] : [])], 'Так и записано: дома теперь так')) return; showVariant(null); leaveDraft(null) },</code>
+<code id="b02ad84-web-app-js-90"><a href="#b02ad84-web-app-js-90"> 90</a>     stopDraft: () =&gt; leaveDraft(variant), resetDraft: () =&gt; { setTryLook({ ...look }); viewer.startDraft(variant) }, picture: () =&gt; savePicture(app, shoot ? shoot.title || 'Кадр' : 'Квартира'),</code>
+<hr>
+<code id="b02ad84-web-app-js-109"><a href="#b02ad84-web-app-js-109">109</a>     &lt;${Stage} layout=${old?.layout || layout} shown=${old?.inv || inv} finish=${old?.finish || skin} variant=${draft ? undefined : old ? null : variant} tags=${draft || shoot ? [] : pins} onReady=${setViewer} onPick=${picked} onDraft=${setDraft} onShoot=${(id, at) =&gt; setShoot(s =&gt; s &amp;&amp; movePiece(s, id, at))} /&gt;</code>
+<hr>
+<code id="b02ad84-web-app-js-116"><a href="#b02ad84-web-app-js-116">116</a>     ${draft &amp;&amp; viewer ? html`&lt;${Arrange} draft=${draft} /&gt;` : shoot &amp;&amp; viewer ? html`&lt;${Shoot} /&gt;` : round ? html`&lt;${Round} key=${'round' + store.gen} onDone=${() =&gt; setRound(false)} /&gt;` : journal ? html`&lt;${Journal} key=${'journal' + store.gen} onDone=${() =&gt; setJournal(false)} /&gt;` : dress ? html`&lt;${Dress} key=${'dress' + store.gen} onDone=${() =&gt; setDress(false)} /&gt;` : html`&lt;${View} key=${tab + store.gen} /&gt;`}</code>
+<code id="b02ad84-web-app-js-117"><a href="#b02ad84-web-app-js-117">117</a>     ${!draft &amp;&amp; !(shoot &amp;&amp; shoot.through) &amp;&amp; viewer &amp;&amp; html`&lt;${Dock} app=${app} /&gt;`}</code>
+<h2>scene/viewer.js · b02ad84</h2><p>Commit b02ad84e156ed08c2378ecfe03654754c925d2fa<br>Blob ac90b6b70f21ab11791767225a060a4b9029af85</p>
+<hr>
+<code id="b02ad84-scene-viewer-js-320"><a href="#b02ad84-scene-viewer-js-320">320</a>   // ---- draft layout: the real home stays as it was until the person keeps the variant</code>
+<code id="b02ad84-scene-viewer-js-321"><a href="#b02ad84-scene-viewer-js-321">321</a>   const changes = () =&gt; Object.fromEntries([...furniture].filter(([, F]) =&gt; F.f.at[0] !== F.home.at[0] || F.f.at[1] !== F.home.at[1] || (F.f.rot || 0) !== F.home.rot).map(([id, F]) =&gt; [id, { at: [...F.f.at], rot: F.f.rot || 0 }]))</code>
+<code id="b02ad84-scene-viewer-js-322"><a href="#b02ad84-scene-viewer-js-322">322</a>   const nowLayout = () =&gt; ({ ...layout, furniture: [...furniture.values()].map(F =&gt; F.f) })</code>
+<code id="b02ad84-scene-viewer-js-323"><a href="#b02ad84-scene-viewer-js-323">323</a>   function clashes() { const L = nowLayout(), out = {}; for (const id of Object.keys(changes())) { const c = collision(L, furniture.get(id).f); if (c) out[id] = c } return out }</code>
+<code id="b02ad84-scene-viewer-js-324"><a href="#b02ad84-scene-viewer-js-324">324</a>   const draftState = () =&gt; ({ pick: draft &amp;&amp; draft.pick, changes: changes(), clashes: clashes() })</code>
+<hr>
+<code id="b02ad84-scene-viewer-js-328"><a href="#b02ad84-scene-viewer-js-328">328</a>   function applyVariant(v) { for (const [id, F] of furniture) { const q = v &amp;&amp; v[id]; F.f.at = q ? [...q.at] : [...F.home.at]; F.f.rot = q ? q.rot : F.home.rot; place(F) } setThings(state); shadows(); touch() }</code>
+<code id="b02ad84-scene-viewer-js-329"><a href="#b02ad84-scene-viewer-js-329">329</a>   const startDraft = v =&gt; { draft = { pick: null }; applyVariant(v); hooks.onDraft &amp;&amp; hooks.onDraft(draftState()) }</code>
+<code id="b02ad84-scene-viewer-js-330"><a href="#b02ad84-scene-viewer-js-330">330</a>   const stopDraft = v =&gt; { draft = null; tint(); applyVariant(v) }</code>
+<h2>web/bag.js · b02ad84</h2><p>Commit b02ad84e156ed08c2378ecfe03654754c925d2fa<br>Blob a70da3a6793c3d51d50c0d7fbaa51c74fafd14d3</p>
+<hr>
+<code id="b02ad84-web-bag-js-9"><a href="#b02ad84-web-bag-js-9">  9</a> let ready = null</code>
+<code id="b02ad84-web-bag-js-10"><a href="#b02ad84-web-bag-js-10"> 10</a> const load = () =&gt; ready ||= (async () =&gt; {</code>
+<code id="b02ad84-web-bag-js-11"><a href="#b02ad84-web-bag-js-11"> 11</a>   window.THREE = THREE</code>
+<code id="b02ad84-web-bag-js-12"><a href="#b02ad84-web-bag-js-12"> 12</a>   for (const f of ['things.js', 'solver.js', 'view.js']) await new Promise((ok, no) =&gt; { const s = document.createElement('script'); s.src = src(f); s.onload = ok; s.onerror = () =&gt; no(new Error(f)); document.head.append(s) })</code>
+<code id="b02ad84-web-bag-js-13"><a href="#b02ad84-web-bag-js-13"> 13</a>   canvas = document.createElement('canvas'); canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками'); window.View.init(canvas, {})</code>
+<code id="b02ad84-web-bag-js-14"><a href="#b02ad84-web-bag-js-14"> 14</a> })()</code>
+<hr>
+<code id="b02ad84-web-bag-js-46"><a href="#b02ad84-web-bag-js-46"> 46</a>     load().then(async () =&gt; {</code>
+<code id="b02ad84-web-bag-js-47"><a href="#b02ad84-web-bag-js-47"> 47</a>       if (dead) return; box.current.prepend(canvas); const { Catalog, Solver, View } = window, spec = specOf(place, Catalog.BAGS), known = items.flatMap(i =&gt; copies(i)), things = known.map(k =&gt; k[1]).filter(Boolean), unknown = known.filter(k =&gt; !k[1]).map(k =&gt; k[0])</code>
+<hr>
+<code id="b02ad84-web-bag-js-81"><a href="#b02ad84-web-bag-js-81"> 81</a> export function Compare({ items, bag: mine, bags, onPick, onClose }) {</code>
+<code id="b02ad84-web-bag-js-82"><a href="#b02ad84-web-bag-js-82"> 82</a>   const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки')</code>
+<code id="b02ad84-web-bag-js-83"><a href="#b02ad84-web-bag-js-83"> 83</a>   useEffect(() =&gt; {</code>
+<code id="b02ad84-web-bag-js-84"><a href="#b02ad84-web-bag-js-84"> 84</a>     let dead = false</code>
+<code id="b02ad84-web-bag-js-85"><a href="#b02ad84-web-bag-js-85"> 85</a>     load().then(async () =&gt; {</code>
+<code id="b02ad84-web-bag-js-86"><a href="#b02ad84-web-bag-js-86"> 86</a>       const B = window.Catalog.BAGS, all = [...bags.map(b =&gt; ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })), ...Object.values(B).filter(t =&gt; !bags.some(b =&gt; kindOf(b) === t.id)).map(t =&gt; ({ id: t.id, name: t.name, spec: t }))].sort((a, b) =&gt; litres(a.spec) - litres(b.spec)), things = items.flatMap(copies).map(k =&gt; k[1]).filter(Boolean)</code>
+<code id="b02ad84-web-bag-js-87"><a href="#b02ad84-web-bag-js-87"> 87</a>       for (const one of all) { if (dead) return; setNow(one.name); try { const r = await solve(one.spec, things, time(one.spec), side), by = new Map(things.map(t =&gt; [t.id, t.name])); if (!dead) setRows(x =&gt; [...x, { ...one, left: r.left.map(id =&gt; by.get(id)) }]) } catch { if (!dead) setRows(x =&gt; [...x, { ...one, error: true }]) } }</code>
+<code id="b02ad84-web-bag-js-88"><a href="#b02ad84-web-bag-js-88"> 88</a>       if (!dead) setNow('')</code>
+<code id="b02ad84-web-bag-js-89"><a href="#b02ad84-web-bag-js-89"> 89</a>     }).catch(() =&gt; setNow('Сравнить сейчас не получилось'))</code>
+<code id="b02ad84-web-bag-js-90"><a href="#b02ad84-web-bag-js-90"> 90</a>     return () =&gt; { dead = true }</code>
+<code id="b02ad84-web-bag-js-91"><a href="#b02ad84-web-bag-js-91"> 91</a>   }, [])</code>
+<code id="b02ad84-web-bag-js-92"><a href="#b02ad84-web-bag-js-92"> 92</a>   const best = !now &amp;&amp; rows.find(r =&gt; !r.error &amp;&amp; !r.left.length)</code>
+<code id="b02ad84-web-bag-js-93"><a href="#b02ad84-web-bag-js-93"> 93</a>   return html`&lt;${Modal} title="Во что это влезет" wide onClose=${onClose}&gt;&lt;div class="form"&gt;${rows.map(r =&gt; html`&lt;div class=${`note ${r === best ? 'good' : r.left?.length ? 'hot' : ''}`} key=${r.id}&gt;&lt;b&gt;${r.name}, ${litres(r.spec)} л&lt;/b&gt;${r.own &amp;&amp; !r.own.sizeMm ? ' · размер типовой' : ''}${r.id === mine?.id ? ' · собираем сюда' : ''}&lt;br /&gt;${r.error ? 'Не удалось примерить.' : r.left.length ? `Не нашлось места: ${r.left.join(', ')}.` : r === best ? 'Влезает всё, и это самая маленькая из подходящих.' : 'Влезает всё.'}${!r.own ? html`&lt;br /&gt;&lt;small&gt;Такой сумки в квартире не записано.&lt;/small&gt;` : r.id !== mine?.id &amp;&amp; !r.error ? html`&lt;div class="choice"&gt;&lt;${Btn} class="small" onClick=${() =&gt; onPick(r.id)}&gt;Собирать сюда&lt;/${Btn}&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`)}</code>
+<code id="b02ad84-web-bag-js-94"><a href="#b02ad84-web-bag-js-94"> 94</a>     ${now &amp;&amp; html`&lt;p class="muted" role="status"&gt;Примеряю: ${now}…&lt;/p&gt;`}&lt;p class="muted"&gt;Если места не нашлось, это лучшая из найденных раскладок, а не доказательство.&lt;/p&gt;&lt;/div&gt;&lt;/${Modal}&gt;`</code>
+<code id="b02ad84-web-bag-js-95"><a href="#b02ad84-web-bag-js-95"> 95</a> }</code>
+<h2>web/views/trips.js · b02ad84</h2><p>Commit b02ad84e156ed08c2378ecfe03654754c925d2fa<br>Blob 059ba20e828c2b163cc8fdc124c79001ecbf81ac</p>
+<hr>
+<code id="b02ad84-web-views-trips-js-91"><a href="#b02ad84-web-views-trips-js-91"> 91</a>       ${st === 'pack' &amp;&amp; items.length &gt; 0 &amp;&amp; html`&lt;button class="link" onClick=${() =&gt; app.setDialog({ type: 'custom', body: close =&gt; html`&lt;${Compare} items=${items} bag=${bag} bags=${[...inv.places.values()].filter(p =&gt; p.type === 'bag')} onPick=${place =&gt; { close(); app.send([{ kind: 'trip.edit', trip: trip.id, bag: place }], `Собираем сюда: ${inv.places.get(place).label}`) }} onClose=${close} /&gt;` })}&gt;Сравнить с другими сумками&lt;/button&gt;`}</code>
+<h2>web/bag.js · 4414b29</h2><p>Commit 4414b2956a6e138f93ed46ce49f9946b5ed809e1<br>Blob ed0b58c11b95ebd31b012921ad71bb9ff49a6c88</p>
+<hr>
+<code id="4414b29-web-bag-js-11"><a href="#4414b29-web-bag-js-11"> 11</a> const src = f =&gt; window.SORTIT_FILES?.[f] || new URL('../packing/' + f, import.meta.url).href</code>
+<code id="4414b29-web-bag-js-12"><a href="#4414b29-web-bag-js-12"> 12</a> const load = scripts(src, document), getViewer = viewer(load, window, THREE)</code>
+<code id="4414b29-web-bag-js-13"><a href="#4414b29-web-bag-js-13"> 13</a> async function engine() {</code>
+<code id="4414b29-web-bag-js-14"><a href="#4414b29-web-bag-js-14"> 14</a>   await load('things.js')</code>
+<code id="4414b29-web-bag-js-15"><a href="#4414b29-web-bag-js-15"> 15</a>   await load('solver.js')</code>
+<code id="4414b29-web-bag-js-16"><a href="#4414b29-web-bag-js-16"> 16</a>   return searchLane(() =&gt; new Worker(src('solver.js')), window.Solver)</code>
+<code id="4414b29-web-bag-js-17"><a href="#4414b29-web-bag-js-17"> 17</a> }</code>
+<hr>
+<code id="4414b29-web-bag-js-36"><a href="#4414b29-web-bag-js-36"> 36</a>   useEffect(() =&gt; {</code>
+<code id="4414b29-web-bag-js-37"><a href="#4414b29-web-bag-js-37"> 37</a>     let dead = false, lane</code>
+<code id="4414b29-web-bag-js-38"><a href="#4414b29-web-bag-js-38"> 38</a>     setPlan(null); setState('busy'); setStep(null); setPlay(false)</code>
+<code id="4414b29-web-bag-js-39"><a href="#4414b29-web-bag-js-39"> 39</a>     engine().then(async search =&gt; {</code>
+<code id="4414b29-web-bag-js-40"><a href="#4414b29-web-bag-js-40"> 40</a>       if (dead) return</code>
+<code id="4414b29-web-bag-js-41"><a href="#4414b29-web-bag-js-41"> 41</a>       lane = search</code>
+<code id="4414b29-web-bag-js-42"><a href="#4414b29-web-bag-js-42"> 42</a>       const spec = specOf(place, window.Catalog.BAGS), input = request(items, toPack)</code>
+<code id="4414b29-web-bag-js-43"><a href="#4414b29-web-bag-js-43"> 43</a>       const r = input.things.length ? await lane.solve(spec, input.things, time(spec), attempt &gt; 0) : null</code>
+<code id="4414b29-web-bag-js-44"><a href="#4414b29-web-bag-js-44"> 44</a>       if (dead) return</code>
+<code id="4414b29-web-bag-js-45"><a href="#4414b29-web-bag-js-45"> 45</a>       setPlan({ spec, ...input, steps: [], left: [], ...(r &amp;&amp; preview(input, spec, r, window.Solver)) })</code>
+<code id="4414b29-web-bag-js-46"><a href="#4414b29-web-bag-js-46"> 46</a>       setState(status(input, r))</code>
+<code id="4414b29-web-bag-js-47"><a href="#4414b29-web-bag-js-47"> 47</a>     }).catch(() =&gt; { if (!dead) setState('error') })</code>
+<code id="4414b29-web-bag-js-48"><a href="#4414b29-web-bag-js-48"> 48</a>     return () =&gt; { dead = true; lane?.cancel() }</code>
+<code id="4414b29-web-bag-js-49"><a href="#4414b29-web-bag-js-49"> 49</a>   }, [attempt])</code>
+<hr>
+<code id="4414b29-web-bag-js-80"><a href="#4414b29-web-bag-js-80"> 80</a> </code>
+<code id="4414b29-web-bag-js-81"><a href="#4414b29-web-bag-js-81"> 81</a> function Model({ plan, step, inside }) {</code>
+<code id="4414b29-web-bag-js-82"><a href="#4414b29-web-bag-js-82"> 82</a>   const box = useRef(), was = useRef(), [mode, setMode] = useState('loading'), [attempt, retry] = useState(0)</code>
+<code id="4414b29-web-bag-js-83"><a href="#4414b29-web-bag-js-83"> 83</a>   const [view, setView] = useState(null)</code>
+<code id="4414b29-web-bag-js-84"><a href="#4414b29-web-bag-js-84"> 84</a>   useLayoutEffect(() =&gt; {</code>
+<code id="4414b29-web-bag-js-85"><a href="#4414b29-web-bag-js-85"> 85</a>     let dead = false, canvas</code>
+<code id="4414b29-web-bag-js-86"><a href="#4414b29-web-bag-js-86"> 86</a>     const flat = e =&gt; { e?.preventDefault(); setMode('flat'); setView(null); canvas?.remove() }</code>
+<code id="4414b29-web-bag-js-87"><a href="#4414b29-web-bag-js-87"> 87</a>     const restore = () =&gt; retry(a =&gt; a + 1)</code>
+<code id="4414b29-web-bag-js-88"><a href="#4414b29-web-bag-js-88"> 88</a>     setMode('loading')</code>
+<code id="4414b29-web-bag-js-89"><a href="#4414b29-web-bag-js-89"> 89</a>     getViewer().then(v =&gt; {</code>
+<code id="4414b29-web-bag-js-90"><a href="#4414b29-web-bag-js-90"> 90</a>       if (dead) return</code>
+<code id="4414b29-web-bag-js-91"><a href="#4414b29-web-bag-js-91"> 91</a>       if (!v) return flat()</code>
+<code id="4414b29-web-bag-js-92"><a href="#4414b29-web-bag-js-92"> 92</a>       canvas = v.canvas</code>
+<code id="4414b29-web-bag-js-93"><a href="#4414b29-web-bag-js-93"> 93</a>       canvas.addEventListener('webglcontextlost', flat)</code>
+<code id="4414b29-web-bag-js-94"><a href="#4414b29-web-bag-js-94"> 94</a>       canvas.addEventListener('webglcontextrestored', restore)</code>
+<code id="4414b29-web-bag-js-95"><a href="#4414b29-web-bag-js-95"> 95</a>       if (v.gl.isContextLost()) return flat()</code>
+<code id="4414b29-web-bag-js-96"><a href="#4414b29-web-bag-js-96"> 96</a>       v.view.drawBag(plan.spec)</code>
+<code id="4414b29-web-bag-js-97"><a href="#4414b29-web-bag-js-97"> 97</a>       v.view.setLayout(plan.layout)</code>
+<code id="4414b29-web-bag-js-98"><a href="#4414b29-web-bag-js-98"> 98</a>       v.view.update(plan.layout.placed, plan.layout.items, 0)</code>
+<code id="4414b29-web-bag-js-99"><a href="#4414b29-web-bag-js-99"> 99</a>       box.current.prepend(canvas)</code>
+<code id="4414b29-web-bag-js-100"><a href="#4414b29-web-bag-js-100">100</a>       setView(v.view); setMode('3d')</code>
+<code id="4414b29-web-bag-js-101"><a href="#4414b29-web-bag-js-101">101</a>     }).catch(() =&gt; { if (!dead) flat() })</code>
+<code id="4414b29-web-bag-js-102"><a href="#4414b29-web-bag-js-102">102</a>     return () =&gt; {</code>
+<code id="4414b29-web-bag-js-103"><a href="#4414b29-web-bag-js-103">103</a>       dead = true</code>
+<code id="4414b29-web-bag-js-104"><a href="#4414b29-web-bag-js-104">104</a>       canvas?.removeEventListener('webglcontextlost', flat)</code>
+<code id="4414b29-web-bag-js-105"><a href="#4414b29-web-bag-js-105">105</a>       canvas?.removeEventListener('webglcontextrestored', restore)</code>
+<code id="4414b29-web-bag-js-106"><a href="#4414b29-web-bag-js-106">106</a>       canvas?.remove()</code>
+<code id="4414b29-web-bag-js-107"><a href="#4414b29-web-bag-js-107">107</a>     }</code>
+<hr>
+<code id="4414b29-web-bag-js-120"><a href="#4414b29-web-bag-js-120">120</a>   return html`&lt;div ref=${box} class=${mode === '3d' ? 'bagbox' : ''} data-bag-view=${mode}&gt;</code>
+<code id="4414b29-web-bag-js-121"><a href="#4414b29-web-bag-js-121">121</a>     ${mode === 'flat' &amp;&amp; html`&lt;small&gt;Без 3D. Доступны список и шаги. ${!new URLSearchParams(location.search).has('flat') &amp;&amp; html`&lt;button class="link" onClick=${() =&gt; retry(attempt + 1)}&gt;Повторить 3D&lt;/button&gt;`}&lt;/small&gt;`}</code>
+<code id="4414b29-web-bag-js-122"><a href="#4414b29-web-bag-js-122">122</a>     ${view &amp;&amp; html`&lt;div class="cams"&gt;&lt;button aria-label="Приблизить" onClick=${() =&gt; view.zoom(1.18)}&gt;&lt;${Icon} n="plus" s=${15} /&gt;&lt;/button&gt;&lt;button aria-label="Отдалить" onClick=${() =&gt; view.zoom(0.85)}&gt;&lt;${Icon} n="minus" s=${15} /&gt;&lt;/button&gt;&lt;/div&gt;`}&lt;/div&gt;`</code>
+<hr>
+<code id="4414b29-web-bag-js-132"><a href="#4414b29-web-bag-js-132">132</a> function Comparison({ items, bag: mine, bags, onPick, onClose }) {</code>
+<code id="4414b29-web-bag-js-133"><a href="#4414b29-web-bag-js-133">133</a>   const [rows, setRows] = useState([]), [now, setNow] = useState('Загружаю сумки'), [input, setInput] = useState(null)</code>
+<code id="4414b29-web-bag-js-134"><a href="#4414b29-web-bag-js-134">134</a>   const [attempt, retry] = useState(0), [error, setError] = useState(false)</code>
+<code id="4414b29-web-bag-js-135"><a href="#4414b29-web-bag-js-135">135</a>   useEffect(() =&gt; {</code>
+<code id="4414b29-web-bag-js-136"><a href="#4414b29-web-bag-js-136">136</a>     let dead = false, lane</code>
+<code id="4414b29-web-bag-js-137"><a href="#4414b29-web-bag-js-137">137</a>     setError(false); setRows([]); setNow('Загружаю сумки')</code>
+<code id="4414b29-web-bag-js-138"><a href="#4414b29-web-bag-js-138">138</a>     engine().then(async search =&gt; {</code>
+<code id="4414b29-web-bag-js-139"><a href="#4414b29-web-bag-js-139">139</a>       if (dead) return</code>
+<code id="4414b29-web-bag-js-140"><a href="#4414b29-web-bag-js-140">140</a>       lane = search</code>
+<code id="4414b29-web-bag-js-141"><a href="#4414b29-web-bag-js-141">141</a>       const B = window.Catalog.BAGS, data = request(items, toPack)</code>
+<code id="4414b29-web-bag-js-142"><a href="#4414b29-web-bag-js-142">142</a>       setInput(data)</code>
+<code id="4414b29-web-bag-js-143"><a href="#4414b29-web-bag-js-143">143</a>       const all = [...bags.map(b =&gt; ({ id: b.id, name: b.label, own: b, spec: specOf(b, B) })),</code>
+<code id="4414b29-web-bag-js-144"><a href="#4414b29-web-bag-js-144">144</a>         ...Object.values(B).filter(t =&gt; !bags.some(b =&gt; kindOf(b) === t.id)).map(t =&gt; ({ id: t.id, name: t.name, spec: t }))]</code>
+<code id="4414b29-web-bag-js-145"><a href="#4414b29-web-bag-js-145">145</a>         .sort((a, b) =&gt; litres(a.spec) - litres(b.spec))</code>
+<code id="4414b29-web-bag-js-146"><a href="#4414b29-web-bag-js-146">146</a>       for (const one of all) {</code>
+<code id="4414b29-web-bag-js-147"><a href="#4414b29-web-bag-js-147">147</a>         if (dead) return</code>
+<code id="4414b29-web-bag-js-148"><a href="#4414b29-web-bag-js-148">148</a>         setNow(one.name)</code>
+<code id="4414b29-web-bag-js-149"><a href="#4414b29-web-bag-js-149">149</a>         try {</code>
+<code id="4414b29-web-bag-js-150"><a href="#4414b29-web-bag-js-150">150</a>           const r = data.things.length ? await lane.solve(one.spec, data.things, time(one.spec)) : null</code>
+<code id="4414b29-web-bag-js-151"><a href="#4414b29-web-bag-js-151">151</a>           if (dead) return</code>
+<code id="4414b29-web-bag-js-152"><a href="#4414b29-web-bag-js-152">152</a>           setRows(x =&gt; [...x, { ...one, state: status(data, r), left: r?.left.map(id =&gt; data.by.get(id).name) || [] }])</code>
+<code id="4414b29-web-bag-js-153"><a href="#4414b29-web-bag-js-153">153</a>         } catch { if (!dead) setRows(x =&gt; [...x, { ...one, state: 'error' }]) }</code>
+<code id="4414b29-web-bag-js-154"><a href="#4414b29-web-bag-js-154">154</a>       }</code>
+<code id="4414b29-web-bag-js-155"><a href="#4414b29-web-bag-js-155">155</a>       if (!dead) setNow('')</code>
+<code id="4414b29-web-bag-js-156"><a href="#4414b29-web-bag-js-156">156</a>     }).catch(() =&gt; { if (!dead) { setError(true); setNow('') } })</code>
+<code id="4414b29-web-bag-js-157"><a href="#4414b29-web-bag-js-157">157</a>     return () =&gt; { dead = true; lane?.cancel() }</code>
+<code id="4414b29-web-bag-js-158"><a href="#4414b29-web-bag-js-158">158</a>   }, [attempt])</code>
+<code id="4414b29-web-bag-js-159"><a href="#4414b29-web-bag-js-159">159</a>   const retryable = error || rows.some(r =&gt; r.state === 'error' || r.state === 'timeout')</code>
+<code id="4414b29-web-bag-js-160"><a href="#4414b29-web-bag-js-160">160</a>   const best = !now &amp;&amp; !retryable &amp;&amp; rows.find(r =&gt; r.state === 'ready')</code>
+<hr>
+<code id="4414b29-web-bag-js-168"><a href="#4414b29-web-bag-js-168">168</a>         r.state === 'partial' ? 'Раскладка неполная.' : r === best ? 'Наименьший объём среди найденных раскладок на весь список.' : 'Есть пример раскладки на весь список.'}</code>
+<code id="4414b29-web-bag-js-169"><a href="#4414b29-web-bag-js-169">169</a>       ${!!r.left?.length &amp;&amp; html`&lt;br /&gt;${r.state === 'timeout' ? 'Не проверены' : 'Без места в этом варианте'}: ${r.left.join(', ')}.`}</code>
+<code id="4414b29-web-bag-js-170"><a href="#4414b29-web-bag-js-170">170</a>       ${!r.own ? html`&lt;br /&gt;&lt;small&gt;Такой сумки в квартире не записано.&lt;/small&gt;` : r.id !== mine?.id &amp;&amp; ['ready', 'partial'].includes(r.state) ? html`&lt;div class="choice"&gt;&lt;${Btn} class="small" onClick=${() =&gt; onPick(r.id)}&gt;Собирать сюда&lt;/${Btn}&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`)}</code>
+<code id="4414b29-web-bag-js-171"><a href="#4414b29-web-bag-js-171">171</a>     ${now &amp;&amp; html`&lt;p class="muted" role="status"&gt;Примеряю: ${now}…&lt;/p&gt;`}</code>
+<code id="4414b29-web-bag-js-172"><a href="#4414b29-web-bag-js-172">172</a>     ${error &amp;&amp; html`&lt;p role="status"&gt;Сравнить сейчас не получилось.&lt;/p&gt;`}</code>
+<code id="4414b29-web-bag-js-173"><a href="#4414b29-web-bag-js-173">173</a>     ${retryable &amp;&amp; html`&lt;button class="link" data-bag-retry="compare" onClick=${() =&gt; retry(attempt + 1)}&gt;Повторить сравнение&lt;/button&gt;`}</code>
+<code id="4414b29-web-bag-js-174"><a href="#4414b29-web-bag-js-174">174</a>     &lt;p class="muted"&gt;Расчёт приблизительный. Проверьте проём, защиту вещей и застёжку вручную.&lt;/p&gt;&lt;/div&gt;&lt;/${Modal}&gt;`</code>
+<code id="4414b29-web-bag-js-175"><a href="#4414b29-web-bag-js-175">175</a> }</code>
+<h2>web/bag-view.js · 4414b29</h2><p>Commit 4414b2956a6e138f93ed46ce49f9946b5ed809e1<br>Blob 3af00d6258831bc99198a37a554a28d8614c0fc9</p>
+<hr>
+<code id="4414b29-web-bag-view-js-1"><a href="#4414b29-web-bag-view-js-1">  1</a> // Cache successes only. Comparison and packing steps never need the renderer.</code>
+<code id="4414b29-web-bag-view-js-2"><a href="#4414b29-web-bag-view-js-2">  2</a> export function scripts(src, document) {</code>
+<code id="4414b29-web-bag-view-js-3"><a href="#4414b29-web-bag-view-js-3">  3</a>   const pending = new Map()</code>
+<code id="4414b29-web-bag-view-js-4"><a href="#4414b29-web-bag-view-js-4">  4</a>   return file =&gt; {</code>
+<code id="4414b29-web-bag-view-js-5"><a href="#4414b29-web-bag-view-js-5">  5</a>     if (!pending.has(file)) {</code>
+<code id="4414b29-web-bag-view-js-6"><a href="#4414b29-web-bag-view-js-6">  6</a>       const p = new Promise((resolve, reject) =&gt; {</code>
+<code id="4414b29-web-bag-view-js-7"><a href="#4414b29-web-bag-view-js-7">  7</a>         const script = document.createElement('script')</code>
+<code id="4414b29-web-bag-view-js-8"><a href="#4414b29-web-bag-view-js-8">  8</a>         script.src = src(file)</code>
+<code id="4414b29-web-bag-view-js-9"><a href="#4414b29-web-bag-view-js-9">  9</a>         script.onload = resolve</code>
+<code id="4414b29-web-bag-view-js-10"><a href="#4414b29-web-bag-view-js-10"> 10</a>         script.onerror = () =&gt; reject(Error(file))</code>
+<code id="4414b29-web-bag-view-js-11"><a href="#4414b29-web-bag-view-js-11"> 11</a>         document.head.append(script)</code>
+<code id="4414b29-web-bag-view-js-12"><a href="#4414b29-web-bag-view-js-12"> 12</a>       }).catch(error =&gt; { pending.delete(file); throw error })</code>
+<code id="4414b29-web-bag-view-js-13"><a href="#4414b29-web-bag-view-js-13"> 13</a>       pending.set(file, p)</code>
+<code id="4414b29-web-bag-view-js-14"><a href="#4414b29-web-bag-view-js-14"> 14</a>     }</code>
+<code id="4414b29-web-bag-view-js-15"><a href="#4414b29-web-bag-view-js-15"> 15</a>     return pending.get(file)</code>
+<code id="4414b29-web-bag-view-js-16"><a href="#4414b29-web-bag-view-js-16"> 16</a>   }</code>
+<code id="4414b29-web-bag-view-js-17"><a href="#4414b29-web-bag-view-js-17"> 17</a> }</code>
+<code id="4414b29-web-bag-view-js-18"><a href="#4414b29-web-bag-view-js-18"> 18</a> </code>
+<code id="4414b29-web-bag-view-js-19"><a href="#4414b29-web-bag-view-js-19"> 19</a> export function viewer(load, page, three) {</code>
+<code id="4414b29-web-bag-view-js-20"><a href="#4414b29-web-bag-view-js-20"> 20</a>   let ready</code>
+<code id="4414b29-web-bag-view-js-21"><a href="#4414b29-web-bag-view-js-21"> 21</a>   return async () =&gt; {</code>
+<code id="4414b29-web-bag-view-js-22"><a href="#4414b29-web-bag-view-js-22"> 22</a>     if (new URLSearchParams(page.location.search).has('flat')) return null</code>
+<code id="4414b29-web-bag-view-js-23"><a href="#4414b29-web-bag-view-js-23"> 23</a>     if (!ready) ready = (async () =&gt; {</code>
+<code id="4414b29-web-bag-view-js-24"><a href="#4414b29-web-bag-view-js-24"> 24</a>       const canvas = page.document.createElement('canvas')</code>
+<code id="4414b29-web-bag-view-js-25"><a href="#4414b29-web-bag-view-js-25"> 25</a>       const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })</code>
+<code id="4414b29-web-bag-view-js-26"><a href="#4414b29-web-bag-view-js-26"> 26</a>       if (!gl) return null</code>
+<code id="4414b29-web-bag-view-js-27"><a href="#4414b29-web-bag-view-js-27"> 27</a>       page.THREE = three</code>
+<code id="4414b29-web-bag-view-js-28"><a href="#4414b29-web-bag-view-js-28"> 28</a>       await load('view.js')</code>
+<code id="4414b29-web-bag-view-js-29"><a href="#4414b29-web-bag-view-js-29"> 29</a>       canvas.tabIndex = 0</code>
+<code id="4414b29-web-bag-view-js-30"><a href="#4414b29-web-bag-view-js-30"> 30</a>       canvas.setAttribute('aria-label', 'Рюкзак в объёме. Вращается мышью или стрелками')</code>
+<code id="4414b29-web-bag-view-js-31"><a href="#4414b29-web-bag-view-js-31"> 31</a>       page.View.init(canvas, {})</code>
+<code id="4414b29-web-bag-view-js-32"><a href="#4414b29-web-bag-view-js-32"> 32</a>       return { canvas, gl, view: page.View }</code>
+<code id="4414b29-web-bag-view-js-33"><a href="#4414b29-web-bag-view-js-33"> 33</a>     })()</code>
+<code id="4414b29-web-bag-view-js-34"><a href="#4414b29-web-bag-view-js-34"> 34</a>     try {</code>
+<code id="4414b29-web-bag-view-js-35"><a href="#4414b29-web-bag-view-js-35"> 35</a>       const v = await ready</code>
+<code id="4414b29-web-bag-view-js-36"><a href="#4414b29-web-bag-view-js-36"> 36</a>       if (!v) ready = null</code>
+<code id="4414b29-web-bag-view-js-37"><a href="#4414b29-web-bag-view-js-37"> 37</a>       return v</code>
+<code id="4414b29-web-bag-view-js-38"><a href="#4414b29-web-bag-view-js-38"> 38</a>     } catch {</code>
+<code id="4414b29-web-bag-view-js-39"><a href="#4414b29-web-bag-view-js-39"> 39</a>       ready = null</code>
+<code id="4414b29-web-bag-view-js-40"><a href="#4414b29-web-bag-view-js-40"> 40</a>       return null</code>
+</html>
+

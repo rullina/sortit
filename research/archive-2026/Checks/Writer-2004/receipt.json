@@ -1,0 +1,319 @@
+{
+  "product": "3ab9c06aa494b0beb405bff46db3522669096675",
+  "predecessor": "fe95daf3e21ae56382655e46447dd4eeb318ded0",
+  "qa": "2b2cbebbba51a0fd411da8b6e7b3afd37b0db21d",
+  "parent": "77b294e8f574fd0296a70496057ba77458b55404",
+  "cases": [
+    {
+      "mode": "file",
+      "fault": "normal",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [],
+          "writerTabs": true,
+          "disk": [],
+          "diskSha": "bf56468299ef0672aeb9e7a78053b433d933492af8ff7db44724a7b0bc1bf642"
+        },
+        {
+          "label": "busy",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "e171178275a384ec93b37de56fe3caa067fff47ac1c9ffe55856c15a6ba9daa4"
+        },
+        {
+          "label": "refused",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "e171178275a384ec93b37de56fe3caa067fff47ac1c9ffe55856c15a6ba9daa4"
+        },
+        {
+          "label": "owner closed",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "e171178275a384ec93b37de56fe3caa067fff47ac1c9ffe55856c15a6ba9daa4"
+        },
+        {
+          "label": "takeover",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": true,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "e171178275a384ec93b37de56fe3caa067fff47ac1c9ffe55856c15a6ba9daa4"
+        },
+        {
+          "label": "reopened",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [
+            "probe-first",
+            "probe-second"
+          ],
+          "writerTabs": true,
+          "disk": [
+            "probe-first",
+            "probe-second"
+          ],
+          "diskSha": "ebd55b0323c0426f7b2e2aec29da6cad85e9c014a87eadcfdfe7e3fbd4ae3b9c"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "mode": "file",
+      "fault": "denied",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        },
+        {
+          "label": "denied send",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        }
+      ],
+      "ok": true
+    },
+    {
+      "mode": "file",
+      "fault": "absent",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        },
+        {
+          "label": "denied send",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        }
+      ],
+      "ok": true
+    },
+    {
+      "mode": "served",
+      "fault": "normal",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [],
+          "writerTabs": true,
+          "disk": [],
+          "diskSha": "eea68a2a58f3bc2532f1a617869897ecb693fd94ff8e89378e778232c29f2b3a"
+        },
+        {
+          "label": "busy",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "b69c3cbd133a4725aa611793cc9a290b7ce70564aec885b1dff7f160de23fbc4"
+        },
+        {
+          "label": "refused",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "b69c3cbd133a4725aa611793cc9a290b7ce70564aec885b1dff7f160de23fbc4"
+        },
+        {
+          "label": "owner closed",
+          "readOnly": true,
+          "reason": "writer-busy",
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": false,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "b69c3cbd133a4725aa611793cc9a290b7ce70564aec885b1dff7f160de23fbc4"
+        },
+        {
+          "label": "takeover",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [
+            "probe-first"
+          ],
+          "writerTabs": true,
+          "disk": [
+            "probe-first"
+          ],
+          "diskSha": "b69c3cbd133a4725aa611793cc9a290b7ce70564aec885b1dff7f160de23fbc4"
+        },
+        {
+          "label": "reopened",
+          "readOnly": false,
+          "reason": null,
+          "snapshot": [
+            "probe-first",
+            "probe-second"
+          ],
+          "writerTabs": true,
+          "disk": [
+            "probe-first",
+            "probe-second"
+          ],
+          "diskSha": "2e24816329e7eabb230b3d4a7fb37291ca135060bcd56c91bfeb8e7a389dddaf"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "mode": "served",
+      "fault": "denied",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        },
+        {
+          "label": "denied send",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        }
+      ],
+      "ok": true
+    },
+    {
+      "mode": "served",
+      "fault": "absent",
+      "stages": [
+        {
+          "label": "first",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        },
+        {
+          "label": "denied send",
+          "readOnly": true,
+          "reason": "writer-unavailable",
+          "snapshot": [],
+          "writerTabs": false,
+          "disk": [],
+          "diskSha": null
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "sha": "8dec44c2f7d6eb0ecf586e198ebe898a0c07481ac3f1511f79cf6ca4d21d3ebd",
+  "pairSha": "3e0c239455def27868f3f1e1367138701beff38f3ae12f190ef49d13abcfccfb",
+  "served": 86,
+  "v4Audit": {
+    "step": 15,
+    "mirror": {
+      "product": "3ab9c06aa494b0beb405bff46db3522669096675",
+      "qa": "2b2cbebbba51a0fd411da8b6e7b3afd37b0db21d",
+      "productFiles": 243,
+      "identical": 242,
+      "cases": 23,
+      "runnerBlob": "df5b9e84f65c534f3bfa4b52c58ca12c0888753c",
+      "unitBlob": "8e18f0b952813f39582924369073f8c267b8f190",
+      "identity": "af0dc2d329ba1acd1f358c28774f2947ba56c62144798a6d5108640011e0689c"
+    },
+    "release": "hold",
+    "schema": "split-v4",
+    "qaCPU": {
+      "attempt": "4d9bc3066c324d10ade78332ceadd2e5",
+      "files": 49,
+      "runner": 6,
+      "product": 254,
+      "tests": 260,
+      "presets": 3,
+      "manifest": 8,
+      "parity": [
+        "cc9f841ca7136038622fed2dc1a8a276ae5960dd2199e5fd5db6da7d719795c0",
+        "cc9f841ca7136038622fed2dc1a8a276ae5960dd2199e5fd5db6da7d719795c0",
+        "cc9f841ca7136038622fed2dc1a8a276ae5960dd2199e5fd5db6da7d719795c0"
+      ],
+      "endUTC": "2026-12-27T19:46:44.275374+00:00",
+      "receipt": "e9115e1f8bd492363e5f82998d029145d21487151c39cf668368b17b9602dc09"
+    },
+    "productCPU": null,
+    "browser": null
+  },
+  "start": "2026-12-27T20:03:27.797Z",
+  "memory": {
+    "AvailableBytes": 8587816960,
+    "CommitLimit": 48354545664,
+    "CommittedBytes": 42141941760
+  },
+  "chrome": "160.0.8195.44",
+  "ended": "2026-12-27T20:03:34.575Z"
+}

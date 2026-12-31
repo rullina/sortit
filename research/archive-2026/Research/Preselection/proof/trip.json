@@ -1,0 +1,1881 @@
+{
+ "pin": "c9f95a3a2bd7a25683000bce150678f6b7ce6336",
+ "sets": [
+  {
+   "pin": "1aaf600ee0e70626f9d6bbfe4134f149bdb56acf",
+   "cases": [
+    {
+     "name": "out-utc-mixed-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "actual": {
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "doubt": null
+     }
+    },
+    {
+     "name": "out-utc-equal-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [],
+     "actual": {
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "doubt": "miss"
+     }
+    },
+    {
+     "name": "back-utc-mixed-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "actual": {
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "doubt": null
+     }
+    },
+    {
+     "name": "back-utc-equal-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [],
+     "actual": {
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "doubt": "miss"
+     }
+    }
+   ]
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "cases": [
+    {
+     "name": "out-utc-mixed-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "actual": {
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "doubt": null
+     }
+    },
+    {
+     "name": "out-utc-equal-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [],
+     "actual": {
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "doubt": "miss"
+     }
+    },
+    {
+     "name": "back-utc-mixed-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "actual": {
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "doubt": null
+     }
+    },
+    {
+     "name": "back-utc-equal-precision",
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "validation": "accepted",
+     "failures": [],
+     "actual": {
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "doubt": "miss"
+     }
+    }
+   ]
+  }
+ ],
+ "later": [
+  {
+   "pin": "e45fc0e6faa033afd9f02cf1bb16a9b72adc0917",
+   "rows": [
+    {
+     "name": "contract-obs2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs3",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs4",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs5",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs6",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-stand-alone",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-early-attachment-reported-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-early-attachment-unscoped",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-unrelated-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-real-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-host-only-repack",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-late-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-undo-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-disputed-host",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-undo",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-direct",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-reverse-link-late",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "out-offset-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-offset-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-offset-seen",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-offset-tie",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-equal-time",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-utc-mixed-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-utc-equal-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-late-offset-receipt",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-switched-bag",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-dispute-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-detach-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-dispute-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-10",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r20",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-dispute-10",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-100",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r110",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-dispute-100",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-cycle-100",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "back-stand-alone",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-early-attachment-reported-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-early-attachment-unscoped",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-unrelated-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-real-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-host-only-repack",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-late-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-undo-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-disputed-host",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-undo",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-direct",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-reverse-link-late",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "back-offset-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-offset-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-offset-seen",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-offset-tie",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-equal-time",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-utc-mixed-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-utc-equal-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-late-offset-receipt",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-switched-bag",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-dispute-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-detach-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-dispute-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-10",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r21",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-dispute-10",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-100",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r111",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-dispute-100",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-cycle-100",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "pending-home",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found-rejoined",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found-detached",
+     "validation": "accepted",
+     "failures": [
+      "pending"
+     ],
+     "expected": {
+      "pending": false,
+      "place": null
+     },
+     "actual": {
+      "leg": null,
+      "ready": false,
+      "took": [],
+      "without": [],
+      "place": null,
+      "event": null,
+      "doubt": null,
+      "pending": true,
+      "put": null
+     }
+    },
+    {
+     "name": "pending-undo-proof",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-undo-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-contradiction",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-neutral-move",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-retired",
+     "validation": "accepted",
+     "failures": [
+      "pending"
+     ],
+     "expected": {
+      "pending": false,
+      "place": null
+     },
+     "actual": {
+      "leg": null,
+      "ready": false,
+      "took": [],
+      "without": [],
+      "place": null,
+      "event": null,
+      "doubt": null,
+      "pending": true,
+      "put": null
+     }
+    },
+    {
+     "name": "unpacking-found",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "unpacking-detached",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "unpacking-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-dispute",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-new-proof",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-undo",
+     "validation": "accepted",
+     "failures": []
+    }
+   ]
+  },
+  {
+   "pin": "6b75297221793b1da8174d6485dd13c1b23cc50b",
+   "rows": [
+    {
+     "name": "contract-obs2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs3",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs4",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs5",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "contract-obs6",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-stand-alone",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-early-attachment-reported-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-early-attachment-unscoped",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-unrelated-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-real-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-host-only-repack",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-late-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-undo-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-disputed-host",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-undo",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-direct",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-detach-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-reverse-link-late",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "out-offset-miss",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-offset-detach",
+     "validation": "accepted",
+     "failures": [
+      "receipt",
+      "took",
+      "ready",
+      "place"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "place": null
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-offset-seen",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "place"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "place": "cab"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-offset-tie",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-equal-time",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-utc-mixed-precision",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-utc-equal-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-late-offset-receipt",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-switched-bag",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false
+     },
+     "actual": {
+      "leg": "out",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-dispute-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-detach-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-dispute-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-10",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r20",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-dispute-10",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-chain-100",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "out",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r110",
+      "doubt": null,
+      "pending": false,
+      "put": null
+     }
+    },
+    {
+     "name": "out-chain-dispute-100",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "out-cycle-100",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "back-stand-alone",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-early-attachment-reported-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-early-attachment-unscoped",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-unrelated-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-real-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-host-only-repack",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-late-miss",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-undo-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-disputed-host",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-undo",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-direct",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-detach-late",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-reverse-link-late",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "back-offset-miss",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-offset-detach",
+     "validation": "accepted",
+     "failures": [
+      "receipt",
+      "took",
+      "ready",
+      "place"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "place": null
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-offset-seen",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "place"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "place": "cab"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-offset-tie",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-equal-time",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-utc-mixed-precision",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-utc-equal-precision",
+     "validation": "accepted",
+     "failures": [],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "clip",
+      "doubt": "miss",
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-late-offset-receipt",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready",
+      "doubt"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false,
+      "doubt": "miss"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "front",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-switched-bag",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "stand"
+      ],
+      "ready": false
+     },
+     "actual": {
+      "leg": "back",
+      "ready": true,
+      "took": [
+       "head",
+       "stand"
+      ],
+      "without": [],
+      "place": "bag",
+      "event": "clip",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-dispute-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-detach-2",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-dispute-9",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-10",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r21",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-dispute-10",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-chain-100",
+     "validation": "accepted",
+     "failures": [
+      "took",
+      "ready"
+     ],
+     "expected": {
+      "took": [
+       "head",
+       "stand"
+      ],
+      "ready": true,
+      "place": "front"
+     },
+     "actual": {
+      "leg": "back",
+      "ready": false,
+      "took": [
+       "stand"
+      ],
+      "without": [
+       "head"
+      ],
+      "place": "front",
+      "event": "r111",
+      "doubt": null,
+      "pending": false,
+      "put": false
+     }
+    },
+    {
+     "name": "back-chain-dispute-100",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "back-cycle-100",
+     "validation": "cycle",
+     "failures": []
+    },
+    {
+     "name": "pending-home",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found-rejoined",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-found-detached",
+     "validation": "accepted",
+     "failures": [
+      "pending"
+     ],
+     "expected": {
+      "pending": false,
+      "place": null
+     },
+     "actual": {
+      "leg": null,
+      "ready": false,
+      "took": [],
+      "without": [],
+      "place": null,
+      "event": null,
+      "doubt": null,
+      "pending": true,
+      "put": null
+     }
+    },
+    {
+     "name": "pending-undo-proof",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-undo-detach",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-contradiction",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-neutral-move",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "pending-retired",
+     "validation": "accepted",
+     "failures": [
+      "pending"
+     ],
+     "expected": {
+      "pending": false,
+      "place": null
+     },
+     "actual": {
+      "leg": null,
+      "ready": false,
+      "took": [],
+      "without": [],
+      "place": null,
+      "event": null,
+      "doubt": null,
+      "pending": true,
+      "put": null
+     }
+    },
+    {
+     "name": "unpacking-found",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "unpacking-detached",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "unpacking-fresh",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-dispute",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-new-proof",
+     "validation": "accepted",
+     "failures": []
+    },
+    {
+     "name": "boundary-undo",
+     "validation": "accepted",
+     "failures": []
+    }
+   ]
+  }
+ ]
+}

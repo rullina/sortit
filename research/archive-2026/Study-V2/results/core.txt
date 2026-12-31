@@ -1,0 +1,32 @@
+✔ a cabinet-only report replaces the shelf and keeps it as history (3.0747ms)
+✔ the same message twice is one record (0.6112ms)
+✔ focus follows every fixture check (1.4011ms)
+✔ a place cannot be put inside itself (0.3514ms)
+✔ an old report that arrives late does not override a newer one (0.8562ms)
+✔ a refinement must fit the report it refines (0.256ms)
+✔ undo restores the previous location, unknown things are refused (0.2003ms)
+✔ an attached part follows its host until it is seen on its own (0.3741ms)
+✔ silence changes nothing: no report means no location (0.2052ms)
+✔ a place with things in it is not removed (0.4258ms)
+✔ looking and not finding keeps the last place and marks it doubtful (0.2748ms)
+✔ many events at once end where one by one does (0.468ms)
+✔ without facts the layout is the same object (0.7884ms)
+✔ facts add, move and remove, and an undo takes them back (1.5881ms)
+✔ a broken fact does not break the home (0.2718ms)
+✔ the inventory accepts these facts into the shared log (0.6767ms)
+✔ a new piece gets a free place in its room, or none (36.6652ms)
+✔ a cable keeps to the walls, and a wall in the way is seen (5.4368ms)
+✔ the lens gives the size of the picture (1.2815ms)
+✔ what spoils a shot is said (5.8052ms)
+✔ a suggested plan is clean in every room that has space (98.7677ms)
+✔ the last saved plan counts, a broken one is skipped (0.4543ms)
+✔ variants are saved, renamed, changed and removed, and an undo brings one back (1.3664ms)
+✔ two looks are the same whatever the order they were made in (0.2257ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.24
