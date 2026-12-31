@@ -1,3 +1,5 @@
+import {visionService} from './vision.mjs'
+import {passport} from './passport.mjs'
 import { randomBytes } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
@@ -13,6 +15,8 @@ import { check } from './core.mjs'
 const mime = { '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.glb':'model/gltf-binary' }
 export function service(path, { site, base, layout, sun, outside, interior, weather, yard } = {}) {
   const ledger = openLedger(path, base)
+  const book=passport(ledger.db,layout)
+  const vision=visionService(ledger.db)
   const server = createServer(async (req, res) => {
     const origin = 'http://127.0.0.1:' + server.address().port
     res.setHeader('Cache-Control', 'no-store')
@@ -56,6 +60,20 @@ export function service(path, { site, base, layout, sun, outside, interior, weat
         res.setHeader('Content-Type','text/javascript; charset=utf-8')
         return res.end(sun)
       }
+      if(req.method==='GET'){
+        if(route==='/signals')return respond(book.signals())
+        if(route==='/passport')return respond(book.snapshot())
+        if(route==='/photo-list')return respond(book.photoList())
+        if(route.startsWith('/history/'))return respond(book.history(route.slice(9)))
+        if(route.startsWith('/document/')||route.startsWith('/photo/')){
+          const image=route.startsWith('/photo/')
+          const entry=image?book.photo(decodeURIComponent(route.slice(7))):book.doc(route.slice(10))
+          check(entry,'Файл не найден.',404)
+          res.setHeader('Content-Type',image?entry.mime:'application/octet-stream')
+          if(!image)res.setHeader('Content-Disposition',"attachment; filename*=UTF-8''"+encodeURIComponent(entry.name))
+          return res.end(entry.body)
+        }
+      }
       if (req.method === 'GET' && route === '/events') return respond({events: ledger.log()})
       if (req.method === 'GET' && route === '/health') return respond({ app: 'sortit-personal', ui:'home' })
       if (req.method === 'GET' && route === '/api') return respond(ledger.read())
@@ -70,18 +88,26 @@ export function service(path, { site, base, layout, sun, outside, interior, weat
           return res.end(bytes)
         } finally { rmSync(dir, { recursive: true, force: true }) }
       }
-      check(req.method === 'POST' && route === '/api', 'Страница не найдена.', 404)
+      check(req.method === 'POST' && ['/api','/passport','/vision'].includes(route), 'Страница не найдена.', 404)
       check(req.headers['content-type'] === 'application/json', 'Ожидается JSON.', 415)
       const parts = []
       let length = 0
       for await (const chunk of req) {
         length += chunk.length
-        check(length <= 1024 * 1024, 'Слишком большая запись.', 413)
+        check(length <= (route==='/passport'?17:3)*1024*1024, 'Слишком большая запись.', 413)
         parts.push(chunk)
       }
       let cmd
       try { cmd = JSON.parse(Buffer.concat(parts).toString()) } catch { check(false, 'Не удалось прочитать данные.') }
-      return respond(ledger.write(cmd))
+      if(route==='/vision'){
+        check(req.headers.origin===origin&&req.headers['sec-fetch-site']==='same-origin','Открой фоторазбор в Sortit.',403)
+        const abort=new AbortController()
+        res.on('close',()=>{if(!res.writableEnded)abort.abort()})
+        const answer=await vision(cmd,abort.signal)
+        if(!res.destroyed)respond(answer)
+        return
+      }
+      return respond(route==='/passport'?book.write(cmd):ledger.write(cmd))
     } catch (e) {
       if (!res.headersSent) respond({ error: e.status ? e.message : 'Сбой хранилища. Проверьте записи перед повтором.' }, e.status || 500)
     }

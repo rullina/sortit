@@ -1,0 +1,31 @@
+.modal:has(> .unknown-intake) {
+  max-width: calc(100vw - 48px);
+  max-height: min(760px, calc(100dvh - 48px));
+  scrollbar-width: thin;
+}
+.unknown-intake { overflow-wrap: anywhere }
+.unknown-intake .unknown-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.unknown-intake .btn {
+  height: auto; min-height: 38px; padding-block: 8px;
+  white-space: normal; text-align: center;
+}
+.unknown-intake .btn.small { min-height: 32px; padding-block: 5px }
+.unknown-intake input[hidden] { display: none }
+.unknown-image {
+  display: grid; justify-items: center; gap: 10px; padding: 18px 10px;
+  border-radius: 16px; border: 1px dashed var(--line);
+  text-align: center; background: radial-gradient(ellipse at top, #ffb45416, transparent), #111735;
+}
+.unknown-image .unknown-actions { justify-content: center }
+.unknown-preview {
+  width: 100%; max-height: min(208px, 28vh); object-fit: contain; border-radius: 10px;
+}
+.unknown-intake .twin-id img { flex: none; object-fit: contain }
+.unknown-intake .btn.main { flex: 1 1 215px }
+@media (max-width: 490px) {
+  .veil:has(.unknown-intake) { padding: 10px }
+  .modal:has(> .unknown-intake) {
+    max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); padding: 14px;
+  }
+  .unknown-intake .btn.small { min-height: 40px; flex: 1 1 112px }
+}

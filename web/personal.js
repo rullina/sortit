@@ -12,11 +12,11 @@ export async function personalStorage() {
   return {
     refresh,
     read: () => JSON.stringify(current),
-    commit(events, revision) {
+    commit(events, revision, {review,photo}={}) {
       const request = new XMLHttpRequest()
       request.open('POST', '/api', false)
       request.setRequestHeader('Content-Type', 'application/json')
-      request.send(JSON.stringify({action:'append', revision, events}))
+      request.send(JSON.stringify({action:'append', revision, events,review,photo}))
       const result = JSON.parse(request.responseText)
       if (request.status !== 200 || result.revision !== revision + events.length)
         throw Error(result.error || 'Запись не подтверждена. Проверьте список.')

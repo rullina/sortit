@@ -175,3 +175,56 @@ details.more{border-top:1px solid var(--line);padding-top:12px}details.more>summ
 .inside-hud .scene-time{width:266px}
 @media(max-height:880px){.panel .room-tools{gap:8px;padding-top:8px}.panel .scene-time{margin-bottom:0;padding-bottom:3px}}
 @media(max-width:760px){.inside-hud{flex-wrap:wrap;justify-content:center;width:min(95vw,410px);gap:8px}.inside-hud>.scene-time{width:min(100%,280px)}.inside-hud .scene-line{display:flex}.inside-hud>div:first-child{text-align:center;width:100%}}
+
+.twin-option{padding:14px;display:grid;gap:12px;border:1px solid #849ba660;border-radius:16px;background:#819dad0b}
+.twin-review h3{margin:0 0 6px;font-size:20px;outline:none}
+.twin-review .muted{margin:0 0 4px}
+.twin-id{display:flex;align-items:center;gap:12px}
+.twin-id>div{display:grid;gap:4px;overflow-wrap:anywhere}
+.twin-id span{font-size:13px}
+.twin-id img,.twin-gallery img{width:62px;height:62px;border-radius:12px;object-fit:cover}
+.twin-gallery{display:flex;flex-wrap:wrap;gap:8px}
+.twin-gallery>div{display:grid;justify-items:center}
+.twin-upload small,.twin-review .btn,.twin-review p{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.twin-upload input[hidden]{display:none}
+.twin-upload small{flex:1;min-width:60px}
+
+/* Inventory values by physical room */
+.vm-open,.vm-add{background:#ffc0671a;color:var(--amber);padding:8px 11px;border-radius:12px;font-size:13px;font-weight:800}
+.vm-open:hover,.vm-add:hover,.vm-empty button:hover{background:#ffb45433}
+.panel.l.wide:has(.value-map){width:374px}
+body:has(.value-map) .dock.wide{left:405px;right:24px}
+body:has(.value-map):has(.panel.r) .dock.wide{right:364px}
+.value-map{display:grid;gap:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.vm-kicker{color:var(--mute);font-weight:700;font-size:13px}
+.vm-switch,.vm-label,.vm-empty,.vm-row,.vm-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vm-switch{background:#0b102966;border-radius:14px;padding:4px}
+.vm-switch button{flex:1;padding:9px 4px;text-align:center;color:var(--mute);font-weight:800;border-radius:10px;font-size:13px}
+.vm-switch button[aria-pressed=true]{background:#38436b;color:var(--ink)}
+.vm-total{display:grid;gap:6px;padding:17px;background:radial-gradient(ellipse at 100% 0,#48578a88,transparent 90%),#242f52;border:1px solid #93b4f32b;border-radius:18px}
+.vm-total h2{font-size:16px}
+.vm-total strong{line-height:1.22;font-size:29px;letter-spacing:-.035em;color:var(--amber)}
+.vm-add{margin-top:6px;text-align:center}
+.vm-row,.vm-item{width:100%;padding:10px 5px;flex-wrap:wrap;border-radius:8px}
+.vm-label{margin-bottom:6px;font-size:14px}
+.vm-row span,.vm-item span{flex:1;min-width:110px;font-weight:700}
+.vm-row small,.vm-item small{display:block;color:var(--mute);font-weight:500;margin-top:3px}
+.vm-row:hover,.vm-item:hover,.vm-item[aria-pressed=true]{background:var(--soft)}
+.vm-row>i{width:100%;border-radius:5px;height:5px;background:var(--soft)}
+.vm-row>i>i{display:block;border-radius:5px;height:100%;background:var(--amber)}
+.vm-item{border-bottom:1px solid var(--line);font-size:13px}
+.vm-empty{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:8px 0}
+.vm-empty button{padding:6px 8px;color:var(--mute);background:var(--soft);border-radius:10px;font-size:12px;font-weight:700}
+.tag button.value-pin{width:max-content;height:auto;display:grid;gap:1px;justify-items:center;background:#121a33f2;border:1px solid #ffcb843d;box-shadow:0 4px 14px #0e102638;padding:6px 12px;border-radius:14px;color:var(--ink);font-size:11px}
+.tag button.value-pin b{font-size:14px;color:var(--amber)}
+.tag button.value-pin.empty{display:flex;gap:5px;background:#1b2440db;padding:5px 9px}
+.tag button.value-pin:hover,.tag button.value-pin.active{background:#282f4b;border-color:var(--amber)}
+.tag button.value-pin span{font-weight:700}
+@media(max-width:740px){
+.panel.l.wide:has(.value-map){left:8px;right:8px;width:auto;top:54%;bottom:8px}
+body:has(.value-map) .dock.wide{display:none}
+.tag button.value-pin{font-size:10px;padding:4px 7px}
+.tag button.value-pin b{font-size:12px}
+.panel.l.wide:has(.vm-open){left:8px;right:8px;width:auto}
+.personal-heading:has(.vm-open){flex-wrap:wrap}
+}

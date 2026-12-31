@@ -183,7 +183,12 @@ export function plural(name, n) {
 }
 // ---- many things at once, one per line: "Зонт, прихожая", "Кабель USB-C 3 шт в коробке 08", "Кладовка, полка 02:" and things under it
 export function parseList(text, { items = [], places = [] }) {
-  const byId = new Map(places.map(p => [p.id, p])), norm = s => s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim(), known = new Map(items.map(i => [norm(i.label), i])), taken = new Map()
+  const byId = new Map(places.map(p => [p.id, p])), norm = s => s.toLowerCase().replaceAll('ё', 'е').replace(/\s+/g, ' ').trim(), known = new Map(), taken = new Map(), ambiguous = new Set()
+  for (const i of items) {
+    const key = norm(i.label)
+    if (known.has(key)) ambiguous.add(key)
+    known.set(key,i)
+  }
   const find = said => { // a place counts only when it explains every word
     const t = bind(words(said).filter(w => !PLACE_PREP.has(w) && !NOISE.has(w))); if (!t.length) return []
     return placeCandidates(t, places).filter(p => { const own = new Set(); for (let q = p, n = 0; q && n < 20; q = byId.get(q.parent), n++) forms(q).flat().forEach(f => own.add(f)); return t.every(x => own.has(x)) })
@@ -192,6 +197,10 @@ export function parseList(text, { items = [], places = [] }) {
     const explicit = line.match(/^(.+?)\s*(?:\t|;|\s[-–—]\s|:\s)\s*(.+)$/); if (explicit) return { name: explicit[1], said: explicit[2], spots: find(explicit[2]) }
     for (let k = line.indexOf(','); k > 0; k = line.indexOf(',', k + 1)) { const said = line.slice(k + 1).trim(), spots = find(said); if (spots.length) return { name: line.slice(0, k), said, spots } }
     for (const m of line.matchAll(/\s(?=(?:в|во|на|под|за|у|около|возле|внутри)\s)/gi)) { const said = line.slice(m.index + 1), spots = find(said); if (spots.length) return { name: line.slice(0, m.index), said, spots } }
+    // A comma after a known item may name a place we have not registered yet.
+    const comma=line.indexOf(',')
+    if(comma>0&&known.has(norm(line.slice(0,comma)))&&!known.has(norm(line))&&!/^\s*\d+\s*шт\.?$/i.test(line.slice(comma+1)))
+      return {name:line.slice(0,comma),said:line.slice(comma+1).trim(),spots:[]}
     return { name: line, said: '', spots: [] }
   }
   let head = null; const rows = []
@@ -201,8 +210,12 @@ export function parseList(text, { items = [], places = [] }) {
     line = line.replace(/[.,;]+$/, ''); const at = split(line); let name = at.name, count = 1, led = false
     name = name.replace(/[\s,]*(?:[xх×]\s?(\d+)|(\d+)\s?шт\.?)\s*$/i, (_, a, b) => { count = +(a || b); return '' }).replace(/^(\d{1,3})\s+(?:шт\.?\s+)?(?=[а-яё]{3})/i, (_, a) => { count = +a; led = true; return '' }).replace(/[\s,.;:]+$/, '').trim(); if (!name) continue // "4 батарейки"
     const place = at.said ? at : head || at, label = neat(led ? plural(name, count) : name), twin = known.get(norm(label)), first = taken.get(norm(label))
-    const row = { label, count: Math.max(1, count), said: place.said, place: place.spots.length === 1 ? place.spots[0].id : null, options: place.spots.length > 1 ? place.spots.map(p => p.id) : [], known: twin ? twin.id : null }
-    if (first) Object.assign(first, { ...row, count: Math.max(first.count, row.count) }); else { taken.set(norm(label), row); rows.push(row) }
+    const row = { label, count: Math.max(1, count), said: place.said, place: place.spots.length === 1 ? place.spots[0].id : null, options: place.spots.length > 1 ? place.spots.map(p => p.id) : [], known: twin && !ambiguous.has(norm(label)) ? twin.id : null, ...(ambiguous.has(norm(label)) && {ambiguous:true}) }
+    if(first){
+      if(first.place!==row.place||(!first.place&&norm(first.said)!==norm(row.said))||first.count!==row.count){
+        Object.assign(first,{conflict:true,ambiguous:true,known:null,place:null})
+      }else first.repeat=true
+    }else { taken.set(norm(label), row); rows.push(row) }
   }
   return rows
 }

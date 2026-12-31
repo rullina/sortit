@@ -1,8 +1,11 @@
 // Dialogs: choosing a place, adding a thing or a place, attaching a part, and everything about the file with data.
+import {SavedPlaceFields,sizeDraft} from './where-fit.js'
+import {measurable,placeSizes} from '../fit-places.js'
 import { KIND, kindOf, wrongSize } from '../bags.js'
 import { html, Licenses, useApp, useState, useRef, Modal, Picker, Btn, Icon } from '../ui.js'
 import { childrenOf, within, contents, chain } from '../../inventory/index.js'
 import { newId, readBackup } from '../store.js'
+import {places as safePlaces,reason,tripBags,floorPlan} from '../unpack.js'
 import { parseList } from '../../capture/index.js'
 import { keepHome, forgetHome } from '../home.js'
 import { seedEvents } from '../seed.js'
@@ -53,27 +56,68 @@ export function ItemDialog({ id, draft = {}, onClose }) {
     <div class="bar"><button class="btn main" type="submit">${id ? 'Сохранить' : 'Добавить'}</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${id && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'item.retire', item: id }], `${was.label}: больше нет в списке`)) { onClose(); app.select({}) } }}>Больше нет</${Btn}>`}</div></form></${Modal}>`
 }
 const KINDS = [['shelf', 'Полка'], ['box', 'Коробка'], ['bag', 'Сумка, рюкзак, чемодан'], ['cabinet', 'Шкаф, стеллаж'], ['surface', 'Поверхность'], ['pocket', 'Карман']]
-export function ListDialog({ onClose }) { // many things at once: the text on the left, what the site understood on the right
+export function ListDialog({ onClose, initialPlace }) { // many things at once: the text on the left, what the site understood on the right
   const app = useApp(), { inv } = app, [text, setText] = useState(''), [pick, setPick] = useState({}), [cat, setCat] = useState(''), cats = [...new Set([...inv.items.values()].map(i => i.category).filter(Boolean))].sort()
-  const rows = parseList(text, { items: [...inv.items.values()].filter(i => !i.retired), places: [...inv.places.values()].filter(p => p.parent) }).map(r => ({ ...r, place: pick[r.label] ?? r.place })), fresh = rows.filter(r => !r.known), moved = rows.filter(r => r.known && r.place), all = placeOptions(app)
-  const add = () => {
-    const events = [...fresh.flatMap(r => { const item = newId('i'), home = r.place || null; return [{ kind: 'item.add', item, label: r.label, ...guess(r.label), ...(cat.trim() ? { category: cat.trim() } : {}), home, count: r.count }, ...(home ? [{ kind: 'seen', item, place: home, source: 'tap' }] : [])] }), ...moved.map(r => ({ kind: 'seen', item: r.known, place: r.place, source: 'tap' }))]
-    if (app.send(events, [fresh.length && `Добавлено: ${things(fresh.length)}`, moved.length && `место записано: ${things(moved.length)}`].filter(Boolean).join(', '))) onClose()
+  const [common,setCommon]=useState(initialPlace||''),[error,fail]=useState(''),[onFloor,setFloor]=useState(false)
+  const bags=tripBags(app.trips), targets=app.home.personal?safePlaces(inv,bags):null
+  const canFloor=targets&&targets.some(p=>p.id===common&&p.type==='room')
+  let floorSpot=null, floorError=''
+  if(canFloor&&onFloor){
+    try{
+      floorSpot=floorPlan(inv,common,'@floor')
+      if(floorSpot.events.length)targets.push({id:floorSpot.id,label:app.path(common)+' · На полу'})
+    }catch(e){floorError=e.message}
   }
-  return html`<${Modal} title="Вещи списком" wide onClose=${onClose}><div class="form"><p class="muted">Одна вещь на строку, место через запятую или словами. Строка с двоеточием задаёт место для всех вещей под ней.</p>
-    <textarea rows="7" aria-label="Список вещей" value=${text} onInput=${e => setText(e.target.value)} placeholder=${'Зонт, прихожая\nКабель USB-C 3 шт на рабочем столе\n\nКладовка:\nДрель\nИзолента'}></textarea>
-    ${!!rows.length && html`<div class="list">${rows.map(r => html`<div class="line" key=${r.label}><span><b>${r.label}</b>${r.count > 1 ? html` <small>${r.count} шт.</small>` : ''}${r.known ? html`<br /><small>уже есть, запишу только место</small>` : ''}${!r.place && r.said ? html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>` : ''}</span>
+  const rows = parseList(text, { items: [...inv.items.values()].filter(i => !i.retired), places: [...inv.places.values()].filter(p => p.parent) }).map(r => ({ ...r, place: pick[r.label] ?? r.place ?? (app.home.personal&&!r.known&&!r.said?(floorSpot?.id||common):null) })), fresh = rows.filter(r => !r.known&&!r.ambiguous), moved = rows.filter(r => r.known && r.place), all = targets?targets.map(p=>({id:p.id,label:p.label})):placeOptions(app)
+  const add = () => {
+    fail('')
+    if(rows.some(r=>r.ambiguous))return
+    if(floorError)return fail(floorError)
+    if(rows.some(r=>!Number.isSafeInteger(r.count)||r.count>1000000))return fail('Проверь количество в списке.')
+    if(targets){
+      if(rows.some(r=>r.place&&!targets.some(p=>p.id===r.place)))return fail('Место недоступно. Сверь строки списка.')
+      for(const r of moved){
+        const i=inv.items.get(r.known),message=reason(inv,i,bags)
+        if(message)return fail(i.label+' · '+message+'. Измени эту карточку отдельно.')
+      }
+    }
+    const events = [...fresh.flatMap(r => { const item = newId('i'), home = r.place || null; return [{ kind: 'item.add', item, label: r.label, ...guess(r.label), ...(cat.trim() ? { category: cat.trim() } : {}), home:app.home.personal?null:home, count: r.count }, ...(home ? [{ kind: 'seen', item, place: home, source: 'tap' }] : [])] }), ...moved.map(r => ({ kind: 'seen', item: r.known, place: r.place, source: 'tap' }))]
+    if(floorSpot?.events.length&&events.some(e=>e.place===floorSpot.id)){
+      const id=newId('p')
+      for(const e of events)if(e.place===floorSpot.id)e.place=id
+      events.unshift({...floorSpot.events[0],place:id})
+    }
+    if(events.length>1000)return fail('Слишком длинный список. Раздели его на части.')
+    if (app.send(events, [fresh.length && `Добавлено: ${things(fresh.length)}`, moved.length && `место записано: ${things(moved.length)}`].filter(Boolean).join(', '),{guardUndo:true})) onClose();else fail('Запись не подтверждена. Проверь похожие вещи и изменения в других окнах.')
+  }
+  return html`<${Modal} title="Вещи списком" wide onClose=${onClose}><div class="form up-intake"><p class="muted">Одна вещь на строку. Место можно указать через запятую или отдельной строкой с двоеточием.</p>
+    <textarea rows="4" aria-label="Список вещей" value=${text} onInput=${e => {setText(e.target.value);setPick({});fail('')}} placeholder=${'Серое худи\nКабель USB-C 3 шт\nФотоаппарат'}></textarea>
+    ${targets&&html`<label class="up-bulkline">Где лежат новые вещи
+     <select aria-label="Общее место для новых вещей" value=${common} onChange=${e=>{setCommon(e.target.value);setFloor(false);setPick(prev=>Object.fromEntries(Object.entries(prev).filter(([,v])=>v!=='@floor')));fail('')}}><option value="">Укажу позже</option>${targets.filter(p=>p.id!=='@floor').map(p=>html`<option value=${p.id}>${p.label}</option>`)}</select></label>
+     ${canFloor&&html`<div class="up-bulk"><input id="up-floor" type="checkbox" checked=${onFloor} onChange=${e=>{setFloor(e.target.checked);setPick(prev=>Object.fromEntries(Object.entries(prev).filter(([,v])=>v!=='@floor')));fail('')}}/><label for="up-floor">Пока на полу в этой комнате</label></div>`}
+     <small>Только для новых строк без адреса. Постоянное место можно выбрать при разборе.</small>`}
+    ${error&&html`<p role="alert" class="note hot">${error}</p>`}
+    ${!!rows.length && html`<div class="list">${rows.map(r => html`<div class="line" key=${r.label}><span><b>${r.label}</b>${r.count > 1 ? html` <small>${r.count} шт.</small>` : ''}${r.ambiguous&&html`<br /><small class="warn">${r.conflict?'Разные места или количество. Уточни повторяющиеся строки.':'Несколько карточек. Уберите строку и выберите вещь в «Мои вещи».'}</small>`}${r.repeat&&html`<br/><small>Одинаковые строки учтены один раз</small>`}${r.known ? html`<br /><small>уже есть · ${inv.items.get(r.known)?.count??1} шт. · ${r.place?'перенесётся вся карточка':'без изменений'}</small>` : ''}${!r.place && r.said ? html`<small class="warn">${r.options.length ? `«${r.said}»: мест несколько` : `«${r.said}»: такого места нет`}</small>` : ''}</span>
       <select aria-label=${`Место: ${r.label}`} value=${r.place || ''} onChange=${e => setPick({ ...pick, [r.label]: e.target.value })}><option value="">Место потом</option>${[...all].sort((a, b) => r.options.includes(b.id) - r.options.includes(a.id)).map(o => html`<option value=${o.id}>${o.hint ? o.hint + ' · ' : ''}${o.label}</option>`)}</select></div>`)}</div>
       <label>Раздел для новых вещей<input list="lcats" value=${cat} onInput=${e => setCat(e.target.value)} placeholder="Подберу по названию" /><datalist id="lcats">${cats.map(c => html`<option value=${c} />`)}</datalist></label>`}
-    <div class="bar"><${Btn} kind="main" disabled=${!fresh.length && !moved.length} onClick=${add}>${fresh.length ? `Добавить: ${things(fresh.length)}` : moved.length ? 'Записать места' : 'Добавить'}</${Btn}><${Btn} onClick=${onClose}>Отмена</${Btn}></div></div></${Modal}>`
+    <div class="bar"><${Btn} kind="main" disabled=${rows.some(r=>r.ambiguous)||(!fresh.length && !moved.length)} onClick=${add}>${rows.some(r=>r.ambiguous)?'Уточните вещь':fresh.length ? `Добавить: ${things(fresh.length)}` : moved.length ? 'Записать места' : 'Добавить'}</${Btn}><${Btn} onClick=${onClose}>Отмена</${Btn}></div></div></${Modal}>`
 }
 export function PlaceEditor({ id, parent, onClose }) {
   const app = useApp(), { inv } = app, was = id ? inv.places.get(id) : {}, [f, setF] = useState({ label: was.label || '', type: was.type || 'box', parent: was.parent || parent || '', look: kindOf(was), ...Object.fromEntries(['a', 'b', 'c'].map((k, i) => [k, was.sizeMm ? was.sizeMm[i] / 10 : ''])), mass: was.massG ? was.massG / 1000 : '', limit: was.limitG ? was.limitG / 1000 : '' }), [error, setError] = useState(''), room = id && app.layout.rooms.some(r => r.id === id), set = k => e => setF({ ...f, [k]: e.target.value })
+  const [inner,setInner]=useState(()=>sizeDraft(was.innerMm)),[outer,setOuter]=useState(()=>sizeDraft(was.outerMm)),[fitStamp]=useState(app.store.log.length)
+  const measure=app.home.personal&&!room&&measurable(f)
   const save = e => {
     e.preventDefault(); const label = f.label.trim(); if (!label) return setError('Нужно название'); if (!room && !f.parent) return setError('Где это стоит?')
     const bag = f.type === 'bag', cm = [f.a, f.b, f.c].map(Number), some = bag && cm.some(Boolean), bad = some && (cm.every(v => v > 0) ? wrongSize(f.look, cm) : 'Нужны все три размера сумки или ни одного'); if (bad) return setError(bad)
     const grams = v => +v > 0 ? Math.round(+v * 1000) : null, look = f.type === 'box' ? 'crate' : bag ? f.look : undefined, more = bag ? { sizeMm: some ? cm.map(v => Math.round(v * 10)) : null, massG: grams(f.mass), limitG: grams(f.limit) } : {}, events = id ? [{ kind: 'place.edit', place: id, label, type: f.type, look, ...more }, ...(f.parent !== was.parent && !room ? [{ kind: 'place.move', place: id, to: f.parent }] : [])] : [{ kind: 'place.add', place: newId('p'), label, type: f.type, parent: f.parent, look, ...more }]
-    if (app.send(events, `${label}: сохранено`)) { onClose(); app.select({ place: id || events[0].place }, true) }
+    const dimensions=measure&&(inner.some(Boolean)||outer.some(Boolean))||was.innerMm||was.outerMm
+    if(dimensions){
+      try{
+        const mm=measure?placeSizes(f.type,inner,outer):{innerMm:null,outerMm:null}
+        Object.assign(events[0],mm,{fitStamp})
+      }catch(e){return setError(e.message)}
+    }
+    if (app.send(events, `${label}: сохранено`,dimensions?{guardUndo:true}:undefined)) { onClose(); app.select({ place: id || events[0].place }, true) }
   }
   const empty = id && !room && !contents(inv, id, true).length && !childrenOf(inv, id).length
   return html`<${Modal} title=${id ? 'Правка места' : 'Новое место'} onClose=${onClose}><form class="form" onSubmit=${save}><label>Название<input value=${f.label} onInput=${e => setF({ ...f, label: e.target.value, ...(!id && f.type === 'bag' ? { look: /чемодан/i.test(e.target.value) ? 'suitcase' : /спорт|дорожн/i.test(e.target.value) ? 'duffel' : f.look } : {}) })} placeholder="Например, Коробка 08" /></label>
@@ -81,6 +125,8 @@ export function PlaceEditor({ id, parent, onClose }) {
     ${f.type === 'bag' && html`<label>Какая сумка<select value=${f.look} onChange=${set('look')}>${Object.entries(KIND).map(([k, v]) => html`<option value=${k}>${v[0]}</option>`)}</select></label>
       <div class="three">${KIND[f.look][1].map((n, i) => { const k = 'abc'[i]; return html`<label key=${k}>${n}, см<input type="number" min="1" step="0.5" value=${f[k]} onInput=${set(k)} /></label>` })}</div><p class="muted">Внутри основного отделения, рулеткой. Для мягкой сумки расправьте её. Если размеров нет, возьму типовые.</p>
       <div class="two"><label>Вес пустой, кг<input type="number" min="0" step="0.1" value=${f.mass} onInput=${set('mass')} /></label><label>Предел веса с вещами, кг<input type="number" min="0" step="0.5" value=${f.limit} onInput=${set('limit')} placeholder="Например, норма багажа" /></label></div>`}
+    ${measure&&html`<${SavedPlaceFields} type=${f.type} inner=${inner} outer=${outer} setInner=${setInner} setOuter=${setOuter}/>`}
+    ${(was.innerMm&&!measure||was.outerMm&&f.type!=='box')&&html`<p class="note warm">После смены типа несовместимые размеры будут убраны.</p>`}
     ${id && f.parent !== was.parent && html`<div class="note">Вместе с этим местом переедет всё, что внутри: ${things(contents(inv, id, true).length)}.</div>`}${error && html`<div class="note hot" role="alert">${error}</div>`}
     <div class="bar"><button class="btn main" type="submit">Сохранить</button><${Btn} onClick=${onClose}>Отмена</${Btn}>${empty && html`<span class="grow"></span><${Btn} kind="ghost" icon="trash" onClick=${() => { if (app.send([{ kind: 'place.retire', place: id }], `${was.label}: убрано`)) { onClose(); app.select({}) } }}>Убрать</${Btn}>`}</div></form></${Modal}>`
 }
@@ -93,9 +139,9 @@ export function Menu({ first = null, onClose }) {
   const clean = () => { const only = (function walk(list) { return list.map(p => ({ ...p, in: p.in && walk(p.in) })) })(home.seed.places); app.aside.keep(); store.replace(seedEvents({ places: only, items: [], chargers: home.seed.chargers, devices: home.seed.devices })); onClose(); app.select({}); app.startRound(); app.say('Чистый список, места остались. Начнём с первого.') }
   const pics = Object.keys(step?.restore?.photos || {}).length
   if (home.personal && step === 'data') return html`<${Modal} title="Копия и данные" onClose=${onClose}><div class="form">
-    <p>Вещи и история изменений хранятся в личной базе на этом компьютере. Фотографии хранятся в браузере.</p>
-    <a class="btn main" href="/backup" download>Скачать базу без фотографий</a>
-    <${Btn} onClick=${() => backup(app)}>Скачать записи с фотографиями</${Btn}>
+    <p>Копия SQLite содержит вещи, фотографии, паспорт квартиры, документы и отметки о безопасности. План квартиры и 3D-модель хранятся отдельно в папке profile. Держите обе копии в защищённом месте.</p>
+    <a class="btn main" href="/backup" download>Скачать всю базу SQLite</a>
+    <${Btn} onClick=${() => backup(app)}>Только вещи и журнал с фото · JSON</${Btn}>
     <${Btn} kind="ghost" onClick=${() => setStep(null)}>Назад</${Btn}>
   </div></${Modal}>`
   if (step?.restore) return html`<${Modal} title="Вернуть из копии?" onClose=${onClose}><div class="form"><p>В копии ${count(step.restore.events.length, 'запись', 'записи', 'записей')}${pics ? ` и ${pics} фото` : ''}. Они заменят то, что есть сейчас.</p>${step.restore.bad.length ? html`<div class="note warm">Не подошли: ${count(step.restore.bad.length, 'запись', 'записи', 'записей')}. Они не будут загружены.</div>` : ''}<div class="bar"><${Btn} kind="main" onClick=${async () => { const { events, photos } = step.restore; app.aside.keep(); store.replace(events); onClose(); app.select({}); app.say('Копия загружена'); if (photos) { const n = await unpackPhotos(photos).catch(() => 0); app.say(n === pics ? `Копия загружена, фото: ${n}` : `Копия загружена. Фото вернулось ${n} из ${pics}.`, n === pics ? 'ok' : 'bad') } }}>Заменить</${Btn}><${Btn} onClick=${() => setStep('data')}>Назад</${Btn}></div></div></${Modal}>`

@@ -60,10 +60,22 @@ test('"all" covers every match, the first word outweighs a description', () => {
 })
 
 test('a pasted list becomes one row per thing', () => {
-  const r = parseList('Зонт, шкаф 01\n- Кабель жёлтый x3 на столе\n1. Петлички - шкаф 02, полка 03\nЛампа на прищепке\n\nШкаф 01, полка 01:\nБатарейки 4 шт\nКлей; гараж\nбатарейки', { items, places })
+  const r = parseList('Зонт, шкаф 01\n- Кабель жёлтый x3 на столе\n1. Петлички - шкаф 02, полка 03\nЛампа на прищепке\n\nШкаф 01, полка 01:\nБатарейки 4 шт\nКлей; гараж\nбатарейки 4 шт', { items, places })
   assert.deepEqual(r.map(x => [x.label, x.count, x.place, x.said, x.known]), [
     ['Зонт', 1, 'cab', 'шкаф 01', null], ['Кабель жёлтый', 3, 'desk', 'на столе', null], ['Петлички', 1, 't03', 'шкаф 02, полка 03', 'mic'],
     ['Лампа на прищепке', 1, null, '', null], ['Батарейки', 4, 's01', 'Шкаф 01, полка 01', null], ['Клей', 1, null, 'гараж', null]])
+})
+test('repeated counts agree or require clarification before assigning the shelf', () => {
+  const list = 'Шкаф 01, полка 01:\nБатарейки 4 шт\nбатарейки'
+  const [conflict] = parseList(list, { items, places })
+  assert.equal(conflict.conflict, true)
+  assert.equal(conflict.ambiguous, true)
+  assert.equal(conflict.place, null)
+  assert.equal(conflict.known, null)
+  const [same] = parseList(list + ' 4 шт', { items, places })
+  assert.equal(same.repeat, true)
+  assert.equal(same.count, 4)
+  assert.equal(same.place, 's01')
 })
 test('a list keeps a doubtful place as a question', () => {
   const [a, b, c] = parseList('Зонт в шкафу\nЗонт красный, большой\nКоврик в синем шкафу', { items, places })

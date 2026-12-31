@@ -7,7 +7,9 @@ python3 -m http.server 8123          # from the repository root
 open http://localhost:8123/web/
 ```
 
-No build, no install, no account. Preact, htm, Three.js and Manrope are vendored with their licenses.
+The static demo needs no build, install or account. Preact, htm, Three.js and Manrope are vendored with their licenses.
+
+For the [local SQLite app](../ledger/README.md), use `node ledger/build.mjs OUT` with a new destination outside the checkout, then `node OUT/ledger/server.mjs`. The local UI uses Мои вещи and adds Разобрать вещи, Гардероб, Безопасность and Паспорт. It includes box reviews, measured fit, split quantities, photo review, parts matching and transfer drafts. Only the local server uses the optional in-app scene in `profile/`.
 
 ## How it fits together
 
@@ -30,7 +32,7 @@ No build, no install, no account. Preact, htm, Three.js and Manrope are vendored
 - `views/setups.js` lays a cable straight or along the walls, estimates the length and what lies where people walk, and remembers setups. A trip that takes a connected device away writes the cables down as pulled out, and at home the same setup is put together step by step.
 - `labels.js` prints labels as a PDF in real size: a flag for each end of a cable, a tag for a cabinet, a shelf or a box.
 - `journal.js` tells the log in words. Picking an entry draws the home as it was then: the log up to that time is projected again, later corrections included. A statement about a moment can be taken back there at any time.
-- `photos.js` keeps photos of things in IndexedDB of this browser. They are never uploaded. A backup file holds them, the copy as text does not.
+- `photos.js` keeps demo photos in IndexedDB. The demo backup file can include them, the text copy omits them. In the local app, stored photos live in SQLite. Optional recognition and comparison send the preview to OpenAI through Codex after confirmation.
 - `files.js` hands over the backup and the picture of the home.
 - `bag.js` asks `packing/solver.js` for a layout in a worker. A layout is a suggestion and never a "packed" mark. It also compares the trip against every bag.
 - `bags.js` puts the measured size of a bag over a typical one of its kind, and says how heavy the bag gets and where the weight sits. Without a size the typical one is used, and the page says so.
@@ -43,7 +45,7 @@ The example home is invented. A real one stays outside Git: put a file at `web/h
 ## Checks
 
 ```sh
-node --test '{inventory,trips,capture,equipment,care,scene,web}/*.test.js'
+node --test "{inventory,trips,capture,equipment,care,scene,web,packing}/*.test.js" "web/*/*.test.js"
 SHOTS=/tmp/shots node web/check.cjs [name]   # browser scenarios, needs Playwright
 ```
 

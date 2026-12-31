@@ -1,5 +1,11 @@
+import {PartCard} from './parts.js'
+import {FitEntry,PlaceDimensions} from './where-fit.js'
+import {BoxDock} from './box-review.js'
 // Cards on the right: one thing, one place, one room.
 import { html, useApp, useEffect, useRef, useState, Icon, Btn, Section, Empty } from '../ui.js'
+import {PortionButton} from './portion.js'
+import {FitCard} from './fit.js'
+import {isClothing} from '../wardrobe.js'
 import { PriceCard } from './personal.js'
 import { locate, history, contents, childrenOf, partsOf, attachedTo, atHome, chain } from '../../inventory/index.js'
 import { when, things, num, count, lower } from '../format.js'
@@ -16,9 +22,12 @@ export function ItemCard({ id }) {
   const size = i.sizeMm && (app.home.personal ? [i.sizeMm[0],i.sizeMm[2],i.sizeMm[1]] : i.sizeMm).map(v => num(v / 10)).join(' × ') + ' см'
   return html`<${Panel} label=${i.label} foot=${html`<div class="bar"><${Btn} kind="main" class="grow" icon="pin" onClick=${() => app.askPlace(id)}>Записать место</${Btn}>${i.home && !atHome(inv, id) && html`<${Btn} icon="home" onClick=${() => app.report([{ kind: 'seen', item: id, place: i.home, source: 'tap' }])}>На место</${Btn}>`}</div>`}>
     <${Back} title=${i.label} sub=${[i.category, i.count > 1 && !i.supply && `${i.count} шт.`, i.critical && 'нельзя забыть', i.fragile && 'хрупкая'].filter(Boolean).join(' · ')} />
-    ${app.home.personal && html`<${PriceCard} item=${i} />`}
-    <${Photo} id=${id} label=${i.label} />
+    ${app.home.personal && html`<${PriceCard} item=${i} /><${PortionButton} item=${i}/>`}
+    ${app.home.personal&&isClothing(i)&&html`<${FitCard} item=${i}/>`}
+    <${Photo} id=${id} label=${i.label} /><${Extras} id=${id}/>
+    ${app.home.personal&&html`<${PartCard} key=${id} item=${i}/>`}
     ${l ? html`<div><p class="path">${host ? `На вещи: ${host.label}` : app.path(l.place)}<small>${host ? app.path(l.place) + ' · ' : ''}${l.at ? when(l.at, now) : 'время неизвестно'}${!l.exact && !host ? ' · точная полка не названа' : ''}</small></p>${l.utterance && html`<p class="muted" style="margin-top:6px">«${l.utterance}»</p>`}</div>` : html`<div class="note warm">Место ещё не записано.${i.home ? ` Обычно живёт здесь: ${app.path(i.home)}.` : ''}</div>`}
+    ${app.home.personal&&(i.count??1)>0&&html`<${FitEntry} item=${i}/>`}
     ${l?.doubt && html`<div class="note hot"><b>Там не нашли</b> ${when(l.doubt.at, now)}.${l.before ? ` До этого: ${app.path(l.before.place)}.` : ''}</div>`}
     ${old && !l.doubt && html`<div class="note">Запись старая. Если увидите вещь, подтвердите место.</div>`}
     ${l && !host && html`<div class="bar"><${Btn} class="small" icon="check" onClick=${() => app.report([{ kind: 'seen', item: id, place: l.place, source: 'tap' }], `${i.label}: всё ещё там`)}>Всё ещё там</${Btn}><${Btn} class="small" onClick=${() => app.report([{ kind: 'absent', item: id, place: l.place, source: 'tap' }])}>Там нет</${Btn}></div>`}
@@ -40,13 +49,20 @@ function Wearing({ item }) { // clean, worn or in the wash; a counted thing says
     ${all > 1 && s?.state !== 'wash' && html`<div class="bar" style="align-items:center"><small class="grow">Чистых ${clean} из ${all}</small><${Btn} class="small" aria-label="Надел одну" disabled=${!clean} onClick=${() => dirty(all - clean + 1)}>Минус</${Btn}><${Btn} class="small" aria-label="Одна снова чистая" disabled=${clean === all} onClick=${() => dirty(all - clean - 1)}>Плюс</${Btn}></div>`}
     ${s ? html`<small>${s.state === 'wash' ? `Высохнет примерно ${when(dryAt(s), app.now)}` : `Записано ${when(s.at, app.now)}`}</small>` : html`<small>Пока не отмечали.</small>`}</${Section}>`
 }
+import {photoKeys} from '../photos.js'
+function Extras({id}){
+ usePhotos()
+ const app=useApp(),keys=photoKeys(id).filter(x=>x!==id)
+ if(!keys.length)return null
+ return html`<details class="more"><summary>Ещё фото · ${keys.length}</summary><div class="twin-gallery">${keys.map(k=>html`<div key=${k}><a href=${photoOf(k)} target="_blank" rel="noopener"><img src=${photoOf(k)} alt="Дополнительное фото"/></a><button class="btn ghost" onClick=${()=>{if(confirm('Убрать это фото?'))dropPhoto(k).catch(()=>app.say('Не удалось удалить фото.','bad'))}}>Убрать</button></div>`)}</div></details>`
+}
 function Photo({ id, label }) { // pick, drop or paste a picture
   const app = useApp(), file = useRef(), [over, setOver] = useState(false), url = photoOf(id); usePhotos()
-  const take = async f => { if (!f) return; const bad = await keepPhoto(id, f); app.say(bad || `${label}: фото сохранено в этом браузере`, bad ? 'bad' : 'ok') }
-  useEffect(() => { const p = e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); take(f) } }; addEventListener('paste', p); return () => removeEventListener('paste', p) }, [id])
+  const take = async f => { if (!f) return; const bad = await keepPhoto(id, f); app.say(bad || (app.home.personal?'Фотография сохранена в базе Sortit':'Фото сохранено в этом браузере'), bad ? 'bad' : 'ok') }
+  useEffect(() => { const p = e => { if (document.querySelector(".modal") || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); take(f) } }; addEventListener('paste', p); return () => removeEventListener('paste', p) }, [id])
   if (!canKeep()) return ''
   const drop = { onDragOver: e => { e.preventDefault(); setOver(true) }, onDragLeave: () => setOver(false), onDrop: e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]) } }
-  return html`<div class=${`photo ${over ? 'over' : ''}`} ...${drop}>${url ? html`<img src=${url} alt=${`Фото: ${label}`} /><div class="acts"><button class="mini" aria-label="Заменить фото" title="Заменить фото" onClick=${() => file.current.click()}><${Icon} n="edit" s=${15} /></button><button class="mini" aria-label="Убрать фото" title="Убрать фото" onClick=${() => dropPhoto(id)}><${Icon} n="trash" s=${15} /></button></div>` : html`<button class="add" onClick=${() => file.current.click()}><${Icon} n="camera" s=${16} /><span>Добавить фото<small>Или перетащите сюда. Останется в этом браузере.</small></span></button>`}<input type="file" accept="image/*" hidden ref=${file} onChange=${e => { take(e.target.files[0]); e.target.value = '' }} /></div>`
+  return html`<div class=${`photo ${over ? 'over' : ''}`} ...${drop}>${url ? html`<img src=${url} alt=${`Фото: ${label}`} /><div class="acts"><button class="mini" aria-label="Заменить фото" title="Заменить фото" onClick=${() => file.current.click()}><${Icon} n="edit" s=${15} /></button><button class="mini" aria-label="Убрать фото" title="Убрать фото" onClick=${() => dropPhoto(id).catch(()=>app.say('Не удалось удалить фото из базы.','bad'))}><${Icon} n="trash" s=${15} /></button></div>` : html`<button class="add" onClick=${() => file.current.click()}><${Icon} n="camera" s=${16} /><span>Добавить фото<small>Или перетащите сюда. ${app.home.personal?'Сохранится в базе Sortit.':'Останется в этом браузере.'}</small></span></button>`}<input type="file" accept="image/*" hidden ref=${file} onChange=${e => { take(e.target.files[0]); e.target.value = '' }} /></div>`
 }
 export function PlaceCard({ id }) {
   const app = useApp(), { inv, now } = app, p = inv.places.get(id); if (!p) return html`<${Panel} label="Место"><${Back} title="Этого места больше нет" /></${Panel}>`
@@ -56,8 +72,10 @@ export function PlaceCard({ id }) {
     <${Back} title=${p.label} sub=${room ? things(contents(inv, id, true).length) : app.path(p.parent)} />
     ${room && app.viewer && app.layout.views?.some(v=>v.room===id) && html`<${Btn} icon="camera" onClick=${()=>app.setDialog({type:'inside',room:id})}>Посмотреть изнутри</${Btn}>`}
     ${!room && html`<div class="bar">${up?.parent && html`<${Btn} class="small" icon="left" onClick=${() => app.select({ place: up.id }, true)}>${up.label}</${Btn}>`}<${Btn} class="small" icon="edit" onClick=${() => app.editPlace(id)}>Изменить</${Btn}></div>`}
+    ${app.home.personal&&html`<${PlaceDimensions} place=${p}/>`}
+    ${p.type==='box' && html`<${BoxDock} place=${id}/>`}
     ${!!kids.length && html`<${Section} title=${room ? 'Места' : 'Внутри'}>${kids.map(k => html`<button class="row" onClick=${() => app.select({ place: k.id }, true)}><${Icon} n=${k.type === 'bag' ? 'bag' : k.type === 'box' ? 'box' : 'pin'} s=${16} /><span><b>${k.label}</b></span><span class="n">${contents(inv, k.id, true).length || ''}</span></button>`)}</${Section}>`}
-    ${(!!here.length || !kids.length) && html`<${Section} title=${kids.length ? 'Полка не названа' : 'Лежит здесь'}>${here.length ? here.map(i => { const l = locate(inv, i.id); return html`<${ItemRow} id=${i.id} sub=${l.attached ? `на вещи: ${inv.items.get(l.via).label}` : when(l.at, now)} />` }) : html`<${Empty}>По записям пусто.</${Empty}>`}</${Section}>`}
+    ${(!!here.length || !kids.length) && html`<${Section} title=${kids.length ? 'Полка не названа' : 'Лежит здесь'}>${here.length ? here.map(i => { const l = locate(inv, i.id); return html`<${ItemRow} id=${i.id} sub=${l.attached ? `на вещи: ${inv.items.get(l.via).label}` : when(l.at, now)} />` }) : html`<${Empty}>${p.type==='box'?'В самой коробке карточек пока нет.':'По записям пусто.'}</${Empty}>`}</${Section}>`}
     ${!!lives.length && html`<${Section} title="Живёт здесь, но сейчас не тут">${lives.map(i => html`<${ItemRow} id=${i.id} sub=${app.path(locate(inv, i.id)?.place) || 'место неизвестно'} act=${html`<${Btn} class="small" kind="ghost" onClick=${() => app.report([{ kind: 'seen', item: i.id, place: id, source: 'tap' }])}>Вернулась</${Btn}>`} />`)}</${Section}>`}
   </${Panel}>`
 }

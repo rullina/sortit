@@ -1,0 +1,10 @@
+.portion { overflow-wrap: anywhere }
+.portion-fields { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: end }
+.portion table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums }
+.portion th, .portion td { padding: 6px 0 6px 8px; text-align: right }
+.portion th:first-child { padding-left: 0; text-align: left }
+.portion thead { color: var(--mute) }
+.portion tbody tr { border-top: 1px solid var(--line) }
+.portion tbody tr:last-child th { color: var(--amber) }
+.portion-review { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--soft) }
+.portion-review small { display: block }
